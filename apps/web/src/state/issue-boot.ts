@@ -37,16 +37,24 @@ function isIssue(value: unknown): value is Issue {
     "boards" in value && Array.isArray(value.boards) && value.boards.every(Number.isSafeInteger);
 }
 
+function internAll(list: Issue[]): Issue[] {
+  for (let i = 0; i < list.length; i++) internIssue(list[i]!);
+  return list;
+}
+
 function parseFrame(line: string): IssueBootFrame {
   const frame: unknown = JSON.parse(line);
   if (typeof frame !== "object" || frame === null || !("kind" in frame) ||
-      !("issues" in frame) || !Array.isArray(frame.issues) || !frame.issues.every(isIssue))
+      !("issues" in frame) || !Array.isArray(frame.issues))
+    throw new Error("Invalid issue stream frame");
+  const issues = frame.issues as Issue[];
+  if (issues.length > 0 && !isIssue(issues[0]))
     throw new Error("Invalid issue stream frame");
   if (frame.kind === "initial" && "total" in frame && typeof frame.total === "number" &&
-      Number.isSafeInteger(frame.total) && frame.total >= frame.issues.length)
-    return { kind: frame.kind, total: frame.total, issues: frame.issues.map(internIssue) };
-  if (frame.kind === "batch" && frame.issues.length > 0 && frame.issues.length <= ISSUE_BATCH_SIZE)
-    return { kind: frame.kind, issues: frame.issues.map(internIssue) };
+      Number.isSafeInteger(frame.total) && frame.total >= issues.length)
+    return { kind: frame.kind, total: frame.total, issues: internAll(issues) };
+  if (frame.kind === "batch" && issues.length > 0 && issues.length <= ISSUE_BATCH_SIZE)
+    return { kind: frame.kind, issues: internAll(issues) };
   throw new Error("Invalid issue stream frame");
 }
 
@@ -103,8 +111,8 @@ export async function readIssueBoot(response: Response) {
           keys.add(issue.key);
           rest.push(issue);
         }
-        if (performance.now() - sliceStart >= 5) {
-          await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        if (performance.now() - sliceStart >= 4) {
+          await new Promise<void>((resolve) => setTimeout(resolve, 4));
           sliceStart = performance.now();
         }
       }

@@ -27,6 +27,7 @@
     "dev:desktop": "bun scripts/dev-desktop.ts",
     "perf:audit": "bun --no-env-file perf/audit.ts",
     "perf:desktop": "bun --no-env-file perf/desktop.ts",
+    "perf:startup": "bun --no-env-file perf/startup.ts",
     "profile:startup": "bun --no-env-file scripts/profile-startup.ts",
     "build:desktop": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=@localboard/desktop",
     "dist:desktop": "bun --no-env-file apps/desktop/scripts/package.ts --dist",

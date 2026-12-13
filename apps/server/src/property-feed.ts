@@ -1,5 +1,5 @@
 import type { PropertyEntries, PropertyPoll, PropertyProgress, SyncHealth } from "@localboard/shared/property-poll";
-import { ISSUE_BATCH_SIZE } from "@localboard/shared/issue-boot";
+import { INITIAL_BOOT_MAX, INITIAL_BOOT_PER_STATUS, ISSUE_BATCH_SIZE } from "@localboard/shared/issue-boot";
 import { projectProperty } from "./issue-projection";
 import type { IssueStore } from "./issue-store";
 
@@ -14,8 +14,8 @@ type BootRow = {
 };
 type IssueList = { revision: number; body: string };
 
-/** Keep the serialized boot payload only briefly for rapid/concurrent tab loads, then release it to save server RAM. */
-const BOOT_CACHE_TTL_MS = 2_000;
+/** Keep the revision-keyed boot snapshot warm across Cmd+Q relaunches (invalidated immediately on any revision bump). */
+const BOOT_CACHE_TTL_MS = 60_000;
 
 const STATUS_JSON = /"status":"([^"\\]*)"/;
 
@@ -119,13 +119,36 @@ export function propertyFeed(
     streamIssues({ board, visible, keys }: BootSelection) {
       const { revision, rows } = boot();
       function* frames() {
-        const first: string[] = [], rest: BootRow[] = [];
+        const first: string[] = [];
+        const boardRest: BootRow[] = [];
+        const otherRest: BootRow[] = [];
+        const perStatus = new Map<string, number>();
+        let visibleCount = 0;
         for (const row of rows) {
-          if (keys.has(row.key) || (row.boards.includes(board) && visible(bootIssue(row).status)))
+          if (keys.has(row.key)) {
             first.push(bootIssue(row).json);
-          else rest.push(row);
+            continue;
+          }
+          if (row.boards.includes(board)) {
+            if (visibleCount < INITIAL_BOOT_MAX) {
+              const projected = bootIssue(row);
+              if (visible(projected.status)) {
+                const seen = perStatus.get(projected.status) ?? 0;
+                if (seen < INITIAL_BOOT_PER_STATUS) {
+                  perStatus.set(projected.status, seen + 1);
+                  visibleCount++;
+                  first.push(projected.json);
+                  continue;
+                }
+              }
+            }
+            boardRest.push(row);
+          } else {
+            otherRest.push(row);
+          }
         }
         yield `{"kind":"initial","total":${rows.length},"issues":[${first.join(",")}]}\n`;
+        const rest = boardRest.length ? [...boardRest, ...otherRest] : otherRest;
         for (let offset = 0; offset < rest.length; offset += ISSUE_BATCH_SIZE) {
           const batch = rest.slice(offset, offset + ISSUE_BATCH_SIZE).map((row) => bootIssue(row).json);
           yield `{"kind":"batch","issues":[${batch.join(",")}]}\n`;

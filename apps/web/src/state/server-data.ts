@@ -256,8 +256,19 @@ export async function fetchIssueList(signal?: AbortSignal) {
   for (let i = 0; i < issues.length; i++) internIssue(issues[i]!);
   return { issues, revision: Number.isSafeInteger(revision) && revision > 0 ? revision : 0 };
 }
-export const fetchBoardIssueBoot = async (path: string, signal: AbortSignal = AbortSignal.timeout(15_000)) =>
-  readIssueBoot(await read(path, signal));
+export const fetchBoardIssueBoot = async (
+  path: string,
+  signal: AbortSignal = AbortSignal.timeout(15_000),
+  prefetched?: Promise<Response>,
+) => {
+  if (prefetched) {
+    try {
+      const response = await prefetched;
+      if (response.ok) return await readIssueBoot(response);
+    } catch {}
+  }
+  return readIssueBoot(await read(path, signal));
+};
 /** Jira's picker catalogs read again: a fix version, label, person or issue type added in Jira shows in the picker opened next,
  *  not after the server's ten-minute cache ages out. */
 export async function refreshOptions() {

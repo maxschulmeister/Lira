@@ -13,7 +13,7 @@ import type { Board } from "@localboard/shared/issue-model";
 import { chunkReload } from "./lib/chunk-reload";
 import { loadable, preloadAtIdle } from "./lib/loadable";
 import { lazyLoadable } from "./lib/lazy-loadable";
-import { load, reloadAfterSetup } from "./state/app-load";
+import { isSnapshotHydrated, load, reloadAfterSetup } from "./state/app-load";
 import { PropertyPicker } from "./features/issue/board-controls";
 import { TitleTooltips } from "./components/tooltip";
 import { ToastViewport } from "./components/toast";
@@ -30,7 +30,7 @@ import { useRecordVisits } from "./features/navigation/recents";
 import { RouteTitle } from "./features/navigation/route-title-updater";
 import { BoardView } from "./routes/board-view";
 import { recentBoards, type BoardScrollPositions } from "./lib/board-cache";
-import { InboxHost, IssueHost } from "./routes/tree";
+import { InboxHost, IssueHost, preloadIssueScreens } from "./routes/tree";
 import {
   Sidebar,
   DeleteConfirm,
@@ -86,10 +86,11 @@ const Devtools =
 export function App() {
   const ready = useStore((s) => s.boards.length > 0);
   const needsSetup = useStore((s) => s.needsSetup);
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(() => get().boards.length > 0 && (isSnapshotHydrated() || router.state.matches.length > 0));
+  const isOpened = opened || (ready && (isSnapshotHydrated() || router.state.matches.length > 0));
   useLayoutEffect(() => {
     // A first route load that fails is rethrown in render, so the app's error boundary shows it, not the splash forever.
-    if (ready)
+    if (ready && !isOpened)
       router.load().then(
         () => setOpened(true),
         (error: unknown) =>
@@ -97,12 +98,12 @@ export function App() {
             throw error;
           }),
       );
-  }, [ready]);
+  }, [ready, isOpened]);
   useEffect(() => {
-    if (opened) startedUp();
-  }, [opened]);
+    if (isOpened) startedUp();
+  }, [isOpened]);
   if (needsSetup) return <Suspense fallback={<AppLoading className="h-screen" />}><SetupWizard initial={needsSetup} onComplete={reloadAfterSetup} /></Suspense>;
-  if (!ready || !opened) return <Booting />;
+  if (!ready || !isOpened) return <Booting />;
   return (
     <AppRouterProvider>
       <RouterProvider router={router} InnerWrap={Shell} />
@@ -117,6 +118,8 @@ function startedUp() {
   if (walking) return;
   walking = true;
   chunkReload.loadingDone();
+  // Warm the issue panel chunk right after first paint so clicking any ticket opens immediately.
+  void preloadIssueScreens();
   void preloadAtIdle({ canPreload: () => router.state.status === "idle" && !get().overlay && !get().toolbar });
 }
 

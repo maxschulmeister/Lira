@@ -80,8 +80,8 @@ startupMark("main-loaded");
 const shellDir = () => app.isPackaged ? join(app.getAppPath(), "dist") : app.getAppPath();
 
 app.setName("LocalBoard");
-// Keep V8's nursery and old-space growth compact on large workspaces so rapid board switches don't balloon RSS.
-app.commandLine.appendSwitch("js-flags", "--max-semi-space-size=8 --optimize-for-size");
+// Keep V8's nursery compact on large workspaces so rapid board switches don't balloon RSS, without slowing startup JIT.
+app.commandLine.appendSwitch("js-flags", "--max-semi-space-size=8");
 if (development) app.commandLine.appendSwitch("remote-debugging-address", "127.0.0.1");
 if (isolated && (!home || !userDataOverride)) {
   process.stderr.write("This LocalBoard test build requires its disposable app home and Electron user-data directory.\n");
@@ -266,17 +266,26 @@ const TRAFFIC_LIGHTS = { x: 18, y: 23 };
 const windowBg = (theme?: "light" | "dark") =>
   (theme ? theme === "dark" : nativeTheme.shouldUseDarkColors) ? "#09090a" : "#efeff0";
 let savedTheme: "light" | "dark" | undefined;
+let savedRoute: string | undefined;
+
+function extractAppRoute(url: string, base: string): string | undefined {
+  if (!isSameOrigin(url, base)) return undefined;
+  const parsed = URL.parse(url);
+  if (!parsed || !parsed.pathname.startsWith("/") || parsed.pathname.startsWith("//")) return undefined;
+  return `${parsed.pathname}${parsed.search}`;
+}
 
 function createWindow(): BrowserWindow {
   startupMark("window-create");
   const saved = windowState.read();
   if (saved.theme) savedTheme = saved.theme;
+  if (saved.route) savedRoute = saved.route;
   const bounds = initialBounds(saved.bounds, displays());
   const next = new BrowserWindow({
     ...bounds,
     minWidth: MIN_WINDOW_SIZE.width,
     minHeight: MIN_WINDOW_SIZE.height,
-    show: false,
+    show: true,
     backgroundColor: windowBg(savedTheme),
     title: "LocalBoard",
     // Linear's macOS window: no title bar; the traffic lights sit in the sidebar's first row, 8px down and 44px tall
@@ -312,7 +321,11 @@ function createWindow(): BrowserWindow {
     const state = readState();
     if (!state) return;
     try {
-      windowState.write(savedTheme ? { ...state, theme: savedTheme } : state);
+      windowState.write({
+        ...state,
+        ...(savedTheme ? { theme: savedTheme } : {}),
+        ...(savedRoute ? { route: savedRoute } : {}),
+      });
     } catch (error) {
       console.error("Could not save the window bounds:", error);
     }
@@ -388,10 +401,17 @@ function createWindow(): BrowserWindow {
     recovery.failed();
     retryFailedLoad = recovery.retry;
   });
-  contents.on("did-navigate", () => {
+  contents.on("did-navigate", (_event, url) => {
     failedUrl = undefined;
     recovery.loaded();
     retryFailedLoad = undefined;
+    const route = extractAppRoute(url, rendererBase ?? origin);
+    if (route) savedRoute = route;
+  });
+  contents.on("did-navigate-in-page", (_event, url, isMainFrame) => {
+    if (!isMainFrame) return;
+    const route = extractAppRoute(url, rendererBase ?? origin);
+    if (route) savedRoute = route;
   });
   contents.on("render-process-gone", (_event, details) => {
     routesReady = false;
@@ -400,10 +420,10 @@ function createWindow(): BrowserWindow {
     console.error(`The LocalBoard window's renderer ${details.reason}; reloading in ${recovery.crashed()} ms.`);
   });
 
+  if (saved.maximized) next.maximize();
   next.once("ready-to-show", () => {
     startupMark("window-ready-to-show");
-    if (saved.maximized) next.maximize();
-    next.show();
+    if (!next.isVisible()) next.show();
     readState();
     if (development && !process.env.LOCALBOARD_STARTUP_PROFILE_DIR) contents.openDevTools({ mode: "detach" });
   });
@@ -416,7 +436,7 @@ function createWindow(): BrowserWindow {
       routesReady = false;
     }
   });
-  void next.loadURL(`${rendererBase ?? origin}${pendingRoutes.shift() ?? "/"}`).catch(() => {});
+  void next.loadURL(`${rendererBase ?? origin}${pendingRoutes.shift() ?? savedRoute ?? "/"}`).catch(() => {});
   return next;
 }
 
@@ -713,6 +733,13 @@ if (primary) {
       });
     });
     registerIpc();
+    const backendPromise = launchBackend().then(() => listener);
+    initialBackendReady = backendPromise;
+    if (staticWebDir) {
+      // Packaged app: static web assets live on disk, so spawn the renderer and parse JS in parallel with backend startup.
+      rendererBase = origin;
+      createWindow();
+    }
     Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenu({
       appName: "LocalBoard",
       platform: process.platform,
@@ -747,13 +774,6 @@ if (primary) {
         void updates?.check("menu", true);
       },
     })));
-    const backendPromise = launchBackend().then(() => listener);
-    initialBackendReady = backendPromise;
-    if (staticWebDir) {
-      // Packaged app: static web assets live on disk, so spawn the renderer and parse JS in parallel with backend startup.
-      rendererBase = origin;
-      createWindow();
-    }
     await backendPromise;
     initialBackendReady = undefined;
     if (appSignal.signal.aborted) return;

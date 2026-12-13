@@ -59,7 +59,7 @@ export function afterBootPaint() {
     const frame = () => {
       if (!document.body.classList.contains("loaded")) return;
       observer.disconnect();
-      requestAnimationFrame(() => setTimeout(finish, 0));
+      requestAnimationFrame(() => setTimeout(finish, 40));
     };
     const observer = new MutationObserver(frame);
     const timeout = setTimeout(finish, 500);

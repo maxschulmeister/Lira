@@ -87,7 +87,7 @@ export function issueStore(db: Database) {
   const listed = <Row extends { key: string; slim: string }>(boards: readonly number[], columns: string, join = "") => {
     const order = boardOrder(boards);
     const ids = inList(boards);
-    return db
+    const raw = db
       .query<Held<Row>, []>(
         `${membershipCte(ids)}
          SELECT ${columns}, m.held
@@ -95,11 +95,16 @@ export function issueStore(db: Database) {
          LEFT JOIN memberships m ON m.key = i.key
          WHERE m.held IS NOT NULL OR m.key IS NULL`,
       )
-      .all()
-      .map(({ held, ...row }) => {
-        const boards = orderedBoards(held, order);
-        return { ...(row as unknown as Row), boards, slim: withBoards(row.slim, boards) };
-      });
+      .all();
+    const out: (Row & { boards: number[] })[] = [];
+    for (let i = 0; i < raw.length; i++) {
+      const row = raw[i]! as Held<Row> & { boards?: number[] };
+      const b = orderedBoards(row.held, order);
+      row.boards = b;
+      row.slim = withBoards(row.slim, b);
+      out.push(row as unknown as Row & { boards: number[] });
+    }
+    return out;
   };
   const revision = db.query<{ revision: number; minRevision: number }, []>(
     "SELECT revision, min_revision AS minRevision FROM mirror_revision WHERE id = 1",

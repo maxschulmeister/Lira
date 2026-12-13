@@ -107,6 +107,7 @@ const STATIC_MIME: Record<string, string> = {
   ".json": "application/json; charset=utf-8",
 };
 const HASHED_ASSET = /(?:^|[-.])(?:[a-z0-9]{8,})\.[a-z0-9]+$/i;
+const indexCache = new Map<string, ReturnType<typeof readFileSync>>();
 
 /**
  * Serves packaged web assets directly from disk (ASAR) so Electron never proxies static JS/CSS/fonts
@@ -138,7 +139,19 @@ export function serveStaticAsset(request: Request, scheme: string, staticDir: st
     if (isAsset) return;
     return;
   }
-  const body = request.method === "HEAD" ? null : readFileSync(candidate);
+  let body: ReturnType<typeof readFileSync> | null = null;
+  if (request.method !== "HEAD") {
+    if (!isAsset) {
+      let cached = indexCache.get(candidate);
+      if (!cached) {
+        cached = readFileSync(candidate);
+        indexCache.set(candidate, cached);
+      }
+      body = cached;
+    } else {
+      body = readFileSync(candidate);
+    }
+  }
   const mime = isAsset ? STATIC_MIME[ext]! : STATIC_MIME[".html"]!;
   const cacheControl = isAsset && HASHED_ASSET.test(candidate)
     ? "public, max-age=31536000, immutable"

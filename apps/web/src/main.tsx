@@ -17,7 +17,7 @@ import { handOverBootShell } from "./boot-shell";
 import { installScrollbarProbe } from "./lib/scrollbar-probe";
 import { installTheme } from "./lib/theme";
 import { ErrorBoundary, errorText, useFailure } from "./components/error-boundary";
-import { load } from "./state/app-load";
+import { hydrateBootSnapshot, load } from "./state/app-load";
 
 /** Downloads the browser's local data; loaded on demand so a broken app module graph can still offer it. */
 const backup = () =>
@@ -55,6 +55,7 @@ function AppError() {
 }
 
 ignoreBenignErrors(window);
+hydrateBootSnapshot();
 void load();
 installTheme();
 // Before the first render, as Linear's boot probe runs before its app: the scrollbars are thin and themed from the first frame.

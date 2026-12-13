@@ -26,12 +26,21 @@ let contents: LocalContents | undefined;
 let localSeq = 0;
 const localSnapshot = (): LocalState => ({ version: 1, sequence: localSeq, ...contents!.snapshot() });
 
+function markLocalEditsHint(state: Pick<LocalState, "changes" | "undo" | "redo">) {
+  try {
+    const hasEdits = state.changes.length > 0 || state.undo.length > 0 || state.redo.length > 0;
+    localStorage.setItem("localboard:has-local-edits", hasEdits ? "1" : "0");
+  } catch {}
+}
+
 /** Exported for the `window.machines` debug handle only. */
 export const storage = createActor(
   storageMachine.provide({
     actors: {
       save: fromPromise(async () => {
-        localSeq = Math.max(localSeq, await database!.save(localSnapshot()));
+        const snap = localSnapshot();
+        markLocalEditsHint(snap);
+        localSeq = Math.max(localSeq, await database!.save(snap));
         contents!.moved(database!.moved);
       }),
     },
@@ -88,7 +97,10 @@ export async function openLocalData(namespace: string, saved: LocalContents) {
   }
   localSeq = local.sequence;
   numbers = { next: 0, end: 0 };
-  if (opened.type === "opened") await reserveNumbers();
+  if (opened.type === "opened") {
+    markLocalEditsHint(local);
+    await reserveNumbers();
+  }
   return { local, start: () => void storage.send(opened) };
 }
 

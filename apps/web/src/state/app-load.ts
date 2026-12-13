@@ -35,9 +35,10 @@ import {
   unsavedLocalChanges,
 } from "./local-database";
 import { loadHistory, savedHistory } from "./undo-history";
-import { localDataName } from "./local-data";
+import { localDataName, emptyLocalState } from "./local-data";
 import { mergeBootRemainder, resetLocalEdits, savedChanges } from "./local-edits";
-import { navigate, startNavigation, ui, refreshSavedViews, addressScopedPreferences } from "../features/navigation/app-navigation";
+import { navigate, router, startNavigation, ui, refreshSavedViews, addressScopedPreferences } from "../features/navigation/app-navigation";
+import { preloadIssueScreens } from "../routes/tree";
 import { startDesktopShell } from "./desktop-shell";
 import { liveFavorites } from "../features/navigation/favorites";
 import { savedViewData, viewError } from "../features/views/saved-views";
@@ -62,6 +63,7 @@ import { queryClient, commit, get, set, ME } from "./store";
 import { reopenComposer, restoreSelection } from "../features/issue/refused-create";
 import { pruneSubIssueDrafts } from "../features/issue/sub-issue-draft";
 import { issueBootPath } from "./issue-boot";
+import { internIssue } from "./issue-intern";
 import { afterBootPaint } from "../boot-shell";
 import { hydrateSharedPreferences, onSharedPreferencesChange, refreshSharedPreferences } from "./shared-preferences";
 
@@ -97,6 +99,108 @@ export async function reloadAfterSetup() {
 /** The issue an issue page's address names (`/issue/KEY/…`), as Linear's `preloadTargetForPath` reads it. Jira keys
  *  need no decoding. */
 const issueOfPath = (path: string) => path.match(/^\/issue\/([^/]+)/)?.[1];
+const BOOT_SNAPSHOT_KEY = "localboard:boot-snapshot";
+let hydratedFromSnapshot = false;
+export const isSnapshotHydrated = () => hydratedFromSnapshot;
+
+type SavedBootSnapshot = {
+  v: 1;
+  profileId: string;
+  path: string;
+  site: string;
+  user: User;
+  writable: boolean;
+  boards: Board[];
+  savedViews: import("@localboard/shared/saved-view-model").SavedView[];
+  userState?: unknown;
+  issues: Issue[];
+};
+
+/**
+ * Synchronously hydrates the store from the last clean session's ~60-issue viewport snapshot before React's first render,
+ * so Cmd+Q relaunches paint and become clickable on frame 1 while live `/api/boot` + `/api/issues` reconcile immediately.
+ */
+export function hydrateBootSnapshot(): boolean {
+  if (typeof window === "undefined" || get().boards.length > 0) return false;
+  try {
+    if (localStorage.getItem("localboard:has-local-edits") !== "0") return false;
+    const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
+    if (!raw) return false;
+    const snap = JSON.parse(raw) as Partial<SavedBootSnapshot> | null;
+    if (
+      !snap ||
+      snap.v !== 1 ||
+      snap.profileId !== (profileId ?? "") ||
+      snap.path !== location.pathname ||
+      !snap.site ||
+      !snap.user?.id ||
+      !snap.user?.name ||
+      !Array.isArray(snap.boards) ||
+      !snap.boards.length ||
+      !Array.isArray(snap.issues)
+    ) {
+      return false;
+    }
+    Object.assign(ME, snap.user);
+    const account = `${snap.site}/${snap.user.id}`;
+    const namespace = isolatedProfile ? `profile:${snap.profileId}:${account}` : account;
+    scopePreferences(namespace);
+    if (snap.userState !== undefined) hydrateSharedPreferences(snap.userState);
+    const defaults = savedDefaults();
+    const preferences = savedViewPreferences();
+    const pageFilters = savedPageFilters();
+    for (const b of snap.boards)
+      if (!preferences[b.id]) {
+        const saved = parseDisplayDefault(defaults[b.id]);
+        if (!defaults[b.id]) saved.display.openIn = savedOpenIn();
+        preferences[b.id] = { ...defaultPreferences(), ...saved, scope: b.sprints ? "active" : "all" };
+      }
+    if (!preferences[0] && defaults[0]) {
+      preferences[0] = { ...defaultPreferences(), ...parseDisplayDefault(defaults[0]) };
+    }
+    const last = savedBoard();
+    const lastVisited = savedLastVisited();
+    const fallbackBoard = snap.boards.some((b) => b.id === last) ? last : snap.boards[0]!.id;
+    const savedViews = Array.isArray(snap.savedViews) ? snap.savedViews : [];
+    const home = resolveHomePlace(savedHomeView(), {
+      lastBoard: fallbackBoard,
+      scope: (id) => (preferences[id] ?? defaultPreferences()).scope,
+      hasBoard: (id) => snap.boards!.some((b) => b.id === id),
+      hasView: (id) => savedViews.some((v) => v.id === id),
+      lastVisited,
+    });
+    const board = home.to === "board" && snap.boards.some((b) => b.id === home.board) ? home.board : fallbackBoard;
+    const issues = new Map<string, Issue>();
+    for (let i = 0; i < snap.issues.length; i++) {
+      const issue = internIssue(snap.issues[i]!);
+      issues.set(issue.key, issue);
+    }
+    hydratedFromSnapshot = true;
+    commit({
+      boards: snap.boards,
+      site: snap.site,
+      namespace,
+      writable: snap.writable === true,
+      issues,
+      mirrorRevision: 0,
+      full: new Map<string, Full>(),
+      defaults,
+      preferences,
+      pageFilters,
+      viewWorkingCopies: savedViewWorkingCopies(),
+      savedViews,
+      favorites: liveFavorites(savedViews),
+    }, false);
+    navigate({ board, view: preferences[board]?.display.openIn ?? "side" });
+    startNavigation();
+    void preloadIssueScreens();
+    void router.load().catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Window listeners are added by the first load only; a storage retry loads again. */
 let listening = false;
 export async function loadApplication(deadline = BOOT_READ_MS) {
@@ -122,7 +226,16 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     views: import("@localboard/shared/saved-view-model").SavedView[];
     userState?: unknown;
   };
-  const bootResponse = await fetchApi("/api/boot", { signal: bootSignal() })
+  type BootPrefetch = {
+    boot?: Promise<Response>;
+    issuesPath?: string | null;
+    issues?: Promise<Response> | null;
+  };
+  const win = typeof window !== "undefined" ? (window as Window & { localboardBootPrefetch?: BootPrefetch }) : undefined;
+  const prefetch = win?.localboardBootPrefetch;
+  if (win) win.localboardBootPrefetch = undefined;
+  const bootFetch = prefetch?.boot ?? fetchApi("/api/boot", { signal: bootSignal() });
+  const bootResponse = await bootFetch
     .then(async (res) => {
       if (!res.ok) return null;
       const data = await res.json().catch(() => null) as Partial<BootResponse> | null;
@@ -205,13 +318,43 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     lastVisited,
   });
   const board = home.to === "board" && boards.some((b) => b.id === home.board) ? home.board : fallbackBoard;
-  const speculativePath = get().boards.length
+  const wasHydrated = hydratedFromSnapshot;
+  const speculativePath = get().boards.length && !wasHydrated
     ? undefined
     : issueBootPath(new URL(location.href), home, boards, preferences, []);
+  hydratedFromSnapshot = false;
+  // Save the speculative boot path so index.html can start fetching /api/issues in parallel with JS parse on next launch.
+  try {
+    if (speculativePath) localStorage.setItem("localboard:boot-issues-url", speculativePath);
+    else localStorage.removeItem("localboard:boot-issues-url");
+  } catch {}
+  let prefetchedIssues: Promise<Response> | undefined;
+  if (prefetch?.issues) {
+    if (speculativePath && prefetch.issuesPath === speculativePath) {
+      prefetchedIssues = prefetch.issues;
+    } else {
+      void prefetch.issues.then((res) => res.body?.cancel().catch(() => {}), () => {});
+    }
+  }
   const issueBootPromise = speculativePath
-    ? fetchBoardIssueBoot(speculativePath, bootSignal()).catch(list)
+    ? fetchBoardIssueBoot(speculativePath, bootSignal(), prefetchedIssues).catch(list)
     : list();
-  const [{ local, start: startSaving }, first] = await Promise.all([localDataPromise, issueBootPromise]);
+  let skipIdbWait = false;
+  try {
+    skipIdbWait = localStorage.getItem("localboard:has-local-edits") === "0";
+  } catch {}
+  let local = emptyLocalState();
+  let startSaving: (() => void) | undefined;
+  let first: Awaited<typeof issueBootPromise>;
+  if (skipIdbWait) {
+    first = await issueBootPromise;
+    void localDataPromise.then(({ start }) => start(), () => {});
+  } else {
+    const [openedLocal, bootedIssues] = await Promise.all([localDataPromise, issueBootPromise]);
+    local = openedLocal.local;
+    startSaving = openedLocal.start;
+    first = bootedIssues;
+  }
   // If offline edits exist for keys outside the speculative board slice, widen to the full list.
   const firstKeys = local.changes.length ? new Set(first.issues.map((i) => i.key)) : null;
   const missingLocalChange = firstKeys ? local.changes.some((change) => !firstKeys.has(change.key)) : false;
@@ -228,7 +371,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     const issue = issues.get(key);
     if (issue) inJira.set(key, issue);
   }
-  const full = new Map<string, Full>();
+  const full = wasHydrated ? new Map(get().full) : new Map<string, Full>();
   resetLocalEdits();
   restartSync(local, inJira, issues, full, client.writable === true, {
     restoreSelection,
@@ -254,9 +397,38 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     ...history,
   }, false);
   navigate({ board, view: preferences[board]?.display.openIn ?? "side" });
-  startSaving();
+  startSaving?.();
+  // Warm the issue detail chunk immediately in parallel with first paint so clicking any ticket opens in ~1 frame.
+  if (typeof document !== "undefined") void preloadIssueScreens();
+  const startBackground = () => {
+    try {
+      if (boot.kind === "stream" && local.changes.length === 0) {
+        const snapshot: SavedBootSnapshot = {
+          v: 1,
+          profileId: profileId ?? "",
+          path: location.pathname,
+          site: client.site,
+          user: client.user!,
+          writable: client.writable === true,
+          boards,
+          savedViews,
+          userState: bootResponse?.userState,
+          issues: boot.issues.slice(0, 80),
+        };
+        localStorage.setItem(BOOT_SNAPSHOT_KEY, JSON.stringify(snapshot));
+      }
+    } catch {}
+    scheduleSearchText();
+    resumeSync(local.changes, inJira);
+    startPoll({
+      issuesDeleted: issuesDeletedInJira,
+      selectFallbackBoard: (board) => navigate({ board, selected: null, panel: false }),
+      viewsChanged: reloadViews,
+    });
+  };
   const hydration = boot.kind === "stream" ? (async () => {
     await afterBootPaint();
+    startBackground();
     // An incomplete stream leaves the cursor unset, so the first property poll asks for a full snapshot.
     const remaining = await boot.remaining().catch(() => undefined);
     if (!remaining) return;
@@ -265,8 +437,6 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   })() : undefined;
   if (hydration) holdIssueBoot(hydration);
   else if (client.writable === true) pruneSubIssueDrafts(namespace, issues);
-  scheduleSearchText();
-  resumeSync(local.changes, inJira);
   const reloadViews = () => void refreshSavedViews().catch(viewError);
   if (!listening) {
     listening = true;
@@ -291,6 +461,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     schedule();
     startNavigation();
     startDesktopShell();
+    if (typeof document !== "undefined") void router.load().catch(() => {});
     window.addEventListener("beforeunload", (event) => {
       // Only drafts not yet accepted by the server need an unload warning.
       if (!writesSettled()) {
@@ -301,11 +472,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     // A chunk gone after a rebuild reloads only once leaving would lose nothing (Linear's `reloadAfterPendingWrites`).
     chunkReload.whenSettled(writesSettled);
   }
-  startPoll({
-    issuesDeleted: issuesDeletedInJira,
-    selectFallbackBoard: (board) => navigate({ board, selected: null, panel: false }),
-    viewsChanged: reloadViews,
-  });
+  if (!hydration) startBackground();
   if (hydration) await hydration;
   if (get().writable)
     void retryImport(() => import("../features/issue/draft-uploads")).then(({ keepDraftUploadsClean }) =>
