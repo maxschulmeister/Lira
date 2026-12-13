@@ -2,6 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { TOKEN_PAGE } from "./jira-problem";
 import { createSetupRoutes, type SetupRoutesDeps } from "./setup-routes";
 
+const STORE = {
+  credentialStore: "file",
+  recommendedStore: "file",
+  keychainAvailable: true,
+  keychainPromptsOnUpdate: false,
+  tokenFromEnvironment: false,
+} as const;
+
 function localRequest(path: string, init: RequestInit = {}) {
   return new Request(`http://127.0.0.1:3002${path}`, {
     headers: { host: "127.0.0.1:3002", origin: "http://127.0.0.1:3002", ...(init.headers as Record<string, string>) },
@@ -12,7 +20,7 @@ function localRequest(path: string, init: RequestInit = {}) {
 function makeDeps(overrides: Partial<SetupRoutesDeps<string>> = {}): SetupRoutesDeps<string> {
   return {
     index: "index.html",
-    defaults: () => ({ site: "", email: "", hasToken: false, boards: [], writes: true }),
+    defaults: () => ({ site: "", email: "", hasToken: false, boards: [], writes: true, ...STORE }),
     envToken: () => undefined,
     currentSettings: () => ({}),
     connect: async ({ site, email }) => ({
@@ -50,7 +58,7 @@ describe("createSetupRoutes", () => {
     const seenTokens: string[] = [];
     const routes = createSetupRoutes(
       makeDeps({
-        defaults: () => ({ site: "https://team.atlassian.net", email: "alex@team.com", hasToken: true, boards: [7], writes: false }),
+        defaults: () => ({ site: "https://team.atlassian.net", email: "alex@team.com", hasToken: true, boards: [7], writes: false, ...STORE }),
         envToken: () => "  env-secret  ",
         connect: async (input) => {
           seenTokens.push(input.token);
@@ -72,6 +80,7 @@ describe("createSetupRoutes", () => {
       hasToken: true,
       boards: [7],
       writes: false,
+      ...STORE,
       tokenPage: TOKEN_PAGE,
     });
 
@@ -116,6 +125,7 @@ describe("createSetupRoutes", () => {
             site: "https://team.atlassian.net",
             boards: [7, 9],
             writes: true,
+            credentialStore: "file",
           });
         },
         reloadRuntime: async () => {
@@ -160,5 +170,44 @@ describe("createSetupRoutes", () => {
       writes: true,
     });
     expect(steps).toEqual(["verify", "save", "reload"]);
+  });
+});
+
+describe("setup token storage choice", () => {
+  const complete = (credentialStore: unknown) =>
+    localRequest("/api/setup/complete", {
+      method: "POST",
+      body: JSON.stringify({ site: "team.atlassian.net", email: "alex@team.com", token: "t", boards: [7], credentialStore }),
+    });
+
+  test("saves the chosen store with the settings", async () => {
+    let saved: unknown;
+    const routes = createSetupRoutes(makeDeps({ saveSetup: async (_account, settings) => void (saved = settings) }));
+    const res = await routes["/api/setup/complete"].POST(complete("keychain"));
+    expect(res.status).toBe(200);
+    expect(saved).toMatchObject({ credentialStore: "keychain" });
+  });
+
+  test("an unknown store falls back to the profile's default", async () => {
+    let saved: unknown;
+    const routes = createSetupRoutes(makeDeps({ saveSetup: async (_account, settings) => void (saved = settings) }));
+    await routes["/api/setup/complete"].POST(complete("cloud"));
+    expect(saved).toMatchObject({ credentialStore: "file" });
+  });
+
+  test("refuses the keychain on a computer without one", async () => {
+    const { setKeychainForTests } = await import("./credentials");
+    setKeychainForTests(null);
+    try {
+      let saved = false;
+      const routes = createSetupRoutes(makeDeps({ saveSetup: async () => void (saved = true) }));
+      const res = await routes["/api/setup/complete"].POST(complete("keychain"));
+      expect(res.status).toBe(422);
+      expect(((await res.json()) as { error: string }).error).toContain("Private file");
+      expect(saved).toBe(false);
+    } finally {
+      const { setKeychainForTests: reset } = await import("./credentials");
+      reset({ get: async () => null, set: async () => {}, delete: async () => false });
+    }
   });
 });

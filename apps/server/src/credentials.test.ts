@@ -1,14 +1,19 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   credentialProfileKey,
   credentialsLocation,
   deleteCredentials,
+  hasStoredCredentials,
+  moveCredentials,
+  profileCredentialStore,
   readCredentials,
   saveCredentials,
   setCredentialStoreHooks,
+  setKeychainForTests,
+  type Keychain,
 } from "./credentials";
 import { createSecretStore } from "./secret-store";
 
@@ -119,3 +124,109 @@ describe("private credential record", () => {
   });
 });
 
+
+function fakeKeychain(options: { failSet?: boolean } = {}) {
+  const items = new Map<string, string>();
+  const keychain: Keychain = {
+    get: async ({ service, name }) => items.get(`${service}/${name}`) ?? null,
+    set: async ({ service, name, value }) => {
+      if (options.failSet) throw new Error("User canceled the operation.");
+      items.set(`${service}/${name}`, value);
+    },
+    delete: async ({ service, name }) => items.delete(`${service}/${name}`),
+  };
+  return { keychain, items };
+}
+const chooseStore = (key: string, credentialStore: string) =>
+  writeFileSync(join(key, "settings.json"), JSON.stringify({ credentialStore }));
+
+describe("credential store choice", () => {
+  afterEach(() => setKeychainForTests(fakeKeychain().keychain));
+
+  test("a profile without a choice keeps its private file", async () => {
+    const key = profile();
+    expect(profileCredentialStore(key)).toBe("file");
+    chooseStore(key, "nonsense");
+    expect(profileCredentialStore(key)).toBe("file");
+  });
+
+  test("the keychain store keeps the pair out of the profile folder", async () => {
+    const { keychain, items } = fakeKeychain();
+    setKeychainForTests(keychain);
+    const key = profile();
+    chooseStore(key, "keychain");
+    await saveCredentials(key, { email: "alex@team.example", token: "keychain-secret" });
+    expect(await readCredentials(key, {})).toEqual({ email: "alex@team.example", token: "keychain-secret" });
+    expect(existsSync(join(key, "secrets"))).toBe(false);
+    expect([...items.keys()]).toEqual([`Lira/${key}`]);
+    expect(credentialsLocation(key)).toBe("system keychain (Lira)");
+    expect(await hasStoredCredentials(key)).toBe(true);
+    await deleteCredentials(key);
+    expect(items.size).toBe(0);
+  });
+
+  test("keychain items are per profile", async () => {
+    setKeychainForTests(fakeKeychain().keychain);
+    const a = profile();
+    const b = profile();
+    chooseStore(a, "keychain");
+    chooseStore(b, "keychain");
+    await saveCredentials(a, { email: "a@team.example", token: "a-secret" });
+    expect(await readCredentials(b, {})).toBeNull();
+  });
+
+  test("a refused keychain save names the store, never the token, and offers the file", async () => {
+    setKeychainForTests(fakeKeychain({ failSet: true }).keychain);
+    const key = profile();
+    const error = await saveCredentials(key, { email: "a@team.example", token: "refused-secret" }, "keychain").catch((e: Error) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toContain("Private file");
+    expect((error as Error).message).not.toContain("refused-secret");
+  });
+
+  test("a system without a keychain refuses the keychain store", async () => {
+    setKeychainForTests(null);
+    const key = profile();
+    await expect(saveCredentials(key, { email: "a@team.example", token: "t" }, "keychain")).rejects.toThrow("system keychain");
+  });
+
+  test("moving file → keychain writes, commits, then removes the plain-text record", async () => {
+    const { keychain, items } = fakeKeychain();
+    setKeychainForTests(keychain);
+    const key = profile();
+    await saveCredentials(key, { email: "alex@team.example", token: "move-secret" }, "file");
+    let committed = false;
+    await moveCredentials(key, "file", "keychain", async () => {
+      // The new copy exists and the old one is still there when the choice is recorded.
+      expect(items.size).toBe(1);
+      expect(existsSync(credentialsLocation(key, "file"))).toBe(true);
+      committed = true;
+    });
+    expect(committed).toBe(true);
+    expect(existsSync(credentialsLocation(key, "file"))).toBe(false);
+    expect(await readCredentials(key, {}, "keychain")).toEqual({ email: "alex@team.example", token: "move-secret" });
+  });
+
+  test("a move whose commit fails keeps the old store and drops the new copy", async () => {
+    const { keychain, items } = fakeKeychain();
+    setKeychainForTests(keychain);
+    const key = profile();
+    await saveCredentials(key, { email: "alex@team.example", token: "kept-secret" }, "file");
+    await expect(moveCredentials(key, "file", "keychain", async () => { throw new Error("disk full"); })).rejects.toThrow("disk full");
+    expect(items.size).toBe(0);
+    expect(await readCredentials(key, {}, "file")).toEqual({ email: "alex@team.example", token: "kept-secret" });
+  });
+
+  test("a move whose keychain save fails leaves the file in place", async () => {
+    setKeychainForTests(fakeKeychain({ failSet: true }).keychain);
+    const key = profile();
+    await saveCredentials(key, { email: "alex@team.example", token: "kept-secret" }, "file");
+    await expect(moveCredentials(key, "file", "keychain", async () => {})).rejects.toThrow("Private file");
+    expect(await readCredentials(key, {}, "file")).toEqual({ email: "alex@team.example", token: "kept-secret" });
+  });
+
+  test("moving with nothing saved explains what to do", async () => {
+    const key = profile();
+    await expect(moveCredentials(key, "file", "keychain", async () => {})).rejects.toThrow("no saved Jira token");
+  });
+});

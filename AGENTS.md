@@ -30,7 +30,7 @@ This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, 
 
 - **Prod is the user's installed released app: `127.0.0.1:4747`.** The user does their real work there. Agents never open, drive, stop, restart, update or uninstall it, never touch its LaunchAgent, and never read its data or cache folders. New code reaches prod only through a published release.
 - **Dev is the source server: `127.0.0.1:4800`.** The main session starts and restarts it with `.raj/restart-server.sh`, using its existing separate dev data and Rex window. Its default profile is the user's personal sandbox Jira (`cloudsairaj.atlassian.net`), safe to write. Never point it at the work Jira, and never start another port for it.
-- Jira tokens live in each profile's private `secrets/jira-credential.json` (0700 dir, 0600 file), in prod and dev alike. `LIRA_HOME` is the only path override.
+- Jira tokens live in the store each profile chose (`credentialStore` in its `settings.json`): the system keychain (service `Lira`, item named by the profile folder) or its private `secrets/jira-credential.json` (0700 dir, 0600 file). A profile without a choice uses the file. `LIRA_HOME` is the only path override. Tests and disposable servers never touch the login keychain (`bun test` uses an in-memory one; e2e servers run with `LIRA_KEYCHAIN=off`).
 - `instances/<name>/` is the old dev layout, kept only as a backup and import source.
 - Dev servers run in Rex, never as background shells. Only the main session stops or restarts `:4800`. Never use port 6000, and never bind 4747–4756 (prod and its fallbacks).
 - After making code updates in the main session, automatically rebuild and restart `:4800` in Rex without asking the user to restart it.

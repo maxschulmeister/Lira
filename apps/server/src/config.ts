@@ -20,6 +20,8 @@ export type LocalSettings = {
   writes?: boolean;
   /** Non-secret ISO timestamp of the last Jira API token update, shown in Preferences. */
   tokenUpdatedAt?: string;
+  /** Where this profile keeps its Jira token: the OS keychain or its private file (credentials.ts). Absent means the file. */
+  credentialStore?: "keychain" | "file";
 };
 type Environment = Record<string, string | undefined>;
 

@@ -1,3 +1,4 @@
+import { credentialStoreInfoOf, type CredentialStoreInfo } from "@lira/shared/credential-store";
 import { apiURL, fetchApi, isolatedProfile, profileId, routePath } from "../lib/profile";
 import { chunkReload, retryImport } from "../lib/chunk-reload";
 import { type User, type Full, type Issue, type Board, type JiraOptions } from "@lira/shared/issue-model";
@@ -218,6 +219,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     writes?: boolean;
     tokenPage?: string;
     user?: User;
+  } & Partial<CredentialStoreInfo> & {
     writable?: boolean;
     profileId?: string;
   };
@@ -255,6 +257,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
         boards: Array.isArray(client.boards) ? client.boards : [],
         writes: client.writes !== false,
         tokenPage: client.tokenPage ?? "https://id.atlassian.com/manage-profile/security/api-tokens",
+        credentials: credentialStoreInfoOf(client),
       },
       loadError: "",
       loadWaiting: false,

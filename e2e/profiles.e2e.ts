@@ -15,6 +15,7 @@ test("one installed runtime isolates Jira profiles and survives a restart", asyn
         PATH: process.env.PATH,
         HOME: home,
         LIRA_HOME: home,
+        LIRA_KEYCHAIN: "off",
         NODE_ENV: "production",
       },
       stdio: ["pipe", "pipe", "inherit"],

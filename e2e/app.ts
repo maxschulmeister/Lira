@@ -51,7 +51,7 @@ export type App = {
 function startServer(port: number, entry: string) {
   const child = spawn("bun", [entry], {
     // FIXTURE_EXIT_ON_EOF: the server exits when this worker's pipe closes, even if the worker is killed.
-    env: { ...process.env, NODE_ENV: "production", FIXTURE_PORT: String(port), FIXTURE_EXIT_ON_EOF: "1" },
+    env: { ...process.env, NODE_ENV: "production", LIRA_KEYCHAIN: "off", FIXTURE_PORT: String(port), FIXTURE_EXIT_ON_EOF: "1" },
     stdio: ["pipe", "pipe", "inherit"],
   });
   const ready = new Promise<void>((resolve, reject) => {

@@ -8,14 +8,14 @@
  *  credentials file stays where it was. Only the `work` instance (or the profile already at the app root)
  *  becomes the default profile; every other source, including a lone `--from`, becomes `profiles/<id>`. */
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { parseEnvText, resolveInstancePaths } from "@lira/server/cli/env";
 import type { LocalSettings } from "@lira/server/config";
 import { chmod } from "node:fs/promises";
-import { credentialProfileKey, credentialsLocation } from "@lira/server/credentials";
+import { credentialProfileKey, hasStoredCredentials } from "@lira/server/credentials";
 import { profileDirectories } from "@lira/server/instance-files";
 
 type Environment = Record<string, string | undefined>;
@@ -326,7 +326,7 @@ export async function runImport(options: ImportOptions = {}): Promise<ImportResu
   let saved = 0;
   for (const [dataDir, found] of credentials) {
     // A profile that already has its private record is set up; a plain copy beside it would never be imported or cleaned.
-    if (existsSync(credentialsLocation(credentialProfileKey(dataDir)))) continue;
+    if (await hasStoredCredentials(credentialProfileKey(dataDir))) continue;
     const destination = join(dataDir, "credentials.env");
     const { email, token } = found.credentials;
     const content = `JIRA_EMAIL=${JSON.stringify(email)}\nJIRA_TOKEN=${JSON.stringify(token)}\n`;

@@ -7,7 +7,7 @@ import { listBrowserJiraBoards } from "./jira-boards";
 import { TOKEN_PAGE } from "./jira-problem";
 import { answersAsJiraSite, readSetupBoard, setupReader, type SetupFetch } from "./setup-reader";
 import { instanceHome, readSettingsSync, reloadLocalSettings, settingsPath } from "./server-config";
-import { credentialProfileKey, saveCredentials } from "./credentials";
+import { credentialProfileKey, deleteCredentials, profileCredentialStore, saveCredentials } from "./credentials";
 
 export type SetupConnectResult = {
   site: string;
@@ -112,8 +112,9 @@ export async function verifySetupBoards(
 }
 
 /**
- * Saves the Jira account's email and token to the profile's private record (`secrets/`, 0700/0600)
- * and non-secret settings to `<home>/settings.json`, then reloads in-memory env & `localSettings`.
+ * Saves the Jira account's email and token to the store `settings.credentialStore` names (the OS keychain, or the
+ * private record under `secrets/`, 0700/0600) and non-secret settings to `<home>/settings.json`, then reloads in-memory
+ * env & `localSettings`. A pair left in the store the profile used before is removed only after both are saved.
  */
 export async function saveInstanceSetup(
   credentials: { email: string; token: string },
@@ -122,13 +123,18 @@ export async function saveInstanceSetup(
 ) {
   const targetHome = home ?? instanceHome();
   await mkdir(targetHome, { recursive: true });
-  await saveCredentials(credentialProfileKey(targetHome), credentials);
+  const profileKey = credentialProfileKey(targetHome);
+  const previousStore = profileCredentialStore(profileKey);
+  const store = settings.credentialStore ?? previousStore;
+  await saveCredentials(profileKey, credentials, store);
 
   const settingsFile = home ? join(targetHome, "settings.json") : settingsPath();
   // Keep the port this app root already bound: setup only saves the Jira account, not where the server listens.
   const storedPort = settings.port ?? readSettingsSync(targetHome).port;
-  const next = storedPort === undefined ? settings : { ...settings, port: storedPort };
+  const chosen: LocalSettings = { ...settings, credentialStore: store };
+  const next = storedPort === undefined ? chosen : { ...chosen, port: storedPort };
   await Bun.write(settingsFile, JSON.stringify(next, null, 2) + "\n");
+  if (previousStore !== store) await deleteCredentials(profileKey, previousStore).catch(() => {});
 
   if (!home || targetHome === process.env.LIRA_HOME) {
     process.env.JIRA_EMAIL = credentials.email;

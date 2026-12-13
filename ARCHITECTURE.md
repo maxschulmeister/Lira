@@ -43,7 +43,7 @@ Undo remains per client. A held comment delete can be cancelled locally. Once a 
 
 | Data | Owner and lifetime |
 | --- | --- |
-| Credentials | Per-profile private record under `secrets/` (`0700`/`0600`), written atomically by the owning server. Routine launches never read the Keychain; importing an old Keychain item or `credentials.env` is an explicit setup action. |
+| Credentials | Per profile, in the store setup chose (`credentialStore` in `settings.json`): the OS keychain through `Bun.secrets` (service `Lira`, item named by the profile folder), or a private record under `secrets/` (`0700`/`0600`) written atomically by the owning server. No choice means the record. Switching writes the new store, reads it back, records the choice, then removes the old copy. Setup defaults to the keychain only where it stays silent (running from source under Bun); a release signed without an Apple Team ID defaults to the record, because macOS would ask for the login password after every update. |
 | Settings and profile selection | The existing app root. One server discovers all profiles. |
 | Saved views and shared preferences | Profile `user.db`, durable. |
 | Accepted writes, upload bytes and create receipts | Profile `user.db`, scoped to Jira site/account. Bytes are released only after completion. Receipts are not expired automatically. Completed records grow with usage; future compaction must retain deduplication identities. |

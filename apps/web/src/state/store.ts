@@ -1,3 +1,4 @@
+import type { CredentialStoreInfo } from "@lira/shared/credential-store";
 import { QueryClient } from "@tanstack/query-core";
 import type { PropertyProgress } from "@lira/shared/property-poll";
 import type { User, Issue, Board, Full, IssueDraft, JiraOptions } from "@lira/shared/issue-model";
@@ -81,7 +82,8 @@ export type SetupPrompt = {
   boards: number[];
   writes: boolean;
   tokenPage: string;
-  /** Saved credentials from an older build that setup may import on request. */
+  /** Where the token will be kept, and what this computer offers. */
+  credentials: CredentialStoreInfo;
 };
 
 export type State = {

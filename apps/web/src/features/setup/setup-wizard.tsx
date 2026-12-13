@@ -2,11 +2,17 @@ import { fetchApi } from "../../lib/profile";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { filterAvailableBoards, type AvailableBoard } from "@lira/shared/available-board";
 import type { SetupPrompt } from "../../state/store";
+import {
+  credentialStoreDescription,
+  credentialStoreOptions,
+  type CredentialStoreKind,
+} from "@lira/shared/credential-store";
 import { Button } from "../../components/button";
 import { TextInput } from "../../components/field";
 import { Icon } from "../../components/icons";
 import { GridLoader } from "../../components/loader";
 import { SpaceIcon } from "../../components/space-icon";
+import { Select } from "../../components/select";
 import { Switch } from "../../components/switch";
 import { Text } from "../../components/text";
 import { ProfileSwitcher } from "../navigation/profile-switcher";
@@ -54,6 +60,8 @@ export function SetupWizard({
   const [selectedIds, setSelectedIds] = useState<number[]>(() => initial.boards);
   const [extraInputs, setExtraInputs] = useState<string[]>([]);
   const [writes, setWrites] = useState(initial.writes);
+  const [credentialStore, setCredentialStore] = useState<CredentialStoreKind>(initial.credentials.credentialStore);
+  const storeOptions = credentialStoreOptions(initial.credentials);
   const [remoteResult, setRemoteResult] = useState<{ query: string; boards: AvailableBoard[] } | null>(null);
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState("");
@@ -187,6 +195,7 @@ export function SetupWizard({
           token,
           boards: [...selectedIds, ...extraInputs],
           writes,
+          credentialStore,
         }),
       });
       const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; alreadyConfigured?: boolean };
@@ -503,6 +512,35 @@ export function SetupWizard({
                 >
                   <Switch.Indicator />
                 </Switch>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-panel/40 px-3 py-2.5">
+                <div className="min-w-0">
+                  <Text as="p" variant="miniPlus" color="base">
+                    Keep API token in
+                  </Text>
+                  <Text as="p" variant="mini" color="muted">
+                    {credentialStoreDescription(credentialStore, initial.credentials)}
+                  </Text>
+                </div>
+                <Select
+                  label="Keep API token in"
+                  value={credentialStore}
+                  align="end"
+                  disabled={launching || storeOptions.length < 2}
+                  onValueChange={(next) => {
+                    const option = storeOptions.find((option) => option.value === next);
+                    if (option) setCredentialStore(option.value);
+                    if (launchError) setLaunchError("");
+                  }}
+                  className="shrink-0"
+                >
+                  {storeOptions.map((option) => (
+                    <Select.Option key={option.value} value={option.value}>
+                      {option.name}
+                    </Select.Option>
+                  ))}
+                </Select>
               </div>
 
               {launchError && (

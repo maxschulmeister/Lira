@@ -1,5 +1,6 @@
 import { localApiRoutes, localOnly } from "@lira/shared/local-request";
 import type { LocalSettings } from "./config";
+import { credentialStoreKind, keychainAvailable, type CredentialStoreInfo } from "./credentials";
 import { TOKEN_PAGE } from "./jira-problem";
 import {
   normalizeSiteInput,
@@ -15,7 +16,7 @@ export type SetupDefaults = {
   hasToken: boolean;
   boards: number[];
   writes: boolean;
-};
+} & CredentialStoreInfo;
 
 
 export type SetupRoutesDeps<Index> = {
@@ -106,7 +107,12 @@ export function createSetupRoutes<Index>(deps: SetupRoutesDeps<Index>) {
             token?: unknown;
             boards?: unknown;
             writes?: unknown;
+            credentialStore?: unknown;
           };
+          const credentialStore = credentialStoreKind(body.credentialStore) ?? deps.defaults().credentialStore;
+          if (credentialStore === "keychain" && !keychainAvailable()) {
+            throw new Error('This computer has no system keychain Lira can use. Choose "Private file" instead.');
+          }
           const site = normalizeSiteInput(typeof body.site === "string" ? body.site : "");
           const email = typeof body.email === "string" ? body.email.trim() : "";
           const token = resolveToken(body.token);
@@ -117,7 +123,7 @@ export function createSetupRoutes<Index>(deps: SetupRoutesDeps<Index>) {
           const writes = body.writes !== false;
           await deps.saveSetup(
             { email, token },
-            { ...deps.currentSettings(), site, boards, writes },
+            { ...deps.currentSettings(), site, boards, writes, credentialStore },
           );
           await deps.reloadRuntime();
           (deps.log ?? console.log)(

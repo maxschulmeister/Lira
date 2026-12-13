@@ -35,6 +35,12 @@ test("unconfigured server opens Setup Wizard, validates Jira credentials, picks 
   await list.getByRole("option", { name: /Second board/i }).click();
   await expect(page.getByText("1 board selected")).toBeVisible();
 
+  // A disposable server has no keychain (LIRA_KEYCHAIN=off): the token can only go to the private file.
+  const storage = page.getByRole("button", { name: /^Keep API token in: / });
+  await expect(storage).toHaveAccessibleName("Keep API token in: Private file");
+  await expect(storage).toBeDisabled();
+  await expect(page.getByText("Plain text in a file only your user account can read.")).toBeVisible();
+
   // Launch transitions straight into the live board with no page reload.
   await page.getByRole("button", { name: "Launch Lira" }).click();
   await expect(page.getByRole("grid", { name: "Todo" }).getByRole("row").first()).toBeVisible();

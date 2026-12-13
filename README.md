@@ -165,7 +165,7 @@ Lira is not a hosted service. There is no Lira account and no proxy between you 
 | Location | Contents |
 | :--- | :--- |
 | `~/Library/Application Support/Lira/` (macOS) or `$XDG_DATA_HOME/lira` (Linux) | Durable app root: `settings.json`, `user.db`, saved views, preferences, and profiles |
-| `<profile>/secrets/jira-credential.json` | Your Atlassian email and API token. Folder `0700`, file `0600`. Never written to SQLite, API responses, exports, or browser storage |
+| System keychain (service `Lira`) or `<profile>/secrets/jira-credential.json` | Your Atlassian email and API token, in the store you chose during setup (switch it in Preferences → Jira connection). The file is folder `0700`, file `0600`. Never written to SQLite, API responses, exports, or browser storage |
 | `<profile>/user.db` | Saved views, preferences, accepted writes, upload bytes, and receipts |
 | `~/Library/Caches/Lira/` (macOS) or `$XDG_CACHE_HOME/lira` (Linux) | Rebuildable `cache.db` mirror and `trips.jsonl` diagnostics |
 | `LIRA_HOME` | Overrides both roots for a dev copy, test run, or alternate profile |

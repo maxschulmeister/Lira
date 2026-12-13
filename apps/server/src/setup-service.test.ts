@@ -153,7 +153,7 @@ describe("saveInstanceSetup", () => {
       expect(await Bun.file(join(dir, "credentials.env")).exists()).toBe(false);
 
       const settings = await Bun.file(join(dir, "settings.json")).json();
-      expect(settings).toEqual({ site: "https://team.atlassian.net", boards: [7], writes: true });
+      expect(settings).toEqual({ site: "https://team.atlassian.net", boards: [7], writes: true, credentialStore: "file" });
       expect(JSON.stringify(settings)).not.toContain("new-secret");
     } finally {
       rmSync(dir, { recursive: true, force: true });

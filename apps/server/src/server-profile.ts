@@ -2,8 +2,13 @@ import { join } from "node:path";
 import { configuration, withAddedBoard } from "./config";
 import {
   credentialProfileKey,
+  credentialStoreInfo,
+  moveCredentials,
+  recommendedCredentialStore,
+  profileCredentialStore,
   readCredentials,
   saveCredentials,
+  type CredentialStoreKind,
 } from "./credentials";
 import { canWrite } from "./jira";
 import { readSettingsSync } from "./server-config";
@@ -59,6 +64,8 @@ export async function openServerProfile(
       hasToken: Boolean(credentials.JIRA_TOKEN?.trim()),
       boards: settings.boards ?? [],
       writes: settings.writes !== false,
+      // A new profile starts on the store that stays silent here; one already set up keeps its choice.
+      ...credentialStoreInfo(settings.credentialStore ?? recommendedCredentialStore(), Boolean(env.JIRA_EMAIL?.trim() && env.JIRA_TOKEN?.trim())),
     }),
     async saveSetup(account: { email: string; token: string }, next: typeof settings) {
       await saveInstanceSetup(account, next, home);
@@ -79,6 +86,20 @@ export async function openServerProfile(
       settings = saved;
       credentials.JIRA_TOKEN = token;
       return { tokenUpdatedAt };
+    },
+    credentialStore: () => profileCredentialStore(profileKey),
+    /** True when the running token comes from the injected environment, which wins over any store. */
+    tokenFromEnvironment: () => Boolean(env.JIRA_EMAIL?.trim() && env.JIRA_TOKEN?.trim()),
+    /** Moves the saved token to `to`, then records the choice; a failure leaves the old store in use. */
+    async switchCredentialStore(to: CredentialStoreKind) {
+      const from = profileCredentialStore(profileKey);
+      if (from === to) return;
+      await moveCredentials(profileKey, from, to, async () => {
+        const file = Bun.file(settingsPath);
+        const saved = { ...((await file.exists()) ? await file.json() : {}), credentialStore: to };
+        await Bun.write(file, JSON.stringify(saved, null, 2) + "\n");
+        settings = saved;
+      });
     },
     async saveAddedBoard(board: number, edit = withAddedBoard) {
       const file = Bun.file(settingsPath);

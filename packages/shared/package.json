@@ -13,6 +13,7 @@
     "./board-rank": "./src/board-rank.ts",
     "./comment-thread": "./src/comment-thread.ts",
     "./compare": "./src/compare.ts",
+    "./credential-store": "./src/credential-store.ts",
     "./confluence-diff": "./src/confluence-diff.ts",
     "./create-defaults": "./src/create-defaults.ts",
     "./document": "./src/document.ts",

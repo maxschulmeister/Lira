@@ -15,6 +15,7 @@ import { createInboxContextService } from "./inbox-context";
 import { createRuntimeRoutes, type IssueAttachmentFallback } from "./runtime-routes";
 import { connectJiraAccount } from "./setup-service";
 import { TOKEN_PAGE } from "./jira-problem";
+import { credentialStoreInfo } from "./credentials";
 import { tripLog } from "./trip-log";
 import type { ServerLifetime } from "./server-lifetime";
 
@@ -116,6 +117,7 @@ export async function startRuntime(
           email: current.email,
           tokenUpdatedAt: profile.currentSettings().tokenUpdatedAt,
           tokenPage: TOKEN_PAGE,
+          ...credentialStoreInfo(profile.credentialStore(), profile.tokenFromEnvironment()),
         };
       },
       rotate: async (token: string) => {
@@ -125,6 +127,7 @@ export async function startRuntime(
         inbox.refreshKept();
         return { user: connected.user, tokenUpdatedAt };
       },
+      switchStore: (store) => profile.switchCredentialStore(store),
     },
     searchMentionPeople: (query, issue) => searchMentionPeople(jira, query, issue),
     fetchPreview,

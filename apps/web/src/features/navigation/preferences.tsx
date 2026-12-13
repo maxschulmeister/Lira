@@ -27,6 +27,13 @@ import {
 } from "@lira/shared/home-view";
 import { THEME_LABEL, THEME_OPTIONS, type ThemePreference } from "@lira/shared/theme";
 import {
+  credentialStoreDescription,
+  credentialStoreInfoOf,
+  credentialStoreOptions,
+  type CredentialStoreInfo,
+  type CredentialStoreKind,
+} from "@lira/shared/credential-store";
+import {
   parseSendCommentOn,
   SEND_COMMENT_ON_DEFAULT,
   SEND_COMMENT_ON_LABEL,
@@ -244,7 +251,83 @@ type AuthTokenInfo = {
   email: string;
   tokenUpdatedAt?: string;
   tokenPage: string;
-};
+} & Partial<CredentialStoreInfo>;
+
+/** Where the token lives; a change moves it, and the old copy is removed only once the new one is saved. */
+function TokenStorageCard({ info, onChanged }: { info: AuthTokenInfo; onChanged: (next: AuthTokenInfo) => void }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const stores = credentialStoreInfoOf(info);
+  const options = credentialStoreOptions(stores);
+
+  const choose = async (store: CredentialStoreKind) => {
+    if (store === stores.credentialStore || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const res = await fetchApi("/api/auth/store", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ store }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Partial<AuthTokenInfo> & { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.error || "Could not move the Jira token.");
+        return;
+      }
+      onChanged({ ...info, ...data });
+    } catch {
+      setError("Could not reach the local server.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <SettingsCard title="Token storage">
+      <div className="settings-row">
+        <span className="flex min-w-0 flex-col gap-[3px]">
+          <Text variant="smallPlus">Keep API token in</Text>
+          <Text variant="mini" color="muted">
+            {credentialStoreDescription(stores.credentialStore, stores)}
+          </Text>
+        </span>
+        <Select
+          label="Keep API token in"
+          value={stores.credentialStore}
+          align="end"
+          // Not disabled while saving: a disabled trigger drops focus to <body>; `choose` ignores a second pick.
+          disabled={options.length < 2}
+          onValueChange={(next) => {
+            const option = options.find((option) => option.value === next);
+            if (option) void choose(option.value);
+          }}
+          className="shrink-0"
+        >
+          {options.map((option) => (
+            <Select.Option key={option.value} value={option.value}>
+              {option.name}
+            </Select.Option>
+          ))}
+        </Select>
+      </div>
+      {(stores.tokenFromEnvironment || error) && (
+        <div className="px-4 pb-3">
+          {stores.tokenFromEnvironment && (
+            <Text as="p" variant="mini" color="muted">
+              JIRA_EMAIL and JIRA_TOKEN in this server's environment override the saved token.
+            </Text>
+          )}
+          {error && (
+            <Text as="p" role="alert" variant="mini" className="text-red-500">
+              {error}
+            </Text>
+          )}
+        </div>
+      )}
+    </SettingsCard>
+  );
+}
 
 function formatTokenAge(iso?: string): string | null {
   if (!iso) return null;
@@ -256,7 +339,15 @@ function formatTokenAge(iso?: string): string | null {
   return `Updated ${days} days ago`;
 }
 
-function JiraConnectionPage({ info, onUpdated }: { info: AuthTokenInfo | null; onUpdated: (at?: string) => void }) {
+function JiraConnectionPage({
+  info,
+  onUpdated,
+  onStoreChanged,
+}: {
+  info: AuthTokenInfo | null;
+  onUpdated: (at?: string) => void;
+  onStoreChanged: (next: AuthTokenInfo) => void;
+}) {
   const [token, setToken] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -360,6 +451,8 @@ function JiraConnectionPage({ info, onUpdated }: { info: AuthTokenInfo | null; o
           )}
         </div>
       </SettingsCard>
+
+      <TokenStorageCard info={info} onChanged={onStoreChanged} />
 
       <SettingsCard title="API token">
         <div className="flex flex-col gap-3 px-4 py-4">
@@ -682,6 +775,7 @@ export function Preferences() {
               onUpdated={(at) =>
                 setAuthInfo((prev) => (prev ? { ...prev, tokenUpdatedAt: at ?? prev.tokenUpdatedAt } : prev))
               }
+              onStoreChanged={setAuthInfo}
             />
           )}
         </div>

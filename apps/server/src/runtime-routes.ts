@@ -1,4 +1,5 @@
 import type { Database } from "bun:sqlite";
+import { credentialStoreKind, type CredentialStoreInfo, type CredentialStoreKind } from "./credentials";
 import { isSprintCommand, isWriteOps } from "./write-request";
 import { createWriteJournal, WriteIdentityConflict } from "./write-journal";
 import type { BunRequest } from "bun";
@@ -143,8 +144,9 @@ export type RuntimeRoutesDeps<Index> = {
   disableTimeout: (req: Request) => void;
   availableBoards: (options: { name?: string; refresh?: boolean }) => Promise<AvailableBoardsResult>;
   authToken?: {
-    info: () => { site: string; email: string; tokenUpdatedAt?: string; tokenPage: string };
+    info: () => { site: string; email: string; tokenUpdatedAt?: string; tokenPage: string } & CredentialStoreInfo;
     rotate: (token: string) => Promise<{ user: { id: string; name: string }; tokenUpdatedAt: string }>;
+    switchStore: (store: CredentialStoreKind) => Promise<void>;
   };
   searchMentionPeople: (query: string, issue?: string) => Promise<User[]>;
   fetchPreview: (url: string) => Promise<unknown>;
@@ -712,6 +714,23 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
           return Response.json(
             { error: error instanceof Error ? error.message : "Could not verify the Jira API token." },
             { status: 400 },
+          );
+        }
+      }),
+    },
+    "/api/auth/store": {
+      POST: localOnly(async (req: Request) => {
+        if (!deps.authToken) return Response.json({ error: "Token storage unavailable" }, { status: 404 });
+        const body = (await req.json().catch(() => null)) as { store?: unknown } | null;
+        const store = credentialStoreKind(body?.store);
+        if (!store) return Response.json({ error: "Choose where to keep the Jira token." }, { status: 400 });
+        try {
+          await deps.authToken.switchStore(store);
+          return Response.json({ ok: true, ...deps.authToken.info() }, { headers: { "Cache-Control": "private, no-store" } });
+        } catch (error) {
+          return Response.json(
+            { error: error instanceof Error ? error.message : "Could not move the Jira token." },
+            { status: 422 },
           );
         }
       }),
