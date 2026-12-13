@@ -3,7 +3,7 @@ import {
   memo,
   startTransition,
   use,
-  useEffect,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -258,16 +258,15 @@ export function mountedIndices(start: number, end: number, pinned: Iterable<numb
  * The rows React Aria shows selected: `selectedKeys` and the app's `selected` item, when it is one of this list's (`index`).
  * The selection moving between other lists leaves this one's set, and so its rows, untouched.
  */
-export function chosenKeys(selectedKeys: ReadonlySet<string> | undefined, selected: string | null, index: ReadonlyMap<string, number>): Set<string> {
+export function chosenKeys(selectedKeys: ReadonlySet<string> | undefined, selected: string | null, keys: readonly string[]): Set<string> {
   const set = new Set(selectedKeys);
-  if (selected !== null && index.has(selected)) set.add(selected);
+  if (selected !== null && keys.includes(selected)) set.add(selected);
   return set;
 }
 
 /** What the list's collection renderer needs to window it: keys in order, offsets, the range and the keys always rendered. */
 type Window = {
   keys: readonly string[];
-  index: ReadonlyMap<string, number>;
   offsets: readonly number[];
   start: number;
   end: number;
@@ -283,7 +282,7 @@ type CollectionNode = RootProps["collection"] extends Iterable<infer N> ? N : ne
 function WindowRoot({ collection, persistedKeys, renderDropIndicator }: RootProps) {
   const w = use(WindowContext);
   if (!w) throw new Error("The windowed renderer renders inside VirtualGridList");
-  const pinned = [...w.pinned, ...(persistedKeys ?? [])].map((key) => (key == null ? -1 : (w.index.get(String(key)) ?? -1)));
+  const pinned = [...w.pinned, ...(persistedKeys ?? [])].map((key) => (key == null ? -1 : w.keys.indexOf(String(key))));
   const { rows, tail } = flowOf(w.offsets, mountedIndices(w.start, w.end, pinned));
   return (
     <>
@@ -415,22 +414,18 @@ function GridListWindow<T>({
   const [range, setRange] = useState<readonly [number, number] | null>(null);
   const [dragged, setDragged] = useState<ReadonlySet<string>>(() => new Set());
   const startFrame = useRef(0);
-  const keys = useMemo(() => items.map(itemKey), [items, itemKey]);
-  const index = useMemo(() => new Map(keys.map((key, i) => [key, i])), [keys]);
+  const keys = useMemo<readonly string[]>(() => {
+    if (items.length === 0) return EMPTY_STRINGS;
+    // Fast path when items are already string keys (e.g. BoardView columns): avoid duplicating the array.
+    if (typeof items[0] === "string" && itemKey(items[0]) === items[0]) return items as readonly string[];
+    return items.map(itemKey);
+  }, [items, itemKey]);
   const offsets = useMemo(() => {
     const result = [0];
-    for (const key of keys) result.push(result.at(-1)! + (heights.get(key) ?? estimate));
+    for (let i = 0; i < keys.length; i++) result.push(result[i]! + (heights.get(keys[i]!) ?? estimate));
     return result;
   }, [keys, heights, estimate]);
   const isShown = shown !== false;
-  const [rowsMounted, setRowsMounted] = useState(isShown);
-  if (isShown && !rowsMounted) setRowsMounted(true);
-  useEffect(() => {
-    if (isShown) return;
-    // Keep the virtual window warm for a quick switch back, then release its rows.
-    const timer = setTimeout(() => startTransition(() => setRowsMounted(false)), 3_000);
-    return () => clearTimeout(timer);
-  }, [isShown]);
   const mounted = range ?? (column && isShown && typeof window !== "undefined"
     ? windowOf(offsets, 0, window.innerHeight)
     : null);
@@ -485,19 +480,34 @@ function GridListWindow<T>({
   // every row again each time.
   const sizes = useRef<{ observer: ResizeObserver; rows: Set<Element> } | null>(null);
   useLayoutEffect(() => {
+    let heightFrame = 0;
+    let pendingHeights = new Map<string, number>();
     const observer = new ResizeObserver((entries) => {
-      const measured: [string, number][] = [];
       for (const entry of entries) {
         const height = entry.borderBoxSize[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
-        if (height > 0) measured.push([(entry.target as HTMLElement).dataset.key!, height]);
+        const key = (entry.target as HTMLElement).dataset.key;
+        if (height > 0 && key) pendingHeights.set(key, height);
       }
-      setHeights((current) => {
-        const changed = measured.filter(([key, height]) => current.get(key) !== height);
-        return changed.length ? new Map([...current, ...changed]) : current;
+      if (!pendingHeights.size || heightFrame) return;
+      heightFrame = requestAnimationFrame(() => {
+        heightFrame = 0;
+        const batch = pendingHeights;
+        pendingHeights = new Map();
+        setHeights((current) => {
+          let next: Map<string, number> | undefined;
+          for (const [key, height] of batch) {
+            if (current.get(key) !== height) (next ??= new Map(current)).set(key, height);
+          }
+          return next ?? current;
+        });
       });
     });
     sizes.current = { observer, rows: new Set() };
-    return () => { observer.disconnect(); sizes.current = null; };
+    return () => {
+      cancelAnimationFrame(heightFrame);
+      observer.disconnect();
+      sizes.current = null;
+    };
   }, []);
   useLayoutEffect(() => {
     const node = list.current, s = sizes.current;
@@ -507,12 +517,12 @@ function GridListWindow<T>({
   });
   const count = keys.length;
   const end = mounted ? Math.min(mounted[1], count) : 0, start = mounted ? Math.min(mounted[0], end) : 0;
-  const at = selected === null ? -1 : (index.get(selected) ?? -1);
+  const at = selected === null ? -1 : keys.indexOf(selected);
   // This list's own selection: another list's selected item never changes this one's React Aria state or window.
   const own = at >= 0 ? selected : null;
   const windowed = useMemo<Window>(
-    () => ({ keys, index, offsets, start, end, pinned: [own, ...dragged], footer }),
-    [keys, index, offsets, start, end, own, dragged, footer],
+    () => ({ keys, offsets, start, end, pinned: [own, ...dragged], footer }),
+    [keys, offsets, start, end, own, dragged, footer],
   );
 
   // The selection scrolls into view. One made while its item was outside the window scrolls to the item's estimated place;
@@ -532,7 +542,7 @@ function GridListWindow<T>({
     row(selected)?.scrollIntoView({ block: "nearest" });
   });
 
-  const chosen = useMemo(() => chosenKeys(selectedKeys, own, index), [selectedKeys, own, index]);
+  const chosen = useMemo(() => chosenKeys(selectedKeys, own, keys), [selectedKeys, own, keys]);
   // The drop target under the pointer, from the mounted rows as they sit without the gap opened for the current target.
   const delegate: DropTargetDelegate = {
     getDropTargetFromPoint(_x, y, isValid) {
@@ -586,18 +596,18 @@ function GridListWindow<T>({
 
   // Only mount rows in the visible window (plus selected/focused/dragged pinned rows) into React Aria's collection,
   // avoiding thousands of offscreen GridListItem fibers and collection nodes on large boards. When the list is on a hidden
-  // board/screen (`!isShown`), unmount its rows while keeping measured heights and scroll position intact.
+  // board/screen (`!isShown`), unmount its rows immediately while keeping measured heights and scroll position intact.
   const draggable = !!drop;
   const visibleIndices = useMemo(
     () =>
-      rowsMounted
+      isShown
         ? mountedIndices(
             start,
             end,
-            [own, ...dragged].map((key) => (key == null ? -1 : (index.get(key) ?? -1))),
+            [own, ...dragged].map((key) => (key == null ? -1 : keys.indexOf(key))),
           )
         : [],
-    [rowsMounted, start, end, own, dragged, index],
+    [isShown, start, end, own, dragged, keys],
   );
   // A row re-renders only when its own selected or dragged state flips; memoising the list keeps hides/scrolls from recreating elements.
   const rows = useMemo(
@@ -670,6 +680,7 @@ function GridListWindow<T>({
 }
 
 const GROW = { flexGrow: 1 };
+const EMPTY_STRINGS: readonly string[] = [];
 
 const NOOP_SUBSCRIBE = () => () => {};
 
@@ -688,12 +699,9 @@ type RowProps<T> = {
   content: (item: T) => ReactNode;
 };
 
-function mergeRowRef(ariaRef: Ref<HTMLDivElement> | undefined, surface: FocusSurface, id: string) {
-  return (node: HTMLDivElement | null) => {
-    if (typeof ariaRef === "function") ariaRef(node);
-    else if (ariaRef && typeof ariaRef === "object") (ariaRef as { current: HTMLDivElement | null }).current = node;
-    registerFocusable({ surface, id }, node);
-  };
+function assignRef(ref: Ref<HTMLDivElement> | undefined, node: HTMLDivElement | null): (() => void) | void {
+  if (typeof ref === "function") return ref(node);
+  if (ref && typeof ref === "object") (ref as { current: HTMLDivElement | null }).current = node;
 }
 
 /** One item of the collection: React Aria's row, its `id` the item's key (its `data-key`), named by `text`. Memoised, so an
@@ -722,10 +730,19 @@ const RowElement = memo(function RowElement<T>({
   const readText = () => text(item);
   const textValue = useSyncExternalStore(subscribeText ?? NOOP_SUBSCRIBE, readText, readText);
   const ariaRef = domProps.ref as Ref<HTMLDivElement> | undefined;
+  const setRowRef = useCallback((node: HTMLDivElement | null) => {
+    const ariaCleanup = assignRef(ariaRef, node);
+    const unregister = registerFocusable({ surface: focusSurface, id }, node);
+    return () => {
+      unregister?.();
+      if (typeof ariaCleanup === "function") ariaCleanup();
+      else assignRef(ariaRef, null);
+    };
+  }, [ariaRef, focusSurface, id]);
   return (
     <div
       {...domProps}
-      ref={mergeRowRef(ariaRef, focusSurface, id)}
+      ref={setRowRef}
       aria-label={subscribeText ? textValue : (domProps["aria-label"] as string | undefined)}
       data-selected={chosen || undefined}
       aria-selected={chosen}

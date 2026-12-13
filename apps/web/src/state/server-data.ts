@@ -252,7 +252,8 @@ export const fetchJson = <T>(path: string, signal?: AbortSignal) => json<T>(path
 export async function fetchIssueList(signal?: AbortSignal) {
   const response = await read("/api/issues", signal);
   const revision = Number(response.headers.get("X-Mirror-Revision"));
-  const issues: Issue[] = ((await response.json()) as Issue[]).map(internIssue);
+  const issues = (await response.json()) as Issue[];
+  for (let i = 0; i < issues.length; i++) internIssue(issues[i]!);
   return { issues, revision: Number.isSafeInteger(revision) && revision > 0 ? revision : 0 };
 }
 export const fetchBoardIssueBoot = async (path: string, signal: AbortSignal = AbortSignal.timeout(15_000)) =>

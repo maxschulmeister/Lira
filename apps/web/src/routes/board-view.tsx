@@ -58,6 +58,7 @@ import {
   groupLayout,
   groupVisibility,
   boardIssues,
+  filterCount,
   hiddenByDisplay,
   layoutOrder,
   listSections,
@@ -80,7 +81,7 @@ import { EntityIdentifier } from "../components/entity-identifier";
 import { dropAll, dropPlan } from "./board-drop";
 import { SprintBar, SprintCatalog, SprintDetails, SprintRange } from "../features/sprints/sprint-view";
 import { SprintActions, StartSprint } from "../features/sprints/sprint-controls";
-import { onBoard } from "@localboard/shared/board-membership";
+import { issuesForBoard, issuesList } from "@localboard/shared/board-membership";
 import { issueKeyURL } from "../features/issue/issue-urls";
 /** How long the j/k selection rests before its details and its neighbours' load: stepping through cards fires no reads. */
 const PREFETCH_DELAY = 90;
@@ -269,14 +270,20 @@ export const BoardView = memo(function BoardView({
   const detailView = draft && editedView ? { ...editedView, ...draft, id: editedView.id } : activeView;
   const d = prefs.display;
   const [hiddenOpen, setHiddenOpen] = useState(true);
-  const all = useMemo(() => [...issues.values()], [issues]);
-  // One pass over the issues: the visible ones in order, and those the display options alone hide.
+  const universe = useMemo(() => (personal ? issuesList(issues) : issuesForBoard(issues, board.id)), [issues, board.id, personal]);
+  const lookup = useMemo(() => (key: string) => issues.get(key), [issues]);
+  const filterContext = useMemo(() => {
+    if (personal) return universe;
+    return filterCount(prefs.filters) > 0 || (activeView && activeView.board === board.id && filterCount(activeView.filters) > 0)
+      ? issuesList(issues)
+      : universe;
+  }, [personal, universe, prefs.filters, activeView, board.id, issues]);
+  // One pass over this board's issues: the visible ones in order, and those the display options alone hide.
   const selection = useMemo(
-    () => boardIssues(all, board, prefs, who || mine, query, ME.id, Date.now(), personal),
-    [all, board, prefs, who, mine, query, personal],
+    () => boardIssues(universe, board, prefs, who || mine, query, ME.id, Date.now(), personal, lookup, filterContext),
+    [universe, board, prefs, who, mine, query, personal, lookup, filterContext],
   );
   const visible = selection.visible;
-  const universe = useMemo(() => personal ? all : all.filter((i) => onBoard(i, board.id)), [all, board.id, personal]);
   const columns = useMemo(() => boardColumns(visible, board, prefs, universe), [visible, board, prefs, universe]);
   // A milestone group's header names its release date and how much of it is done, over the page's every issue.
   const prevMilestonesRef = useRef(new Map<string, MilestoneSummary>());
@@ -334,8 +341,8 @@ export const BoardView = memo(function BoardView({
   // leaves none to draw.
   useRegisterViewGroups(board.id, stableViewGroups);
   const feedback = useMemo(
-    () => resultsFeedback(all, board, prefs, activeView, { overlay, query, mine }, who, ME.id, Date.now(), visible.length),
-    [all, board, prefs, activeView, overlay, query, mine, who, visible.length],
+    () => resultsFeedback(universe, board, prefs, activeView, { overlay, query, mine }, who, ME.id, Date.now(), visible.length, lookup, filterContext),
+    [universe, board, prefs, activeView, overlay, query, mine, who, visible.length, lookup, filterContext],
   );
   // One answer for what the results say; any zero state (all but a partial result) stands in for the groups.
   const displayHidden = useMemo(() => hiddenByDisplay(selection.eligible, groups.show), [selection, groups]);
@@ -422,8 +429,12 @@ export const BoardView = memo(function BoardView({
     return { colMetas, rowMetas, cellKeys, listGroups };
   }, [show, layout, listed, d.layout, d.rows]);
   // The prefetch order follows the cards and rows just laid out, so which groups show is decided once.
-  const order = useMemo(() => layoutOrder(layout.show, layout, prefs, universe, listed), [layout, prefs, universe, listed]);
-  const flatVisibleKeys = useMemo(() => order.flat().map(issueKey), [order]);
+  const flatVisibleKeys = useMemo(() => {
+    if (d.layout !== "list" && d.rows === "none" && d.columns !== "label" && d.columns !== "milestone") {
+      return cellKeys[0]?.flat() ?? [];
+    }
+    return layoutOrder(layout.show, layout, prefs, universe, listed).flat().map(issueKey);
+  }, [d.layout, d.rows, d.columns, cellKeys, layout, prefs, universe, listed]);
   useLayoutEffect(() => {
     if (!shown) return;
     finishKeyboardAction("status-move");

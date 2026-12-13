@@ -7,9 +7,11 @@ const total = Number(size);
 const explore = process.argv.includes("--explore");
 const stress = process.argv.includes("--stress");
 const many = process.argv.includes("--many-boards");
+const memory = process.argv.includes("--memory");
 const pause = many ? 250 : stress ? 20 : 300;
 const steps = stress ? 50 : 6;
 const scheme = "localboard-bench";
+app.commandLine.appendSwitch("js-flags", "--max-semi-space-size=8 --optimize-for-size");
 app.setPath("userData", dir);
 protocol.registerSchemesAsPrivileged([{ scheme, privileges: {
   standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true,
@@ -93,6 +95,7 @@ async function run() {
     return { cpu: renderer.cpu.cumulativeCPUUsage * 1000, mib: renderer.memory.workingSetSize / 1024 };
   };
   await win.loadURL(scheme + "://app/board/1/all");
+  if (memory) console.error(`[memory] Waiting for initial boot (${total.toLocaleString()} issues)...`);
   await evaluate(`window.until = predicate => new Promise((resolve, reject) => {
     const started = performance.now();
     function frame() {
@@ -106,8 +109,43 @@ async function run() {
     console.log("Seeded " + total + " local tickets. Close the window to discard the workspace.");
     return new Promise(resolve => win.once("closed", resolve));
   }
+  const memoryProfile = memory ? {} : undefined;
+  let cdpAttached = false;
+  const snapMemory = async (stage, gc = false) => {
+    if (!memory) return;
+    if (!cdpAttached) {
+      c.debugger.attach("1.3");
+      await c.debugger.sendCommand("Performance.enable");
+      cdpAttached = true;
+    }
+    if (gc) {
+      await c.debugger.sendCommand("HeapProfiler.collectGarbage");
+      await wait(300);
+    }
+    const { metrics: cdpMetrics } = await c.debugger.sendCommand("Performance.getMetrics");
+    const m = Object.fromEntries(cdpMetrics.map(x => [x.name, x.value]));
+    const procs = app.getAppMetrics().map(p => ({
+      type: p.type,
+      wsMiB: +(p.memory.workingSetSize / 1024).toFixed(1),
+    }));
+    const ren = metrics();
+    const entry = {
+      rendererMiB: +ren.mib.toFixed(1),
+      allProcsMiB: +procs.reduce((sum, p) => sum + p.wsMiB, 0).toFixed(1),
+      heapUsedMiB: +(m.JSHeapUsedSize / 1048576).toFixed(1),
+      heapTotalMiB: +(m.JSHeapTotalSize / 1048576).toFixed(1),
+      nodes: m.Nodes,
+      listeners: m.JSEventListeners,
+      layoutObjects: m.LayoutObjects,
+      procs,
+    };
+    memoryProfile[stage] = entry;
+    console.error(`[memory] ${stage.padEnd(18)} renderer=${entry.rendererMiB} MiB | allProcs=${entry.allProcsMiB} MiB | jsHeap=${entry.heapUsedMiB}/${entry.heapTotalMiB} MiB | nodes=${entry.nodes} | listeners=${entry.listeners}`);
+  };
   await wait(1000);
   const initial = metrics();
+  await snapMemory("initial");
+  await snapMemory("initialAfterGC", true);
   const switches = many ? boards.length * 2 : stress ? 100 : 10;
   async function switchBoard(board) {
     const prefix = prefixFor(board);
@@ -121,13 +159,22 @@ async function run() {
     return { ms, before };
   }
   for (let i = 0; i < switches; i++) {
-    const { ms, before } = await switchBoard((i + 1) % boards.length + 1);
+    const targetBoard = (i + 1) % boards.length + 1;
+    const { ms, before } = await switchBoard(targetBoard);
     record("board", ms, before);
+    if (memory) {
+      const cur = metrics().mib.toFixed(1);
+      console.error(`[memory] switch ${String(i + 1).padStart(2)}/${switches} -> Board ${String(targetBoard).padStart(2)} (${ms.toFixed(1)} ms, renderer=${cur} MiB)`);
+    }
     await wait(pause);
   }
+  await snapMemory("afterSwitches");
+  await snapMemory("afterSwitchesGC", true);
   let settled;
   if (many) {
+    if (memory) console.error(`[memory] Settling 5s...`);
     await wait(5000);
+    await snapMemory("settled");
     settled = { rendererMiB: metrics().mib, nodes: await evaluate("document.querySelectorAll('*').length") };
     // Exercise a return after eviction outside the measured laps.
     const column = `document.querySelector('[data-scroll-restoration-id="board-1"] .board-column-scroller')`;
@@ -195,6 +242,6 @@ async function run() {
     };
   }
   console.log(JSON.stringify({ total, electron: process.versions.electron, initialMiB: initial.mib,
-    peakSampledMiB: Math.max(...samples.map(row => row.rendererMiB)), summary, idle, settled, samples }, null, 2));
+    peakSampledMiB: Math.max(...samples.map(row => row.rendererMiB)), summary, idle, settled, ...(memoryProfile ? { memoryProfile } : {}), samples }, null, 2));
 }
 app.whenReady().then(run).then(() => app.quit(), error => { console.error(error); app.exit(1); });

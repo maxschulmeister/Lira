@@ -139,15 +139,18 @@ function blurActiveCollectionItem() {
  *   (e.g. cross-column move or `Mod+B` layout swap), arms `pendingFocus` so the
  *   replacement node receives focus as soon as it commits.
  */
-export function registerFocusable(target: FocusTarget, node: HTMLElement | null): void {
+export function registerFocusable(target: FocusTarget, node: HTMLElement | null): (() => void) | void {
   const key = focusRegistryKey(target.surface, target.id);
   if (node) {
     const prev = registry.get(key);
     registry.set(key, node);
+    const cleanup = () => {
+      if (registry.get(key) === node) registry.delete(key);
+    };
     const pending = getPendingFocus();
     if (pending && sameTarget(pending.target, target)) {
       scheduleFlush();
-      return;
+      return cleanup;
     }
     // If the active item's DOM node was replaced (e.g. Mod+B layout toggle or cross-column move),
     // re-deliver DOM focus to the new node automatically.
@@ -166,7 +169,7 @@ export function registerFocusable(target: FocusTarget, node: HTMLElement | null)
       setPendingFocus({ target, reason: "restore", revision: current.focusRevision });
       scheduleFlush();
     }
-    return;
+    return cleanup;
   }
   const existing = registry.get(key);
   if (existing && !existing.isConnected) {

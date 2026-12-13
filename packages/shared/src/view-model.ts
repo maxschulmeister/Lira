@@ -5,7 +5,7 @@ import { personIssues, type PersonTab } from "./people";
 import { statusById } from "./board-catalog";
 import { priorityLabel, priorityRank } from "./priority";
 import { epicName, epicOf, hierarchyLevel, lookupIn, parentOf, type IssueLookup } from "./epics";
-import { onBoard } from "./board-membership";
+import { issuesForBoard, issuesList, onBoard } from "./board-membership";
 import { includesIssueField, indexedIssueText, issueDescription } from "./issue-search-text";
 
 export type Grouping =
@@ -757,7 +757,7 @@ function groupValues(
     case "none":
       return [{ id: "all", name: "All issues" }];
     case "status": {
-      const c = board.columns.find((c) => c.statuses.some((s) => s.id === i.status));
+      const c = boardIndex(board).colByStatus.get(i.status);
       return [{ id: c?.name ?? "Other", name: c?.name ?? "Other" }];
     }
     case "category": {
@@ -947,8 +947,10 @@ export function selectIssues(
   me: string,
   now = Date.now(),
   acrossBoards = false,
+  lookup?: IssueLookup,
+  filterContext: Issue[] = all,
 ): Issue[] {
-  return boardIssues(all, board, prefs, mine, query, me, now, acrossBoards).visible;
+  return boardIssues(all, board, prefs, mine, query, me, now, acrossBoards, lookup, filterContext).visible;
 }
 
 /** One pass over the issues for a board: `visible`, the issues it lists in display order, and `eligible`, every issue its
@@ -962,20 +964,22 @@ export function boardIssues(
   me: string,
   now = Date.now(),
   acrossBoards = false,
+  lookup?: IssueLookup,
+  filterContext: Issue[] = all,
 ): { visible: Issue[]; eligible: Issue[] } {
-  const eligible = matchingIssues(all, board, prefs, mine, query, me, now, acrossBoards);
+  const eligible = matchingIssues(all, board, prefs, mine, query, me, now, acrossBoards, filterContext);
   const d = prefs.display;
   const shown =
     d.subIssues && d.completedIssues === "all"
       ? eligible.slice()
-      : eligible.filter(displayedBy(all, board, d, now));
+      : eligible.filter(displayedBy(all, board, d, now, lookup));
   return { visible: sortIssues(shown, board, d), eligible };
 }
 
 /** Whether the display options list an issue: "Show sub-issues" hides parent issues' children only (an issue in an epic is
  *  in a project, not a sub-issue), and Completed issues keeps Done ones by how recently they closed. */
-function displayedBy(all: Issue[], board: Board, d: Display, now: number) {
-  const lookup = d.subIssues ? undefined : lookupIn(all);
+function displayedBy(all: Issue[], board: Board, d: Display, now: number, providedLookup?: IssueLookup) {
+  const lookup = d.subIssues ? undefined : (providedLookup ?? lookupIn(all));
   const { doneStatuses } = boardIndex(board);
   const cutoff =
     d.completedIssues === "all" || d.completedIssues === "none"
@@ -998,6 +1002,7 @@ function matchingIssues(
   me: string,
   now: number,
   acrossBoards: boolean,
+  filterContext: Issue[] = all,
 ): Issue[] {
   const q = query.trim().toLowerCase();
   const hasFilters = prefs.filters.children.some(isActiveFilterNode);
@@ -1027,7 +1032,7 @@ function matchingIssues(
     }
     if (mineFn ? !mineFn(i) : mine && i.assignee?.id !== me) continue;
     if (q && !includesIssueField(indexedIssueText(i), q)) continue;
-    if (hasFilters && !matchesFilters(i, prefs.filters, all, me, now)) continue;
+    if (hasFilters && !matchesFilters(i, prefs.filters, filterContext, me, now)) continue;
     out.push(i);
   }
   return out;
@@ -1211,6 +1216,8 @@ export function resultsFeedback(
   me: string,
   now = Date.now(),
   visibleCount?: number,
+  lookup?: IssueLookup,
+  filterContext: Issue[] = all,
 ): { baseline: number; temporary: boolean } {
   const filters = view && view.board === board.id ? view.filters : defaultPreferences().filters;
   const baseMine = personal;
@@ -1220,7 +1227,7 @@ export function resultsFeedback(
     baseline:
       !hasTemporary && visibleCount !== undefined && !filterCount(prefs.filters) && !filterCount(filters)
         ? visibleCount
-        : countIssues(all, board, { ...prefs, filters }, baseMine, "", me, now, !!personal),
+        : countIssues(all, board, { ...prefs, filters }, baseMine, "", me, now, !!personal, lookup, filterContext),
     temporary: hasTemporary,
   };
 }
@@ -1313,9 +1320,10 @@ export function boardView(state: OrderState, me: string): BoardView | undefined 
     who = personal ? personIssues(state.person ?? me, state.personTab ?? "assigned", me) : mine,
     inputs = [state.issues, board, prefs, mine, state.query, me, state.person, state.personTab];
   if (lastView?.inputs.every((x, i) => x === inputs[i])) return lastView.view;
-  const all = [...state.issues.values()],
-    visible = selectIssues(all, board, prefs, who, state.query, me, Date.now(), personal),
-    universe = personal ? all : all.filter((i) => onBoard(i, board.id)),
+  const universe = personal ? issuesList(state.issues) : issuesForBoard(state.issues, board.id),
+    lookup: IssueLookup = (key) => state.issues.get(key),
+    filterContext = !personal && filterCount(prefs.filters) > 0 ? issuesList(state.issues) : universe,
+    visible = selectIssues(universe, board, prefs, who, state.query, me, Date.now(), personal, lookup, filterContext),
     hidden = prefs.hidden[prefs.display.columns] ?? [],
     columns = boardColumns(visible, board, prefs, universe),
     shown = columns.filter((c) => !hidden.includes(c.id)),
@@ -1466,10 +1474,21 @@ export function hiddenByDisplay(eligible: readonly Issue[], shown: readonly Buck
 }
 
 /** How many issues a board would list with these settings, without ordering them. */
-export function countIssues(all: Issue[], board: Board, prefs: Preferences, mine: boolean | ((i: Issue) => boolean), query: string, me: string, now = Date.now(), acrossBoards = false): number {
-  const eligible = matchingIssues(all, board, prefs, mine, query, me, now, acrossBoards);
+export function countIssues(
+  all: Issue[],
+  board: Board,
+  prefs: Preferences,
+  mine: boolean | ((i: Issue) => boolean),
+  query: string,
+  me: string,
+  now = Date.now(),
+  acrossBoards = false,
+  lookup?: IssueLookup,
+  filterContext: Issue[] = all,
+): number {
+  const eligible = matchingIssues(all, board, prefs, mine, query, me, now, acrossBoards, filterContext);
   if (prefs.display.subIssues && prefs.display.completedIssues === "all") return eligible.length;
-  return eligible.filter(displayedBy(all, board, prefs.display, now)).length;
+  return eligible.filter(displayedBy(all, board, prefs.display, now, lookup)).length;
 }
 
 /** lodash `truncate(text, { length, omission: "…" })`, as Linear cuts a title or a comment: the omission counts toward the

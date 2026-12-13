@@ -10,6 +10,39 @@ import type { Board, Issue } from "./issue-model";
 export const onBoard = (issue: Pick<Issue, "boards">, board: number | undefined) =>
   board !== undefined && issue.boards.includes(board);
 
+const listCache = new WeakMap<ReadonlyMap<string, Issue>, Issue[]>();
+const boardBucketsCache = new WeakMap<ReadonlyMap<string, Issue>, Map<number, Issue[]>>();
+const EMPTY_ISSUES: Issue[] = [];
+
+/** All issues as a single shared array cached per Map identity (avoids per-board `[...issues.values()]`). */
+export function issuesList(issues: ReadonlyMap<string, Issue>): Issue[] {
+  let list = listCache.get(issues);
+  if (!list) {
+    list = Array.from(issues.values());
+    listCache.set(issues, list);
+  }
+  return list;
+}
+
+/** Issues belonging to `board`, partitioned once per `issues` Map so board switches scan O(N_board) instead of O(N_total). */
+export function issuesForBoard(issues: ReadonlyMap<string, Issue>, board: number): Issue[] {
+  let byBoard = boardBucketsCache.get(issues);
+  if (!byBoard) {
+    byBoard = new Map();
+    for (const issue of issues.values()) {
+      const boards = issue.boards;
+      for (let i = 0; i < boards.length; i++) {
+        const id = boards[i]!;
+        let bucket = byBoard.get(id);
+        if (!bucket) byBoard.set(id, (bucket = []));
+        bucket.push(issue);
+      }
+    }
+    boardBucketsCache.set(issues, byBoard);
+  }
+  return byBoard.get(board) ?? EMPTY_ISSUES;
+}
+
 /** The one board an issue opens on and takes its statuses from: the board being viewed when that holds it, else the first that
  *  does in the sidebar's order, else (an issue no configured board holds, such as one only linked from a board issue) the board
  *  being viewed. */

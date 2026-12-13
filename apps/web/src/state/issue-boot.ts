@@ -78,7 +78,8 @@ export async function readIssueBoot(response: Response) {
   if (!response.headers.get("Content-Type")?.startsWith(ISSUE_STREAM_TYPE)) {
     const data: unknown = await response.json();
     if (!Array.isArray(data)) throw new Error("Invalid issue list");
-    const issues: Issue[] = data.map(internIssue);
+    const issues = data as Issue[];
+    for (let i = 0; i < issues.length; i++) internIssue(issues[i]!);
     return { kind: "list", issues, revision: Number.isSafeInteger(revision) && revision > 0 ? revision : 0 } as const;
   }
   if (!response.body || !Number.isSafeInteger(revision) || revision <= 0) throw new Error("Missing issue stream revision");

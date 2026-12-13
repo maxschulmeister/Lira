@@ -80,6 +80,8 @@ startupMark("main-loaded");
 const shellDir = () => app.isPackaged ? join(app.getAppPath(), "dist") : app.getAppPath();
 
 app.setName("LocalBoard");
+// Keep V8's nursery and old-space growth compact on large workspaces so rapid board switches don't balloon RSS.
+app.commandLine.appendSwitch("js-flags", "--max-semi-space-size=8 --optimize-for-size");
 if (development) app.commandLine.appendSwitch("remote-debugging-address", "127.0.0.1");
 if (isolated && (!home || !userDataOverride)) {
   process.stderr.write("This LocalBoard test build requires its disposable app home and Electron user-data directory.\n");
