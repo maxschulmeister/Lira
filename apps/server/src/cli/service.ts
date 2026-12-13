@@ -84,7 +84,7 @@ export type ServiceStatus = { installed: boolean; running: boolean; pid?: number
 
 export type ServiceController = {
   status(label: string): ServiceStatus;
-  install(definition: ServiceDefinition, options: { start: boolean }): void;
+  install(definition: ServiceDefinition, options: { start: boolean; alreadyRunning?: boolean }): void;
   restart(label: string): void;
   uninstall(label: string): void;
 };
@@ -132,13 +132,14 @@ export function launchdController(options: { homeDir?: string; env?: Record<stri
       const program = /^\s*program = (.+?)\s*$/m.exec(printed.stdout)?.[1];
       return { installed, running: pid !== undefined, pid, program, plistProgram };
     },
-    install(definition, { start }) {
+    install(definition, { start, alreadyRunning }) {
       const plistPath = plistFor(definition.label);
       mkdirSync(dirname(plistPath), { recursive: true });
       mkdirSync(dirname(definition.logFile), { recursive: true });
       const content = renderServicePlist(definition);
       const same = existsSync(plistPath) && readFileSync(plistPath, "utf8") === content;
       if (same) {
+        if (start && alreadyRunning) return;
         if (start && launchctl("print", `${domain}/${definition.label}`).code !== 0) bootstrap(definition.label);
         else if (start) launchctl("kickstart", `${domain}/${definition.label}`);
         return;

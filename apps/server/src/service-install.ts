@@ -4,13 +4,13 @@ import { launchdController, serviceLabel, type ServiceController } from "./cli/s
 import { launcherScript, readLauncherTarget } from "./cli/runtime";
 import { desktopPreferences, hasInstaller, installerPaths, installRuntime, recordInstaller, runtimePaths, withRuntimeLock, currentRuntimeVersion } from "./service-runtime";
 
-export function ensureService(input: { appRoot: string; explicitHome?: string; controller?: ServiceController; start?: boolean }) {
+export function ensureService(input: { appRoot: string; explicitHome?: string; controller?: ServiceController; start?: boolean; alreadyRunning?: boolean }) {
   const paths = runtimePaths(input.appRoot);
   const controller = input.controller ?? launchdController();
   controller.install({
     label: serviceLabel(input.explicitHome), executable: paths.executable,
     appHome: input.explicitHome, logFile: join(paths.runtime, "service.log"),
-  }, { start: input.start !== false });
+  }, { start: input.start !== false, alreadyRunning: input.alreadyRunning });
 }
 
 export async function installService(input: {
@@ -34,7 +34,7 @@ export async function installService(input: {
   const controller = input.controller ?? launchdController();
   const status = controller.status(serviceLabel(input.explicitHome));
   const managed = input.runningPid === undefined || status.pid === input.runningPid;
-  ensureService({ ...input, controller, start: managed });
+  ensureService({ ...input, controller, start: managed, alreadyRunning: managed && status.running });
   const restarted = status.running && managed && (installed.changed || (input.runningVersion !== undefined && input.runningVersion !== currentRuntimeVersion(input.appRoot)));
   if (restarted) controller.restart(serviceLabel(input.explicitHome));
   return { ...installed, restarted };

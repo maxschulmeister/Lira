@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { installService, removeOrphanService, uninstallService } from "./service-install";
 import { currentRuntimeVersion, installRuntime, runtimePaths } from "./service-runtime";
-import type { ServiceController, ServiceDefinition } from "./cli/service";
+import { launchdController, serviceLabel, type ServiceController, type ServiceDefinition } from "./cli/service";
 
 test("both installers share an idempotent runtime, repairs preserve data, and uninstall removes only owned files", async () => {
   const root = mkdtempSync(join(tmpdir(), "localboard-service-"));
@@ -50,5 +50,32 @@ test("both installers share an idempotent runtime, repairs preserve data, and un
     expect(existsSync(appRoot)).toBe(false);
     await uninstallService({ ...removal, cacheRoot: join(root, "missing-cache"), deleteData: true });
     expect(existsSync(appRoot)).toBe(false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test.skipIf(process.platform !== "darwin")("reopening with a running service avoids redundant launchctl calls while preserving repair", async () => {
+  const root = mkdtempSync(join(tmpdir(), "localboard-launchd-"));
+  try {
+    const appRoot = join(root, "data"), source = join(root, "binary"), fake = join(root, "launchctl"), calls = join(root, "calls");
+    writeFileSync(source, "fixture");
+    writeFileSync(fake, `#!/bin/sh\nprintf '%s\\n' "$1" >> "$LOCALBOARD_TEST_CALLS"\nif [ "$1" = bootout ]; then exit 1; fi\nif [ "$1" = print ]; then printf 'pid = 12345\\n'; fi\n`, { mode: 0o755 });
+    const previous = process.env.LOCALBOARD_TEST_CALLS;
+    process.env.LOCALBOARD_TEST_CALLS = calls;
+    try {
+      const controller = launchdController({ homeDir: root, env: { LOCALBOARD_TEST_LAUNCHCTL: fake } });
+      const input = { appRoot, source, version: "0.0.1", explicitHome: appRoot, controller,
+        installer: { kind: "app" as const, path: join(root, "LocalBoard.app") }, runningPid: 12345, runningVersion: "0.0.1" };
+      await installService(input);
+      writeFileSync(calls, "");
+      await installService(input);
+      expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual(["print"]);
+      writeFileSync(calls, "");
+      controller.install({ label: serviceLabel(appRoot), executable: runtimePaths(appRoot).executable,
+        appHome: appRoot, logFile: join(runtimePaths(appRoot).runtime, "service.log") }, { start: true });
+      expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual(["print", "kickstart"]);
+    } finally {
+      if (previous === undefined) delete process.env.LOCALBOARD_TEST_CALLS;
+      else process.env.LOCALBOARD_TEST_CALLS = previous;
+    }
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
