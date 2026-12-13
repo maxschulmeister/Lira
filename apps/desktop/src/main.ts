@@ -50,7 +50,7 @@ import { startBackend, type DesktopBackend } from "./backend";
 import { isTrustedSender } from "./ipc";
 import { argvRoute, linkRoute } from "./links";
 import { applicationMenu } from "./menu";
-import { allowSchemeRequest, appOrigin, appScheme, forwardRequest, isSameOrigin, SCHEME_PRIVILEGES, serveStaticAsset } from "./protocol";
+import { allowSchemeRequest, appOrigin, appScheme, forwardRequest, isSameOrigin, SCHEME_PRIVILEGES, serveStaticAssetAsync } from "./protocol";
 import { backendRestartDelay, RECOVERABLE_RENDER_EXITS, windowRecovery } from "./recovery";
 import { initialUpdateState } from "./update-machine";
 import { createDesktopUpdates, type DesktopUpdates, type Updater } from "./updates";
@@ -719,9 +719,9 @@ if (primary) {
     const staticWebDir = !development && existsSync(join(shellDir(), "web", "index.html"))
       ? join(shellDir(), "web")
       : undefined;
-    protocol.handle(scheme, (request) => {
+    protocol.handle(scheme, async (request) => {
       if (staticWebDir) {
-        const asset = serveStaticAsset(request, scheme, staticWebDir);
+        const asset = await serveStaticAssetAsync(request, scheme, staticWebDir);
         if (asset) return asset;
       }
       return forwardRequest({
@@ -740,44 +740,48 @@ if (primary) {
       rendererBase = origin;
       createWindow();
     }
-    Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenu({
-      appName: "LocalBoard",
-      platform: process.platform,
-      development,
-      contents: (command) => {
-        const target = window?.webContents;
-        if (!target || target.isDestroyed()) return;
-        if (command === "reload") target.reload();
-        else if (command === "forceReload") target.reloadIgnoringCache();
-        else if (development) target.toggleDevTools();
-      },
-      zoom: (direction) => {
-        const target = window?.webContents;
-        if (!target || target.isDestroyed()) return;
-        target.setZoomLevel(direction === "reset" ? 0 : target.getZoomLevel() + (direction === "in" ? 0.5 : -0.5));
-      },
-      help: () => void shell.openExternal(manifest.homepage),
-      uninstall: () => {
-        void (async () => {
-          const result = await dialog.showMessageBox({ type: "warning", buttons: ["Cancel", "Uninstall"], defaultId: 0, cancelId: 0,
-            message: "Uninstall LocalBoard?", detail: "Your Jira connections and local data will be kept.", checkboxLabel: "Also delete my data", checkboxChecked: false });
-          if (result.response !== 1) return;
-          await flushRenderer();
-          for (const open of BrowserWindow.getAllWindows()) open.destroy();
-          await uninstallService({ appRoot: root, explicitHome: home ? root : undefined, deleteData: result.checkboxChecked,
-            cacheRoot: home ? root : defaultCacheRoot(), preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "LocalBoard Desktop")] });
-          app.exit(0);
-        })().catch(fail);
-      },
-      checkForUpdates: () => {
-        activate();
-        void updates?.check("menu", true);
-      },
-    })));
     await backendPromise;
     initialBackendReady = undefined;
     if (appSignal.signal.aborted) return;
     if (!window) createWindow();
+    // Defer native menu construction until after backend readiness & window creation so it never stalls boot.
+    setImmediate(() => {
+      if (appSignal.signal.aborted) return;
+      Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenu({
+        appName: "LocalBoard",
+        platform: process.platform,
+        development,
+        contents: (command) => {
+          const target = window?.webContents;
+          if (!target || target.isDestroyed()) return;
+          if (command === "reload") target.reload();
+          else if (command === "forceReload") target.reloadIgnoringCache();
+          else if (development) target.toggleDevTools();
+        },
+        zoom: (direction) => {
+          const target = window?.webContents;
+          if (!target || target.isDestroyed()) return;
+          target.setZoomLevel(direction === "reset" ? 0 : target.getZoomLevel() + (direction === "in" ? 0.5 : -0.5));
+        },
+        help: () => void shell.openExternal(manifest.homepage),
+        uninstall: () => {
+          void (async () => {
+            const result = await dialog.showMessageBox({ type: "warning", buttons: ["Cancel", "Uninstall"], defaultId: 0, cancelId: 0,
+              message: "Uninstall LocalBoard?", detail: "Your Jira connections and local data will be kept.", checkboxLabel: "Also delete my data", checkboxChecked: false });
+            if (result.response !== 1) return;
+            await flushRenderer();
+            for (const open of BrowserWindow.getAllWindows()) open.destroy();
+            await uninstallService({ appRoot: root, explicitHome: home ? root : undefined, deleteData: result.checkboxChecked,
+              cacheRoot: home ? root : defaultCacheRoot(), preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "LocalBoard Desktop")] });
+            app.exit(0);
+          })().catch(fail);
+        },
+        checkForUpdates: () => {
+          activate();
+          void updates?.check("menu", true);
+        },
+      })));
+    });
     startUpdates();
     await startActivation();
     void backend?.deferredSetup?.().catch((error) => {

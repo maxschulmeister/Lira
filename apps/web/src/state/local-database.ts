@@ -28,8 +28,8 @@ const localSnapshot = (): LocalState => ({ version: 1, sequence: localSeq, ...co
 
 function markLocalEditsHint(state: Pick<LocalState, "changes" | "undo" | "redo">) {
   try {
-    const hasEdits = state.changes.length > 0 || state.undo.length > 0 || state.redo.length > 0;
-    localStorage.setItem("localboard:has-local-edits", hasEdits ? "1" : "0");
+    // Only unsent changes affect first-paint issue state; undo/redo history hydrates right after first paint.
+    localStorage.setItem("localboard:has-local-edits", state.changes.length > 0 ? "1" : "0");
   } catch {}
 }
 

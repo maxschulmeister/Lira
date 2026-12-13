@@ -6,6 +6,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { DESKTOP_LINK_SCHEME } from "@localboard/contracts/desktop-bridge";
 
@@ -151,6 +152,70 @@ export function serveStaticAsset(request: Request, scheme: string, staticDir: st
     } else {
       body = readFileSync(candidate);
     }
+  }
+  const mime = isAsset ? STATIC_MIME[ext]! : STATIC_MIME[".html"]!;
+  const cacheControl = isAsset && HASHED_ASSET.test(candidate)
+    ? "public, max-age=31536000, immutable"
+    : "no-store";
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": mime,
+      "Cache-Control": cacheControl,
+    },
+  });
+}
+
+/**
+ * Non-blocking variant of `serveStaticAsset` for Electron's `protocol.handle`: reads large JS/CSS/font assets
+ * asynchronously off the main thread so `launchBackend()` readiness probes and IPC never stall behind ASAR I/O.
+ */
+export async function serveStaticAssetAsync(
+  request: Request,
+  scheme: string,
+  staticDir: string,
+): Promise<Response | undefined> {
+  if (request.method !== "GET" && request.method !== "HEAD") return;
+  const origin = appOrigin(scheme);
+  if (!isAppRequest(request.headers, origin)) return new Response(null, { status: 403 });
+  const url = URL.parse(request.url);
+  if (!url || url.protocol !== `${scheme}:` || url.host !== APP_HOST || url.username || url.password) return;
+  const path = url.pathname;
+  if (!path.startsWith("/") || path.startsWith("//") || /%(2f|5c|00)|\\|\0/i.test(path)) return;
+  if (path === "/api" || path.startsWith("/api/") || path === "/open" || path === "/sw.js") return;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return;
+  }
+  const root = resolve(staticDir);
+  const ext = extname(decoded).toLowerCase();
+  const isAsset = ext !== "" && ext in STATIC_MIME && !decoded.endsWith(".html");
+  const candidate = isAsset ? resolve(root, decoded.slice(1)) : join(root, "index.html");
+  if (!candidate.startsWith(root + "/") && candidate !== root) return new Response(null, { status: 404 });
+  let body: ReturnType<typeof readFileSync> | null = null;
+  if (request.method !== "HEAD") {
+    if (!isAsset) {
+      let cached = indexCache.get(candidate);
+      if (!cached) {
+        try {
+          cached = await readFile(candidate);
+          indexCache.set(candidate, cached);
+        } catch {
+          return;
+        }
+      }
+      body = cached;
+    } else {
+      try {
+        body = await readFile(candidate);
+      } catch {
+        return;
+      }
+    }
+  } else if (!existsSync(candidate)) {
+    return;
   }
   const mime = isAsset ? STATIC_MIME[ext]! : STATIC_MIME[".html"]!;
   const cacheControl = isAsset && HASHED_ASSET.test(candidate)

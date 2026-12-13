@@ -11,12 +11,13 @@ import { startDesktopUpdates } from "./desktop-updates";
 
 let started = false;
 
-export function startDesktopShell() {
+export function startDesktopShell(beforeFlush?: () => void) {
   const bridge = desktopBridge;
   if (!bridge || started) return;
   started = true;
   if (macTitleBar) document.documentElement.dataset.titleBar = "mac";
   bridge.onFlush(async () => {
+    beforeFlush?.();
     flushDrafts();
     queueSave();
     await flushLocalChanges();

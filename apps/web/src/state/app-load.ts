@@ -64,6 +64,7 @@ import { reopenComposer, restoreSelection } from "../features/issue/refused-crea
 import { pruneSubIssueDrafts } from "../features/issue/sub-issue-draft";
 import { issueBootPath } from "./issue-boot";
 import { internIssue } from "./issue-intern";
+import { issuesForBoard } from "@localboard/shared/board-membership";
 import { afterBootPaint } from "../boot-shell";
 import { hydrateSharedPreferences, onSharedPreferencesChange, refreshSharedPreferences } from "./shared-preferences";
 
@@ -348,7 +349,12 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   let first: Awaited<typeof issueBootPromise>;
   if (skipIdbWait) {
     first = await issueBootPromise;
-    void localDataPromise.then(({ start }) => start(), () => {});
+    void localDataPromise.then(({ local: openedLocal, start }) => {
+      if (openedLocal.undo.length > 0 || openedLocal.redo.length > 0) {
+        set(loadHistory(openedLocal));
+      }
+      start();
+    }, () => {});
   } else {
     const [openedLocal, bootedIssues] = await Promise.all([localDataPromise, issueBootPromise]);
     local = openedLocal.local;
@@ -400,24 +406,49 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   startSaving?.();
   // Warm the issue detail chunk immediately in parallel with first paint so clicking any ticket opens in ~1 frame.
   if (typeof document !== "undefined") void preloadIssueScreens();
-  const startBackground = () => {
+  const persistBootSnapshot = (preferredIssues?: Issue[]) => {
     try {
-      if (boot.kind === "stream" && local.changes.length === 0) {
-        const snapshot: SavedBootSnapshot = {
-          v: 1,
-          profileId: profileId ?? "",
-          path: location.pathname,
-          site: client.site,
-          user: client.user!,
-          writable: client.writable === true,
-          boards,
-          savedViews,
-          userState: bootResponse?.userState,
-          issues: boot.issues.slice(0, 80),
-        };
-        localStorage.setItem(BOOT_SNAPSHOT_KEY, JSON.stringify(snapshot));
+      const state = get();
+      if (!state.boards.length || !state.site || !ME.id || savedChanges().length > 0) return;
+      const activeBoard = state.board;
+      const boardIssues = preferredIssues ?? issuesForBoard(state.issues, activeBoard);
+      const perStatus = new Map<string, number>();
+      const slice: Issue[] = [];
+      for (const issue of boardIssues) {
+        const seen = perStatus.get(issue.status) ?? 0;
+        if (seen >= 15) continue;
+        perStatus.set(issue.status, seen + 1);
+        slice.push(issue);
+        if (slice.length >= 80) break;
       }
+      const snapshot: SavedBootSnapshot = {
+        v: 1,
+        profileId: profileId ?? "",
+        path: location.pathname,
+        site: state.site,
+        user: { ...ME },
+        writable: state.writable,
+        boards: state.boards,
+        savedViews: state.savedViews,
+        userState: bootResponse?.userState,
+        issues: slice,
+      };
+      localStorage.setItem(BOOT_SNAPSHOT_KEY, JSON.stringify(snapshot));
+      const nextHome = resolveHomePlace(savedHomeView(), {
+        lastBoard: activeBoard,
+        scope: (id) => (state.preferences[id] ?? defaultPreferences()).scope,
+        hasBoard: (id) => state.boards.some((b) => b.id === id),
+        hasView: (id) => state.savedViews.some((v) => v.id === id),
+        lastVisited: savedLastVisited(),
+      });
+      const nextBootPath = issueBootPath(new URL(location.href), nextHome, state.boards, state.preferences, []);
+      if (nextBootPath) localStorage.setItem("localboard:boot-issues-url", nextBootPath);
     } catch {}
+  };
+  const startBackground = () => {
+    if (boot.kind === "stream" && local.changes.length === 0) {
+      persistBootSnapshot(boot.issues);
+    }
     scheduleSearchText();
     resumeSync(local.changes, inJira);
     startPoll({
@@ -460,9 +491,11 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     });
     schedule();
     startNavigation();
-    startDesktopShell();
+    startDesktopShell(() => persistBootSnapshot());
     if (typeof document !== "undefined") void router.load().catch(() => {});
+    window.addEventListener("pagehide", () => persistBootSnapshot());
     window.addEventListener("beforeunload", (event) => {
+      persistBootSnapshot();
       // Only drafts not yet accepted by the server need an unload warning.
       if (!writesSettled()) {
         event.preventDefault();
