@@ -17,7 +17,15 @@ Your Jira stays the source of truth. The app, the cache, and the write queue liv
 
 The desktop app is a macOS build for Apple silicon. Download `Lira-<version>-arm64.dmg` from the [latest release](https://github.com/sairajchouhan/Lira/releases/latest), open it, and drag Lira into Applications.
 
-The app is self-signed rather than notarized, so the first launch is blocked by macOS. Open **System Settings > Privacy & Security**, click **Open Anyway**, and confirm. Later versions update from inside the app. Closing the window keeps the local server running on macOS, so browser tabs and notifications stay warm.
+**First launch:** Lira is self-signed and has not been notarized by Apple, so macOS will say it cannot verify the app. If you downloaded Lira from the release linked above and choose to open it:
+
+1. Open Lira from Applications. When macOS blocks it, click **Done**.
+2. Open **System Settings → Privacy & Security** and scroll down to the Security section.
+3. Click **Open Anyway** next to the message about Lira, authenticate, and confirm **Open**.
+
+The option is available for about an hour after the blocked launch; if it isn't there, try opening Lira again. See [Apple's instructions](https://support.apple.com/en-us/102445) for more information.
+
+Later versions update from inside the app. Closing the window keeps the local server running on macOS, so browser tabs and notifications stay warm.
 
 The app runs the same local server as the CLI and adds a `lira` command plus the background service.
 
