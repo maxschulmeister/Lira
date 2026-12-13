@@ -1,6 +1,6 @@
 {
   "name": "lira",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "A fast, Linear-inspired local UI for Jira Cloud Kanban boards.",
   "license": "MIT",

@@ -25,6 +25,8 @@ The desktop app is a macOS build for Apple silicon. Download `Lira-<version>-arm
 
 The option is available for about an hour after the blocked launch; if it isn't there, try opening Lira again. See [Apple's instructions](https://support.apple.com/en-us/102445) for more information.
 
+**Upgrading from v0.5.0 or v0.5.1:** Quit Lira, download the latest DMG, and replace Lira in Applications. The signing identity changed in v0.5.2, so the in-app updater cannot install this update. Your Lira data stays in place.
+
 Later versions update from inside the app. Closing the window keeps the local server running on macOS, so browser tabs and notifications stay warm.
 
 The app runs the same local server as the CLI and adds a `lira` command plus the background service.
