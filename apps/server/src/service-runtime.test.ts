@@ -66,6 +66,12 @@ test.skipIf(process.platform !== "darwin")("reopening with a running service avo
       const input = { appRoot, source, version: "0.0.1", explicitHome: appRoot, controller,
         installer: { kind: "app" as const, path: join(root, "Lira.app") }, runningPid: 12345, runningVersion: "0.0.1" };
       await installService(input);
+      const plist = join(root, "Library", "LaunchAgents", `${serviceLabel(appRoot)}.plist`);
+      const associated = readFileSync(plist, "utf8");
+      expect(associated).toContain("<key>AssociatedBundleIdentifiers</key><array><string>com.lira.app</string></array>");
+      writeFileSync(plist, associated.replace("  <key>AssociatedBundleIdentifiers</key><array><string>com.lira.app</string></array>\n", ""));
+      await installService(input);
+      expect(readFileSync(plist, "utf8")).toBe(associated);
       writeFileSync(calls, "");
       await installService(input);
       expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual(["print"]);

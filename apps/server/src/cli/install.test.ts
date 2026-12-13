@@ -109,6 +109,7 @@ describe("launchd service", () => {
     const executable = "/Users/a&b/Library/Application Support/Lira/runtime/versions/0.2.0/lira";
     const plist = renderServicePlist({ label: serviceLabel(), executable, logFile: "/tmp/<log>.txt" });
     expect(plist).toContain("<key>Label</key><string>com.lira.service</string>");
+    expect(plist).toContain("<key>AssociatedBundleIdentifiers</key><array><string>com.lira.app</string></array>");
     expect(plist).toContain("<string>/Users/a&amp;b/Library/Application Support/Lira/runtime/versions/0.2.0/lira</string>");
     expect(plist).toContain("<string>--service-entry</string>");
     expect(plist).toContain("<dict><key>SuccessfulExit</key><false/></dict>");
@@ -128,6 +129,7 @@ describe("launchd service", () => {
     const file = join(dir, "service.plist");
     writeFileSync(file, renderServicePlist({ label: serviceLabel(), executable: "/a & b/'q'/lira", appHome: "/h <x>", logFile: "/l" }));
     const read = (key: string) => Bun.spawnSync(["/usr/bin/plutil", "-extract", key, "raw", file]).stdout.toString().trim();
+    expect(read("AssociatedBundleIdentifiers.0")).toBe("com.lira.app");
     expect(read("ProgramArguments.0")).toBe("/a & b/'q'/lira");
     expect(read("EnvironmentVariables.LIRA_HOME")).toBe("/h <x>");
     expect(Bun.spawnSync(["/usr/bin/plutil", "-lint", file]).exitCode).toBe(0);

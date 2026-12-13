@@ -52,6 +52,7 @@ export function renderServicePlist(definition: ServiceDefinition): string {
     '<plist version="1.0">',
     "<dict>",
     `  <key>Label</key>${string(definition.label)}`,
+    "  <key>AssociatedBundleIdentifiers</key><array><string>com.lira.app</string></array>",
     "  <key>ProgramArguments</key>",
     "  <array>",
     `    ${string(definition.executable)}`,

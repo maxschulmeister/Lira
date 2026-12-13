@@ -204,6 +204,14 @@ try {
     console.log(`PASS codesign --verify --deep --strict: app ${signatures.app}; sidecar ${signatures.sidecar}`);
   }
 
+  if (bundleId === "com.lira.app" && process.platform === "darwin") {
+    step = "checking the background service app association";
+    const plist = join(userHome, "Library", "LaunchAgents", `${serviceLabel(home)}.plist`);
+    const association = run(["plutil", "-extract", "AssociatedBundleIdentifiers.0", "raw", "-o", "-", plist], "Reading the isolated service association").trim();
+    if (association !== bundleId) throw new Error(`The background service names ${association}, not ${bundleId}.`);
+    console.log(`PASS background service is associated with ${association}`);
+  }
+
   if (process.platform === "darwin") {
     step = "closing the last window";
     const before = await until(readiness, 10_000, "the sidecar's readiness");
