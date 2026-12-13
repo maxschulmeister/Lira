@@ -1,7 +1,5 @@
 import { createContext, use, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "./icons";
-import "./control-tokens.css";
-import "./filter-block.css";
 
 /**
  * The one applied-filter UI, wherever filters apply (board, list, views, inbox, search). Linear draws every model's filters the

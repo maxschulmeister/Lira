@@ -276,7 +276,6 @@ describe("createRuntimeRoutes", () => {
       ["GET /api/remote-image", Promise.resolve(routes["/api/remote-image"](crossOriginRequest("/api/remote-image")))],
       ["GET /api/search", Promise.resolve(routes["/api/search"].GET(crossOriginRequest("/api/search?q=test")))],
       ["GET /api/issues", Promise.resolve(routes["/api/issues"](crossOriginRequest("/api/issues")))],
-      ["GET /api/local-search", Promise.resolve(routes["/api/local-search"].GET(crossOriginRequest("/api/local-search?q=test&revision=1")))],
       ["GET /api/search-text", Promise.resolve(routes["/api/search-text"].GET(crossOriginRequest("/api/search-text")))],
       ["GET /api/avatar", Promise.resolve(routes["/api/avatar"].GET(crossOriginRequest("/api/avatar")))],
       ["GET /api/favicon", Promise.resolve(routes["/api/favicon"].GET(crossOriginRequest("/api/favicon")))],
@@ -720,42 +719,18 @@ test("sprint mutations obey the write gate and reach the journal with a stable r
   expect(sent).toEqual([{ key: "sprint-board-3", board: 3, ops: [{ op: "sprint.manage", board: 3, command, client }] }]);
 });
 
-
-test("local search validates requests and returns only revisioned keys or a fallback status", async () => {
+test("boot endpoint combines client, boards, views and userState in one round-trip", async () => {
   const deps = makeDeps();
   let stop: (() => Promise<void>) | undefined;
   deps.onStop = (callback) => { stop = callback; };
-  const calls: unknown[] = [];
-  deps.issues.localSearch = async (query) => {
-    calls.push(query);
-    return query.revision === 7 ? { revision: 7, keys: ["TEST-3"] } : null;
-  };
   const routes = createRuntimeRoutes(deps);
-  expect((await routes["/api/local-search"].GET(localRequest("/api/local-search?revision=wat"))).status).toBe(400);
-  expect((await routes["/api/local-search"].GET(localRequest("/api/local-search?revision=7&filters=oops"))).status).toBe(400);
-  expect(calls).toEqual([]);
-  const response = await routes["/api/local-search"].GET(localRequest("/api/local-search?q=build&revision=7"));
-  expect(await response.json()).toEqual({ revision: 7, keys: ["TEST-3"] });
-  expect((await routes["/api/local-search"].GET(localRequest("/api/local-search?revision=8"))).status).toBe(409);
-  deps.issues.localSearch = undefined;
-  expect((await routes["/api/local-search"].GET(localRequest("/api/local-search?revision=7"))).status).toBe(404);
-  await stop?.();
-  deps.writeDb.close();
-});
-
-test("board pages validate the request and preserve stale-revision fallback", async () => {
-  const deps = makeDeps();
-  let stop: (() => Promise<void>) | undefined;
-  deps.onStop = (callback) => { stop = callback; };
-  const page = { revision: 7, total: 0, issues: [] };
-  deps.issues.boardPage = query => query.revision === 7 ? page : null;
-  const post = createRuntimeRoutes(deps)["/api/board-page"].POST;
-  const read = (revision: number, limit = 128) => post(localRequest("/api/board-page", {
-    method: "POST", body: JSON.stringify({ board: 1, statuses: ["todo"], offset: 0, limit, descending: false, revision }),
-  }));
-  expect(await (await read(7)).json()).toEqual(page);
-  expect(await (await read(6)).json()).toBeNull();
-  expect((await read(7, 513)).status).toBe(400);
+  const res = await routes["/api/boot"].GET(localRequest("/api/boot"));
+  expect(res.status).toBe(200);
+  expect(res.headers.get("cache-control")).toBe("no-store");
+  const data = await res.json();
+  expect(data.client.writable).toBe(true);
+  expect(Array.isArray(data.boards)).toBe(true);
+  expect(Array.isArray(data.views)).toBe(true);
   await stop?.();
   deps.writeDb.close();
 });

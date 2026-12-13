@@ -25,7 +25,7 @@ import { refetchProperties } from "../../state/server-data";
 import { dismissRecoveryNotice, downloadLocalBackup } from "../../state/local-database";
 import { undoEdit, redoEdit } from "../../state/undo-actions";
 import { navigate, ui, openSavedView } from "./app-navigation";
-import { openSettings } from "./preferences";
+import { openSettings } from "./settings-nav";
 import { ActionMenu, ContextMenu } from "../../components/action-menu";
 import { ProfileSwitcher } from "./profile-switcher";
 import { SidebarUpdate } from "./sidebar-update";

@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   allowSchemeRequest,
   appRedirect,
@@ -7,6 +10,7 @@ import {
   forwardTarget,
   isAppRequest,
   isSameOrigin,
+  serveStaticAsset,
   type Forwarder,
 } from "./protocol";
 
@@ -192,5 +196,51 @@ describe("allowSchemeRequest", () => {
   });
   test("other schemes are not its concern", () => {
     expect(allowSchemeRequest(request({ url: "https://example.com/x", frame: { origin: "null" } }), app, scheme)).toBe(true);
+  });
+});
+
+describe("serveStaticAsset", () => {
+  test("serves hashed assets with immutable caching, SPA routes with no-store index.html, and skips API routes", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "localboard-static-"));
+    try {
+      writeFileSync(join(dir, "index.html"), "<!doctype html><html>new-version</html>");
+      writeFileSync(join(dir, "chunk-abc12345.js"), "console.log(1);");
+      writeFileSync(join(dir, "chunk-def67890.css"), "body{}");
+
+      const js = serveStaticAsset(new Request("localboard://app/chunk-abc12345.js"), scheme, dir);
+      expect(js?.status).toBe(200);
+      expect(js?.headers.get("content-type")).toContain("application/javascript");
+      expect(js?.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+      expect(await js?.text()).toBe("console.log(1);");
+
+      const spa = serveStaticAsset(new Request("localboard://app/board/1/all"), scheme, dir);
+      expect(spa?.status).toBe(200);
+      expect(spa?.headers.get("content-type")).toContain("text/html");
+      expect(spa?.headers.get("cache-control")).toBe("no-store");
+      expect(await spa?.text()).toContain("new-version");
+
+      expect(serveStaticAsset(new Request("localboard://app/api/client"), scheme, dir)).toBeUndefined();
+      expect(serveStaticAsset(new Request("localboard://app/sw.js"), scheme, dir)).toBeUndefined();
+      expect(serveStaticAsset(new Request("localboard://app/open?key=A-1"), scheme, dir)).toBeUndefined();
+      expect(serveStaticAsset(new Request("localboard://app/api/client", { method: "POST" }), scheme, dir)).toBeUndefined();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("forwardRequest awaits waitForListener while initial backend startup finishes", async () => {
+    let active: string | undefined;
+    const response = await forwardRequest({
+      request: new Request("localboard://app/api/boot"),
+      scheme,
+      listener: () => active,
+      waitForListener: async () => {
+        active = listener;
+        return active;
+      },
+      fetch: async (url) => new Response(url, { status: 200 }),
+    });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(`${listener}/api/boot`);
   });
 });

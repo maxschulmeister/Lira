@@ -1,6 +1,4 @@
 import type { ComponentProps } from "react";
-import "./control-tokens.css";
-import "./label-chip.css";
 
 /**
  * Linear's label pill (`ISn`/`iJ`, LabelsBadges.DpwfhH1r.js): 25px, radius 30, 1px bgBorder, a 9px dot then the name

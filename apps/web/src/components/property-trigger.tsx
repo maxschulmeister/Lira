@@ -1,6 +1,4 @@
 import type { ComponentProps } from "react";
-import "./control-tokens.css";
-import "./property-trigger.css";
 
 /**
  * Linear's DetailButton (`v`/`y`/`C` in DetailButton.B6DQogHG.js): the property pill in an issue's sidebar, 28px, icon

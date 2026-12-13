@@ -26,7 +26,6 @@ import {
   type CollectionRenderer,
   type DropTarget,
 } from "react-aria-components";
-import "./virtual-grid-list.css";
 import { dragItem } from "../lib/clipboard";
 import { registerFocusable } from "./focus-dom";
 import { getFocus, type FocusSurface } from "../lib/focus-store";

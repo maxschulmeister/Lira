@@ -2,8 +2,6 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { ProgressBar } from "react-aria-components";
 import { GridLoader, type GridLoaderVariant } from "./loader";
 import { Text } from "./text";
-import "./control-tokens.css";
-import "./empty-state.css";
 
 /**
  * Linear's EmptyState container (`r`, EmptyState.Dw0r4kIJ.js) and the ViewEmptyState layout (`x`, ViewEmptyState.DLTlzQ6O.js):

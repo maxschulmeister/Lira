@@ -55,7 +55,6 @@ import { smartLinkNodeView } from "./smart-link-view";
 import { codeBlockKeys, codeHighlightPlugin } from "./code-block-editing";
 import type { Attachment } from "@localboard/shared/attachment-media";
 import { EditorView, type NodeViewConstructor } from "prosemirror-view";
-import "prosemirror-view/style/prosemirror.css";
 import { baseKeymap, chainCommands, toggleMark } from "prosemirror-commands";
 import { keymap } from "prosemirror-keymap";
 import { history, redo, undo } from "prosemirror-history";

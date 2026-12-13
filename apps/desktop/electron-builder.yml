@@ -11,6 +11,7 @@ directories:
 files:
   - dist/main.cjs
   - dist/preload.cjs
+  - dist/web/**
   - package.json
 asar: true
 extraResources:

@@ -37,7 +37,6 @@ import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, TypeDot } from "../c
 import { ME, get, set, subscribe, timed, useStore, statusOf, issueBoardId } from "../state/store";
 import { priorityLabel } from "@localboard/shared/priority";
 import { countRender } from "../lib/render-counts";
-import { loadNextBoardPage } from "../state/board-paging";
 import { rememberBoardScroll, restoreBoardScroll, type BoardScrollPositions } from "../lib/board-cache";
 import { actions, beginCreateInView, record } from "../state/issue-actions";
 import { historyWarmer, loadFull } from "../state/server-data";
@@ -79,7 +78,6 @@ import { CountBadge } from "../components/count-badge";
 import { Text } from "../components/text";
 import { EntityIdentifier } from "../components/entity-identifier";
 import { dropAll, dropPlan } from "./board-drop";
-import "./board-column.css";
 import { SprintBar, SprintCatalog, SprintDetails, SprintRange } from "../features/sprints/sprint-view";
 import { SprintActions, StartSprint } from "../features/sprints/sprint-controls";
 import { onBoard } from "@localboard/shared/board-membership";
@@ -531,13 +529,7 @@ export const BoardView = memo(function BoardView({
     <div
       ref={root}
       onScrollCapture={(event) => {
-        const node = event.target as HTMLElement;
-        if (!shown) return;
-        rememberBoardScroll(node, scrollPositions);
-        const prefix = `board-${board.id}-column-`;
-        const id = node.dataset.scrollRestorationId;
-        if (id?.startsWith(prefix) && node.scrollHeight - node.scrollTop - node.clientHeight < 1200)
-          void loadNextBoardPage(id.slice(prefix.length)).catch(() => {});
+        if (shown) rememberBoardScroll(event.target as HTMLElement, scrollPositions);
       }}
       className={`${shown ? "flex" : "hidden"} min-w-0 min-h-0 flex-1`}
     >
@@ -1164,7 +1156,6 @@ const ColumnView = memo(function ColumnView({
     () => <AddIssueSlot onClick={() => actions.create(bucket.id, swimlane ? lane.id : undefined)} />,
     [actions, bucket, lane, swimlane],
   );
-  const total = useStore(s => s.boardPaging?.columns[bucket.id]?.total);
   const card = useCallback((key: string) => <BoardCard issueKey={key} display={display} />, [display]);
   return (
     <section data-board-column={bucket.name} className="board-column flex w-[340px] shrink-0 flex-col rounded-t-[5px]">
@@ -1178,7 +1169,7 @@ const ColumnView = memo(function ColumnView({
         {header && (
           <ColumnHeading
             bucket={bucket}
-            count={total ?? keys.length}
+            count={keys.length}
             display={display}
             milestone={milestone}
             actions={actions}

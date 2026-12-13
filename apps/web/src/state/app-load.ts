@@ -61,10 +61,9 @@ import { resolveHomePlace } from "@localboard/shared/home-view";
 import { queryClient, commit, get, set, ME } from "./store";
 import { reopenComposer, restoreSelection } from "../features/issue/refused-create";
 import { pruneSubIssueDrafts } from "../features/issue/sub-issue-draft";
-import { readPagedBoard, startBoardPaging } from "./board-paging";
 import { issueBootPath } from "./issue-boot";
 import { afterBootPaint } from "../boot-shell";
-import { onSharedPreferencesChange, refreshSharedPreferences } from "./shared-preferences";
+import { hydrateSharedPreferences, onSharedPreferencesChange, refreshSharedPreferences } from "./shared-preferences";
 
 /** How long a boot read may wait: a request parked behind a dead connection (a network change, or six tabs' event streams)
  *  never returns on its own, and the splash has no timeout (qa-list-4). Past this the load fails into the error screen, whose
@@ -105,7 +104,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   const bootSignal = () => AbortSignal.timeout(deadline);
   const opened = issueOfPath(routePath(location.pathname));
   if (opened) preloadFull(opened, bootSignal());
-  const client = await fetchJson<{
+  type ClientResponse = {
     needsSetup?: boolean;
     site: string;
     email?: string;
@@ -116,7 +115,23 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     user?: User;
     writable?: boolean;
     profileId?: string;
-  }>("/api/client", bootSignal());
+  };
+  type BootResponse = {
+    client: ClientResponse;
+    boards: Board[];
+    views: import("@localboard/shared/saved-view-model").SavedView[];
+    userState?: unknown;
+  };
+  const bootResponse = await fetchApi("/api/boot", { signal: bootSignal() })
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => null) as Partial<BootResponse> | null;
+      return data && data.client && Array.isArray(data.boards) && Array.isArray(data.views)
+        ? (data as BootResponse)
+        : null;
+    })
+    .catch(() => null);
+  const client = bootResponse?.client ?? await fetchJson<ClientResponse>("/api/client", bootSignal());
   if (client.needsSetup) {
     commit({
       needsSetup: {
@@ -147,14 +162,15 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     if (keys.includes("board-display")) commit({ preferences: addressScopedPreferences(savedViewPreferences()) }, false);
     if (keys.includes("board-defaults")) commit({ defaults: savedDefaults() }, false);
   });
+  if (bootResponse) hydrateSharedPreferences(bootResponse.userState);
   const [boards, savedViews, { local, start: startSaving }] = await Promise.all([
-    fetchJson<Board[]>("/api/boards", bootSignal()),
-    savedViewData.load(true, bootSignal()),
+    bootResponse ? Promise.resolve(bootResponse.boards) : fetchJson<Board[]>("/api/boards", bootSignal()),
+    bootResponse ? savedViewData.loadFromBoot(bootResponse.views, bootSignal()) : savedViewData.load(true, bootSignal()),
     openLocalData(localDataName(namespace, client.writable === true), {
       snapshot: () => ({ changes: savedChanges(), ...savedHistory(), keys: keyMoves() }),
       moved: learnKeys,
     }),
-    refreshSharedPreferences(),
+    bootResponse ? Promise.resolve() : refreshSharedPreferences(),
   ]);
   // A board shows once its first sync has read its first page (BJ-338); until then say how far it has got, or why it can't.
   if (!boards.length) {
@@ -188,11 +204,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   const path = get().boards.length ? undefined
     : issueBootPath(new URL(location.href), home, boards, preferences, local.changes.map((change) => change.key));
   const list = async () => ({ kind: "list" as const, ...(await fetchIssueList(bootSignal())) });
-  const params = path && !opened && !local.changes.length ? new URL(path, location.href).searchParams : null;
-  const target = params?.get("scope") === "all" && boards.find(b => b.id === Number(params.get("board")));
-  const paged = target && preferences[target.id]
-    ? await readPagedBoard(target, preferences[target.id]!, bootSignal()).catch(() => null) : null;
-  const first = paged ?? (path ? await fetchBoardIssueBoot(path, bootSignal()).catch(list) : await list());
+  const first = path ? await fetchBoardIssueBoot(path, bootSignal()).catch(list) : await list();
   // A direct read can have the mirror keep an issue that no board holds.
   const boot = opened && !first.issues.some((i) => i.key === opened) && (await preloadFound(opened))
     ? await list()
@@ -220,8 +232,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     namespace,
     writable: client.writable === true,
     issues,
-    boardPaging: boot.kind === "paged" ? boot.paging : null,
-    mirrorRevision: boot.kind === "stream" ? 0 : boot.revision,
+    mirrorRevision: boot.kind === "list" ? boot.revision : 0,
     full,
     defaults,
     preferences,
@@ -231,8 +242,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     favorites: liveFavorites(savedViews),
     ...history,
   }, false);
-  navigate({ board: paged?.paging.board ?? board, view: preferences[board]?.display.openIn ?? "side" });
-  if (paged) startBoardPaging();
+  navigate({ board, view: preferences[board]?.display.openIn ?? "side" });
   startSaving();
   const hydration = boot.kind === "stream" ? (async () => {
     await afterBootPaint();
@@ -243,7 +253,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     if (client.writable === true) pruneSubIssueDrafts(namespace, get().issues);
   })() : undefined;
   if (hydration) holdIssueBoot(hydration);
-  else if (!paged && client.writable === true) pruneSubIssueDrafts(namespace, issues);
+  else if (client.writable === true) pruneSubIssueDrafts(namespace, issues);
   scheduleSearchText();
   resumeSync(local.changes, inJira);
   const reloadViews = () => void refreshSavedViews().catch(viewError);

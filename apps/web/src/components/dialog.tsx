@@ -26,8 +26,6 @@ import {
 import { useFocusLayer } from "./focus-dom";
 import { Text } from "./text";
 import { ErrorBoundary, SurfaceError } from "./error-boundary";
-import "./control-tokens.css";
-import "./dialog.css";
 
 /**
  * A centred modal: React Aria's ModalOverlay + Modal + Dialog (focus contained by a full tabbable walker, the page behind hidden

@@ -1,8 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { ButtonLink, IconButton } from "./button";
 import { InlineToolbar } from "./toolbar";
-import "./control-tokens.css";
-import "./node-toolbar.css";
 
 /**
  * Linear's editor node toolbar (startup-root.CnUSfl4j.js): the `Px` pill (role toolbar, horizontal) of `Nx` items that a

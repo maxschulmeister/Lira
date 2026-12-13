@@ -8,8 +8,6 @@ import { desktopBridge } from "../../lib/desktop";
 import { useDesktopUpdate } from "../../state/desktop-updates";
 import { installServerUpdate, useServerUpdate } from "../../state/server-updates";
 import { updatePill, type UpdatePill } from "./update-pill";
-import "../../components/control-tokens.css";
-import "./sidebar-update.css";
 
 async function run(pill: UpdatePill): Promise<boolean | void> {
   if (pill.source === "server") return void (await installServerUpdate());

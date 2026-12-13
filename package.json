@@ -25,6 +25,7 @@
   "scripts": {
     "dev": "bun scripts/instance.ts dev",
     "dev:desktop": "bun scripts/dev-desktop.ts",
+    "perf:audit": "bun --no-env-file perf/audit.ts",
     "perf:desktop": "bun --no-env-file perf/desktop.ts",
     "profile:startup": "bun --no-env-file scripts/profile-startup.ts",
     "build:desktop": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=@localboard/desktop",

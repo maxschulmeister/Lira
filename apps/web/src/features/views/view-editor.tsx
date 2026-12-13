@@ -1,5 +1,6 @@
 import { COPY_FAILED, showNotification } from "../../state/app-notifications";
 import {
+  Suspense,
   cloneElement,
   useEffect,
   useRef,
@@ -16,7 +17,13 @@ import { Button } from "../../components/button";
 import { ConfirmDialog } from "../../components/dialog";
 import { Toast } from "../../components/toast";
 import { toasts } from "../../components/toast-queue";
-import { ViewIconPicker } from "./view-icon-picker";
+import { loadable } from "../../lib/loadable";
+import { lazyLoadable } from "../../lib/lazy-loadable";
+
+const LazyViewIconPicker = lazyLoadable(
+  loadable("view-icon-picker", () => import("./view-icon-picker")),
+  (m) => m.ViewIconPicker,
+);
 import { get, useStore, ME } from "../../state/store";
 import { beginViewEditor, discardViewEditor, openSavedView, setViewDraft, placeURL, deleteSavedView } from "../navigation/app-navigation";
 import { editViewDraft, duplicateViewDraft, saveViewDraft } from "./saved-views";
@@ -24,7 +31,6 @@ import { toggleFavorite } from "../navigation/favorites";
 import type { SavedView, ViewDraft } from "@localboard/shared/saved-view-model";
 import { defaultPreferences, selectIssues } from "@localboard/shared/view-model";
 import { filterValueName, viewPlaceholder, issuesCSV } from "./view-editor-model";
-import "./view-editor.css";
 import { NO_AUTOFILL } from "../../components/field";
 import { useFilterCatalog } from "../filters/property-filter";
 import { copyText } from "../../lib/clipboard";
@@ -142,17 +148,19 @@ function Editor({ draft }: { draft: ViewDraft }) {
       {error && <p role="alert">{error}</p>}
       {picker &&
         createPortal(
-          <ViewIconPicker
-            anchor={picker}
-            icon={draft.icon}
-            color={draft.color}
-            onIcon={(icon) => {
-              patch({ icon });
-              setPicker(null);
-            }}
-            onColor={(color) => patch({ color })}
-            close={() => setPicker(null)}
-          />,
+          <Suspense fallback={null}>
+            <LazyViewIconPicker
+              anchor={picker}
+              icon={draft.icon}
+              color={draft.color}
+              onIcon={(icon) => {
+                patch({ icon });
+                setPicker(null);
+              }}
+              onColor={(color) => patch({ color })}
+              close={() => setPicker(null)}
+            />
+          </Suspense>,
           document.body,
         )}
     </form>

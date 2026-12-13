@@ -1,6 +1,4 @@
 import { Fragment, type ComponentProps } from "react";
-import "./control-tokens.css";
-import "./keycap.css";
 
 /**
  * Linear's `b4` Shortcut and its key caps (startup-entry.Dt5YDWdY.js, exported as `ai`). Cap geometry is `Bbe`, the

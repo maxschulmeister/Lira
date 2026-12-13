@@ -10,8 +10,6 @@ import {
   type TextFieldProps,
   type TextProps,
 } from "react-aria-components";
-import "./control-tokens.css";
-import "./field.css";
 
 /**
  * Linear's input (`ry`/`oy`, appearances `Fke`) and AutoResizingTextarea (AutoResizingTextarea.B1R7eOxL.js), in

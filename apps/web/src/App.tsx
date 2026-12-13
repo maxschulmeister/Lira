@@ -1,10 +1,10 @@
 import "./index.css";
+import "./styles";
 import { useServerUpdates } from "./state/server-updates";
 import { Suspense, memo, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { RouterProvider } from "@tanstack/react-router";
 import { router, ui } from "./features/navigation/app-navigation";
 import { AppRouterProvider } from "./features/navigation/app-link";
-import { ReminderPicker, ReminderDelivery } from "./features/reminders/reminders";
 import { InboxPushDelivery } from "./features/inbox/desktop-notifications";
 import { get, useStore } from "./state/store";
 import { getFocus, resolveIssueKey } from "./lib/focus-store";
@@ -14,7 +14,6 @@ import { chunkReload } from "./lib/chunk-reload";
 import { loadable, preloadAtIdle } from "./lib/loadable";
 import { lazyLoadable } from "./lib/lazy-loadable";
 import { load, reloadAfterSetup } from "./state/app-load";
-import { SetupWizard } from "./features/setup/setup-wizard";
 import {
   AddBoard,
   CreateIssue,
@@ -36,13 +35,9 @@ import { installFocusObserver } from "./components/focus-dom";
 import { ShortcutHelp, useLinearHotkeys } from "./features/navigation/shortcuts";
 import { useRecordVisits } from "./features/navigation/recents";
 import { RouteTitle } from "./features/navigation/route-title-updater";
-import { Preferences } from "./features/navigation/preferences";
 import { BoardView } from "./routes/board-view";
-import { ensureCompleteIssues } from "./state/board-paging";
 import { recentBoards, type BoardScrollPositions } from "./lib/board-cache";
 import { InboxHost, IssueHost } from "./routes/tree";
-import { EpicSwitcher } from "./features/epics/epic-switcher";
-import { ViewPeek } from "./features/views/view-peek";
 import {
   Sidebar,
   DeleteConfirm,
@@ -50,7 +45,28 @@ import {
   StorageNotice,
   BoardHeader,
 } from "./features/navigation/app-chrome";
-import { IssueSearch, CommandPalette, HelpMenu, isPalettePage } from "./features/navigation/palette";
+
+const setupWizardChunk = loadable("setup-wizard", () => import("./features/setup/setup-wizard"), "skip");
+const SetupWizard = lazyLoadable(setupWizardChunk, (m) => m.SetupWizard);
+const paletteChunk = loadable("palette", () => import("./features/navigation/palette"));
+const CommandPalette = lazyLoadable(paletteChunk, (m) => m.CommandPalette);
+const IssueSearch = lazyLoadable(paletteChunk, (m) => m.IssueSearch);
+const HelpMenu = lazyLoadable(paletteChunk, (m) => m.HelpMenu);
+const preferencesChunk = loadable("preferences", () => import("./features/navigation/preferences"));
+const Preferences = lazyLoadable(preferencesChunk, (m) => m.Preferences);
+const epicSwitcherChunk = loadable("epic-switcher", () => import("./features/epics/epic-switcher"));
+const EpicSwitcher = lazyLoadable(epicSwitcherChunk, (m) => m.EpicSwitcher);
+const viewPeekChunk = loadable("view-peek", () => import("./features/views/view-peek"));
+const ViewPeek = lazyLoadable(viewPeekChunk, (m) => m.ViewPeek);
+const remindersChunk = loadable("reminders", () => import("./features/reminders/reminders"));
+const ReminderPicker = lazyLoadable(remindersChunk, (m) => m.ReminderPicker);
+const ReminderDelivery = lazyLoadable(remindersChunk, (m) => m.ReminderDelivery);
+
+const PALETTE_PAGES = new Set([
+  "favorites", "boards", "views", "issues", "documents", "users", "help", "grouping", "ordering",
+]);
+type PalettePageName = "favorites" | "boards" | "views" | "issues" | "documents" | "users" | "help" | "grouping" | "ordering";
+const isPalettePage = (overlay: string | null): overlay is PalettePageName => !!overlay && PALETTE_PAGES.has(overlay);
 function Hotkeys() {
   useLinearHotkeys();
   useRecordVisits();
@@ -86,7 +102,7 @@ export function App() {
   useEffect(() => {
     if (opened) startedUp();
   }, [opened]);
-  if (needsSetup) return <SetupWizard initial={needsSetup} onComplete={reloadAfterSetup} />;
+  if (needsSetup) return <Suspense fallback={<AppLoading className="h-screen" />}><SetupWizard initial={needsSetup} onComplete={reloadAfterSetup} /></Suspense>;
   if (!ready || !opened) return <Booting />;
   return (
     <AppRouterProvider>
@@ -160,14 +176,7 @@ function Shell({ children }: { children: ReactNode }) {
   const boards = useStore((s) => s.boards);
   const covered = useStore(boardsCovered);
   const sidebarHidden = useStore((s) => s.sidebarHidden);
-  const recovering = useStore(s => s.boardPaging?.recovering);
-  const error = useStore(s => s.boardPaging?.error);
   useEffect(() => installFocusObserver(() => get()), []);
-  if (recovering) return error ? (
-    <BootScreen role="alert" title="Couldn't load all issues" actions={
-      <Button variant="primary" size="medium" onClick={() => void ensureCompleteIssues().catch(() => {})}>Try again</Button>
-    }>{error}</BootScreen>
-  ) : <AppLoading className="h-screen" />;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
@@ -203,12 +212,16 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         </main>
       </div>
-      <ReminderDelivery />
+      <Suspense fallback={null}>
+        <ReminderDelivery />
+      </Suspense>
       <InboxPushDelivery />
       <StorageNotice />
       <StatusBar />
       <ToastViewport />
-      <ViewPeek />
+      <Suspense fallback={null}>
+        <ViewPeek />
+      </Suspense>
       <Suspense>
         <Devtools position="bottom-right" />
       </Suspense>
@@ -260,30 +273,32 @@ function Overlays() {
   const current = useStore((s) => (target ? s.issues.get(target) : undefined));
   return (
     <OverlayBoundary key={overlay} label={overlayLabel(overlay)} close={closeOverlay}>
-      {overlay === "palette" && <CommandPalette />}
-      {overlay === "search" && <IssueSearch />}
-      {overlay === "shortcuts" && <ShortcutHelp />}
-      {overlay === "add-board" && <AddBoard />}
-      {overlay === "epics" && <EpicSwitcher />}
-      {overlay === "preferences" && <Preferences />}
-      {overlay === "help" && <HelpMenu />}
-      {overlay !== "help" && isPalettePage(overlay) && <CommandPalette page={overlay} />}
-      {current && overlay === "assign" && <PropertyPicker issue={current} field="assignee" />}
-      {current && overlay === "status" && <PropertyPicker issue={current} field="status" />}
-      {overlay === "create" && <CreateIssue />}
-      {current &&
-        (overlay === "priority" ||
-          overlay === "type" ||
-          overlay === "labels" ||
-          overlay === "project" ||
-          overlay === "milestone" ||
-          overlay === "sprint" ||
-          overlay === "estimate" ||
-          overlay === "due") && <PropertyPicker issue={current} field={overlay} />}
-      {current && overlay === "options" && <IssueOptions issue={current} />}
-      {current && overlay === "reminder" && <ReminderPicker issue={current} />}
-      {current && overlay === "relations" && <Relations issue={current} />}
-      {current && overlay === "subscribers" && <Subscribers issue={current} />}
+      <Suspense fallback={null}>
+        {overlay === "palette" && <CommandPalette />}
+        {overlay === "search" && <IssueSearch />}
+        {overlay === "shortcuts" && <ShortcutHelp />}
+        {overlay === "add-board" && <AddBoard />}
+        {overlay === "epics" && <EpicSwitcher />}
+        {overlay === "preferences" && <Preferences />}
+        {overlay === "help" && <HelpMenu />}
+        {overlay !== "help" && isPalettePage(overlay) && <CommandPalette page={overlay} />}
+        {current && overlay === "assign" && <PropertyPicker issue={current} field="assignee" />}
+        {current && overlay === "status" && <PropertyPicker issue={current} field="status" />}
+        {overlay === "create" && <CreateIssue />}
+        {current &&
+          (overlay === "priority" ||
+            overlay === "type" ||
+            overlay === "labels" ||
+            overlay === "project" ||
+            overlay === "milestone" ||
+            overlay === "sprint" ||
+            overlay === "estimate" ||
+            overlay === "due") && <PropertyPicker issue={current} field={overlay} />}
+        {current && overlay === "options" && <IssueOptions issue={current} />}
+        {current && overlay === "reminder" && <ReminderPicker issue={current} />}
+        {current && overlay === "relations" && <Relations issue={current} />}
+        {current && overlay === "subscribers" && <Subscribers issue={current} />}
+      </Suspense>
     </OverlayBoundary>
   );
 }

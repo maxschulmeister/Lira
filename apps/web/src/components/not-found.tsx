@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Text } from "./text";
-import "./not-found.css";
 
 /** Linear's default message under every not-found title (`N9`, startup-root). */
 export const NOT_FOUND_MESSAGE = "We could not find the page you were looking for";

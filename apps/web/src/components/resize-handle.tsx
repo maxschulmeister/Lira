@@ -12,7 +12,6 @@ import {
 import { createPortal } from "react-dom";
 import { Tooltip, useTooltip } from "./tooltip";
 import { TOOLTIP_TIMING } from "./tooltip-rules";
-import "./resize-handle.css";
 
 /** Which way the resized side grows as the pointer moves right: a panel on the right edge grows `left`. */
 export type GrowDirection = "left" | "right";

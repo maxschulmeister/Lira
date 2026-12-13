@@ -1,5 +1,4 @@
 import { createContext, use, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import "./sortable.css";
 
 /**
  * A vertical sortable list, as Linear builds its Group ordering panel with dnd-kit's SortableContext: each row moves by

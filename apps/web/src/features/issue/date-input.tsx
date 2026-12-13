@@ -6,7 +6,6 @@ import { Field, TextInput } from "../../components/field";
 import { Text } from "../../components/text";
 import { DUE_DIALOG } from "../../lib/due-date";
 import { parseDueDate } from "../../lib/due-parse";
-import "./date-input.css";
 
 /** What the typed text means: a date, nothing (cleared), or not a date yet. */
 export function readDueText(text: string): { date: string | null; valid: boolean } {

@@ -49,9 +49,8 @@ import { startBackend, type DesktopBackend } from "./backend";
 import { isTrustedSender } from "./ipc";
 import { argvRoute, linkRoute } from "./links";
 import { applicationMenu } from "./menu";
-import { allowSchemeRequest, appOrigin, appScheme, forwardRequest, isSameOrigin, SCHEME_PRIVILEGES } from "./protocol";
+import { allowSchemeRequest, appOrigin, appScheme, forwardRequest, isSameOrigin, SCHEME_PRIVILEGES, serveStaticAsset } from "./protocol";
 import { backendRestartDelay, RECOVERABLE_RENDER_EXITS, windowRecovery } from "./recovery";
-import { configureRendererMemory } from "./renderer-memory.cjs";
 import { initialUpdateState } from "./update-machine";
 import { createDesktopUpdates, type DesktopUpdates, type Updater } from "./updates";
 import { BOUNDS_PERSIST_DEBOUNCE_MS, MIN_WINDOW_SIZE, initialBounds, normalizeBounds, windowStateFile } from "./window-state";
@@ -79,7 +78,6 @@ startupMark("main-loaded");
 // Unpacked runs point Electron at main.cjs; packaged apps keep it in dist/.
 const shellDir = () => app.isPackaged ? join(app.getAppPath(), "dist") : app.getAppPath();
 
-configureRendererMemory(app.commandLine);
 app.setName("LocalBoard");
 if (development) app.commandLine.appendSwitch("remote-debugging-address", "127.0.0.1");
 if (isolated && (!home || !userDataOverride)) {
@@ -107,6 +105,8 @@ let updateInstalling = false;
 let activation: ActivationServer | undefined;
 /** The verified listener requests go to; unset while an owned sidecar restarts. */
 let listener: string | undefined;
+/** Resolves once initial backend launch finishes so early renderer API calls wait instead of failing. */
+let initialBackendReady: Promise<string | undefined> | undefined;
 /** Where the renderer is served from: the app scheme, or the dev listener so Bun's HMR socket can connect. */
 let rendererBase: string | undefined;
 let routesReady = false;
@@ -549,7 +549,7 @@ function registerIpc() {
     const report = payload as { elapsed?: unknown; resources?: unknown };
     if (typeof report.elapsed !== "number" || !Number.isFinite(report.elapsed) || !Array.isArray(report.resources)) return;
     const resources = report.resources.filter((item): item is { stage: string; start: number; end: number } =>
-      typeof item === "object" && item !== null && ["client", "boards", "views", "user-state", "issues", "board-page"].includes(item.stage) &&
+      typeof item === "object" && item !== null && ["boot", "client", "boards", "views", "user-state", "issues"].includes(item.stage) &&
       typeof item.start === "number" && Number.isFinite(item.start) && typeof item.end === "number" && Number.isFinite(item.end));
     startupMark(`first-ticket renderer=${Math.round(report.elapsed)}ms resources=${JSON.stringify(resources)}`);
   });
@@ -664,7 +664,22 @@ if (primary) {
     });
     // Chromium asks before handing a navigation to an OS protocol handler; links open through shell only (T3).
     session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => callback(permission !== "openExternal"));
-    protocol.handle(scheme, (request) => forwardRequest({ request, scheme, listener: () => listener, fetch: (url, init) => net.fetch(url, init) }));
+    const staticWebDir = !development && existsSync(join(shellDir(), "web", "index.html"))
+      ? join(shellDir(), "web")
+      : undefined;
+    protocol.handle(scheme, (request) => {
+      if (staticWebDir) {
+        const asset = serveStaticAsset(request, scheme, staticWebDir);
+        if (asset) return asset;
+      }
+      return forwardRequest({
+        request,
+        scheme,
+        listener: () => listener,
+        waitForListener: () => initialBackendReady ?? Promise.resolve(listener),
+        fetch: (url, init) => net.fetch(url, init),
+      });
+    });
     registerIpc();
     Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenu({
       appName: "LocalBoard",
@@ -700,11 +715,22 @@ if (primary) {
         void updates?.check("menu", true);
       },
     })));
-    await launchBackend();
+    const backendPromise = launchBackend().then(() => listener);
+    initialBackendReady = backendPromise;
+    if (staticWebDir) {
+      // Packaged app: static web assets live on disk, so spawn the renderer and parse JS in parallel with backend startup.
+      rendererBase = origin;
+      createWindow();
+    }
+    await backendPromise;
+    initialBackendReady = undefined;
     if (appSignal.signal.aborted) return;
-    createWindow();
+    if (!window) createWindow();
     startUpdates();
     await startActivation();
+    void backend?.deferredSetup?.().catch((error) => {
+      console.error("Could not update the background service:", error instanceof Error ? error.message : error);
+    });
     void setUpCliCommand();
   }).catch(fail);
 }

@@ -25,7 +25,7 @@ import { jiraAnswered, rekeyNotification, showNotification } from "./app-notific
 import { returnRejectedComment } from "../features/comments/rejected-comment";
 import { removeFocusKey, renameFocusKey } from "../lib/focus-store";
 import { navigate } from "../features/navigation/app-navigation";
-import { openSettings } from "../features/navigation/preferences";
+import { openSettings } from "../features/navigation/settings-nav";
 import { flushLocalChanges, queueSave } from "./local-database";
 import { forgetWriteReceipt } from "./write-receipts";
 import { get, set } from "./store";

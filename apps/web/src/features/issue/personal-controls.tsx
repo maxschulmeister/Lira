@@ -35,7 +35,6 @@ import { MediaView } from "../media/media-loader";
 import { normalizeDocument, documentHasMedia } from "@localboard/shared/document";
 import { Icon, PriorityIcon, RelationIcon, StatusIcon, TypeDot } from "../../components/icons";
 import { Switch } from "../../components/switch";
-import "./create-issue.css";
 import {
   canHaveChildren,
   canHaveSubIssues,

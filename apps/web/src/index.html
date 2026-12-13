@@ -16,12 +16,12 @@
          interface theme match the app before first paint. -->
     <script>
       var profile = /^\/p\/([a-z0-9][a-z0-9-]{0,59})(?=\/|$)/.exec(location.pathname);
-      var client = document.createElement("link");
-      client.rel = "preload";
-      client.as = "fetch";
-      client.crossOrigin = "anonymous";
-      client.href = profile ? "/api/p/" + profile[1] + "/client" : "/api/client";
-      document.head.append(client);
+      var boot = document.createElement("link");
+      boot.rel = "preload";
+      boot.as = "fetch";
+      boot.crossOrigin = "anonymous";
+      boot.href = profile ? "/api/p/" + profile[1] + "/boot" : "/api/boot";
+      document.head.append(boot);
       try {
         if (localStorage.getItem("localboard:sidebar") === "hidden") document.documentElement.classList.add("sidebar-hidden");
         var w = Number(localStorage.getItem("localboard:sidebar-width"));

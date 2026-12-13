@@ -98,6 +98,38 @@ async function withLock(name: string, run: () => Promise<void>) {
   await Promise.race([navigator.locks.request(name, () => (abandoned ? undefined : run())), wait]);
 }
 
+/** Hydrates shared preferences from `/api/boot`'s snapshot without an extra `/api/user-state` round-trip.
+ *  If local pending edits exist or local-only keys haven't been imported yet, syncs in the background. */
+export function hydrateSharedPreferences(snapshot: unknown) {
+  if (!account || typeof window === "undefined" || snapshot === undefined) return;
+  const ns = account;
+  const keys = storageKeys(ns);
+  const state = parseUserState(snapshot);
+  let hasPending = false;
+  let hasLocalOnly = false;
+  const applied: UserStateKey[] = [];
+  for (const key of USER_STATE_KEYS) {
+    if (readStorage(pendingKey(ns, key)) !== null) {
+      hasPending = true;
+      continue;
+    }
+    if (Object.hasOwn(state, key)) {
+      const oldValue = readStorage(keys[key]);
+      const newValue = JSON.stringify(state[key]);
+      if (oldValue !== newValue) {
+        localStorage.setItem(keys[key], newValue);
+        notifyStorageKey(keys[key]);
+        applied.push(key);
+      }
+    } else if (readStorage(keys[key]) !== null) {
+      hasLocalOnly = true;
+    }
+  }
+  if (applied.length) changed(applied);
+  if (!hasPending && !hasLocalOnly) imported.add(ns);
+  else void refreshSharedPreferences();
+}
+
 export function refreshSharedPreferences(): Promise<void> {
   if (!account || typeof window === "undefined") return Promise.resolve();
   if (refreshing) {

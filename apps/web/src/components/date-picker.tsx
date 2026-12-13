@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Button as AriaButton, Dialog as AriaDialog, DialogTrigger, Popover } from "react-aria-components";
 import { Button } from "./button";
-import { Calendar } from "./calendar";
+import { loadable } from "../lib/loadable";
+import { lazyLoadable } from "../lib/lazy-loadable";
 import { Icon } from "./icons";
 import { MENU_POPUP, useElevation } from "./menu-surface";
 import { Text } from "./text";
 import { SELECT } from "./select";
-import "./control-tokens.css";
-import "./select.css";
-import "./date-picker.css";
+
+const LazyCalendar = lazyLoadable(
+  loadable("calendar", () => import("./calendar")),
+  (m) => m.Calendar,
+);
 
 /** "2026-12-10T14:30" (a `datetime-local` value) split into its date and its time of day. */
 const parts = (value: string) => ({ date: value.slice(0, 10), time: value.slice(11, 16) });
@@ -77,13 +80,15 @@ export function DatePicker({
               <Button variant="borderless" size="small" onClick={() => pick("")}>Remove date</Button>
             )}
           </div>
-          <Calendar
-            label={label}
-            months={1}
-            autoFocus
-            value={value ? parts(value).date : null}
-            onChange={(date) => pick(`${date}T${value ? parts(value).time : nowTime()}`)}
-          />
+          <Suspense fallback={null}>
+            <LazyCalendar
+              label={label}
+              months={1}
+              autoFocus
+              value={value ? parts(value).date : null}
+              onChange={(date) => pick(`${date}T${value ? parts(value).time : nowTime()}`)}
+            />
+          </Suspense>
         </AriaDialog>
       </Popover>
     </DialogTrigger>

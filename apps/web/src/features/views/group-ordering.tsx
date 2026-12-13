@@ -8,7 +8,6 @@ import { moveGroup, type Bucket, type Grouping } from "@localboard/shared/view-m
 import { GroupIcon } from "./group-icon";
 import { useViewGroups } from "./view-groups";
 import { hideGroup, setGroupOrder, showGroup } from "./view-settings";
-import "./group-ordering.css";
 
 /**
  * Linear's Group ordering page, opened in place of the Display options by the button beside Grouping (linear.app,

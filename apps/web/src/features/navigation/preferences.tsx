@@ -34,9 +34,14 @@ import {
   type SendCommentOn,
 } from "@localboard/shared/send-comment";
 import { ui } from "./app-navigation";
-import "./preferences.css";
+import {
+  openSettings,
+  readPendingSettingsSection,
+  resetPendingSettingsSection,
+  type SettingsSection,
+} from "./settings-nav";
+export { openSettings, type SettingsSection };
 
-export type SettingsSection = "preferences" | "connection" | "github" | "about";
 /** The rail's entries, in Linear's order: the section's id, its label and its icon. */
 const SECTIONS: [SettingsSection, string, "display" | "link" | "branch" | "help"][] = [
   ["preferences", "Preferences", "display"],
@@ -44,14 +49,6 @@ const SECTIONS: [SettingsSection, string, "display" | "link" | "branch" | "help"
   ["github", "GitHub", "branch"],
   ["about", "About", "help"],
 ];
-
-let pendingSection: SettingsSection = "preferences";
-
-/** Opens the full-page Settings view directly to a specific section (e.g. from the 401 footer banner). */
-export function openSettings(section: SettingsSection = "preferences") {
-  pendingSection = section;
-  ui.send({ type: "overlay.open", overlay: "preferences" });
-}
 
 function SettingsCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -494,12 +491,12 @@ function GitHubPage() {
  * "Back to app" escape hatch, and grouped Settings cards for Preferences and Jira connection.
  */
 export function Preferences() {
-  const [section, setSection] = useState<SettingsSection>(() => pendingSection);
+  const [section, setSection] = useState<SettingsSection>(() => readPendingSettingsSection());
   // Linear's compact width (768–880px) keeps the navigation rail off-canvas behind the header's Menu button.
   const [navOpen, setNavOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    pendingSection = "preferences";
+    resetPendingSettingsSection();
   }, []);
   const [authInfo, setAuthInfo] = useState<AuthTokenInfo | null>(null);
   const [homeView, setHomeView] = useStoredState<DefaultHomeView>(

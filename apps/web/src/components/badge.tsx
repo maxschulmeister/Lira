@@ -1,7 +1,5 @@
 import type { ComponentProps, ComponentType } from "react";
 import { FieldMenuButton } from "./pill-select";
-import "./control-tokens.css";
-import "./badge.css";
 
 type Menu<M> = { menu: ComponentType<M>; menuProps: Omit<M, "anchor" | "close"> };
 type MenuButtonProps<M> = Menu<M> & Omit<ComponentProps<"button">, "onClick">;

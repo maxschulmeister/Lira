@@ -1,4 +1,3 @@
-import { boardPages } from "./board-page";
 import type { Database } from "bun:sqlite";
 import type { SearchTextEntries } from "@localboard/shared/issue-search-text";
 
@@ -47,7 +46,6 @@ type Held<Row> = Row & { held: string | null };
 export function issueStore(db: Database) {
   migrateIssueStore(db);
   migrateIssueRevisions(db);
-  const boardPage = boardPages(db);
   const upsert = db.query(
     // A poll page fetched before a write must not replace the newer row the write's refresh saved.
     `INSERT INTO issues (key, slim, full, description, comment_text) VALUES ($key, $slim, $full, $description, $comment_text)
@@ -98,7 +96,6 @@ export function issueStore(db: Database) {
     "SELECT revision, min_revision AS minRevision FROM mirror_revision WHERE id = 1",
   );
   return {
-    boardPage,
     revision: () => revision.get()!,
     /** Changing the configured boards changes the projection even for issues no Jira sync has touched. */
     setRevisionBoards(boards: readonly number[]) {
@@ -234,14 +231,6 @@ export function issueStore(db: Database) {
         "i.key, i.slim, p.data, p.source_updated",
         "LEFT JOIN issue_properties p ON p.key = i.key",
       ),
-    searchBatch(boards: readonly number[], after: string, limit: number, membership: boolean) {
-      const ids = inList(boards);
-      const rows = db.query<{ key: string; slim: string; description: string; commentText: string; held: string | null }, [string, number]>(`
-        SELECT i.key, i.slim, i.description, i.comment_text AS commentText, ${membership ? heldBy(ids) : "NULL AS held"}
-        FROM issues i WHERE i.key > ? AND (${visible(ids)}) ORDER BY i.key LIMIT ?
-      `).all(after, limit);
-      return rows;
-    },
     /** Full property rows including search text, used only for the rare full-snapshot poll fallback. */
     propertyRowsWithText: (boards: readonly number[]) =>
       listed<PropertyRow>(

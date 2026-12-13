@@ -339,37 +339,3 @@ test("Search commits results for 50 queries on 3,100 issues across two boards", 
   console.log("Search input to DOM commit (ms)", stats);
   await test.info().attach("search-latency", { body: JSON.stringify({ stats, samples }), contentType: "application/json" });
 });
-
-test("large mirrors search by key without downloading all issue bodies, then recover from a stale revision", async ({ page, app }) => {
-  let total = 0;
-  let corpusReads = 0;
-  await page.route("**/api/issues?*", async (route) => {
-    const response = await route.fetch();
-    const rows = await response.json();
-    total = rows.length;
-    await route.fulfill({ response, headers: { ...response.headers(), "x-mirror-revision": "7" } });
-  });
-  await page.route("**/api/properties*", (route) => route.fulfill({ json: {
-    kind: "unchanged", revision: 7, sync: { errors: [], syncing: [] },
-    progress: { total, pending: 0, completed: total, errors: 0 },
-  } }));
-  await page.route("**/api/search-text", (route) => {
-    corpusReads++;
-    return route.fulfill({ json: { "TEST-2": ["fallbackword", ""] } });
-  });
-  await page.route("**/api/local-search?*", (route) => {
-    const params = new URL(route.request().url()).searchParams;
-    return route.fulfill({ json: { revision: params.get("q") === "serverword" ? 7 : 8, keys: ["TEST-4"] } });
-  });
-  await app.seed({ bulk: 2500 });
-  const { dialog, search } = await openSearch(page);
-  await search.fill("serverword");
-  await expect(dialog.locator('[data-value="TEST-4"]')).toBeVisible();
-  expect(corpusReads).toBe(0);
-  await search.fill("fallbackword");
-  await expect(dialog.locator('[data-value="TEST-2"]')).toBeVisible();
-  await expect(dialog.locator('[data-value="TEST-4"]')).toHaveCount(0);
-  expect(corpusReads).toBe(1);
-  await search.press("Enter");
-  await expect(title(page)).toHaveValue("Browser fixture 2");
-});

@@ -2,14 +2,11 @@ const { app, BrowserWindow, net, protocol } = require("electron");
 const { join, basename } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { setTimeout: wait } = require("node:timers/promises");
-const { configureRendererMemory } = require("../apps/desktop/src/renderer-memory.cjs");
-configureRendererMemory(app.commandLine);
 const [, , dir, size] = process.argv;
 const total = Number(size);
 const explore = process.argv.includes("--explore");
 const stress = process.argv.includes("--stress");
 const many = process.argv.includes("--many-boards");
-const paged = process.argv.includes("--paged");
 const pause = many ? 250 : stress ? 20 : 300;
 const steps = stress ? 50 : 6;
 const scheme = "localboard-bench";
@@ -25,36 +22,24 @@ const boards = Array.from({ length: many ? 12 : 2 }, (_, i) => ({ id: i + 1, nam
 const prefixFor = board => many ? "TEAM" + board + "-" : board === 1 ? "ONE-" : "TWO-";
 const user = i => ({ id: String(i), name: "Member " + i });
 const updated = "2026-01-01T00:00:00Z";
-function issueAt(i) {
-  const board = 1 + i % boards.length, n = Math.floor(i / boards.length);
-  const key = prefixFor(board) + (n + 1);
-  return {
-    key, boards: [board], summary: "Review release notes for " + key,
-    status: String(n % 4), rank: String(n).padStart(10, "0"), type: "Task",
-    labels: ["area-" + n % 150, "team-" + n % 23], priority: ["High","Medium","Low"][n % 3],
-    assignee: user(n % 200), creator: user(n * 7 % 200), comments: 0,
-    created: updated, updated, resolved: n % 4 === 3 ? updated : null,
-  };
-}
-
-// Generate just the requested rows. This benchmark isolates the renderer from SQLite and sync time.
-function boardPage({ board, statuses, offset, limit, descending, revision }) {
-  if (revision !== undefined && revision !== 1) return null;
-  const count = Math.floor((total - board) / boards.length) + 1;
-  const matches = [];
-  for (let n = 0; n < count; n++) {
-    if (!statuses.length || statuses.includes(String(n % 4))) matches.push(n);
-  }
-  if (descending) matches.reverse();
-  const issues = matches.slice(offset, offset + limit).map(n => issueAt(n * boards.length + board - 1));
-  return { revision: 1, total: matches.length, issues };
+function seed() {
+  return JSON.stringify(Array.from({ length: total }, (_, i) => {
+    const board = 1 + i % boards.length, n = Math.floor(i / boards.length);
+    const key = prefixFor(board) + (n + 1);
+    return {
+      key, boards: [board], summary: "Review release notes for " + key,
+      status: String(n % 4), rank: String(n).padStart(10, "0"), type: "Task",
+      labels: ["area-" + n % 150, "team-" + n % 23], priority: ["High","Medium","Low"][n % 3],
+      assignee: user(n % 200), creator: user(n * 7 % 200), comments: 0,
+      created: updated, updated, resolved: n % 4 === 3 ? updated : null,
+    };
+  }));
 }
 
 async function run() {
-  let issues;
-  const corpus = () => issues ??= JSON.stringify(Array.from({ length: total }, (_, i) => issueAt(i)));
-  const paging = { requests: 0, rows: 0, fullReads: 0, retained: 0 };
+  const issues = seed();
   const responses = {
+    boot: { client: { site: "https://bench.invalid", user: user(1), writable: false }, boards, views: [], userState: {} },
     client: { site: "https://bench.invalid", user: user(1), writable: false },
     boards, views: [], "user-state": {}, profiles: { profiles: [] },
     options: { priorities: [], users: [], labels: [], versions: {} },
@@ -68,7 +53,7 @@ async function run() {
     const after = metrics();
     samples.push({ action, ms, cpuMs: after.cpu - before.cpu, rendererMiB: after.mib });
   };
-  protocol.handle(scheme, async request => {
+  protocol.handle(scheme, request => {
     const path = new URL(request.url).pathname;
     if (!path.startsWith("/api/")) {
       const name = request.mode === "navigate" || !basename(path).includes(".") ? "index.html" : basename(path);
@@ -78,22 +63,13 @@ async function run() {
     if (route === "events") return new Response(new ReadableStream({
       start(controller) { controller.enqueue(Buffer.from("event: hello\ndata: 0\n\n")); },
     }), { headers: { "Content-Type": "text/event-stream" } });
-    if (route === "board-page") {
-      if (!paged) return Response.json(null);
-      const page = boardPage(await request.json());
-      paging.requests++;
-      paging.rows += page?.issues.length ?? 0;
-      return Response.json(page);
-    }
-    if (route === "local-search") return new Response(null, { status: 409 });
     if (route === "search-text") {
       const key = new URL(request.url).searchParams.get("key");
       if (key !== null) return Response.json({ [key]: ["Notes for " + key, ""] });
-      return Response.json(Object.fromEntries(JSON.parse(corpus()).map(({ key }) => [key, ["Notes for " + key, ""]])));
+      return Response.json(Object.fromEntries(JSON.parse(issues).map(({ key }) => [key, ["Notes for " + key, ""]])));
     }
     if (route === "search") return Response.json([]);
-    if (route === "issues") paging.fullReads++;
-    if (route === "issues") return new Response(corpus(), { headers: { "Content-Type": "application/json", "X-Mirror-Revision": "1" } });
+    if (route === "issues") return new Response(issues, { headers: { "Content-Type": "application/json", "X-Mirror-Revision": "1" } });
     if (route.startsWith("issues/")) {
       const [, key, part] = route.split("/");
       return Response.json(part ? [] : { key, fields: { updated, comment: { total: 0, comments: [] },
@@ -125,7 +101,7 @@ async function run() {
       requestAnimationFrame(frame);
     }
     frame();
-  }); until(() => document.querySelector('[data-key]') && queryClient.getQueryData(['application']).issues.size ${paged ? '> 0' : '=== ' + total})`);
+  }); until(() => document.querySelector('[data-key]') && queryClient.getQueryData(['application']).issues.size === ${total})`);
   if (explore) {
     console.log("Seeded " + total + " local tickets. Close the window to discard the workspace.");
     return new Promise(resolve => win.once("closed", resolve));
@@ -199,14 +175,6 @@ async function run() {
       document.querySelectorAll('[data-selected=true]').length === 1 &&
       document.activeElement.dataset.key === "ONE-5" && document.querySelectorAll("[data-focus-visible=true]").length <= 1)`);
   }
-  if (paged) {
-    const column = `document.querySelector('[data-scroll-restoration-id="board-1"] .board-column-scroller')`;
-    const before = await evaluate("queryClient.getQueryData(['application']).issues.size");
-    await evaluate(`(() => { const el = ${column}; el.scrollTop = el.scrollHeight - el.clientHeight - 900; })()`);
-    await evaluate(`until(() => queryClient.getQueryData(['application']).issues.size > ${before})`);
-    paging.retained = await evaluate("queryClient.getQueryData(['application']).issues.size");
-    if (!paging.requests || paging.fullReads || paging.retained >= total) throw Error(JSON.stringify(paging));
-  }
   if (errors.size) throw Error([...errors].join("\n"));
   let idle;
   if (stress) {
@@ -227,6 +195,6 @@ async function run() {
     };
   }
   console.log(JSON.stringify({ total, electron: process.versions.electron, initialMiB: initial.mib,
-    peakSampledMiB: Math.max(...samples.map(row => row.rendererMiB)), summary, paging: paged ? paging : undefined, idle, settled, samples }, null, 2));
+    peakSampledMiB: Math.max(...samples.map(row => row.rendererMiB)), summary, idle, settled, samples }, null, 2));
 }
 app.whenReady().then(run).then(() => app.quit(), error => { console.error(error); app.exit(1); });

@@ -71,6 +71,15 @@ export async function packageDesktop(options: {
   try {
     mkdirSync(join(stage, "dist", "resources"), { recursive: true });
     for (const file of ["main.cjs", "preload.cjs", "resources/localboard"]) copyFileSync(join(dist, file), join(stage, "dist", file));
+    // Stage the built web assets (without sourcemaps) inside ASAR so Electron serves HTML/CSS/JS/fonts directly from disk.
+    const webDist = join(repo, "apps", "web", "dist");
+    const stagedWeb = join(stage, "dist", "web");
+    mkdirSync(stagedWeb, { recursive: true });
+    for (const entry of readdirSync(webDist, { withFileTypes: true })) {
+      if (entry.isFile() && !entry.name.endsWith(".map")) {
+        copyFileSync(join(webDist, entry.name), join(stagedWeb, entry.name));
+      }
+    }
     // Notices for everything the package ships (scripts/licenses.ts) and Electron's own Chromium/Node credits.
     const licenses = await writeLicenseReport(join(stage, "dist", "licenses"));
     if (licenses.problems.length) throw new Error(`License problems in distributed packages: ${licenses.problems.join("; ")}.`);

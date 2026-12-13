@@ -9,8 +9,6 @@ import {
   type TabPanelProps,
   type TabProps,
 } from "react-aria-components";
-import "./control-tokens.css";
-import "./tabs.css";
 
 /**
  * `header`: Linear's header view tabs, measured: 28px pills, 4px apart.

@@ -5,6 +5,8 @@
  * fallback or a sidecar restart; the renderer's origin, and so its storage, never does.
  */
 
+import { existsSync, readFileSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
 import { DESKTOP_LINK_SCHEME } from "@localboard/contracts/desktop-bridge";
 
 export const APP_HOST = "app";
@@ -90,10 +92,71 @@ export type Forwarder = (url: string, init: RequestInit) => Promise<Response>;
  * Forwards one renderer request. An unreachable listener rejects, so the renderer sees a network error: EventSource and
  * the sync loop retry a network error, while a synthesized 5xx would end an EventSource for good.
  */
+const STATIC_MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".json": "application/json; charset=utf-8",
+};
+const HASHED_ASSET = /(?:^|[-.])(?:[a-z0-9]{8,})\.[a-z0-9]+$/i;
+
+/**
+ * Serves packaged web assets directly from disk (ASAR) so Electron never proxies static JS/CSS/fonts
+ * through the Bun HTTP server with `cache: "no-store"`. Hashed assets get `immutable` caching so
+ * Chromium's V8 codeCache hits on warm starts; `index.html` is always `no-store` so app updates
+ * immediately load the new hashed bundle. Returns undefined for API/service-worker/open routes.
+ */
+export function serveStaticAsset(request: Request, scheme: string, staticDir: string): Response | undefined {
+  if (request.method !== "GET" && request.method !== "HEAD") return;
+  const origin = appOrigin(scheme);
+  if (!isAppRequest(request.headers, origin)) return new Response(null, { status: 403 });
+  const url = URL.parse(request.url);
+  if (!url || url.protocol !== `${scheme}:` || url.host !== APP_HOST || url.username || url.password) return;
+  const path = url.pathname;
+  if (!path.startsWith("/") || path.startsWith("//") || /%(2f|5c|00)|\\|\0/i.test(path)) return;
+  if (path === "/api" || path.startsWith("/api/") || path === "/open" || path === "/sw.js") return;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return;
+  }
+  const root = resolve(staticDir);
+  const ext = extname(decoded).toLowerCase();
+  const isAsset = ext !== "" && ext in STATIC_MIME && !decoded.endsWith(".html");
+  const candidate = isAsset ? resolve(root, decoded.slice(1)) : join(root, "index.html");
+  if (!candidate.startsWith(root + "/") && candidate !== root) return new Response(null, { status: 404 });
+  if (!existsSync(candidate)) {
+    if (isAsset) return;
+    return;
+  }
+  const body = request.method === "HEAD" ? null : readFileSync(candidate);
+  const mime = isAsset ? STATIC_MIME[ext]! : STATIC_MIME[".html"]!;
+  const cacheControl = isAsset && HASHED_ASSET.test(candidate)
+    ? "public, max-age=31536000, immutable"
+    : "no-store";
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": mime,
+      "Cache-Control": cacheControl,
+    },
+  });
+}
+
 export async function forwardRequest(input: {
   request: Request;
   scheme: string;
   listener: () => string | undefined;
+  waitForListener?: () => Promise<string | undefined>;
   fetch: Forwarder;
 }): Promise<Response> {
   const { request, scheme } = input;
@@ -101,7 +164,7 @@ export async function forwardRequest(input: {
   if (!FORWARDED_METHODS.has(request.method) || !isAppRequest(request.headers, origin)) {
     return new Response(null, { status: 403 });
   }
-  const listener = input.listener();
+  const listener = input.listener() ?? (await input.waitForListener?.());
   if (!listener) throw new Error("The LocalBoard server is not running.");
   const target = forwardTarget(request.url, scheme, listener);
   if (!target) return new Response(null, { status: 404 });

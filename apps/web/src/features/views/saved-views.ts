@@ -87,6 +87,16 @@ export function savedViewClient(
       );
     return response.status === 204 ? (undefined as T) : response.json();
   }
+  async function loadFromBoot(bootViews: SavedView[], signal?: AbortSignal) {
+    const key = legacyKey();
+    const marker = `${key}:imported`;
+    if (storage.getItem(marker) !== "1") {
+      const legacy = migrateLegacyViews(storage.getItem(key));
+      if (legacy.length) return load(true, signal);
+      try { storage.setItem(marker, "1"); } catch {}
+    }
+    return bootViews;
+  }
   async function load(migrate = false, signal?: AbortSignal) {
     if (migrate) {
       const key = legacyKey();
@@ -174,5 +184,5 @@ export function savedViewClient(
       apply();
     });
   }
-  return { load, refresh, create, update, remove };
+  return { load, loadFromBoot, refresh, create, update, remove };
 }

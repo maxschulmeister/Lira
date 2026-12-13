@@ -1,8 +1,6 @@
 import { Tab, TabList, Tabs, type Key, type TabListProps, type TabProps } from "react-aria-components";
 import type { ButtonSize } from "./button";
 import { SELECT_ON_RELEASE } from "./tabs";
-import "./control-tokens.css";
-import "./segmented-control.css";
 
 /**
  * Linear's SegmentedControl (`J4`, trigger/indicator `$Tr`, sizes `eEr`, startup-root.CnUSfl4j.js): Base UI Tabs with

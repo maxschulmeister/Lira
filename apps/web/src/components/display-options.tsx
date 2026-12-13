@@ -6,7 +6,6 @@ import { Select } from "./select";
 import { Switch } from "./switch";
 import { Tabs } from "./tabs";
 import { Text } from "./text";
-import "./display-options.css";
 
 /**
  * Linear's ViewOptions parts (the `qxr` namespace in startup-root.CnUSfl4j.js, styles `D4`, CSS module `_1koer_`).

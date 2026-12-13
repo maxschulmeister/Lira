@@ -4,7 +4,6 @@ import { Debouncer } from "@tanstack/pacer";
 import { TextInput } from "./field";
 import { Icon } from "./icons";
 import { shortcutTitle } from "./keycap";
-import "./find-field.css";
 
 /**
  * Linear's find field ("Find in view…", "Find in inbox…"): its inline find (`Idi`) over its search input (`Adi`), startup-root.

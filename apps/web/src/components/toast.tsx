@@ -12,8 +12,6 @@ import {
 import { Icon } from "./icons";
 import { toasts, type QueuedToast, type ToastQueue } from "./toast-queue";
 import { ErrorBoundary } from "./error-boundary";
-import "./control-tokens.css";
-import "./toast.css";
 
 /** Linear's ToastPresenter (`V`, `B`, `R`, ToastPresenter.DGg7fNYy.js). */
 export const TOAST = { WIDTH: 384, VIEWPORT_MARGIN: 32, OFFSET: 24, MOBILE_OFFSET: 16, GAP: 8, VISIBLE: 4 } as const;

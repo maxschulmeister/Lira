@@ -1,6 +1,3 @@
-import { isBoardPageRequest, type BoardPageRequest, type BoardPageResult } from "./board-page";
-import type { LocalSearchRequest, LocalSearchResult } from "@localboard/shared/local-search";
-import { parseIssueSearch } from "@localboard/shared/issue-search-query";
 import type { Database } from "bun:sqlite";
 import { isSprintCommand, isWriteOps } from "./write-request";
 import { createWriteJournal, WriteIdentityConflict } from "./write-journal";
@@ -196,8 +193,6 @@ export type RuntimeRoutesDeps<Index> = {
   };
   issues: {
     searchText: (key?: string) => SearchTextEntries;
-    boardPage?: (query: BoardPageRequest) => BoardPageResult | null;
-    localSearch?: (query: LocalSearchRequest, signal: AbortSignal) => Promise<LocalSearchResult | null>;
     list: () => { body: string; revision: number };
     stream?: ReturnType<typeof propertyFeed>["streamIssues"];
     search: ReturnType<typeof createJiraIssueSearch>;
@@ -364,6 +359,31 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
         { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" } },
       );
     }),
+    "/api/boot": {
+      GET: localOnly(async () => {
+        try {
+          const info = await deps.clientInfo();
+          const boards = deps.boards.list();
+          const viewsRes = await deps.views.handle(new Request("http://127.0.0.1/api/views"), info.namespace);
+          const views = viewsRes.ok ? await viewsRes.json() : [];
+          const userStateRes = deps.userData
+            ? await deps.userData.handle(new Request("http://127.0.0.1/api/user-state"), info.namespace)
+            : undefined;
+          const userState = userStateRes?.ok ? await userStateRes.json() : undefined;
+          return Response.json(
+            {
+              client: { ...info, writable: deps.canWrite() },
+              boards,
+              views,
+              userState,
+            },
+            { headers: { "Cache-Control": "no-store" } },
+          );
+        } catch (e) {
+          return Response.json({ error: jiraProblem(e, deps.site()) }, { status: 503 });
+        }
+      }),
+    },
     "/api/client": localOnly(async () => {
       try {
         return Response.json({
@@ -538,22 +558,6 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
       response.headers.set("X-Mirror-Revision", String(revision));
       return response;
     }),
-    "/api/board-page": { POST: localOnly(async (req: Request) => {
-      const query: unknown = await req.json().catch(() => null);
-      if (!isBoardPageRequest(query) || query.statuses.length > 64)
-        return Response.json({ error: "Invalid board page" }, { status: 400 });
-      return Response.json(deps.issues.boardPage?.(query) ?? null);
-    }) },
-    "/api/local-search": { GET: localOnly(async (req) => {
-      const params = new URL(req.url).searchParams;
-      const query = parseIssueSearch(params);
-      const revision = Number(params.get("revision"));
-      if (!query || !Number.isSafeInteger(revision) || revision <= 0)
-        return Response.json({ error: "Invalid local search" }, { status: 400 });
-      if (!deps.issues.localSearch) return new Response(null, { status: 404 });
-      const result = await deps.issues.localSearch({ ...query, revision }, req.signal);
-      return result ? Response.json(result) : new Response(null, { status: 409 });
-    }) },
     "/api/search-text": { GET: localOnly((req) => Response.json(deps.issues.searchText(new URL(req.url).searchParams.get("key") ?? undefined))) },
     "/api/search": { GET: localOnly(jiraIssueSearchResponse(deps.issues.search)) },
     "/api/avatar": { GET: localOnly(deps.avatar) },

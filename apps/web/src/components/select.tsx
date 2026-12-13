@@ -2,8 +2,6 @@ import { Children, isValidElement, useId, type ReactNode } from "react";
 import { Button, ListBox, ListBoxItem, Popover, Select as AriaSelect } from "react-aria-components";
 import { Icon } from "./icons";
 import { MENU_POPUP, useElevation } from "./menu-surface";
-import "./control-tokens.css";
-import "./select.css";
 
 /**
  * Linear's Select `Xke` (exported as `my`/`hAe`, startup-root.CnUSfl4j.js), on Base UI's Select: a trigger showing the

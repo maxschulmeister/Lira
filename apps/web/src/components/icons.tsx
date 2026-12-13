@@ -1,7 +1,6 @@
 import { priorityRank } from "@localboard/shared/priority";
 import type { PullRequest } from "@localboard/shared/pull-requests";
 import { dueQualifier } from "../lib/due-date";
-import "./control-tokens.css";
 /** Linear's workflow-state icon, copied from its DOM (linear.app board, 2026-11-06).
  *  Ring r=6; progress pie r=2 stroke 4, dash 12.19 shifted by (1 - progress); done fills r=3 and cuts a check. */
 type Look = { color: string; progress?: number; dashed?: true; done?: "check" | "x" };

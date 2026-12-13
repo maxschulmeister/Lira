@@ -1,7 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Switch as AriaSwitch, type SwitchProps } from "react-aria-components";
-import "./control-tokens.css";
-import "./switch.css";
 
 /**
  * Linear's toggle `gw` (startup-root.CnUSfl4j.js, styles `_w`, sizes `A0e`, states `k0e`): a native checkbox drawn as a

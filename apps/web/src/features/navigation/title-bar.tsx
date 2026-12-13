@@ -5,7 +5,6 @@
 import { IconButton } from "../../components/button";
 import { Icon } from "../../components/icons";
 import { hotkeyOf, runShortcut } from "./shortcuts";
-import "./title-bar.css";
 
 export function TitleBarRow() {
   return (

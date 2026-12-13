@@ -7,7 +7,7 @@ import { ExpandChevrons } from "../../components/icons";
 import { readStored } from "../../lib/browser-storage";
 import { defaultProfileId, isProfileId, profileId, profilePath } from "../../lib/profile";
 import { useCommand } from "./commands";
-import { openSettings } from "./preferences";
+import { openSettings } from "./settings-nav";
 
 type Profile = { id: string; label: string };
 type ProfileDirectory = { profiles: Profile[]; addProfileUrl?: string };

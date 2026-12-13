@@ -111,7 +111,6 @@ export type State = {
   propertySync: PropertyProgress;
   searchTextStatus: "idle" | "loading" | "ready" | "unavailable";
   viewGroups: ReadonlyMap<number, ViewGroups>;
-  boardPaging?: import("./board-paging").BoardPaging | null;
   mirrorRevision: number;
   clock: number;
   details: boolean;

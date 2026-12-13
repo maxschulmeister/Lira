@@ -1,8 +1,6 @@
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Icon } from "./icons";
 import { shortcutTitle, type Keys } from "./keycap";
-import "./control-tokens.css";
-import "./button.css";
 
 /**
  * Linear's `jv` Button, `Jx` IconButton (startup-root.CnUSfl4j.js). Heights, min-widths and

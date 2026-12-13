@@ -5,7 +5,6 @@ import { type Issue } from "@localboard/shared/issue-model";
 import { priorityLabel } from "@localboard/shared/priority";
 import { Text } from "../../components/text";
 import { SubIssueProgressButton } from "../../components/sub-issue-progress-button";
-import "./issue-header.css";
 import { hasPullRequests, LinkBadges, PullRequestBadge } from "./card-badges";
 import { Dialog, ConfirmDialog } from "../../components/dialog";
 import { TextInput } from "../../components/field";

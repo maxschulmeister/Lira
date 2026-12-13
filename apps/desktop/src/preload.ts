@@ -60,7 +60,7 @@ if (process.argv.includes("--localboard-trace-startup")) {
       if (!document.querySelector('[role="row"][data-key]')) return;
       observer.disconnect();
       requestAnimationFrame(() => {
-        const allowed = new Set(["client", "boards", "views", "user-state", "issues", "board-page"]);
+        const allowed = new Set(["boot", "client", "boards", "views", "user-state", "issues"]);
         const resources = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).flatMap((entry) => {
           const path = new URL(entry.name).pathname;
           const stage = path.startsWith("/api/") ? path.slice(5) : "";

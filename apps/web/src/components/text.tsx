@@ -1,6 +1,4 @@
 import type { ComponentProps, CSSProperties } from "react";
-import "./control-tokens.css";
-import "./text.css";
 
 /** Linear's Text `_4` and its variant table `d4` (startup-entry.Dt5YDWdY.js): [font size px, weight, line height, letter spacing]. */
 export const TEXT = {

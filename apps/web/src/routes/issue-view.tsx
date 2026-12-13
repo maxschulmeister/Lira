@@ -61,7 +61,7 @@ import { loadFull } from "../state/server-data";
 import { currentKey, firstKey } from "../state/browser-outbox";
 import { flushLocalChanges } from "../state/local-database";
 import { navigate, openIssuesIn, ui } from "../features/navigation/app-navigation";
-import { openSettings } from "../features/navigation/preferences";
+import { openSettings } from "../features/navigation/settings-nav";
 import { listPosition, navigationIssues, visibleOrder } from "@localboard/shared/view-model";
 import { epicChanges, epicLocked, epicName, epicOf } from "@localboard/shared/epics";
 import { PersonalIssueDetails } from "../features/issue/personal-controls";

@@ -1,6 +1,4 @@
 import type { ComponentProps, CSSProperties } from "react";
-import "./control-tokens.css";
-import "./loader.css";
 
 /**
  * Linear's GridLoaderIcon (`Fv` / `.gli` in startup-root.CnUSfl4j.js):

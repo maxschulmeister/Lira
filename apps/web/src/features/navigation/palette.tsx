@@ -4,7 +4,7 @@ import { EntityIdentifier } from "../../components/entity-identifier";
 import { type Issue } from "@localboard/shared/issue-model";
 import { useActiveView, useOverlayFilters, createViewDraft, editViewDraft, duplicateViewDraft } from "../views/saved-views";
 import { saveOverlayToView, navigate, openIssueByKey, openSavedView, personAt, placeURL, preloadOnHover, ui } from "./app-navigation";
-import { openSettings } from "./preferences";
+import { openSettings } from "./settings-nav";
 import { openViewEditor, ViewDeleteDialog } from "../views/view-editor";
 import { canMergeOverlay } from "@localboard/shared/saved-view-model";
 import { createToolbarView } from "../views/view-toolbar-actions";
@@ -73,7 +73,7 @@ import type { SmartLinkDetails } from "@localboard/shared/smart-link";
 import { IssuePeek } from "../issue/issue-peek";
 import { copyIssue, copyNames } from "../issue/issue-copy";
 import { useJiraSearch } from "./jira-search";
-import { useLocalSearch } from "./local-search";
+import { useSearchText } from "../../state/server-data";
 import { SearchFilterBar } from "./search-filter-bar";
 import {
   groupPriority,
@@ -789,21 +789,20 @@ function IssueRows({
   const all = useStore((s) => s.issues);
   const site = useStore((s) => s.site);
   const searching = !!q.trim() || filters.length > 0;
-  const local = useLocalSearch(all, q, filters, ordering, searching);
   const issues = useMemo(
     () =>
-      local.fallback && filters.length
+      filters.length
         ? new Map([...all].filter(([, i]) => matchesSearchFilters(i, filters, (x) => statusOf(x)?.name, (key) => all.get(key))))
         : all,
-    [all, filters, local.fallback],
+    [all, filters],
   );
   const [recent] = useState(() => {
     const open = get().panel ? get().selected : null;
     return resolveRecents(recentIssues(), (key) => issues.get(currentKey(key)), open, 10);
   });
   const [searches] = useState(recentSearches);
-  const localText = local.text;
-  const results = useMemo(() => local.fallback ? (searching ? matchIssues(issues, q, ordering) : []) : local.results, [local.fallback, local.results, searching, q, issues, ordering]);
+  const localText = useSearchText(!!q.trim());
+  const results = useMemo(() => (searching ? matchIssues(issues, q, ordering) : []), [searching, q, issues, ordering]);
   const named = pastedIn(q, site);
   const namedKey = pastedKey(named);
   const useJira = jira && named?.kind !== "elsewhere";
@@ -1041,12 +1040,12 @@ function RootPalette({ initialPage }: { initialPage?: PalettePage }) {
   const site = useStore((s) => s.site);
   const pasted = pastedIn(q, site);
   const lifted = pastedKey(pasted);
-  const local = useLocalSearch(issues, q, [], "relevance", !!q.trim());
+  useSearchText(!!q.trim());
   const results = useMemo(() => {
     if (!q.trim()) return [];
-    const matches = local.fallback ? matchIssues(issues, q) : local.results;
+    const matches = matchIssues(issues, q);
     return lifted ? matches.filter((i) => i.key !== lifted) : matches;
-  }, [q, issues, lifted, local.fallback, local.results]);
+  }, [q, issues, lifted]);
 
   const command = (entry: (typeof shortcuts)[number]): Cmd => {
     const cmd: Cmd = {

@@ -13,7 +13,6 @@ import {
 import { getLocalTimeZone, isSameDay, isSameMonth, isWeekend, parseDate, startOfMonth, today, type CalendarDate } from "@internationalized/date";
 import { IconButton } from "./button";
 import { Icon } from "./icons";
-import "./calendar.css";
 
 /**
  * Linear's two-month DatePicker (`Gwt` over react-day-picker, styles `_datePicker_rzslo_1`) as the issue due-date dialog

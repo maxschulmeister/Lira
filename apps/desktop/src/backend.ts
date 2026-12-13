@@ -20,6 +20,8 @@ export type DesktopBackend = {
   owned: boolean;
   /** Settles when an owned sidecar exits, for whatever reason; never settles for an attached listener. */
   exited: Promise<void>;
+  /** Non-critical service bookkeeping deferred off the startup critical path when the daemon is already healthy. */
+  deferredSetup?: () => Promise<void>;
   close(): Promise<void>;
 };
 
@@ -46,6 +48,27 @@ export async function startBackend(options: {
       return ready;
     };
     const previous = await probe();
+    if (previous && previous.version === version) {
+      const packaged = options.packaged;
+      return {
+        readiness: previous,
+        owned: false,
+        exited: new Promise<void>(() => {}),
+        deferredSetup: async () => {
+          await installService({
+            appRoot,
+            runningPid: previous.owner.pid,
+            runningVersion: previous.version,
+            source: executable,
+            version,
+            explicitHome: packaged.explicitHome,
+            installer: { kind: "app", path: packaged.bundle },
+          });
+          recordDesktopPreferences(appRoot, packaged.preferences);
+        },
+        close: async () => {},
+      };
+    }
     const installed = await installService({ appRoot, runningPid: previous?.owner.pid, runningVersion: previous?.version, source: executable, version,
       explicitHome: options.packaged.explicitHome, installer: { kind: "app", path: options.packaged.bundle } });
     recordDesktopPreferences(appRoot, options.packaged.preferences);

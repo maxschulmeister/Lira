@@ -30,7 +30,6 @@
     "./issue-properties": "./src/issue-properties.ts",
     "./issue-resource": "./src/issue-resource.ts",
     "./issue-search": "./src/issue-search.ts",
-    "./local-search": "./src/local-search.ts",
     "./issue-search-query": "./src/issue-search-query.ts",
     "./issue-search-text": "./src/issue-search-text.ts",
     "./issue-title": "./src/issue-title.ts",

@@ -1,8 +1,6 @@
 import type { ComponentProps } from "react";
 import { Badge } from "./badge";
 import { ProgressRing } from "./icons";
-import "./control-tokens.css";
-import "./sub-issue-progress-button.css";
 
 /**
  * Linear at → ZB/QB: the sub-issue progress pill, a progress ring then "done/total". `header` and `row` are the issue page's parent
