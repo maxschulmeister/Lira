@@ -13,6 +13,7 @@
   /* The row is only the focus and drag target; its card draws the keyboard ring (`in-data-focus-visible:`). */
   .ui-virtual-row {
     outline: none;
+    contain: layout style;
   }
   /* Prevent WebKit/Safari from starting a text selection instead of an HTML5 drag on draggable cards/rows. */
   .ui-virtual-row[draggable="true"] {

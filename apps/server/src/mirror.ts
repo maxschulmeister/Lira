@@ -24,7 +24,7 @@ import {
 } from "./issue-projection";
 import { createNotificationActivity } from "./notification-activity";
 import { createInboxEnrichmentStore } from "./inbox-enrichment-store";
-import { droppedBoardMeta, issueStore } from "./issue-store";
+import { configureCacheDatabase, droppedBoardMeta, issueStore } from "./issue-store";
 import { readWholeBoard, saveBoardPage, syncHealthOf } from "./board-sync";
 import { boardEstimation, readSprints, refreshOpenSprints } from "./jira-sprints";
 import { readEpics } from "./jira-epics";
@@ -74,8 +74,7 @@ export function createMirror({ configuration, jira, cacheFile, userFile, saveAdd
   const db = new Database(cacheFile, { create: true, strict: true });
   lifetime.onDispose(() => db.close());
   // Every open tab re-reads the views when one changes; `notify` is defined below and only runs after a write.
-  db.run("PRAGMA journal_mode = WAL");
-  db.run("PRAGMA cache_size = -2000");
+  configureCacheDatabase(db);
   /** Issues and the boards that hold them (an issue is on every board whose filter holds it). */
   const store = issueStore(db);
   /** Bumped when every board needs a full sync on its next turn: "5" came with per-board membership, whose migration kept only
@@ -901,7 +900,8 @@ export function createMirror({ configuration, jira, cacheFile, userFile, saveAdd
 
   return {
     BOARDS, estimates: () => ESTIMATES, ledger, notificationActivity, inboxEnrichment, userData, views,
-    syncHealth, issues, streamIssues, properties, searchText, syncStats, watch, start, boards, addBoard,
+    syncHealth, issues, streamIssues, properties, searchText,
+    ftsSearch: (q: string, limit?: number) => store.ftsSearch(BOARDS, q, limit), syncStats, watch, start, boards, addBoard,
     removeBoard, sprintsChanged, boardsOf: (key: string) => store.boardsOf(key), issue, workflowPlace, history, pullRequests, refresh, avatar, favicon, media,
     smartLinkDetails, clientInfo, options,
   };

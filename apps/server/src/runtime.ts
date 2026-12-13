@@ -174,6 +174,7 @@ export async function startRuntime(
       list: mirror.issues,
       stream: mirror.streamIssues,
       searchText: mirror.searchText,
+      ftsSearch: mirror.ftsSearch,
       search: createJiraIssueSearch({ read: jira, configuredBoards: () => mirror.BOARDS }),
       detail: mirror.issue,
       pullRequests: mirror.pullRequests,

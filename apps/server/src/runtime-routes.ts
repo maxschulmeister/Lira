@@ -193,6 +193,7 @@ export type RuntimeRoutesDeps<Index> = {
   };
   issues: {
     searchText: (key?: string) => SearchTextEntries;
+    ftsSearch?: (q: string, limit?: number) => { keys: string[] };
     list: () => { body: string; revision: number };
     stream?: ReturnType<typeof propertyFeed>["streamIssues"];
     search: ReturnType<typeof createJiraIssueSearch>;
@@ -558,6 +559,15 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
       response.headers.set("X-Mirror-Revision", String(revision));
       return response;
     }),
+    "/api/fts-search": {
+      GET: localOnly((req) => {
+        if (!deps.issues.ftsSearch) return new Response(null, { status: 404 });
+        const params = new URL(req.url).searchParams;
+        const q = params.get("q") ?? "";
+        const limit = Number(params.get("limit") ?? 50);
+        return Response.json(deps.issues.ftsSearch(q, Number.isFinite(limit) ? limit : 50));
+      }),
+    },
     "/api/search-text": { GET: localOnly((req) => Response.json(deps.issues.searchText(new URL(req.url).searchParams.get("key") ?? undefined))) },
     "/api/search": { GET: localOnly(jiraIssueSearchResponse(deps.issues.search)) },
     "/api/avatar": { GET: localOnly(deps.avatar) },

@@ -1,5 +1,6 @@
 import type { Database } from "bun:sqlite";
 import type { SearchTextEntries } from "@localboard/shared/issue-search-text";
+import { createFtsSearch } from "./fts-search";
 
 /** A mirrored issue with what enrichment stored for it (null until enriched). */
 export type PropertyRow = {
@@ -46,6 +47,7 @@ type Held<Row> = Row & { held: string | null };
 export function issueStore(db: Database) {
   migrateIssueStore(db);
   migrateIssueRevisions(db);
+  const ftsSearch = createFtsSearch(db);
   const upsert = db.query(
     // A poll page fetched before a write must not replace the newer row the write's refresh saved.
     `INSERT INTO issues (key, slim, full, description, comment_text) VALUES ($key, $slim, $full, $description, $comment_text)
@@ -74,17 +76,24 @@ export function issueStore(db: Database) {
     `EXISTS (SELECT 1 FROM issue_boards m WHERE m.key = i.key AND m.board IN (${boards}))
      OR NOT EXISTS (SELECT 1 FROM issue_boards m WHERE m.key = i.key)`;
   const boardOrder = (boards: readonly number[]) => new Map(boards.map((b, i) => [b, i]));
-  const orderedBoards = (held: string | null, order: ReadonlyMap<number, number>) =>
-    held ? held.split(",").map(Number).sort((a, b) => order.get(a)! - order.get(b)!) : [];
-  /** Each issue on one of `boards`, and each kept on no board, with the boards that hold it in `boards`' order. */
+  const orderedBoards = (held: string | null, order: ReadonlyMap<number, number>) => {
+    if (!held) return [];
+    if (!held.includes(",")) return [Number(held)];
+    return held.split(",").map(Number).sort((a, b) => order.get(a)! - order.get(b)!);
+  };
+  const membershipCte = (ids: string) =>
+    `WITH memberships AS (SELECT key, group_concat(CASE WHEN board IN (${ids}) THEN board END) AS held FROM issue_boards GROUP BY key)`;
+  /** Each issue on one of `boards`, and every issue kept on no board, with the boards that hold it in `boards`' order. */
   const listed = <Row extends { key: string; slim: string }>(boards: readonly number[], columns: string, join = "") => {
     const order = boardOrder(boards);
     const ids = inList(boards);
     return db
       .query<Held<Row>, []>(
-        `SELECT ${columns}, ${heldBy(ids)}
+        `${membershipCte(ids)}
+         SELECT ${columns}, m.held
          FROM issues i ${join}
-         WHERE ${visible(ids)}`,
+         LEFT JOIN memberships m ON m.key = i.key
+         WHERE m.held IS NOT NULL OR m.key IS NULL`,
       )
       .all()
       .map(({ held, ...row }) => {
@@ -96,6 +105,7 @@ export function issueStore(db: Database) {
     "SELECT revision, min_revision AS minRevision FROM mirror_revision WHERE id = 1",
   );
   return {
+    ftsSearch,
     revision: () => revision.get()!,
     /** Changing the configured boards changes the projection even for issues no Jira sync has touched. */
     setRevisionBoards(boards: readonly number[]) {
@@ -269,6 +279,15 @@ export const droppedBoardMeta = (keys: readonly string[], configured: readonly n
     const board = k.match(/^(?:full|inc|fields|config|sprints):(\d+)$/)?.[1];
     return board !== undefined && !configured.includes(Number(board));
   });
+
+/** Optimal SQLite settings for the rebuildable Jira mirror cache (`cache.db`). */
+export function configureCacheDatabase(db: Database) {
+  db.run("PRAGMA journal_mode = WAL");
+  db.run("PRAGMA synchronous = NORMAL");
+  db.run("PRAGMA cache_size = -64000");
+  db.run("PRAGMA mmap_size = 268435456");
+  db.run("PRAGMA temp_store = MEMORY");
+}
 
 /** The issue's stored JSON with the boards that hold it. */
 export const withBoards = (slim: string, boards: readonly number[]) =>

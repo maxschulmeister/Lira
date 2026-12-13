@@ -92,7 +92,7 @@ let events: EventStream | undefined,
   eventsFor: string | undefined,
   seenInboxVersion: number | undefined,
   needsCatchupOnHello = false,
-  missedEvents = true;
+  missedEvents = false;
 let searchIndexEvictTimer: ReturnType<typeof setTimeout> | undefined;
 function syncSearchIndexRetention() {
   const { overlay, findInView } = get();

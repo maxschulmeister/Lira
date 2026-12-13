@@ -263,10 +263,19 @@ queryClient.setQueryData<State>(application, {
 
 const applicationQuery = queryClient.getQueryCache().find<State>({ queryKey: application })!;
 export const get = () => applicationQuery.state.data!;
-export const subscribe = (listener: () => void) =>
-  queryClient.getQueryCache().subscribe((event) => {
-    if (event.type === "updated" && event.query.queryKey === application) listener();
-  });
+const appListeners = new Set<() => void>();
+// One query-cache listener instead of N per-component listeners: inbox/detail/link query updates never fan out to useStore().
+queryClient.getQueryCache().subscribe((event) => {
+  if (event.type === "updated" && event.query.queryKey === application) {
+    for (const listener of appListeners) listener();
+  }
+});
+export const subscribe = (listener: () => void) => {
+  appListeners.add(listener);
+  return () => {
+    appListeners.delete(listener);
+  };
+};
 type UiKey = keyof UiContext;
 /** Data changes. Screen state changes only through `navigate` and the view functions (navigation.ts), or `ui.send` (app-navigation.ts). */
 export function set(
@@ -294,6 +303,14 @@ function withOverlay(prefs: Preferences, filters: FilterGroup): Preferences {
 export function commit(patch: Partial<State>, sharePreferences = true) {
   if (patch.perf !== undefined) perfPosts++;
   const previous = get();
+  let changed = false;
+  for (const key in patch) {
+    if (!Object.is(previous[key as keyof State], patch[key as keyof State])) {
+      changed = true;
+      break;
+    }
+  }
+  if (!changed) return;
   const was = customViewId(previous),
     wasDetails = previous.details;
   const state = { ...previous, ...patch };
@@ -365,11 +382,25 @@ export const useStore = <T>(sel: (s: State) => T) => {
   // The same snapshot for a static render, so a component reading the store renders in a unit test too.
   return useSyncExternalStore(subscribe, read, read);
 };
+const peopleCache = new WeakMap<ReadonlyMap<string, Issue>, WeakMap<User[], User[]>>();
+function cachedPeople(issues: ReadonlyMap<string, Issue>, jiraUsers: User[]): User[] {
+  let byUsers = peopleCache.get(issues);
+  if (!byUsers) peopleCache.set(issues, (byUsers = new WeakMap()));
+  let list = byUsers.get(jiraUsers);
+  if (!list) {
+    list = knownPeople(ME, jiraUsers, issues.values());
+    byUsers.set(jiraUsers, list);
+  }
+  return list;
+}
 /** All known people; unlike assignable users this includes creators and watchers. */
 export function usePeople(extra?: readonly User[]): User[] {
   const issues = useStore((s) => s.issues);
   const jiraUsers = useStore((s) => s.options.users);
-  return useMemo(() => knownPeople(ME, jiraUsers, issues.values(), extra), [issues, jiraUsers, extra]);
+  return useMemo(
+    () => (extra?.length ? knownPeople(ME, jiraUsers, issues.values(), extra) : cachedPeople(issues, jiraUsers)),
+    [issues, jiraUsers, extra],
+  );
 }
 
 /** Time from the action to the next painted frame, shown in the header. */

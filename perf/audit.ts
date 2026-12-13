@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { Database } from "bun:sqlite";
-import { issueStore } from "../apps/server/src/issue-store";
+import { configureCacheDatabase, issueStore } from "../apps/server/src/issue-store";
 
 const repo = resolve(import.meta.dir, "..");
 const webDist = join(repo, "apps/web/dist");
@@ -43,6 +43,7 @@ type SqliteMetrics = {
   slimsMs: number;
   propertyProgressMs: number;
   searchTextMs: number;
+  ftsSearchMs?: number;
   pragmas: Record<string, string | number>;
 };
 
@@ -175,8 +176,7 @@ function measureSqlite(count = 10_000): SqliteMetrics {
   const dbPath = join(dir, "cache.db");
   const db = new Database(dbPath, { create: true, strict: true });
   try {
-    db.run("PRAGMA journal_mode = WAL");
-    db.run("PRAGMA cache_size = -2000");
+    configureCacheDatabase(db);
     const store = issueStore(db);
     const updated = "2026-01-01T00:00:00Z";
     db.transaction(() => {
@@ -220,6 +220,7 @@ function measureSqlite(count = 10_000): SqliteMetrics {
     const slimsMs = median(() => { store.slims([1, 2]); });
     const propertyProgressMs = median(() => { store.propertyProgress([1, 2]); });
     const searchTextMs = median(() => { store.searchText([1, 2]); });
+    const ftsSearchMs = median(() => { store.ftsSearch([1, 2], "PERF-9876", 50); });
 
     const pragma = (name: string) => {
       const row = db.query<Record<string, string | number>, []>(`PRAGMA ${name}`).get();
@@ -231,6 +232,7 @@ function measureSqlite(count = 10_000): SqliteMetrics {
       slimsMs,
       propertyProgressMs,
       searchTextMs,
+      ftsSearchMs,
       pragmas: {
         journal_mode: pragma("journal_mode"),
         synchronous: pragma("synchronous"),
@@ -300,6 +302,9 @@ function printReport(report: AuditReport, base?: AuditReport) {
     [`SQLite slims (${report.sqlite.issues})`, `${report.sqlite.slimsMs} ms`, base ? `${base.sqlite.slimsMs} ms` : undefined, base ? delta(base.sqlite.slimsMs, report.sqlite.slimsMs, "ms") : undefined],
     [`SQLite progress (${report.sqlite.issues})`, `${report.sqlite.propertyProgressMs} ms`, base ? `${base.sqlite.propertyProgressMs} ms` : undefined, base ? delta(base.sqlite.propertyProgressMs, report.sqlite.propertyProgressMs, "ms") : undefined],
     [`SQLite searchText (${report.sqlite.issues})`, `${report.sqlite.searchTextMs} ms`, base ? `${base.sqlite.searchTextMs} ms` : undefined, base ? delta(base.sqlite.searchTextMs, report.sqlite.searchTextMs, "ms") : undefined],
+    ...(report.sqlite.ftsSearchMs !== undefined
+      ? [[`SQLite FTS5 search (${report.sqlite.issues})`, `${report.sqlite.ftsSearchMs} ms`, base?.sqlite.ftsSearchMs !== undefined ? `${base.sqlite.ftsSearchMs} ms` : undefined, base?.sqlite.ftsSearchMs !== undefined ? delta(base.sqlite.ftsSearchMs, report.sqlite.ftsSearchMs, "ms") : undefined] as [string, string, string?, string?]]
+      : []),
   ];
   if (report.desktop) {
     const d = report.desktop;

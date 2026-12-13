@@ -17,9 +17,20 @@ type IssueList = { revision: number; body: string };
 /** Keep the serialized boot payload only briefly for rapid/concurrent tab loads, then release it to save server RAM. */
 const BOOT_CACHE_TTL_MS = 2_000;
 
+const STATUS_JSON = /"status":"([^"\\]*)"/;
+
 function bootIssue(row: BootRow) {
   if (row.value.kind === "row") {
-    const { entry } = projectProperty(row.value.row);
+    const raw = row.value.row;
+    // Fast path: unenriched row whose slim JSON already carries `links` and a plain status string needs no parse/re-stringify.
+    if (raw.data === null && raw.description === undefined && !raw.comment_text && raw.slim.includes('"links":')) {
+      const m = STATUS_JSON.exec(raw.slim);
+      if (m) {
+        row.value = { kind: "json", json: raw.slim, status: m[1]! };
+        return row.value;
+      }
+    }
+    const { entry } = projectProperty(raw);
     const { errors: _errors, description: _description, commentText: _comments, ...issue } = entry;
     row.value = { kind: "json", json: JSON.stringify(issue), status: issue.status };
   }

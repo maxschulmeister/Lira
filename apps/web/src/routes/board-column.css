@@ -13,6 +13,7 @@
 @layer components {
   .board-column {
     --board-column-header: 0px;
+    contain: layout style;
   }
   .board-column:has(.board-column-heading) {
     --board-column-header: 46px;
