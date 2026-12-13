@@ -10,6 +10,7 @@ const entrypoints = ["apps/web/src/index.html"];
 const result = await Bun.build({
   entrypoints,
   outdir,
+  publicPath: "/",
   plugins: [tailwind],
   reactCompiler: true,
   minify: true,
