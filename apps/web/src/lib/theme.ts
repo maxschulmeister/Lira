@@ -7,7 +7,7 @@ import {
   resolveTheme,
   type ResolvedTheme,
   type ThemePreference,
-} from "@localboard/shared/theme";
+} from "@lira/shared/theme";
 import { readStorage } from "./browser-storage";
 import { desktopBridge } from "./desktop";
 import { set } from "../state/store";

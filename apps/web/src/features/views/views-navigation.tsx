@@ -1,4 +1,4 @@
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { SidebarLink, SidebarViewLink } from "../navigation/sidebar-link";
 import { favoritePlace } from "../navigation/sidebar-active";
 import { useState, type ReactNode } from "react";
@@ -12,9 +12,9 @@ import { placeURL } from "../navigation/app-navigation";
 import { favoriteName } from "../navigation/quick-navigation";
 import { ContextMenu } from "../../components/action-menu";
 import { SidebarSection } from "../navigation/sidebar-section";
-import { findIssueDocument } from "@localboard/shared/issue-resource";
+import { findIssueDocument } from "@lira/shared/issue-resource";
 import { useSavedViews } from "./saved-views";
-import { type SavedView } from "@localboard/shared/saved-view-model";
+import { type SavedView } from "@lira/shared/saved-view-model";
 import { FavoriteButton, RemoveFavoriteButton } from "../navigation/favorite-button";
 import { ViewMenu } from "./view-editor";
 import { Button, IconButton } from "../../components/button";
@@ -23,7 +23,7 @@ import { Sortable } from "../../components/sortable";
 import { Text } from "../../components/text";
 import { CountBadge } from "../../components/count-badge";
 import { viewSummaries, type ResultFeedback } from "./views-navigation-model";
-import { boardFor } from "@localboard/shared/board-membership";
+import { boardFor } from "@lira/shared/board-membership";
 
 import { FavoriteHoverCard, FavoriteIcon } from "../navigation/favorite-hover-card";
 import { SavedViewIcon } from "./saved-view-icon";

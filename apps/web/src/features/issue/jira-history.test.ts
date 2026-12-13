@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { HistoryItem } from "@localboard/shared/jira-history";
+import type { HistoryItem } from "@lira/shared/jira-history";
 import { mapItem } from "./jira-history";
 
 const time = (field: string): HistoryItem => ({

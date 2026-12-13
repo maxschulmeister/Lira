@@ -1,7 +1,7 @@
 import { Icon } from "../../components/icons";
 import { Text } from "../../components/text";
 import { fullTime } from "../issue/issue-dates";
-import { snoozedFor, unsnoozedAgo } from "@localboard/shared/time-options";
+import { snoozedFor, unsnoozedAgo } from "@lira/shared/time-options";
 
 /** Linear's snooze row on a snoozed notification (`showsSnoozeRow`, `notificationSnoozeRow`): "Snoozed for 2d" on a 22px third
  *  line, the exact time in its tooltip. */

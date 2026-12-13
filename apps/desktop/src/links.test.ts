@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { commentRoute, DESKTOP_LINK_SCHEME } from "@localboard/contracts/desktop-bridge";
+import { commentRoute, DESKTOP_LINK_SCHEME } from "@lira/contracts/desktop-bridge";
 import { linkRoute } from "./links";
 
 test("the server's desktop hand-off link opens the issue at its comment", () => {

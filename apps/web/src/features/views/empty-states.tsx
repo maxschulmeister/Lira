@@ -9,8 +9,8 @@ import type { ReactNode } from "react";
 import { Button } from "../../components/button";
 import { Text } from "../../components/text";
 import { beginCreateInView } from "../../state/issue-actions";
-import type { Scope } from "@localboard/shared/view-model";
-import { personName, type PersonTab } from "@localboard/shared/people";
+import type { Scope } from "@lira/shared/view-model";
+import { personName, type PersonTab } from "@lira/shared/people";
 import { useStore } from "../../state/store";
 
 const BASE = "var(--panel)",

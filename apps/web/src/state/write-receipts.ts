@@ -1,6 +1,6 @@
 import { apiURL, profileKey } from "../lib/profile";
 
-const prefix = () => `${profileKey("localboard-write-receipt")}:`;
+const prefix = () => `${profileKey("lira-write-receipt")}:`;
 /** Only server receipt IDs live here. The request and its bytes live in user.db, never in a second client queue. */
 export function rememberWriteReceipt(id: string) {
   try { localStorage.setItem(prefix() + id, "1"); } catch { /* Existing IndexedDB drafts remain the import source if browser preferences are unavailable. */ }

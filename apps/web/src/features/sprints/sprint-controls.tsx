@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { inSprint, sprintDateError, sprintProgress, SPRINT_NAME_MAX } from "@localboard/shared/sprint-model";
+import { inSprint, sprintDateError, sprintProgress, SPRINT_NAME_MAX } from "@lira/shared/sprint-model";
 import { AutoResizingTextArea, TextInput } from "../../components/field";
 import { Select } from "../../components/select";
 import { Text } from "../../components/text";
-import type { Board, Sprint } from "@localboard/shared/issue-model";
-import type { SprintCommand, SprintDestination } from "@localboard/shared/jira-ops";
+import type { Board, Sprint } from "@lira/shared/issue-model";
+import type { SprintCommand, SprintDestination } from "@lira/shared/jira-ops";
 import { ActionMenu, type ActionEntry } from "../../components/action-menu";
 import { Button, IconButton } from "../../components/button";
 import { Dialog } from "../../components/dialog";

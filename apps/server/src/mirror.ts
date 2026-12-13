@@ -4,8 +4,8 @@ import { Database } from "bun:sqlite";
 import { JiraError, type JiraRequest } from "./jira";
 import { jiraProblem } from "./jira-problem";
 import { boardFromInput, boardProject, withoutAddedBoard, type Configuration } from "./config";
-import type { Board, Sprint } from "@localboard/shared/issue-model";
-import type { ServerEvent, SseDeltaPayload } from "@localboard/shared/property-poll";
+import type { Board, Sprint } from "@lira/shared/issue-model";
+import type { ServerEvent, SseDeltaPayload } from "@lira/shared/property-poll";
 import { detailCache } from "./detail-cache";
 import { historyCache, readHistory } from "./issue-history";
 import { gitHubClient, gitHubConfiguration, gitHubToken } from "./github-pull-requests";
@@ -14,7 +14,7 @@ import { createPropertyCache } from "./property-cache";
 import { propertyFeed } from "./property-feed";
 import { createClientProfile } from "./client-profile";
 import { createMediaCaches } from "./media-caches";
-import { threadParent } from "@localboard/shared/jira-ops";
+import { threadParent } from "@lira/shared/jira-ops";
 import {
   issueProjection,
   SLIM_VERSION,

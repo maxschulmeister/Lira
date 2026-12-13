@@ -16,13 +16,13 @@ export type ReleaseDecision = {
   feedChannel: "latest" | "nightly" | null;
   /** The macOS manifest the release carries (`<channel>-mac.yml`). */
   feedFile: string | null;
-  /** Whether an installed LocalBoard (stable track) is offered this release. */
+  /** Whether an installed Lira (stable track) is offered this release. */
   offeredToInstalledApps: boolean;
   prerelease: boolean;
   draft: boolean;
 };
 
-export const RELEASE_REPOSITORY = { owner: "sairajchouhan", repo: "LocalBoard" } as const;
+export const RELEASE_REPOSITORY = { owner: "sairajchouhan", repo: "Lira" } as const;
 
 const STABLE = /^\d+\.\d+\.\d+$/;
 const NIGHTLY = /^\d+\.\d+\.\d+-nightly\.\d{8}\.\d+$/;

@@ -1,8 +1,8 @@
-import { type User } from "@localboard/shared/issue-model";
+import { type User } from "@lira/shared/issue-model";
 import { useState } from "react";
-import { avatarSrc } from "@localboard/shared/avatar-proxy";
+import { avatarSrc } from "@lira/shared/avatar-proxy";
 import { apiURL } from "../lib/profile";
-import { initialOf } from "@localboard/shared/person-name";
+import { initialOf } from "@lira/shared/person-name";
 
 
 const MAX_LOADED_CACHE = 512;

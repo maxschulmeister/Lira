@@ -1,12 +1,12 @@
 import { apiURL, fetchApi } from "../../lib/profile";
 import { desktopBridge } from "../../lib/desktop";
-import { MAX_BADGE_COUNT } from "@localboard/contracts/desktop-bridge";
+import { MAX_BADGE_COUNT } from "@lira/contracts/desktop-bridge";
 /** The Inbox's state and actions: what shortcuts, the sidebar badge and the inbox screen share. The screen itself
  *  (routes/inbox.tsx) loads with its route. Read state goes to Jira; delete and snooze stay in this browser. */
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { commentAnchor, isRetiredInboxId, parseInboxView, unreadCount, type InboxItem } from "@localboard/shared/inbox-model";
-import { parsePushSettings } from "@localboard/shared/inbox-push";
-import { clearedComments, visitClears } from "@localboard/shared/inbox-visit";
+import { commentAnchor, isRetiredInboxId, parseInboxView, unreadCount, type InboxItem } from "@lira/shared/inbox-model";
+import { parsePushSettings } from "@lira/shared/inbox-push";
+import { clearedComments, visitClears } from "@lira/shared/inbox-visit";
 import { queryClient, statusOf as issueStatusOf, get, set, useStore, issueBoardId, subscribe as onStore, type State } from "../../state/store";
 import { keepIssue, keptOutcome, subscribeKept } from "../../state/server-data";
 import { setNotificationReveal } from "../comments/anchor-highlight";
@@ -18,10 +18,10 @@ import { readStored } from "../../lib/browser-storage";
 import { NoAnswer, Unreachable } from "../../state/jira-media";
 import { syncFocusFromDom } from "../../lib/focus-store";
 import { scrollRegisteredNode } from "../../components/focus-dom";
-import { assertNever, sendWriteRequest } from "@localboard/shared/write-transport";
+import { assertNever, sendWriteRequest } from "@lira/shared/write-transport";
 
 const storageKey = (name: string) =>
-  `localboard:inbox-${name}:v1:${get().namespace}`;
+  `lira:inbox-${name}:v1:${get().namespace}`;
 export const statusOf = (key: string) => {
   const issue = get().issues.get(key);
   return issue && issueStatusOf(issue);

@@ -1,5 +1,5 @@
 import { Icon, PriorityIcon, StatusIcon } from "../../components/icons";
-import type { Bucket, Grouping } from "@localboard/shared/view-model";
+import type { Bucket, Grouping } from "@lira/shared/view-model";
 
 /** A group's icon wherever a group is named (column heading, hidden columns, Group ordering): its status, its priority, a milestone's
  *  diamond, else the layers glyph. */

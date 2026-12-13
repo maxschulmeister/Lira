@@ -1,6 +1,6 @@
 import { get, set, useStore } from "../../state/store";
 import { useEffect } from "react";
-import type { Bucket } from "@localboard/shared/view-model";
+import type { Bucket } from "@lira/shared/view-model";
 
 /**
  * Linear's ViewOptionsGroupsContext: the rendered board or list registers its groups under its view, and the Group ordering

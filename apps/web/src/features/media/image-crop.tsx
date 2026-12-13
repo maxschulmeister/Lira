@@ -1,11 +1,11 @@
 import { apiURL } from "../../lib/profile";
-import { type ImageCrop } from "@localboard/shared/issue-model";
+import { type ImageCrop } from "@lira/shared/issue-model";
 import { Button, IconButton } from "../../components/button";
 import { useEffect, useRef, useState } from "react";
 import { useHotkeys, type UseHotkeyDefinition } from "@tanstack/react-hotkeys";
 import { adjustCrop } from "./media-edits";
 import { decodeImage, forgetImage } from "./image-blob";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { Icon } from "../../components/icons";
 const full: ImageCrop = { x: 0, y: 0, width: 1, height: 1 };
 const handles = [

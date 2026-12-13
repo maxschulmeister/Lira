@@ -310,7 +310,7 @@ async function pool<T>(jobs: Array<() => Promise<T>>, limit = availableParalleli
 
 const proveBugs = process.argv.includes("--prove-bugs");
 const jar = findJar();
-const workdir = mkdtempSync(join(tmpdir(), "localboard-tlc-"));
+const workdir = mkdtempSync(join(tmpdir(), "lira-tlc-"));
 
 type Check = { model: ModelRun; variant?: ModelRun["brokenVariants"][number] };
 const checks: Check[] = MODELS.flatMap((model) => [

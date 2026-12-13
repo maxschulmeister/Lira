@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "LocalBoard Links",
-  "description": "Opens Jira issue links in LocalBoard: the desktop app or a browser tab.",
+  "name": "Lira Links",
+  "description": "Opens Jira issue links in Lira: the desktop app or a browser tab.",
   "version": "1.0.0",
   "permissions": [
     "declarativeNetRequest",
@@ -20,7 +20,7 @@
     "open_in_tab": false
   },
   "action": {
-    "default_title": "LocalBoard Links",
+    "default_title": "Lira Links",
     "default_popup": "options.html",
     "default_icon": {
       "16": "icons/icon-16.png",

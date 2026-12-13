@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { NOTIFICATION_SW } from "./runtime-routes";
-import { parsePushTarget, PUSH_TARGET_PARAM } from "@localboard/shared/inbox-push";
+import { parsePushTarget, PUSH_TARGET_PARAM } from "@lira/shared/inbox-push";
 
 type FakeClient = {
   url: string;

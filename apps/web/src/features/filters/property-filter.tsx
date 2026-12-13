@@ -1,13 +1,13 @@
-import { compareText } from "@localboard/shared/compare";
-import { type Issue, type Board, type User } from "@localboard/shared/issue-model";
+import { compareText } from "@lira/shared/compare";
+import { type Issue, type Board, type User } from "@lira/shared/issue-model";
 import { memo, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStableCallback } from "../../lib/stable-callback";
 import { sharedMemo } from "../../lib/shared-memo";
 import { useBoardIssues } from "../../state/board-issues";
 import { Avatar } from "../../components/avatar";
-import { statuses } from "@localboard/shared/board-catalog";
-import { priorityLabel, priorityRank } from "@localboard/shared/priority";
-import { epicOf, isEpic, lookupIn, parentOf } from "@localboard/shared/epics";
+import { statuses } from "@lira/shared/board-catalog";
+import { priorityLabel, priorityRank } from "@lira/shared/priority";
+import { epicOf, isEpic, lookupIn, parentOf } from "@lira/shared/epics";
 import { FilterIcon } from "./filter-icons";
 import { hue, PriorityIcon, StatusIcon, TypeDot } from "../../components/icons";
 import { Menu } from "../../components/menu";
@@ -34,7 +34,7 @@ import {
   type Field,
   type Preferences,
   type Rule,
-} from "@localboard/shared/view-model";
+} from "@lira/shared/view-model";
 
 export type Choice = { value: string; label: string; count?: number; icon?: ReactNode };
 const PEOPLE: Field[] = ["assignee", "creator", "watchers", "projectLead"];

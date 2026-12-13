@@ -1,10 +1,10 @@
-import { type Full, type Issue } from "@localboard/shared/issue-model";
+import { type Full, type Issue } from "@lira/shared/issue-model";
 import { ME, get, statusOf } from "../../state/store";
 import { actions } from "../../state/issue-actions";
 import { issueURL } from "./issue-urls";
 import { loadFull, loadSearchText } from "../../state/server-data";
-import { issueDescription } from "@localboard/shared/issue-search-text";
-import { priorityLabel } from "@localboard/shared/priority";
+import { issueDescription } from "@lira/shared/issue-search-text";
+import { priorityLabel } from "@lira/shared/priority";
 import { isLocalIssue } from "../../state/local-edits";
 import { COPY_FAILED, showNotification, type Notification } from "../../state/app-notifications";
 import type { AdfNode } from "../editor/rich-document";

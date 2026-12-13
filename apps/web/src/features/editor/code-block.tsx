@@ -3,7 +3,7 @@
  * read-only description: line numbers, highlighting, the hover toolbar (language, display options, copy, delete) and the
  * collapse bar of a long block. The editor and the read-only view render the same controls component.
  */
-import { compareText } from "@localboard/shared/compare";
+import { compareText } from "@lira/shared/compare";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ActionMenu, type ActionEntry } from "../../components/action-menu";
 import { Button, IconButton } from "../../components/button";
@@ -35,7 +35,7 @@ export function parseCodeDisplay(value: unknown): CodeDisplay {
     lineNumbers: raw.lineNumbers !== false,
   };
 }
-const DISPLAY_KEY = "localboard:code-display:v1",
+const DISPLAY_KEY = "lira:code-display:v1",
   displayListeners = new Set<() => void>();
 let display: CodeDisplay = readStored(DISPLAY_KEY, parseCodeDisplay, { lineWrap: false, lineNumbers: true });
 export const codeDisplay = {

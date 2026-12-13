@@ -1,5 +1,5 @@
-import { type Issue, type Full } from "@localboard/shared/issue-model";
-import { textToAdf, type AdfDocument } from "@localboard/shared/document";
+import { type Issue, type Full } from "@lira/shared/issue-model";
+import { textToAdf, type AdfDocument } from "@lira/shared/document";
 import { expect, test } from "bun:test";
 import { IDBFactory } from "fake-indexeddb";
 import {
@@ -276,7 +276,7 @@ test("retained browser drafts reopen their files with this page's blob URLs", as
 });
 test("corrupt raw data is backed up and an unknown schema remains protected", async () => {
   const factory = new IDBFactory(),
-    name = "localboard:local:v1:corrupt",
+    name = "lira:local:v1:corrupt",
     db = await LocalDatabase.open("corrupt", factory);
   db.close();
   const raw = await new Promise<IDBDatabase>((resolve) => {
@@ -320,7 +320,7 @@ test("R2-palette-shortcuts-D2: a recovered record is copied once and its cleaned
     current.close();
   }
   const raw = await new Promise<IDBDatabase>((resolve) => {
-    const request = factory.open("localboard:local:v1:once");
+    const request = factory.open("lira:local:v1:once");
     request.onsuccess = () => resolve(request.result);
   });
   await new Promise<void>((resolve) => {
@@ -479,7 +479,7 @@ test("document metadata and version media survive storage while malformed settin
   await db.save(state);
   expect((await db.load()).state.changes[0]?.issue?.resources).toEqual([resource]);
   db.close();
-  const { resourceMediaIds } = await import("@localboard/shared/issue-resource");
+  const { resourceMediaIds } = await import("@lira/shared/issue-resource");
   expect([...resourceMediaIds(resource)]).toEqual(["historical-file"]);
   for (const invalid of [
     { showAuthors: "yes" },
@@ -722,9 +722,9 @@ test("cleanDraftUploads ignores corrupt draft JSON entries and preserves files h
   const { cleanDraftUploads, SETTLE_MS } = await import("../features/issue/draft-uploads");
   const prev = globalThis.localStorage;
   const entries = new Map<string, string>([
-    ["localboard:comment-draft:corrupt", "{not valid json"],
+    ["lira:comment-draft:corrupt", "{not valid json"],
     [
-      "localboard:comment-draft:valid",
+      "lira:comment-draft:valid",
       JSON.stringify({
         type: "doc",
         version: 1,
@@ -732,11 +732,11 @@ test("cleanDraftUploads ignores corrupt draft JSON entries and preserves files h
       }),
     ],
     [
-      "localboard:draft-uploads:ns",
+      "lira:draft-uploads:ns",
       JSON.stringify([{ id: "local-held-1", key: "TEST-1", name: "shot.png", size: 10, at: 0, local: "local-held-1" }]),
     ],
     [
-      "localboard:upload:TEST-1:local-held-1",
+      "lira:upload:TEST-1:local-held-1",
       JSON.stringify({
         attachment: { id: "77", name: "shot.png", type: "image/png", size: 10, url: "/a", mediaId: "m-77" },
         collection: "jira-1",
@@ -787,11 +787,11 @@ test("cleanDraftUploads never deletes an attachment matched with found: true aft
   const prev = globalThis.localStorage;
   const entries = new Map<string, string>([
     [
-      "localboard:draft-uploads:ns",
+      "lira:draft-uploads:ns",
       JSON.stringify([{ id: "local-found-1", key: "TEST-1", name: "found.png", size: 10, at: 0, local: "local-found-1" }]),
     ],
     [
-      "localboard:upload:TEST-1:local-found-1",
+      "lira:upload:TEST-1:local-found-1",
       JSON.stringify({
         attachment: { id: "88", name: "found.png", type: "image/png", size: 10, url: "/a", mediaId: "m-88", found: true },
         collection: "jira-1",

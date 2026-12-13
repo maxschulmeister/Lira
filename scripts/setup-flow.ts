@@ -1,9 +1,9 @@
 import path from "node:path";
-import { boardFromInput, boardIDs, configuration, siteURL, type LocalSettings } from "@localboard/server/config";
-import { canWrite, JiraError } from "@localboard/server/jira";
-import { TOKEN_PAGE } from "@localboard/server/jira-problem";
-import { answersAsJiraSite, readSetupBoard, setupReader, type SetupFetch } from "@localboard/server/setup-reader";
-import { listJiraBoards } from "@localboard/server/jira-boards";
+import { boardFromInput, boardIDs, configuration, siteURL, type LocalSettings } from "@lira/server/config";
+import { canWrite, JiraError } from "@lira/server/jira";
+import { TOKEN_PAGE } from "@lira/server/jira-problem";
+import { answersAsJiraSite, readSetupBoard, setupReader, type SetupFetch } from "@lira/server/setup-reader";
+import { listJiraBoards } from "@lira/server/jira-boards";
 
 /** What setup does to the outside world, so a test can run the whole flow with a fake Jira and typed answers. */
 export type SetupIO = {
@@ -18,7 +18,7 @@ export type SetupIO = {
 };
 type Environment = Record<string, string | undefined>;
 
-/** Jira's permissions an edit in localboard needs, by what the teammate would see fail without it. */
+/** Jira's permissions an edit in lira needs, by what the teammate would see fail without it. */
 const EDIT_PERMISSIONS: Record<string, string> = {
   EDIT_ISSUES: "edit issues",
   TRANSITION_ISSUES: "move issues between statuses",
@@ -94,7 +94,7 @@ export async function runSetup(
       const missing = await missingEditPermissions(read, project);
       if (missing.length)
         io.log(
-          `  Your account can't ${missing.join(", ")} in ${project}. localboard shows the board, but those edits will fail in Jira.`,
+          `  Your account can't ${missing.join(", ")} in ${project}. lira shows the board, but those edits will fail in Jira.`,
         );
     }
   }
@@ -107,12 +107,12 @@ export async function runSetup(
   }
   const writes = await answer(
     io,
-    () => io.ask(`Send your edits to Jira? Changes you make in localboard are saved to ${host} as ${name} (yes/no)`, local.writes === false ? "no" : "yes"),
+    () => io.ask(`Send your edits to Jira? Changes you make in lira are saved to ${host} as ${name} (yes/no)`, local.writes === false ? "no" : "yes"),
     yesNo,
   );
   await io.save({ email, token }, { ...local, site, boards, writes });
   io.log(`\nSetup saved. ${writeMode(canWrite(site, { site, writes }, { ...env, NODE_ENV: "production" }), host, name)}`);
-  io.log(`Run bun start ${instanceName(env.LOCALBOARD_HOME)}, then open http://127.0.0.1:${config.port}.`);
+  io.log(`Run bun start ${instanceName(env.LIRA_HOME)}, then open http://127.0.0.1:${config.port}.`);
 }
 
 /** How \`bun start\` names the instance at `home`: its name in instances/, else its path. */

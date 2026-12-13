@@ -1,7 +1,7 @@
 /**
  * Linear's "Send comments on…" preference (`X3.general.sendCommentOn` in startup-entry.Dt5YDWdY.js), stored as
  * `submitKeyPreference` on the user's settings. It chooses which key press submits a comment: Enter, or Command/Control
- * + Enter. Linear defaults to Enter; LocalBoard keeps Command/Control + Enter as the default so the existing ⌘↵ behavior
+ * + Enter. Linear defaults to Enter; Lira keeps Command/Control + Enter as the default so the existing ⌘↵ behavior
  * is preserved until changed (the same rule home-view.ts follows for "Default home view").
  */
 export type SendCommentOn = "enter" | "cmd-enter";

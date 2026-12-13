@@ -7,14 +7,14 @@ import { currentRuntimeVersion, installRuntime, runtimePaths } from "./service-r
 import { launchdController, serviceLabel, type ServiceController, type ServiceDefinition } from "./cli/service";
 
 test("both installers share an idempotent runtime, repairs preserve data, and uninstall removes only owned files", async () => {
-  const root = mkdtempSync(join(tmpdir(), "localboard-service-"));
+  const root = mkdtempSync(join(tmpdir(), "lira-service-"));
   try {
     const appRoot = join(root, "data");
     const source = join(root, "bundled");
     writeFileSync(source, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    const bundle = join(root, "LocalBoard.app");
+    const bundle = join(root, "Lira.app");
     mkdirSync(bundle);
-    const shim = join(root, "bin", "localboard");
+    const shim = join(root, "bin", "lira");
     let definition: ServiceDefinition | undefined;
     let running = false;
     const controller: ServiceController = {
@@ -30,11 +30,11 @@ test("both installers share an idempotent runtime, repairs preserve data, and un
     const pointerTime = statSync(runtimePaths(appRoot).current).mtimeMs;
     await installService({ ...common, installer: { kind: "cli", path: shim } });
     expect(statSync(runtimePaths(appRoot).current).mtimeMs).toBe(pointerTime);
-    expect(readFileSync(shim, "utf8")).toContain("runtime/current/localboard");
+    expect(readFileSync(shim, "utf8")).toContain("runtime/current/lira");
     await Promise.all([installRuntime({ ...common, version: "0.0.2" }), installRuntime({ ...common, version: "0.0.1" })]);
     expect(currentRuntimeVersion(appRoot)).toBe("0.0.2");
     expect(readlinkSync(runtimePaths(appRoot).current)).toBe("versions/0.0.2");
-    expect(existsSync(join(runtimePaths(appRoot).versions, "0.0.1", "localboard"))).toBe(true);
+    expect(existsSync(join(runtimePaths(appRoot).versions, "0.0.1", "lira"))).toBe(true);
     writeFileSync(join(appRoot, "user.db"), "fake user data");
     const removal = { appRoot, explicitHome: appRoot, cacheRoot: appRoot, preferences: [], controller };
     expect(await removeOrphanService(removal)).toBe(false);
@@ -54,17 +54,17 @@ test("both installers share an idempotent runtime, repairs preserve data, and un
 });
 
 test.skipIf(process.platform !== "darwin")("reopening with a running service avoids redundant launchctl calls while preserving repair", async () => {
-  const root = mkdtempSync(join(tmpdir(), "localboard-launchd-"));
+  const root = mkdtempSync(join(tmpdir(), "lira-launchd-"));
   try {
     const appRoot = join(root, "data"), source = join(root, "binary"), fake = join(root, "launchctl"), calls = join(root, "calls");
     writeFileSync(source, "fixture");
-    writeFileSync(fake, `#!/bin/sh\nprintf '%s\\n' "$1" >> "$LOCALBOARD_TEST_CALLS"\nif [ "$1" = bootout ]; then exit 1; fi\nif [ "$1" = print ]; then printf 'pid = 12345\\n'; fi\n`, { mode: 0o755 });
-    const previous = process.env.LOCALBOARD_TEST_CALLS;
-    process.env.LOCALBOARD_TEST_CALLS = calls;
+    writeFileSync(fake, `#!/bin/sh\nprintf '%s\\n' "$1" >> "$LIRA_TEST_CALLS"\nif [ "$1" = bootout ]; then exit 1; fi\nif [ "$1" = print ]; then printf 'pid = 12345\\n'; fi\n`, { mode: 0o755 });
+    const previous = process.env.LIRA_TEST_CALLS;
+    process.env.LIRA_TEST_CALLS = calls;
     try {
-      const controller = launchdController({ homeDir: root, env: { LOCALBOARD_TEST_LAUNCHCTL: fake } });
+      const controller = launchdController({ homeDir: root, env: { LIRA_TEST_LAUNCHCTL: fake } });
       const input = { appRoot, source, version: "0.0.1", explicitHome: appRoot, controller,
-        installer: { kind: "app" as const, path: join(root, "LocalBoard.app") }, runningPid: 12345, runningVersion: "0.0.1" };
+        installer: { kind: "app" as const, path: join(root, "Lira.app") }, runningPid: 12345, runningVersion: "0.0.1" };
       await installService(input);
       writeFileSync(calls, "");
       await installService(input);
@@ -74,8 +74,8 @@ test.skipIf(process.platform !== "darwin")("reopening with a running service avo
         appHome: appRoot, logFile: join(runtimePaths(appRoot).runtime, "service.log") }, { start: true });
       expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual(["print", "kickstart"]);
     } finally {
-      if (previous === undefined) delete process.env.LOCALBOARD_TEST_CALLS;
-      else process.env.LOCALBOARD_TEST_CALLS = previous;
+      if (previous === undefined) delete process.env.LIRA_TEST_CALLS;
+      else process.env.LIRA_TEST_CALLS = previous;
     }
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

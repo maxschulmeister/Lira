@@ -18,9 +18,9 @@ export function createServerUpdates(input: { appRoot: string; version: string; e
   const feed = releaseFeed();
   const check = () => checking ??= (async () => {
     try {
-      const url = process.env.LOCALBOARD_RELEASE_BASE_URL
+      const url = process.env.LIRA_RELEASE_BASE_URL
         ? `${feed.baseUrl}/latest.json`
-        : "https://api.github.com/repos/sairajchouhan/LocalBoard/releases/latest";
+        : "https://api.github.com/repos/sairajchouhan/Lira/releases/latest";
       const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
       if (!response.ok) throw new Error(`Update check returned HTTP ${response.status}.`);
       const release: unknown = await response.json();

@@ -1,4 +1,4 @@
-import type { Full } from "@localboard/shared/issue-model";
+import type { Full } from "@lira/shared/issue-model";
 import { readStored } from "../../lib/browser-storage";
 import { storedMediaIds } from "./issue-attachments";
 import { remember, UploadRefused, type Uploaded } from "../../state/jira-media";
@@ -19,7 +19,7 @@ export type DraftUpload = {
 };
 /** Another open tab may still be uploading or placing a file, so only entries this old are cleaned. */
 export const SETTLE_MS = 2 * 60_000;
-const store = (namespace: string) => `localboard:draft-uploads:${namespace}`;
+const store = (namespace: string) => `lira:draft-uploads:${namespace}`;
 export function readDraftUploads(namespace: string): DraftUpload[] {
   return readStored(store(namespace), (list) => (Array.isArray(list) ? (list as DraftUpload[]) : []), []);
 }
@@ -60,7 +60,7 @@ export async function trackDraftUpload(
   settleDraftUpload(namespace, file.id, file.id);
 }
 
-const slot = (entry: DraftUpload) => `localboard:upload:${entry.key}:${entry.local}`;
+const slot = (entry: DraftUpload) => `lira:upload:${entry.key}:${entry.local}`;
 function uploaded(entry: DraftUpload): Uploaded | undefined {
   return readStored<Uploaded | undefined>(slot(entry), (value) => (value ? (value as Uploaded) : undefined), undefined);
 }

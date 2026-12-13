@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import type { SearchTextEntries } from "@localboard/shared/issue-search-text";
+import type { SearchTextEntries } from "@lira/shared/issue-search-text";
 import { createFtsSearch } from "./fts-search";
 
 /** A mirrored issue with what enrichment stored for it (null until enriched). */

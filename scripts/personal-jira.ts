@@ -8,9 +8,9 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { resolveInstancePaths } from "@localboard/server/cli/env";
-import { jiraAuth, siteURL, type JiraAuth } from "@localboard/server/config";
-import { credentialProfileKey, readCredentials } from "@localboard/server/credentials";
+import { resolveInstancePaths } from "@lira/server/cli/env";
+import { jiraAuth, siteURL, type JiraAuth } from "@lira/server/config";
+import { credentialProfileKey, readCredentials } from "@lira/server/credentials";
 import { DEV_HOME } from "./dev-home";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
@@ -96,7 +96,7 @@ async function serve(port: number, cache: string, dist: string) {
       PORT: String(port),
       JIRA_WRITES: site,
       JIRA_CACHE: cache,
-      LOCALBOARD_DIST: dist,
+      LIRA_DIST: dist,
       JIRA_TRIPS: path.resolve(REPO_ROOT, dist, "trips.jsonl"),
     },
   });

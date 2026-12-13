@@ -5,8 +5,8 @@
  *   bun scripts/scan-documents.ts [port]   (default 4800, the dev server)
  * Prints issue keys and node types only, never their text.
  */
-import { fromEditorDocument, toEditorDocument } from "@localboard/web/features/editor/rich-document";
-import { EDITOR_NODES } from "@localboard/web/features/editor/editor-shape";
+import { fromEditorDocument, toEditorDocument } from "@lira/web/features/editor/rich-document";
+import { EDITOR_NODES } from "@lira/web/features/editor/editor-shape";
 
 type Adf = { type: string; attrs?: Record<string, unknown>; content?: Adf[]; [key: string]: unknown };
 

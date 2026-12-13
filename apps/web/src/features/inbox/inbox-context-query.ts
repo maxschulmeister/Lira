@@ -8,12 +8,12 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { QueryObserver, type QueryObserverResult } from "@tanstack/query-core";
 import { readSessionStored } from "../../lib/browser-storage";
 import { ME, queryClient, statusOf } from "../../state/store";
-import type { InboxContext, JiraContext } from "@localboard/shared/inbox-context";
-import { summarizeJiraGroup, type JiraIssueSnapshot } from "@localboard/shared/inbox-jira-context";
-import type { Issue } from "@localboard/shared/issue-model";
-import { notificationSource, type InboxItem, type InboxNote } from "@localboard/shared/inbox-model";
+import type { InboxContext, JiraContext } from "@lira/shared/inbox-context";
+import { summarizeJiraGroup, type JiraIssueSnapshot } from "@lira/shared/inbox-jira-context";
+import type { Issue } from "@lira/shared/issue-model";
+import { notificationSource, type InboxItem, type InboxNote } from "@lira/shared/inbox-model";
 
-const COMMENT_CACHE_KEY = profileKey("localboard:inbox-comment-prev:v1");
+const COMMENT_CACHE_KEY = profileKey("lira:inbox-comment-prev:v1");
 
 /** Remembers previous comment previews seen in this browser so "updated the comment" can show an inline word diff. */
 const prevCommentBodies = new Map<string, string>();

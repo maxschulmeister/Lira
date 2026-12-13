@@ -1,5 +1,5 @@
-import { compareText } from "@localboard/shared/compare";
-import { type Issue } from "@localboard/shared/issue-model";
+import { compareText } from "@lira/shared/compare";
+import { type Issue } from "@lira/shared/issue-model";
 
 /** The page an empty result is on: a saved view (or the view editor), a board tab, or a personal page tab. */
 export type ResultPage = "view" | "tab" | "person";

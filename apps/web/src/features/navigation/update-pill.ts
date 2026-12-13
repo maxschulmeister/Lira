@@ -1,5 +1,5 @@
 /** What the sidebar's update pill shows: one step of one updater, the desktop app's first (it restarts the whole app). */
-import type { DesktopUpdateState } from "@localboard/contracts/desktop-update";
+import type { DesktopUpdateState } from "@lira/contracts/desktop-update";
 import type { ServerUpdate } from "../../state/server-updates";
 
 export type UpdatePill =
@@ -14,16 +14,16 @@ export function updatePill(desktop: DesktopUpdateState | undefined, server: Serv
     const version = desktop.notAppliedVersion ?? desktop.downloadedVersion ?? desktop.availableVersion ?? desktop.currentVersion;
     if (desktop.status === "downloading") return { source: "desktop", step: "downloading", version, percent: Math.round(desktop.downloadPercent ?? 0) };
     if (desktop.errorContext === "install" || (desktop.errorContext === "download" && desktop.message))
-      return { source: "desktop", step: "failed", version, message: desktop.message ?? `LocalBoard ${version} could not be installed.` };
+      return { source: "desktop", step: "failed", version, message: desktop.message ?? `Lira ${version} could not be installed.` };
     if (desktop.status === "downloaded") return { source: "desktop", step: "ready", version };
     if (desktop.notAppliedVersion)
-      return { source: "desktop", step: "failed", version, message: `LocalBoard ${version} did not install; this is still ${desktop.currentVersion}.` };
+      return { source: "desktop", step: "failed", version, message: `Lira ${version} did not install; this is still ${desktop.currentVersion}.` };
     if (desktop.status === "available") return { source: "desktop", step: "available", version };
   }
   const version = server?.availableVersion;
   if (!server || !version) return undefined;
   if (server.status === "available") return { source: "server", step: "available", version };
   if (server.status === "installing") return { source: "server", step: "installing", version };
-  if (server.status === "error") return { source: "server", step: "failed", version, message: server.message ?? `LocalBoard ${version} could not be installed.` };
+  if (server.status === "error") return { source: "server", step: "failed", version, message: server.message ?? `Lira ${version} could not be installed.` };
   return undefined;
 }

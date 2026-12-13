@@ -8,7 +8,7 @@ import { Icon, PullRequestStatusIcon, ReviewStatusIcon } from "../../components/
 import { PropertyTrigger } from "../../components/property-trigger";
 import { Text } from "../../components/text";
 import { useCollapsedState } from "../../lib/collapsed-state";
-import type { Issue } from "@localboard/shared/issue-model";
+import type { Issue } from "@lira/shared/issue-model";
 import {
   issuePullRequestOrder,
   linkedPullRequestEntries,
@@ -16,7 +16,7 @@ import {
   reconcilePullRequests,
   reviewDecision,
   type PullRequest,
-} from "@localboard/shared/pull-requests";
+} from "@lira/shared/pull-requests";
 import { PullRequestCard, pullRequestActions } from "./card-badges";
 import { usePullRequests } from "../../state/pull-requests";
 import { IssueDetailsSection, ShowMoreToggle } from "./issue-details-section";

@@ -14,7 +14,7 @@ export function credentialProfileKey(profileDir: string): string {
   return resolve(profileDir);
 }
 
-/** Where this profile's record lives, for `localboard status` (never the secret itself). */
+/** Where this profile's record lives, for `lira status` (never the secret itself). */
 export function credentialsLocation(profileKey: string): string {
   return join(profileKey, SECRETS_DIR, `${RECORD}.json`);
 }

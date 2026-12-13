@@ -8,7 +8,7 @@ import {
 import { canWrite } from "./jira";
 import { readSettingsSync } from "./server-config";
 import { saveInstanceSetup } from "./setup-service";
-import { siteWorkspaceName } from "@localboard/shared/workspace-name";
+import { siteWorkspaceName } from "@lira/shared/workspace-name";
 
 export async function openServerProfile(
   id: string,

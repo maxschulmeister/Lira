@@ -1,6 +1,6 @@
 import { loadable } from "../lib/loadable";
-import { type Issue } from "@localboard/shared/issue-model";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import { type Issue } from "@lira/shared/issue-model";
+import type { Attachment } from "@lira/shared/attachment-media";
 /**
  * This account's saved local data in IndexedDB: the edits Jira hasn't taken, the undo history, the files they hold and
  * the numbers local keys and comment ids are made from. Saving runs through the storage machine, which reports its
@@ -29,7 +29,7 @@ const localSnapshot = (): LocalState => ({ version: 1, sequence: localSeq, ...co
 function markLocalEditsHint(state: Pick<LocalState, "changes" | "undo" | "redo">) {
   try {
     // Only unsent changes affect first-paint issue state; undo/redo history hydrates right after first paint.
-    localStorage.setItem("localboard:has-local-edits", state.changes.length > 0 ? "1" : "0");
+    localStorage.setItem("lira:has-local-edits", state.changes.length > 0 ? "1" : "0");
   } catch {}
 }
 
@@ -201,7 +201,7 @@ export async function downloadLocalBackup() {
     const url = URL.createObjectURL(backupArchive(data, (await database?.fileBlobs()) ?? [])),
       a = document.createElement("a");
     a.href = url;
-    a.download = "localboard-local-backup.tar";
+    a.download = "lira-local-backup.tar";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch {

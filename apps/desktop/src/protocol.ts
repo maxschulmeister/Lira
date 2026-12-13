@@ -1,6 +1,6 @@
 // Adapted from pingdotgg/t3code@2306a1f2 apps/desktop/src/electron/ElectronProtocol.ts
 /**
- * The desktop renderer's stable origin. `localboard://app/` (unpackaged: `localboard-dev://app/`) is a privileged scheme
+ * The desktop renderer's stable origin. `lira://app/` (unpackaged: `lira-dev://app/`) is a privileged scheme
  * whose handler forwards same-origin app requests to the verified loopback listener. The listener can move after a port
  * fallback or a sidecar restart; the renderer's origin, and so its storage, never does.
  */
@@ -8,11 +8,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
-import { DESKTOP_LINK_SCHEME } from "@localboard/contracts/desktop-bridge";
+import { DESKTOP_LINK_SCHEME } from "@lira/contracts/desktop-bridge";
 
 export const APP_HOST = "app";
 const PACKAGED_SCHEME = DESKTOP_LINK_SCHEME;
-const UNPACKAGED_SCHEME = "localboard-dev";
+const UNPACKAGED_SCHEME = "lira-dev";
 
 export const appScheme = (packaged: boolean) => (packaged ? PACKAGED_SCHEME : UNPACKAGED_SCHEME);
 export const appOrigin = (scheme: string) => `${scheme}://${APP_HOST}`;
@@ -243,7 +243,7 @@ export async function forwardRequest(input: {
     return new Response(null, { status: 403 });
   }
   const listener = input.listener() ?? (await input.waitForListener?.());
-  if (!listener) throw new Error("The LocalBoard server is not running.");
+  if (!listener) throw new Error("The Lira server is not running.");
   const target = forwardTarget(request.url, scheme, listener);
   if (!target) return new Response(null, { status: 404 });
 

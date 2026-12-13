@@ -17,9 +17,9 @@ export async function buildDesktopShell(outdir: string, flavor: DesktopFlavor = 
     format: "cjs",
     external: ["electron"],
     define: {
-      "process.env.LOCALBOARD_DESKTOP_FLAVOR": JSON.stringify(flavor),
-      "process.env.LOCALBOARD_BUILD_FLAVOR": JSON.stringify(flavor),
-      ...(version ? { "process.env.LOCALBOARD_DESKTOP_VERSION": JSON.stringify(version) } : {}),
+      "process.env.LIRA_DESKTOP_FLAVOR": JSON.stringify(flavor),
+      "process.env.LIRA_BUILD_FLAVOR": JSON.stringify(flavor),
+      ...(version ? { "process.env.LIRA_DESKTOP_VERSION": JSON.stringify(version) } : {}),
     },
   });
   if (!result.success) throw new Error(result.logs.map(String).join("\n"));
@@ -31,7 +31,7 @@ if (import.meta.main) {
   const flavor: DesktopFlavor = process.argv.includes("--test") ? "test" : "release";
   const outdir = join(desktop, "dist");
   await buildDesktopShell(outdir, flavor);
-  const sidecar = join(outdir, "resources", process.platform === "win32" ? "localboard.exe" : "localboard");
+  const sidecar = join(outdir, "resources", process.platform === "win32" ? "lira.exe" : "lira");
   const build = Bun.spawn([process.execPath, "scripts/build-binary.ts", "--out", sidecar, ...(flavor === "test" ? ["--test"] : [])], {
     cwd: repo, stdout: "inherit", stderr: "inherit",
   });

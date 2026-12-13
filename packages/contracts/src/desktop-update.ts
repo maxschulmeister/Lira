@@ -30,11 +30,11 @@ export type DesktopUpdateState = {
 };
 
 /** Renderer → main update operations (sender-checked like the rest of the bridge). */
-export const DESKTOP_UPDATE_STATE = "localboard:update-state";
-export const DESKTOP_UPDATE_CHECK = "localboard:update-check";
-export const DESKTOP_UPDATE_DOWNLOAD = "localboard:update-download";
-export const DESKTOP_UPDATE_INSTALL = "localboard:update-install";
+export const DESKTOP_UPDATE_STATE = "lira:update-state";
+export const DESKTOP_UPDATE_CHECK = "lira:update-check";
+export const DESKTOP_UPDATE_DOWNLOAD = "lira:update-download";
+export const DESKTOP_UPDATE_INSTALL = "lira:update-install";
 /** Main → renderer: the new state. */
-export const DESKTOP_UPDATE_CHANGED = "localboard:update-changed";
+export const DESKTOP_UPDATE_CHANGED = "lira:update-changed";
 
 export type DesktopUpdateActionResult = { accepted: boolean; completed: boolean; state: DesktopUpdateState };

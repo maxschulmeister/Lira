@@ -13,7 +13,7 @@ type Profile = { id: string; label: string };
 type ProfileDirectory = { profiles: Profile[]; addProfileUrl?: string };
 const directoryUrl = "/api/profiles";
 const currentId = profileId ?? defaultProfileId;
-const storedDirectoryKey = "localboard:workspaces";
+const storedDirectoryKey = "lira:workspaces";
 
 /** The last workspace list this browser saw, so the menu button paints its name before /api/profiles answers. */
 function storedDirectory(): ProfileDirectory | undefined {
@@ -95,7 +95,7 @@ export function ProfileSwitcher({ mark, caret, className }: { mark?: ReactNode; 
   if (!mark && !profileId && !directory && !stored) return null;
 
   const label = (directory ?? stored)?.profiles.find((profile) => profile.id === currentId)?.label ??
-    profileId ?? "LocalBoard";
+    profileId ?? "Lira";
   const workspaces: ActionEntry[] = directory ? [
     ...directory.profiles.map((profile) => ({
       name: profile.label,

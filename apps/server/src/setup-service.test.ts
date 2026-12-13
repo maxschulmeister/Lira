@@ -139,7 +139,7 @@ describe("verifySetupBoards", () => {
 
 describe("saveInstanceSetup", () => {
   test("saves the pair to the 0600 private record and writes settings.json", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "localboard-setup-test-"));
+    const dir = mkdtempSync(join(tmpdir(), "lira-setup-test-"));
     try {
       await saveInstanceSetup(
         { email: "alex@team.com", token: "new-secret" },
@@ -161,7 +161,7 @@ describe("saveInstanceSetup", () => {
   });
 
   test("replaces the saved pair without keeping the old token", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "localboard-setup-rewrite-"));
+    const dir = mkdtempSync(join(tmpdir(), "lira-setup-rewrite-"));
     try {
       await saveCredentials(dir, { email: "alex@team.com", token: "old" });
       await saveInstanceSetup(

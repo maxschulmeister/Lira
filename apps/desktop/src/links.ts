@@ -3,7 +3,7 @@
  * OS links. Like T3, one scheme carries two roles told apart by host: `<scheme>://app/` serves the renderer (never an OS
  * link), while `<scheme>://issue/KEY` and `<scheme>://open/<app route>` come from the OS, a second instance or the CLI.
  */
-import { isAppRoutePath } from "@localboard/contracts/desktop-bridge";
+import { isAppRoutePath } from "@lira/contracts/desktop-bridge";
 import { APP_HOST } from "./protocol";
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]{0,63}-[1-9]\d{0,9}$/;

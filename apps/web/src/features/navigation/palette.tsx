@@ -1,12 +1,12 @@
-import { compareText } from "@localboard/shared/compare";
+import { compareText } from "@lira/shared/compare";
 import { DocumentGlyph } from "../issue/document-glyph";
 import { EntityIdentifier } from "../../components/entity-identifier";
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { useActiveView, useOverlayFilters, createViewDraft, editViewDraft, duplicateViewDraft } from "../views/saved-views";
 import { saveOverlayToView, navigate, openIssueByKey, openSavedView, personAt, placeURL, preloadOnHover, ui } from "./app-navigation";
 import { openSettings } from "./settings-nav";
 import { openViewEditor, ViewDeleteDialog } from "../views/view-editor";
-import { canMergeOverlay } from "@localboard/shared/saved-view-model";
+import { canMergeOverlay } from "@lira/shared/saved-view-model";
 import { createToolbarView } from "../views/view-toolbar-actions";
 import { useCallback, useDeferredValue, useMemo, useRef, useState, useInsertionEffect, useLayoutEffect, type ReactNode } from "react";
 import { Collection } from "react-aria-components";
@@ -19,8 +19,8 @@ import { getFocus, resolveIssueKey } from "../../lib/focus-store";
 import { Text } from "../../components/text";
 import { currentKey } from "../../state/browser-outbox";
 import { toggleFavorite } from "./favorites";
-import { peopleOf } from "@localboard/shared/people";
-import { filterCount, type Display } from "@localboard/shared/view-model";
+import { peopleOf } from "@lira/shared/people";
+import { filterCount, type Display } from "@lira/shared/view-model";
 import { boardHasEstimates, useViewSettings, setDisplay } from "../views/view-settings";
 import {
   GROUPING_ACTION,
@@ -40,8 +40,8 @@ import {
   PrefixedTitle,
 } from "../../components/command-menu";
 import { facets as inboxFacets, selectedRow as selectedNotification } from "../inbox/inbox";
-import { notificationTitle } from "@localboard/shared/inbox-label";
-import type { InboxItem } from "@localboard/shared/inbox-model";
+import { notificationTitle } from "@lira/shared/inbox-label";
+import type { InboxItem } from "@lira/shared/inbox-model";
 import { openIssueDialog, PropertyPicker, type IssueField } from "../issue/personal-controls";
 import { ReminderPicker } from "../reminders/reminders";
 import { Avatar } from "../../components/avatar";
@@ -69,7 +69,7 @@ import { appURL } from "../issue/issue-urls";
 import { useSmartLinkDetails } from "../../state/smart-link-details";
 import { browseURL, opensNewTab, pastedIssue, pastedRow, type PastedIssue } from "./pasted-issue";
 import { openTab } from "./jira-trips";
-import type { SmartLinkDetails } from "@localboard/shared/smart-link";
+import type { SmartLinkDetails } from "@lira/shared/smart-link";
 import { IssuePeek } from "../issue/issue-peek";
 import { copyIssue, copyNames } from "../issue/issue-copy";
 import { useJiraSearch } from "./jira-search";
@@ -307,7 +307,7 @@ function usePageRows(page: PalettePage): Cmd[] {
       run: () => (close(), navigate(personAt(u.id))),
     }));
   if (page === "help")
-    // Linear's Help menu, kept to the entries LocalBoard has: Keyboard shortcuts and Settings (G S).
+    // Linear's Help menu, kept to the entries Lira has: Keyboard shortcuts and Settings (G S).
     return [
       { name: "Keyboard shortcuts", keys: hotkeyOf("shortcuts"), icon: commandIcon("shortcuts"), run: () => ui.send({ type: "overlay.open", overlay: "shortcuts" }) },
       { name: "Settings", keys: hotkeyOf("preferences"), icon: commandIcon("preferences"), run: () => runShortcut("preferences") },
@@ -917,7 +917,7 @@ export function IssueSearch() {
   const [q, setQ] = useState("");
   const [filters, setFilters] = useState<SearchFilter[]>([]);
   const namespace = useStore((s) => s.namespace);
-  const [ordering, setOrdering] = useStoredState(`localboard:search-ordering:v1:${namespace}`, isOrdering, "relevance");
+  const [ordering, setOrdering] = useStoredState(`lira:search-ordering:v1:${namespace}`, isOrdering, "relevance");
   const site = useStore((s) => s.site);
   const named = pastedIn(q, site);
   const outside = named?.kind === "elsewhere";

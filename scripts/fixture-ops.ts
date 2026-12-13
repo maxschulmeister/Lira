@@ -1,5 +1,5 @@
-import { rankBetween } from "@localboard/shared/view-model";
-import type { Op } from "@localboard/shared/jira-ops";
+import { rankBetween } from "@lira/shared/view-model";
+import type { Op } from "@lira/shared/jira-ops";
 
 /**
  * Jira's rank PUT (`/rest/agile/1.0/issue/rank`, see apps/server/src/jira-writes.ts) for the fixture: the issue's new rank sits

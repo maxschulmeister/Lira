@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import type { Screen } from "../features/navigation/navigation";
-import { emptyOverlay } from "@localboard/shared/saved-view-model";
+import { emptyOverlay } from "@lira/shared/saved-view-model";
 import {
   captureReturn,
   clearFocus,

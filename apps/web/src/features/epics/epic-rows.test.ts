@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { Board, Issue } from "@localboard/shared/issue-model";
-import { progressOf } from "@localboard/shared/progress";
+import type { Board, Issue } from "@lira/shared/issue-model";
+import { progressOf } from "@lira/shared/progress";
 import { DEFAULT_EPIC_DISPLAY, parseEpicDisplay, type EpicDisplay } from "./epic-display";
 import { epicFilterChoices, epicRows, groupEpicRows, visibleEpicRows, type EpicFilter } from "./epic-rows";
 

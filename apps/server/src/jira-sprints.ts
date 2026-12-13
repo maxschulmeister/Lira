@@ -1,4 +1,4 @@
-import type { Board, Sprint } from "@localboard/shared/issue-model";
+import type { Board, Sprint } from "@lira/shared/issue-model";
 import { JiraError, type JiraRequest } from "./jira";
 
 const sprintPath = (board: number) => `/rest/agile/1.0/board/${board}/sprint`;

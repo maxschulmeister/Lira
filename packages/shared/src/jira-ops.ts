@@ -67,7 +67,7 @@ export type Side = { issue?: Issue; full?: Full };
 export const DESCRIPTION_CONFLICT =
   "Someone changed the description in Jira while you were editing it. Pick a version in the description.";
 /** Comment property where replies made before Jira had threads kept their parent; read-only now. */
-export const THREAD_PROPERTY = "localboard";
+export const THREAD_PROPERTY = "lira";
 /** Jira's numeric reply parent as the app's string id; else the parent an older app reply kept in its property. */
 export function threadParent({ properties, parentId, ...c }: any) {
   const parent =

@@ -1,6 +1,6 @@
 import { fetchApi } from "../../lib/profile";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { filterAvailableBoards, type AvailableBoard } from "@localboard/shared/available-board";
+import { filterAvailableBoards, type AvailableBoard } from "@lira/shared/available-board";
 import type { SetupPrompt } from "../../state/store";
 import { Button } from "../../components/button";
 import { TextInput } from "../../components/field";
@@ -209,7 +209,7 @@ export function SetupWizard({
           <div className="flex items-center gap-2.5">
             <SetupMark />
             <Text as="h1" variant="title2" color="title">
-              LocalBoard
+              Lira
             </Text>
           </div>
           <Text variant="small" color="muted">
@@ -524,7 +524,7 @@ export function SetupWizard({
                   disabled={launching || totalSelected === 0}
                   icon={launching ? <GridLoader variant="pong" size="small" /> : undefined}
                 >
-                  {launching ? "Starting…" : "Launch LocalBoard"}
+                  {launching ? "Starting…" : "Launch Lira"}
                 </Button>
               </div>
             </form>

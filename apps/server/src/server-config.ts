@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { configuration, DEFAULT_PORT, instancePort, jiraAuth, withAddedBoard, type LocalSettings } from "./config";
 
-/** The profile folder this server or setup runs on (e.g. `~/Library/Application Support/LocalBoard` or `instances/<name>`). */
+/** The profile folder this server or setup runs on (e.g. `~/Library/Application Support/Lira` or `instances/<name>`). */
 export function instanceHome(): string {
-  const home = process.env.LOCALBOARD_HOME;
+  const home = process.env.LIRA_HOME;
   if (!home)
     throw new Error(
-      "No instance is chosen. Run localboard start, or bun start <name> / bun run setup <name>.",
+      "No instance is chosen. Run lira start, or bun start <name> / bun run setup <name>.",
     );
   return home;
 }
@@ -22,7 +22,7 @@ export function readSettingsSync(home?: string): LocalSettings {
   }
 }
 
-export const localSettings: LocalSettings = readSettingsSync(process.env.LOCALBOARD_HOME);
+export const localSettings: LocalSettings = readSettingsSync(process.env.LIRA_HOME);
 
 /** Replaces the in-memory `localSettings` snapshot in place so every module sees newly saved setup settings immediately. */
 export function reloadLocalSettings(next: LocalSettings) {
@@ -30,13 +30,13 @@ export function reloadLocalSettings(next: LocalSettings) {
   Object.assign(localSettings, next);
 }
 
-/** Re-reads `<LOCALBOARD_HOME>/settings.json` from disk into `localSettings` (used by the CLI after setting `LOCALBOARD_HOME`). */
+/** Re-reads `<LIRA_HOME>/settings.json` from disk into `localSettings` (used by the CLI after setting `LIRA_HOME`). */
 export function loadLocalSettingsFromDisk() {
-  reloadLocalSettings(readSettingsSync(process.env.LOCALBOARD_HOME));
+  reloadLocalSettings(readSettingsSync(process.env.LIRA_HOME));
 }
 export const serverConfiguration = () => configuration(process.env, localSettings);
 export const serverAuth = () => jiraAuth(process.env, localSettings);
-/** True when `LOCALBOARD_HOME` and Jira site/credentials/boards are all valid and ready to start the mirror. */
+/** True when `LIRA_HOME` and Jira site/credentials/boards are all valid and ready to start the mirror. */
 export function isConfigured(): boolean {
   try {
     instanceHome();

@@ -1,5 +1,5 @@
 import type { Server } from "bun";
-import index from "@localboard/web/index.html";
+import index from "@lira/web/index.html";
 import { createMirror } from "./mirror";
 import type { ServerProfile } from "./server-profile";
 import { fetchPreview } from "./link-preview";

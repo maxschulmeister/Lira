@@ -11,15 +11,15 @@ import { DETAIL_CACHE_VERSION, detailCache } from "./detail-cache";
 import { HISTORY_CACHE_VERSION, historyCache } from "./issue-history";
 import { createMediaCaches } from "./media-caches";
 import { createClientProfile } from "./client-profile";
-import { defaultPreferences } from "@localboard/shared/view-model";
-import type { SavedView } from "@localboard/shared/saved-view-model";
-import { savedViewClient } from "@localboard/web/features/views/saved-views";
+import { defaultPreferences } from "@lira/shared/view-model";
+import type { SavedView } from "@lira/shared/saved-view-model";
+import { savedViewClient } from "@lira/web/features/views/saved-views";
 import { createNotificationActivity, notificationActivityRoutes } from "./notification-activity";
-import type { NotificationObservation } from "@localboard/shared/notification-activity";
+import type { NotificationObservation } from "@lira/shared/notification-activity";
 
 const tempDirs: string[] = [];
 function tempDbPath(name: string): string {
-  const dir = mkdtempSync(join(tmpdir(), `localboard-db-${name}-`));
+  const dir = mkdtempSync(join(tmpdir(), `lira-db-${name}-`));
   tempDirs.push(dir);
   return join(dir, "cache.db");
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { DesktopUpdateState } from "@localboard/contracts/desktop-update";
+import type { DesktopUpdateState } from "@lira/contracts/desktop-update";
 import { publishConfig, releaseDecision } from "../scripts/release-channel";
 import { resolveMockFile, startMockUpdateServer } from "../../../scripts/mock-update-server";
 import { initialUpdateState, notAppliedInstallVersion, onCheckFailure, onDownloadFailure, onUpdateAvailable } from "./update-machine";
@@ -90,7 +90,7 @@ function fakeUpdater(script: { offer?: string; checkError?: Error; downloadError
 
 let dir: string;
 beforeEach(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "localboard-updates-test-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "lira-updates-test-")));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -169,11 +169,11 @@ describe("desktop updates (T3 DesktopUpdates rules)", () => {
   });
 
   test("a 404 reads the same with or without statusCode (electron-updater's event drops it)", () => {
-    expect(describeUpdateError(new Error('Cannot download "http://127.0.0.1/LocalBoard-Test-0.0.2-arm64.zip", status 404: Not Found'))).toBe(
+    expect(describeUpdateError(new Error('Cannot download "http://127.0.0.1/Lira-Test-0.0.2-arm64.zip", status 404: Not Found'))).toBe(
       "The update file is missing from the release (HTTP 404).",
     );
     expect(describeUpdateError(new Error("net::ERR_CONNECTION_REFUSED\n  at stack"))).toBe("net::ERR_CONNECTION_REFUSED");
-    expect(describeUpdateError(new Error("Code signature at URL file:///x/ShipIt/update.1/LocalBoard.app/ did not pass validation: code failed to satisfy specified code requirement(s)"))).toBe(
+    expect(describeUpdateError(new Error("Code signature at URL file:///x/ShipIt/update.1/Lira.app/ did not pass validation: code failed to satisfy specified code requirement(s)"))).toBe(
       "The downloaded update is not signed like this app, so it was not installed.",
     );
   });
@@ -266,7 +266,7 @@ describe("desktop updates (T3 DesktopUpdates rules)", () => {
 describe("release channel decision (T3 resolveDesktopUpdateChannel / isDesktopPreviewVersion)", () => {
   test("stable writes the latest feed offered to installed apps", () => {
     expect(releaseDecision("v0.2.0")).toMatchObject({ channel: "stable", tag: "v0.2.0", feedFile: "latest-mac.yml", offeredToInstalledApps: true, prerelease: false, draft: false });
-    expect(publishConfig(releaseDecision("0.2.0"))).toEqual({ provider: "github", owner: "sairajchouhan", repo: "LocalBoard", releaseType: "release" });
+    expect(publishConfig(releaseDecision("0.2.0"))).toEqual({ provider: "github", owner: "sairajchouhan", repo: "Lira", releaseType: "release" });
   });
   test("nightly is a prerelease on its own feed that installed (stable) apps never read", () => {
     expect(releaseDecision("0.2.0-nightly.20261209.4")).toMatchObject({ channel: "nightly", feedFile: "nightly-mac.yml", offeredToInstalledApps: false, prerelease: true, draft: false });

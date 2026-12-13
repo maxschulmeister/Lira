@@ -1,8 +1,8 @@
 import { IssueHoverCard } from "../features/issue/issue-hover-card";
 import { ActivityEntry, ActivityPropertyRow, LinkedTarget } from "../features/issue/activity-entry";
 import { fullTime } from "../features/issue/issue-dates";
-import { type FullFields, type Issue } from "@localboard/shared/issue-model";
-import { priorityLabel } from "@localboard/shared/priority";
+import { type FullFields, type Issue } from "@lira/shared/issue-model";
+import { priorityLabel } from "@lira/shared/priority";
 import { useLocation } from "@tanstack/react-router";
 import { Group } from "react-aria-components";
 import { pageURL, showAnchor } from "../features/navigation/app-navigation";
@@ -25,7 +25,7 @@ import {
   type ReactNode,
 } from "react";
 import { finishKeyboardAction } from "../lib/keyboard-timing";
-import { type Attachment } from "@localboard/shared/attachment-media";
+import { type Attachment } from "@lira/shared/attachment-media";
 import { ReminderControl } from "../features/reminders/reminders";
 import { CommentThreads, useCommentDraft, useDraftFiles } from "../features/comments/comment-threads";
 import {
@@ -41,20 +41,20 @@ import {
   type MatchableActivity,
 } from "../features/comments/anchor-highlight";
 import { ImageCommentCard } from "../features/media/image-thread";
-import { linkTitle } from "@localboard/shared/issue-resource";
+import { linkTitle } from "@lira/shared/issue-resource";
 import { activityEvents, type ActivityEvent, type Relation } from "../features/issue/issue-activity";
 import { ActivityRun, type ActivityItem } from "../features/issue/activity-entry";
 import { summaryItems } from "../features/issue/activity-collapse";
 import { mergeHistory } from "../features/issue/jira-history";
 import { useIssueHistoryState } from "../state/issue-history-query";
 import { ActivityGate, useActivityReveal } from "../features/issue/activity-loading";
-import { normalizeDocument } from "@localboard/shared/document";
+import { normalizeDocument } from "@lira/shared/document";
 import { imageCommentIds } from "../features/media/media-edits";
 import { DueIcon, Icon, PriorityIcon, StatusIcon, TypeDot, hue } from "../components/icons";
 import { ME, get, useStore, isWatching, sprintBoardFor, statusOf } from "../state/store";
-import { milestoneChoices } from "@localboard/shared/board-catalog";
+import { milestoneChoices } from "@lira/shared/board-catalog";
 import { issueURL, jiraIssueURL } from "../features/issue/issue-urls";
-import { LINEAR_RELATIONS, relationSections } from "@localboard/shared/relations";
+import { LINEAR_RELATIONS, relationSections } from "@lira/shared/relations";
 import { IssueKeyLink } from "../features/navigation/app-link";
 import { actions, keepIssueFiles, uploadIssueFile } from "../state/issue-actions";
 import { loadFull } from "../state/server-data";
@@ -62,14 +62,14 @@ import { currentKey, firstKey } from "../state/browser-outbox";
 import { flushLocalChanges } from "../state/local-database";
 import { navigate, openIssuesIn, ui } from "../features/navigation/app-navigation";
 import { openSettings } from "../features/navigation/settings-nav";
-import { listPosition, navigationIssues, visibleOrder } from "@localboard/shared/view-model";
-import { epicChanges, epicLocked, epicName, epicOf } from "@localboard/shared/epics";
+import { listPosition, navigationIssues, visibleOrder } from "@lira/shared/view-model";
+import { epicChanges, epicLocked, epicName, epicOf } from "@lira/shared/epics";
 import { PersonalIssueDetails } from "../features/issue/personal-controls";
 import { SubIssues, TitleParentLine } from "../features/issue/sub-issues";
 import { Avatar } from "../components/avatar";
 import { DocumentBodyEditor, CommentComposer } from "../features/editor/rich-editor-loader";
 import { savedSendCommentOn } from "../state/browser-preferences";
-import { submitsOnEnter } from "@localboard/shared/send-comment";
+import { submitsOnEnter } from "@lira/shared/send-comment";
 import { useTitleLimit } from "../features/editor/title-limit";
 import {
   EMPTY_TITLE_TOAST,

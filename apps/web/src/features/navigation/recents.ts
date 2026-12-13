@@ -8,7 +8,7 @@ type Kind = "issues" | "searches";
 const LIMIT: Record<Kind, number> = { issues: 20, searches: 5 };
 const strings = (raw: unknown) =>
   Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
-const storageKey = (kind: Kind) => `localboard:recent-${kind}:v1:${get().namespace}`;
+const storageKey = (kind: Kind) => `lira:recent-${kind}:v1:${get().namespace}`;
 const read = (kind: Kind) => readStored(storageKey(kind), strings, []);
 const push = (kind: Kind, value: string) =>
   writeStored(storageKey(kind), [value, ...read(kind).filter((v) => v !== value)].slice(0, LIMIT[kind]));

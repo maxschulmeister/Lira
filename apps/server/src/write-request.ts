@@ -1,5 +1,5 @@
-import type { Op, SprintCommand, SprintDetails, SprintDestination } from "@localboard/shared/jira-ops";
-import type { AdfNode } from "@localboard/shared/document";
+import type { Op, SprintCommand, SprintDetails, SprintDestination } from "@lira/shared/jira-ops";
+import type { AdfNode } from "@lira/shared/document";
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const optionalText = (value: unknown) => value === undefined || typeof value === "string";
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.every(v => typeof v === "string");

@@ -1,6 +1,6 @@
-import type { Issue } from "@localboard/shared/issue-model";
-import { parseJiraIssueKey } from "@localboard/shared/jira-link";
-import type { SmartLinkDetails } from "@localboard/shared/smart-link";
+import type { Issue } from "@lira/shared/issue-model";
+import { parseJiraIssueKey } from "@lira/shared/jira-link";
+import type { SmartLinkDetails } from "@lira/shared/smart-link";
 import { shorthandKey } from "./issue-search";
 import { profileId, profileOf, routePath } from "../../lib/profile";
 

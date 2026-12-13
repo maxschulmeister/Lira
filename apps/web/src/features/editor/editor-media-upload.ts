@@ -2,8 +2,8 @@ import { Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import { insertPoint } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import type { Attachment } from "@localboard/shared/attachment-media";
-import { documentHasMedia, normalizeDocument, type AdfDocument } from "@localboard/shared/document";
+import type { Attachment } from "@lira/shared/attachment-media";
+import { documentHasMedia, normalizeDocument, type AdfDocument } from "@lira/shared/document";
 import { placingFile } from "../../state/jira-media";
 import { showNotification, uploadFailed } from "../../state/app-notifications";
 

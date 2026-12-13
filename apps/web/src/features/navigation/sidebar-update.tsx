@@ -44,7 +44,7 @@ export function SidebarUpdate() {
             : pill.step === "installing"
               ? "Updating…"
               : "Update failed";
-  const title = pill.step === "failed" ? pill.message : `LocalBoard ${pill.version}`;
+  const title = pill.step === "failed" ? pill.message : `Lira ${pill.version}`;
   return (
     <button
       type="button"

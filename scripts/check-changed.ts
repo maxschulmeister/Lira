@@ -34,9 +34,9 @@ const INERT = [/^docs\//, /^\.(agents|claude|raj)\//, /^[^/]+\.md$/, /^LICENSE$/
 const RUNS_EVERYTHING = [/^package\.json$/, /^bun\.lock$/, /^tsconfig\.json$/, /^bunfig\.toml$/, /^bun-env\.d\.ts$/, /^\.oxlintrc\.json$/, /^turbo\.json$/, /^patches\//, /^lint\//];
 /** Root files a package builds from or imports by relative path (turbo.json declares the same inputs). */
 const EXTRA_OWNERS: Array<[RegExp, string[]]> = [
-  [/^build\.ts$/, ["@localboard/web"]],
-  [/^scripts\/(search-benchmark|fixtures\/search)\.ts$/, ["@localboard/web"]],
-  [/^scripts\/(build-binary|licenses|mock-update-server)\.ts$/, ["@localboard/desktop"]],
+  [/^build\.ts$/, ["@lira/web"]],
+  [/^scripts\/(search-benchmark|fixtures\/search)\.ts$/, ["@lira/web"]],
+  [/^scripts\/(build-binary|licenses|mock-update-server)\.ts$/, ["@lira/desktop"]],
 ];
 /** Files the TLA+ models (scripts/verify-models.ts) describe; changing one reruns them with their bug replays. */
 const MODEL_INPUTS = [

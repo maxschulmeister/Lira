@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Board, Issue } from "@localboard/shared/issue-model";
+import type { Board, Issue } from "@lira/shared/issue-model";
 import { issueCrumbs, spaceOf } from "./issue-trail";
 
 const board = (id: number, name: string, project: string): Board => ({

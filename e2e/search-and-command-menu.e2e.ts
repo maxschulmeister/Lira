@@ -3,7 +3,7 @@ import { expect, test } from "./app";
 import { percentile, readDataset } from "./speed";
 import { searchFixture } from "../scripts/fixtures/search";
 import { queryCases, scanIssues } from "../scripts/search-benchmark";
-import { shorthandKey, SEARCH_FILTER_FIELDS, SEARCH_ORDERINGS } from "@localboard/shared/issue-search-query";
+import { shorthandKey, SEARCH_FILTER_FIELDS, SEARCH_ORDERINGS } from "@lira/shared/issue-search-query";
 
 const palette = (page: Page) => page.getByRole("dialog", { name: "Search issues and commands" });
 const title = (page: Page) => page.getByRole("textbox", { name: "Issue title" });

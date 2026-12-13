@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { ISSUE_STREAM_TYPE } from "@localboard/shared/issue-boot";
-import type { Issue } from "@localboard/shared/issue-model";
-import { defaultPreferences } from "@localboard/shared/view-model";
+import { ISSUE_STREAM_TYPE } from "@lira/shared/issue-boot";
+import type { Issue } from "@lira/shared/issue-model";
+import { defaultPreferences } from "@lira/shared/view-model";
 import { issueBootPath, readIssueBoot } from "./issue-boot";
 
 const row = (key: string): Issue => ({

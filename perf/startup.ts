@@ -6,9 +6,9 @@ import tailwind from "bun-plugin-tailwind";
 import { ensureElectron } from "../apps/desktop/scripts/electron";
 import { configureCacheDatabase, issueStore } from "../apps/server/src/issue-store";
 import { propertyFeed } from "../apps/server/src/property-feed";
-import { ISSUE_STREAM_TYPE } from "@localboard/shared/issue-boot";
-import { columnInScope, isBacklog } from "@localboard/shared/view-model";
-import type { Board } from "@localboard/shared/issue-model";
+import { ISSUE_STREAM_TYPE } from "@lira/shared/issue-boot";
+import { columnInScope, isBacklog } from "@lira/shared/view-model";
+import type { Board } from "@lira/shared/issue-model";
 
 const args = process.argv.slice(2);
 const many = args.includes("--many-boards") || !args.includes("--two-boards");
@@ -78,7 +78,7 @@ function seedDatabase(dbPath: string) {
   return { db, store };
 }
 
-const dir = mkdtempSync(join(tmpdir(), "localboard-startup-"));
+const dir = mkdtempSync(join(tmpdir(), "lira-startup-"));
 const webDir = join(dir, "web");
 const userDataDir = join(dir, "userData");
 const dbPath = join(dir, "cache.db");

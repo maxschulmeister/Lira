@@ -1,7 +1,7 @@
 import { NodeToolbar } from "../../components/node-toolbar";
 import { Icon } from "../../components/icons";
 import { showNotification } from "../../state/app-notifications";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { attachmentLink, downloadURL, formatFileSize } from "./media-layout";
 import { FileBlock } from "./file-block";
 import { copyText } from "../../lib/clipboard";

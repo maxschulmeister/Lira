@@ -15,7 +15,7 @@ export function readSettings(/** @type {Record<string, unknown>} */ stored) {
   };
 }
 
-/** A LocalBoard server's origin: http(s) on this machine only, so a link never leaves for another host. */
+/** A Lira server's origin: http(s) on this machine only, so a link never leaves for another host. */
 export function serverOrigin(/** @type {string} */ value) {
   let url;
   try {
@@ -38,10 +38,10 @@ export const ISSUE_URLS = [
   `${SITE}jira/[^?#]*\\?(.*&)?selectedIssue=${KEY}.*$`,
 ];
 
-/** A link LocalBoard itself sends to Jira ("Open in Jira") carries this, and stays in Jira. */
-export const BYPASS = "[?&]localboard_web=1(&|#|$)";
+/** A link Lira itself sends to Jira ("Open in Jira") carries this, and stays in Jira. */
+export const BYPASS = "[?&]lira_web=1(&|#|$)";
 
-/** The redirect rules for `settings`: none while off. The Jira URL goes last and raw (`\0`); LocalBoard's `/open` reads
+/** The redirect rules for `settings`: none while off. The Jira URL goes last and raw (`\0`); Lira's `/open` reads
  *  everything after `url=`, so its own parameters stay with it. @returns {chrome.declarativeNetRequest.Rule[]} */
 export function redirectRules(/** @type {Settings} */ settings) {
   if (!settings.enabled) return [];
@@ -62,6 +62,6 @@ export function redirectRules(/** @type {Settings} */ settings) {
   ];
 }
 
-/** Whether `url` is the page LocalBoard shows while it hands an issue to the desktop app. */
+/** Whether `url` is the page Lira shows while it hands an issue to the desktop app. */
 export const isHandoff = (/** @type {string} */ url, /** @type {Settings} */ settings) =>
   url.startsWith(`${settings.server}/open?to=desktop&`);

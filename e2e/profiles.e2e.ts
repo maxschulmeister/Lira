@@ -7,14 +7,14 @@ import { join } from "node:path";
 test("one installed runtime isolates Jira profiles and survives a restart", async ({ page, request, browser }) => {
   test.setTimeout(90_000);
   const bundle = mkdtempSync(".e2e-profiles-");
-  const home = mkdtempSync(join(tmpdir(), "localboard-profiles-"));
+  const home = mkdtempSync(join(tmpdir(), "lira-profiles-"));
   const children: ReturnType<typeof spawn>[] = [];
   const start = async () => {
     const child = spawn("bun", [join(bundle, "profile-server.js")], {
       env: {
         PATH: process.env.PATH,
         HOME: home,
-        LOCALBOARD_HOME: home,
+        LIRA_HOME: home,
         NODE_ENV: "production",
       },
       stdio: ["pipe", "pipe", "inherit"],
@@ -24,11 +24,11 @@ test("one installed runtime isolates Jira profiles and survives a restart", asyn
     const origin = await new Promise<string>((resolve, reject) => {
       child.stdout?.on("data", (chunk: Buffer) => {
         output += chunk.toString();
-        const url = output.match(/localboard on (http:\/\/127\.0\.0\.1:\d+)/)?.[1];
+        const url = output.match(/lira on (http:\/\/127\.0\.0\.1:\d+)/)?.[1];
         if (url) resolve(url);
       });
       child.once("error", reject);
-      child.once("exit", (code) => reject(new Error(`LocalBoard exited before startup (${code})`)));
+      child.once("exit", (code) => reject(new Error(`Lira exited before startup (${code})`)));
     });
     return { origin, child, writes: () => [...output.matchAll(/FIXTURE_WRITE (\w+)/g)].map((match) => match[1]) };
   };
@@ -41,7 +41,7 @@ test("one installed runtime isolates Jira profiles and survives a restart", asyn
     execFileSync("bun", ["scripts/build-server.ts", "e2e/profile-server.ts", bundle], { stdio: "inherit" });
     const { origin, child, writes } = await start();
     await page.goto(origin);
-    await expect(page.getByRole("heading", { name: "LocalBoard" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Lira" })).toBeVisible();
 
     const setup = async (prefix: string, name: string, writes: boolean) => {
       const response = await request.post(`${origin}${prefix}/setup/complete`, {
@@ -89,7 +89,7 @@ test("one installed runtime isolates Jira profiles and survives a restart", asyn
 
     const edit = { ops: [{ op: "fields", fields: { summary: "Personal edit" } }], settle: false };
     expect((await request.post(`${origin}/api/issues/TEST-1/ops`, { data: edit })).status()).toBe(403);
-    const accepted = await request.post(`${origin}${personalApi}/issues/TEST-1/ops`, { data: edit, headers: { "X-Localboard-Write-Id": "profile-write" } });
+    const accepted = await request.post(`${origin}${personalApi}/issues/TEST-1/ops`, { data: edit, headers: { "X-Lira-Write-Id": "profile-write" } });
     expect(accepted.status()).toBe(202);
     expect((await request.get(`${origin}/api/writes/profile-write`)).status()).toBe(404);
     await expect.poll(async () => (await request.get(`${origin}${personalApi}/writes/profile-write`)).status()).toBe(200);
@@ -103,7 +103,7 @@ test("one installed runtime isolates Jira profiles and survives a restart", asyn
     expect(await after.json()).toMatchObject({ profileId: id, user: { name: "Personal" } });
     expect((await request.get(`${restarted.origin}${personalApi}/writes/profile-write`)).status()).toBe(200);
     expect((await request.post(`${restarted.origin}${personalApi}/issues/TEST-1/ops`, {
-      data: edit, headers: { "X-Localboard-Write-Id": "profile-write" },
+      data: edit, headers: { "X-Lira-Write-Id": "profile-write" },
     })).status()).toBe(202);
     expect((await request.get(`${restarted.origin}${personalApi}/writes/profile-write`)).status()).toBe(200);
     expect(restarted.writes()).toEqual([]);

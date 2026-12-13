@@ -1,5 +1,5 @@
 // Adapted from pingdotgg/t3code@2306a1f2 apps/desktop/src/updates/updateMachine.ts
-import type { DesktopUpdateState } from "@localboard/contracts/desktop-update";
+import type { DesktopUpdateState } from "@lira/contracts/desktop-update";
 
 export function initialUpdateState(currentVersion: string): DesktopUpdateState {
   return {

@@ -30,7 +30,7 @@
       "outputs": [],
       "outputLogs": "new-only"
     },
-    "@localboard/desktop#typecheck": {
+    "@lira/desktop#typecheck": {
       "dependsOn": [
         "^typecheck"
       ],
@@ -44,7 +44,7 @@
       "outputs": [],
       "outputLogs": "new-only"
     },
-    "@localboard/web#typecheck": {
+    "@lira/web#typecheck": {
       "dependsOn": [
         "^typecheck"
       ],
@@ -58,7 +58,7 @@
       "outputs": [],
       "outputLogs": "new-only"
     },
-    "@localboard/web#build": {
+    "@lira/web#build": {
       "inputs": [
         "src/**",
         "package.json",
@@ -71,7 +71,7 @@
       ],
       "outputLogs": "new-only"
     },
-    "@localboard/desktop#build": {
+    "@lira/desktop#build": {
       "inputs": [
         "src/**",
         "scripts/**",

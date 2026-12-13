@@ -1,9 +1,9 @@
-import { namesKey, renameIds, renameCommentIds } from "@localboard/shared/jira-ops";
+import { namesKey, renameIds, renameCommentIds } from "@lira/shared/jira-ops";
 import type { Database } from "bun:sqlite";
 
 export type JournalResult = { error?: string; retry?: boolean; [key: string]: unknown };
 export type WriteSubmission =
-  | { kind: "ops"; key: string; ops: import("@localboard/shared/jira-ops").Op[]; board?: number; settle: boolean; resend: boolean }
+  | { kind: "ops"; key: string; ops: import("@lira/shared/jira-ops").Op[]; board?: number; settle: boolean; resend: boolean }
   | { kind: "upload"; key: string; name: string; type: string; client: string; digest: string };
 type Row = { seq: number; id: string; input: string; result: string | null; attempts: number; next_at: number; last_error: string | null };
 export class WriteIdentityConflict extends Error {}
@@ -164,7 +164,7 @@ export function createWriteJournal({ db, execute, canWrite, scope, now = Date.no
           result = await execute(prepared, bytes);
           if (key !== input.key) result.created = { ...(result.created && typeof result.created === "object" ? result.created : {}), [input.key]: key };
         }
-        catch { result = { error: "Jira did not answer. LocalBoard will retry this saved write.", retry: true }; }
+        catch { result = { error: "Jira did not answer. Lira will retry this saved write.", retry: true }; }
         if (result.retry) {
           db.query("UPDATE write_jobs SET next_at=?,last_error=? WHERE scope=? AND id=?")
             .run(now() + Math.min(retryMs * 2 ** Math.min(row.attempts, 4), 60000), result.error ?? "Jira did not answer.", scope, row.id);

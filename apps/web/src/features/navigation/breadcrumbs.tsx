@@ -8,27 +8,27 @@
 import { useSidebarCollapsed } from "./sidebar-layout";
 import { useMemo, type ComponentProps, type ReactNode, type Ref } from "react";
 import { Breadcrumb, Breadcrumbs, Link } from "react-aria-components";
-import { type Board, type Issue } from "@localboard/shared/issue-model";
-import { personName } from "@localboard/shared/people";
+import { type Board, type Issue } from "@lira/shared/issue-model";
+import { personName } from "@lira/shared/people";
 import { Icon, StatusIcon, TypeDot } from "../../components/icons";
 import { IconButton } from "../../components/button";
 import { ContextMenu } from "../../components/action-menu";
 import { EntityIdentifier } from "../../components/entity-identifier";
 import { set, useStore, issueBoardId, issueBoard } from "../../state/store";
 import { countRender } from "../../lib/render-counts";
-import { issueStatus } from "@localboard/shared/board-catalog";
+import { issueStatus } from "@lira/shared/board-catalog";
 import { issueURL } from "../issue/issue-urls";
 import { copyEntries, issueBreadcrumbEntries } from "../issue/issue-menu";
 import { useActiveView, useSavedViews } from "../views/saved-views";
 import { ViewContextMenu } from "../views/view-editor";
 import { SavedViewIcon } from "../views/views-navigation";
-import type { SavedView } from "@localboard/shared/saved-view-model";
+import type { SavedView } from "@lira/shared/saved-view-model";
 import { linkHref, preloadOnHover, ui } from "./app-navigation";
 import type { Destination } from "./navigation";
 import { hotkeyOf, runShortcut } from "./shortcuts";
 import { boardCopyURL } from "./sidebar-menus";
 import { issueCrumbs, pageIssue, spaceOf, type AncestorCrumb as AncestorCrumbModel, type IssueCrumbs } from "./issue-trail";
-import { initialOf } from "@localboard/shared/person-name";
+import { initialOf } from "@lira/shared/person-name";
 
 // Linear's breadcrumb (linear.app/…/view/…, 2026-11-11 computed styles): 24px links padded 0 5px 0 4px with matching
 // negative margins, 16px icon + 6px, 13px/500 text at line-height normal, "›" with 8px sides lifted 2px; hover bg

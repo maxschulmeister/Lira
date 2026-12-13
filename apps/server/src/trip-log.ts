@@ -1,6 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import { parseTrip } from "@localboard/shared/jira-trips";
+import { parseTrip } from "@lira/shared/jira-trips";
 
 /** `POST /api/trips`: appends the browser's trips to Jira (shared/jira-trips.ts) to `file`, one JSON line each. Answers how
  *  many it kept, as JSON, so the browser can tell this route's answer from the app page an unknown path gets. */

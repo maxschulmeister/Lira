@@ -5,7 +5,7 @@ import { compareVersions } from "./release-version";
 
 export const runtimePaths = (appRoot: string) => {
   const runtime = join(appRoot, "runtime");
-  return { runtime, versions: join(runtime, "versions"), current: join(runtime, "current"), executable: join(runtime, "current", "localboard") };
+  return { runtime, versions: join(runtime, "versions"), current: join(runtime, "current"), executable: join(runtime, "current", "lira") };
 };
 
 const validVersion = (version: string) => /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version);
@@ -16,7 +16,7 @@ export function currentRuntimeVersion(appRoot: string): string | undefined {
     const target = readlinkSync(paths.current);
     const version = target.replace(/^versions\//, "");
     return target === `versions/${version}` && validVersion(version) &&
-      existsSync(join(paths.versions, version, "localboard")) &&
+      existsSync(join(paths.versions, version, "lira")) &&
       readFileSync(join(paths.versions, version, ".install-complete"), "utf8").trim() === version &&
       readFileSync(join(paths.versions, version, ".service-protocol"), "utf8") === "1" ? version : undefined;
   } catch { return undefined; }
@@ -46,7 +46,7 @@ export async function withRuntimeLock<T>(appRoot: string, task: () => Promise<T>
       } catch (cause) {
         if (!(cause instanceof Error && "code" in cause && cause.code === "EEXIST")) throw cause;
       }
-      if (Date.now() > deadline) throw new Error("LocalBoard installation is busy. Try again shortly.", { cause: error });
+      if (Date.now() > deadline) throw new Error("Lira installation is busy. Try again shortly.", { cause: error });
       await new Promise((done) => setTimeout(done, 50));
     }
   }
@@ -57,22 +57,22 @@ export async function withRuntimeLock<T>(appRoot: string, task: () => Promise<T>
 /** The only publisher of a version and runtime/current, shared by both installers and the updater. */
 export async function installRuntime(input: { appRoot: string; source: string; version: string }, lockHeld = false): Promise<{ version: string; changed: boolean }> {
   if (!lockHeld) return withRuntimeLock(input.appRoot, () => installRuntime(input, true));
-  if (!validVersion(input.version)) throw new Error("Invalid LocalBoard runtime version.");
+  if (!validVersion(input.version)) throw new Error("Invalid Lira runtime version.");
   const paths = runtimePaths(input.appRoot);
   mkdirSync(paths.runtime, { recursive: true, mode: 0o700 });
   {
-    if (existsSync(paths.current) && !lstatSync(paths.current).isSymbolicLink()) throw new Error("The LocalBoard runtime pointer is not a symbolic link.");
+    if (existsSync(paths.current) && !lstatSync(paths.current).isSymbolicLink()) throw new Error("The Lira runtime pointer is not a symbolic link.");
     const current = currentRuntimeVersion(input.appRoot);
     if (current && compareVersions(current, input.version) > 0) return { version: current, changed: false };
     mkdirSync(paths.versions, { recursive: true });
     const target = join(paths.versions, input.version);
     let complete = false;
-    try { complete = existsSync(join(target, "localboard")) && readFileSync(join(target, ".install-complete"), "utf8").trim() === input.version && readFileSync(join(target, ".service-protocol"), "utf8") === "1"; } catch {}
+    try { complete = existsSync(join(target, "lira")) && readFileSync(join(target, ".install-complete"), "utf8").trim() === input.version && readFileSync(join(target, ".service-protocol"), "utf8") === "1"; } catch {}
     if (!complete) {
       const staging = mkdtempSync(join(paths.versions, ".staging-"));
       try {
-        copyFileSync(input.source, join(staging, "localboard"));
-        chmodSync(join(staging, "localboard"), 0o755);
+        copyFileSync(input.source, join(staging, "lira"));
+        chmodSync(join(staging, "lira"), 0o755);
         writeFileSync(join(staging, ".service-protocol"), "1");
         writeFileSync(join(staging, ".install-complete"), `${input.version}\n`);
         rmSync(target, { recursive: true, force: true });

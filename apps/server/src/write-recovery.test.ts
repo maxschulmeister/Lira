@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { WriteSubmission } from "./write-journal";
 
 test("real process death preserves accepted writes and reconciles Jira's lost create/comment/upload answers", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "localboard-write-crash-"));
+  const dir = mkdtempSync(join(tmpdir(), "lira-write-crash-"));
   const children: ReturnType<typeof Bun.spawn>[] = [];
   const issues: { key: string; properties: unknown[] }[] = [];
   const comments: { id: string; properties: unknown[] }[] = [];
@@ -103,8 +103,8 @@ import {
   seededRng,
   type FaultKind,
 } from "./write-lifecycle-harness";
-import { createOutbox, type OutboxPorts } from "@localboard/web/state/outbox";
-import { DESCRIPTION_CONFLICT } from "@localboard/shared/jira-ops";
+import { createOutbox, type OutboxPorts } from "@lira/web/state/outbox";
+import { DESCRIPTION_CONFLICT } from "@lira/shared/jira-ops";
 
 test("exhaustive op inventory and systematic write-lifecycle pairs hold under fault injection", async () => {
   // Ensures every Op["op"] in packages/shared/src/jira-ops.ts is accounted for in the harness inventory.

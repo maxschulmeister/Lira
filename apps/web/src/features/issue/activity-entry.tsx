@@ -17,21 +17,21 @@ import {
 } from "../comments/anchor-highlight";
 import type { RunPlace, TimelineEvent } from "../comments/comment-threads";
 import { collapseLabel, partition, type SummaryItem } from "./activity-collapse";
-import { statusById, statuses } from "@localboard/shared/board-catalog";
-import { priorityLabel, priorityRank } from "@localboard/shared/priority";
-import { truncate } from "@localboard/shared/view-model";
+import { statusById, statuses } from "@lira/shared/board-catalog";
+import { priorityLabel, priorityRank } from "@lira/shared/priority";
+import { truncate } from "@lira/shared/view-model";
 import { Avatar } from "../../components/avatar";
 import { Icon, type IconName, PriorityIcon, RelationIcon, StatusIcon, TypeDot, hue } from "../../components/icons";
 import { AppLink } from "../navigation/app-link";
 import { SiteIcon } from "../../components/link-icon";
-import { linkTitle } from "@localboard/shared/issue-resource";
-import { epicName } from "@localboard/shared/epics";
+import { linkTitle } from "@lira/shared/issue-resource";
+import { epicName } from "@lira/shared/epics";
 import { boardOf, get, issueBoardId } from "../../state/store";
-import type { Issue, User } from "@localboard/shared/issue-model";
-import { LINEAR_RELATIONS, jiraLinkType } from "@localboard/shared/relations";
+import type { Issue, User } from "@lira/shared/issue-model";
+import { LINEAR_RELATIONS, jiraLinkType } from "@lira/shared/relations";
 import { labelDelta, type ActivityRow, type PropertyActivity, type Relation } from "./issue-activity";
 import type { FieldValue, NamedValue } from "./jira-history";
-import { jiraFieldLabel } from "@localboard/shared/jira-field-names";
+import { jiraFieldLabel } from "@lira/shared/jira-field-names";
 
 const related = (target: Issue) => ({ board: issueBoardId(target), selected: target.key, panel: true, view: get().view });
 

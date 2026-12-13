@@ -472,7 +472,7 @@ await Bun.write(values.out!, JSON.stringify(output, null, 2) + "\n");
 const fmt = (v: any) => (v === null ? "N/A" : v.toFixed(2));
 const keys = Object.keys(Object.values(summary)[0] as any);
 let md =
-  "# localboard browser performance baseline\n\nEach cell is median / p95 across runs. Timings are milliseconds; CLS is unitless; commit/fiber metrics are counts.\n\n| Metric | 1x cold | 1x warm | 4x cold | 4x warm |\n|---|---:|---:|---:|---:|\n";
+  "# lira browser performance baseline\n\nEach cell is median / p95 across runs. Timings are milliseconds; CLS is unitless; commit/fiber metrics are counts.\n\n| Metric | 1x cold | 1x warm | 4x cold | 4x warm |\n|---|---:|---:|---:|---:|\n";
 for (const key of keys)
   md += `| ${key} | ${Object.values(summary)
     .map((s: any) => `${fmt(s[key].median)} / ${fmt(s[key].p95)}`)

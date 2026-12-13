@@ -1,9 +1,9 @@
 /** Isolated prop-update fixture. This entry is served only by the disposable browser test server. */
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { RichEditor } from "@localboard/web/features/editor/rich-editor";
-import type { Attachment } from "@localboard/shared/attachment-media";
-import "@localboard/web/index.css";
+import { RichEditor } from "@lira/web/features/editor/rich-editor";
+import type { Attachment } from "@lira/shared/attachment-media";
+import "@lira/web/index.css";
 const document = {
   type: "doc",
   version: 1,
@@ -33,7 +33,7 @@ const document = {
           attrs: {
             type: "file",
             id: "local-context-file",
-            collection: "localboard",
+            collection: "lira",
             width: 320,
             height: 480,
           },

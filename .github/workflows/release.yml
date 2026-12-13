@@ -24,13 +24,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # localboard-darwin-arm64 comes from the desktop job: it is the signed sidecar inside LocalBoard.app.
+        # lira-darwin-arm64 comes from the desktop job: it is the signed sidecar inside Lira.app.
         include:
-          - asset: localboard-darwin-x64
+          - asset: lira-darwin-x64
             target: bun-darwin-x64
-          - asset: localboard-linux-x64
+          - asset: lira-linux-x64
             target: bun-linux-x64
-          - asset: localboard-linux-arm64
+          - asset: lira-linux-arm64
             target: bun-linux-arm64
     steps:
       - uses: actions/checkout@v4
@@ -40,9 +40,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Compile standalone binary
         run: |
-          bun scripts/build-binary.ts --target "${{ matrix.target }}" --out "dist/release/localboard" --version "${TAG#v}"
-          chmod +x dist/release/localboard
-          tar -czf "dist/release/${{ matrix.asset }}.tar.gz" -C dist/release localboard
+          bun scripts/build-binary.ts --target "${{ matrix.target }}" --out "dist/release/lira" --version "${TAG#v}"
+          chmod +x dist/release/lira
+          tar -czf "dist/release/${{ matrix.asset }}.tar.gz" -C dist/release lira
           ls -lh "dist/release/${{ matrix.asset }}.tar.gz"
       - uses: actions/upload-artifact@v4
         with:
@@ -64,10 +64,10 @@ jobs:
           [ "v$version" = "$TAG" ] || { echo "Tag $TAG does not match package.json version $version"; exit 1; }
       - name: Import the self-signed signing identity into a temporary keychain
         env:
-          CERT_P12: ${{ secrets.LOCALBOARD_MAC_CERT_P12 }}
-          CERT_PASSWORD: ${{ secrets.LOCALBOARD_MAC_CERT_PASSWORD }}
+          CERT_P12: ${{ secrets.LIRA_MAC_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.LIRA_MAC_CERT_PASSWORD }}
         run: |
-          keychain="$RUNNER_TEMP/localboard-signing.keychain-db"
+          keychain="$RUNNER_TEMP/lira-signing.keychain-db"
           keychain_password=$(openssl rand -hex 16)
           echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/signing.p12"
           security create-keychain -p "$keychain_password" "$keychain"
@@ -81,8 +81,8 @@ jobs:
           security find-identity -p codesigning "$keychain"
           identity=$(security find-identity -p codesigning "$keychain" | grep -oE '[0-9A-F]{40}' | head -1)
           [ -n "$identity" ] || { echo "No signing identity in the keychain"; exit 1; }
-          echo "LOCALBOARD_MAC_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
-          echo "LOCALBOARD_MAC_SIGN_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+          echo "LIRA_MAC_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "LIRA_MAC_SIGN_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
       - name: Build, sign and stage the desktop release
         run: bun run stage:release --version "${TAG#v}" --out dist/stage
       - name: Verify the staged release
@@ -95,7 +95,7 @@ jobs:
             dist/stage/*.zip
             dist/stage/*.blockmap
             dist/stage/*.yml
-            dist/stage/localboard-darwin-arm64.tar.gz
+            dist/stage/lira-darwin-arm64.tar.gz
 
   publish:
     name: Publish release & checksums
@@ -122,6 +122,6 @@ jobs:
             gh release upload "$TAG" release-assets/* --clobber -R "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" release-assets/* -R "$GITHUB_REPOSITORY" \
-              --title "LocalBoard $TAG" \
+              --title "Lira $TAG" \
               --generate-notes
           fi

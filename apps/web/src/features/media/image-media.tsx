@@ -4,7 +4,7 @@ import { Toolbar } from "../../components/toolbar";
 import { notifyMedia } from "./media-toast";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { Icon } from "../../components/icons";
 import { ME, useStore } from "../../state/store";
 import { actions, saveCrop } from "../../state/issue-actions";

@@ -8,7 +8,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { DesktopUpdateActionResult, DesktopUpdateState, DesktopUpdateStatus } from "@localboard/contracts/desktop-update";
+import type { DesktopUpdateActionResult, DesktopUpdateState, DesktopUpdateStatus } from "@lira/contracts/desktop-update";
 import {
   initialUpdateState,
   isOffered,
@@ -88,7 +88,7 @@ export function describeUpdateError(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   // electron-updater's download errors reach the event as "Cannot download "<url>", status 404: Not Found", without statusCode.
   if (status === 404 || /\bstatus 404\b/.test(text)) return "The update file is missing from the release (HTTP 404).";
-  // Squirrel.Mac: "Code signature at URL file:///…/ShipIt/…/LocalBoard.app/ did not pass validation: <reason>".
+  // Squirrel.Mac: "Code signature at URL file:///…/ShipIt/…/Lira.app/ did not pass validation: <reason>".
   if (/did not pass validation/.test(text)) return "The downloaded update is not signed like this app, so it was not installed.";
   const line = text.split("\n").find((part) => part.trim())?.trim() ?? "Unknown error.";
   return line.length > 240 ? `${line.slice(0, 237)}…` : line;

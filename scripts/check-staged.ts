@@ -29,7 +29,7 @@ if (staged.length === 0) {
 // A copy of the index's version of each staged file, laid out like the repo so path-based lint rules still apply, with
 // the lint config and the local rule plugin as staged too, and the installed packages beside them.
 const config = git(["ls-files", "-z", "--", ".oxlintrc.json", "lint"]).split("\0").filter(Boolean);
-const scratch = mkdtempSync(join(realpathSync(tmpdir()), "localboard-staged-"));
+const scratch = mkdtempSync(join(realpathSync(tmpdir()), "lira-staged-"));
 try {
   git(["checkout-index", `--prefix=${scratch}/`, "--", ...new Set([...staged, ...config])]);
   symlinkSync(join(root, "node_modules"), join(scratch, "node_modules"));

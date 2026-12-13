@@ -1,4 +1,4 @@
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { placeURL } from "../navigation/app-navigation";
 /** Where an issue opens: in Jira, or in this app for an issue Jira doesn't have yet. */
 import { isLocalIssue } from "../../state/local-edits";

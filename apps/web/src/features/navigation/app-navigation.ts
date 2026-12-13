@@ -9,8 +9,8 @@ import { MACHINE_FIELDS, placeOf, restoredTrail, transition, type Destination, t
 import { commit, get, set, subscribe, type State, type View, issueBoardId, ME } from "../../state/store";
 import { currentKey } from "../../state/browser-outbox";
 import { createViewDraft, editViewDraft, savedViewData } from "../views/saved-views";
-import { canMergeOverlay, emptyOverlay, mergeFilters, MERGE_CONFLICT, viewForRoute, type SavedView, type ViewDraft } from "@localboard/shared/saved-view-model";
-import { defaultPreferences, isScope, type FilterGroup, type Preferences, type Scope } from "@localboard/shared/view-model";
+import { canMergeOverlay, emptyOverlay, mergeFilters, MERGE_CONFLICT, viewForRoute, type SavedView, type ViewDraft } from "@lira/shared/saved-view-model";
+import { defaultPreferences, isScope, type FilterGroup, type Preferences, type Scope } from "@lira/shared/view-model";
 import {
   onSidebarHiddenChange,
   rememberViewDetails,
@@ -18,9 +18,9 @@ import {
   savedHomeView,
   savedLastVisited,
 } from "../../state/browser-preferences";
-import { resolveHomePlace, type LastVisitedPlace } from "@localboard/shared/home-view";
+import { resolveHomePlace, type LastVisitedPlace } from "@lira/shared/home-view";
 import { historyWarmer, keptIssue, loadFull } from "../../state/server-data";
-import { smartLink } from "@localboard/shared/smart-link";
+import { smartLink } from "@lira/shared/smart-link";
 import { createAppRouter, locationOf, preloadIssueScreens, routeURL } from "../../routes/tree";
 import { readSessionStored } from "../../lib/browser-storage";
 import { createHoverIntent, type Point } from "./hover-intent";

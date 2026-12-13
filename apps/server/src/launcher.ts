@@ -1,8 +1,8 @@
 import { Database } from "bun:sqlite";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { appRootIdentity } from "@localboard/contracts/app-root";
-import { parseServerReadiness, READINESS_PATH, type ServerOwnerKind, type ServerReadiness } from "@localboard/contracts/readiness";
+import { appRootIdentity } from "@lira/contracts/app-root";
+import { parseServerReadiness, READINESS_PATH, type ServerOwnerKind, type ServerReadiness } from "@lira/contracts/readiness";
 import type { InstancePaths } from "./cli/env";
 import { canonicalOrigin } from "./canonical-origin";
 import { portNumber } from "./config";
@@ -138,7 +138,7 @@ export async function startOrDiscover({
   }
 
   mkdirSync(paths.cacheDir, { recursive: true });
-  process.env.LOCALBOARD_HOME = root;
+  process.env.LIRA_HOME = root;
   process.env.PORT = String(port);
   process.env.NODE_ENV = development ? "development" : "production";
   if (!process.env.JIRA_CACHE) process.env.JIRA_CACHE = paths.cacheFile;
@@ -149,7 +149,7 @@ export async function startOrDiscover({
   try {
     const probe = await probeServer(server.port ?? port, root);
     if (probe.status !== "running" || probe.readiness?.owner.id !== server.readiness.owner.id) {
-      throw new Error(`Could not verify the LocalBoard server at ${server.url.origin}.`);
+      throw new Error(`Could not verify the Lira server at ${server.url.origin}.`);
     }
     const url = profileURL(probe, profileId);
     recordListener(listener, root, probe.port);

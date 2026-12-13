@@ -99,10 +99,10 @@ export class JiraError extends Error {
       return "Your Jira API token expired or was refused. Update it in Settings → Jira connection.";
     }
     if (this.status === 429) {
-      return "Jira rate-limited this request. LocalBoard will retry automatically.";
+      return "Jira rate-limited this request. Lira will retry automatically.";
     }
     if (this.status === 408 || this.status >= 500) {
-      return "Jira is temporarily unavailable. LocalBoard will retry automatically.";
+      return "Jira is temporarily unavailable. Lira will retry automatically.";
     }
     try {
       const b = JSON.parse(this.body);

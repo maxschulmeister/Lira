@@ -7,8 +7,8 @@ export function downloadURL(url: string): string {
 }
 
 import type { CSSProperties } from "react";
-import type { AdfNode } from "@localboard/shared/document";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { AdfNode } from "@lira/shared/document";
+import type { Attachment } from "@lira/shared/attachment-media";
 export function mediaDimensions(node: AdfNode): { width: number; height: number } | undefined {
   const width = Number(node.attrs?.width),
     height = Number(node.attrs?.height);

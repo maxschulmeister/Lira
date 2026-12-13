@@ -1,5 +1,5 @@
 /**
- * Read-only Confluence REST v2 enrichment for Localboard Inbox notifications.
+ * Read-only Confluence REST v2 enrichment for Lira Inbox notifications.
  * Fetches page versions (combining consecutive same-author edits), ADF diffs,
  * inline comments (with anchor selections + resolution status + replies),
  * footer comment parent chains, and created-page outlines.
@@ -12,7 +12,7 @@ import {
   extractPageOutline,
   inlineAdfText,
   scanCommentMentions,
-} from "@localboard/shared/confluence-diff";
+} from "@lira/shared/confluence-diff";
 import {
   buildConfluenceAiRuns,
   parseActorAttribution,
@@ -21,8 +21,8 @@ import {
   type ConfluenceFooterThread,
   type ConfluenceInlineThread,
   type StateBadge,
-} from "@localboard/shared/inbox-context";
-import type { InboxItem, InboxNote } from "@localboard/shared/inbox-model";
+} from "@lira/shared/inbox-context";
+import type { InboxItem, InboxNote } from "@lira/shared/inbox-model";
 
 export type ConfluenceRead = <T = any>(path: string) => Promise<T>;
 

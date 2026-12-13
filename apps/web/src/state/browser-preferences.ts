@@ -9,38 +9,38 @@ import {
   parsePreferences,
   type DisplayDefault,
   type Preferences,
-} from "@localboard/shared/view-model";
-import { migratePageFilters, parsePageFilters, type PageFilters } from "@localboard/shared/page-filters";
-import { AUTO_ASSIGN_DEFAULTS, parseAutoAssign, type AutoAssignPreferences } from "@localboard/shared/auto-assign";
+} from "@lira/shared/view-model";
+import { migratePageFilters, parsePageFilters, type PageFilters } from "@lira/shared/page-filters";
+import { AUTO_ASSIGN_DEFAULTS, parseAutoAssign, type AutoAssignPreferences } from "@lira/shared/auto-assign";
 import {
   DEFAULT_HOME_VIEW,
   parseHomeView,
   parseLastVisited,
   type DefaultHomeView,
   type LastVisitedPlace,
-} from "@localboard/shared/home-view";
-import { parseSendCommentOn, SEND_COMMENT_ON_DEFAULT, type SendCommentOn } from "@localboard/shared/send-comment";
-import { parseViewWorkingCopies, type ViewWorkingCopies } from "@localboard/shared/saved-view-model";
+} from "@lira/shared/home-view";
+import { parseSendCommentOn, SEND_COMMENT_ON_DEFAULT, type SendCommentOn } from "@lira/shared/send-comment";
+import { parseViewWorkingCopies, type ViewWorkingCopies } from "@lira/shared/saved-view-model";
 import type { View } from "./store";
 import { decodeStored, readStorage } from "../lib/browser-storage";
 import { scopeSharedPreferences, writeSharedPreference } from "./shared-preferences";
 import { isolatedProfile } from "../lib/profile";
 
 /** Whether the sidebar is hidden ("hidden" or "shown"), unscoped: index.html's head script reads it before first paint. */
-export const SIDEBAR_STATE_KEY = "localboard:sidebar";
-const VIEWS = "localboard:views:v1",
+export const SIDEBAR_STATE_KEY = "lira:sidebar";
+const VIEWS = "lira:views:v1",
   SIDEBAR = SIDEBAR_STATE_KEY,
-  FAVORITES = "localboard:favorites:v1",
-  DEFAULTS = "localboard:defaults:v1",
-  SAVED_VIEWS = "localboard:saved-views:v1",
-  VIEW_WORKING = "localboard:view-working:v1",
-  VIEW_DETAILS = "localboard:view-details:v1",
-  AUTOMATIONS = "localboard:automations:v1",
-  HOME_VIEW = "localboard:home-view:v1",
-  LAST_VISITED = "localboard:last-visited:v1",
-  FILTERS = "localboard:page-filters:v1",
-  SEND_COMMENT = "localboard:send-comment:v1",
-  OWNER = "localboard:preferences-owner";
+  FAVORITES = "lira:favorites:v1",
+  DEFAULTS = "lira:defaults:v1",
+  SAVED_VIEWS = "lira:saved-views:v1",
+  VIEW_WORKING = "lira:view-working:v1",
+  VIEW_DETAILS = "lira:view-details:v1",
+  AUTOMATIONS = "lira:automations:v1",
+  HOME_VIEW = "lira:home-view:v1",
+  LAST_VISITED = "lira:last-visited:v1",
+  FILTERS = "lira:page-filters:v1",
+  SEND_COMMENT = "lira:send-comment:v1",
+  OWNER = "lira:preferences-owner";
 let namespace = "";
 const scoped = (key: string) => (namespace ? `${key}:${namespace}` : key);
 const read = (key: string) => readStorage(scoped(key));
@@ -75,7 +75,7 @@ export function savedSidebarHidden() {
   return readStorage(SIDEBAR) === "hidden";
 }
 /** Linear's sidebar width: 244 by default, kept within 192..330. Unscoped, like the hidden state, for the first paint. */
-export const SIDEBAR_WIDTH_KEY = "localboard:sidebar-width";
+export const SIDEBAR_WIDTH_KEY = "lira:sidebar-width";
 export const SIDEBAR_WIDTH = { min: 192, max: 330, initial: 244 };
 export const clampSidebarWidth = (width: number) =>
   Number.isFinite(width) ? Math.round(Math.min(SIDEBAR_WIDTH.max, Math.max(SIDEBAR_WIDTH.min, width))) : SIDEBAR_WIDTH.initial;

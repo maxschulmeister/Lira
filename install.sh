@@ -1,32 +1,32 @@
 #!/bin/sh
 # Adapted from pingdotgg/t3code@2306a1f2 scripts/install.sh
-# Installs the localboard CLI from a GitHub Release archive. Needs only sh, tar, curl, and shasum or sha256sum; no Bun,
+# Installs the lira CLI from a GitHub Release archive. Needs only sh, tar, curl, and shasum or sha256sum; no Bun,
 # Node or compiler.
 #
-#   curl -fsSL https://raw.githubusercontent.com/sairajchouhan/LocalBoard/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/sairajchouhan/Lira/main/install.sh | sh
 #
 # Environment:
-#   LOCALBOARD_VERSION           version to install, e.g. 0.2.0 (default: latest)
-#   LOCALBOARD_INSTALL_DIR       where the `localboard` command goes (default: ~/.local/bin)
-#   LOCALBOARD_HOME              app home (default: ~/Library/Application Support/LocalBoard on macOS,
-#                                ${XDG_DATA_HOME:-~/.local/share}/localboard on Linux)
-#   LOCALBOARD_REPO              GitHub repository (default: sairajchouhan/LocalBoard)
-#   LOCALBOARD_RELEASE_BASE_URL  mirror with GitHub's latest/download and download/v<version> paths
+#   LIRA_VERSION           version to install, e.g. 0.2.0 (default: latest)
+#   LIRA_INSTALL_DIR       where the `lira` command goes (default: ~/.local/bin)
+#   LIRA_HOME              app home (default: ~/Library/Application Support/Lira on macOS,
+#                                ${XDG_DATA_HOME:-~/.local/share}/lira on Linux)
+#   LIRA_REPO              GitHub repository (default: sairajchouhan/Lira)
+#   LIRA_RELEASE_BASE_URL  mirror with GitHub's latest/download and download/v<version> paths
 #   GITHUB_TOKEN                 read release assets of a private repository through the GitHub API
 #
 # The archive is unpacked into <app home>/runtime/versions/<version>, and the command is a two-line launcher script
-# that is swapped atomically, so `localboard update` and a background service reuse the same layout.
+# that is swapped atomically, so `lira update` and a background service reuse the same layout.
 set -eu
 
-repo="${LOCALBOARD_REPO:-sairajchouhan/LocalBoard}"
-base_url="${LOCALBOARD_RELEASE_BASE_URL:-https://github.com/${repo}/releases}"
+repo="${LIRA_REPO:-sairajchouhan/Lira}"
+base_url="${LIRA_RELEASE_BASE_URL:-https://github.com/${repo}/releases}"
 base_url="${base_url%/}"
-requested="${LOCALBOARD_VERSION:-latest}"
+requested="${LIRA_VERSION:-latest}"
 requested="${requested#v}"
-bin_dir="${LOCALBOARD_INSTALL_DIR:-$HOME/.local/bin}"
+bin_dir="${LIRA_INSTALL_DIR:-$HOME/.local/bin}"
 
 fail() {
-  printf '\nlocalboard install: %s\n' "$1" >&2
+  printf '\nlira install: %s\n' "$1" >&2
   exit 1
 }
 say() {
@@ -34,8 +34,8 @@ say() {
 }
 
 case "$(uname -s)" in
-  Darwin) platform="darwin"; default_home="$HOME/Library/Application Support/LocalBoard" ;;
-  Linux) platform="linux"; default_home="${XDG_DATA_HOME:-$HOME/.local/share}/localboard" ;;
+  Darwin) platform="darwin"; default_home="$HOME/Library/Application Support/Lira" ;;
+  Linux) platform="linux"; default_home="${XDG_DATA_HOME:-$HOME/.local/share}/lira" ;;
   *) fail "unsupported operating system $(uname -s) (macOS and Linux are supported)" ;;
 esac
 case "$(uname -m)" in
@@ -43,7 +43,7 @@ case "$(uname -m)" in
   x86_64 | amd64) arch="x64" ;;
   *) fail "unsupported CPU architecture $(uname -m)" ;;
 esac
-app_home="${LOCALBOARD_HOME:-$default_home}"
+app_home="${LIRA_HOME:-$default_home}"
 case "$app_home" in /*) ;; *) app_home="$(pwd -P)/$app_home" ;; esac
 # Trailing slashes would put `//` in the paths the ownership check compares.
 while [ "${app_home%/}" != "$app_home" ] && [ "$app_home" != / ]; do app_home="${app_home%/}"; done
@@ -60,7 +60,7 @@ else
   fail "sha256sum or shasum is required"
 fi
 
-asset="localboard-${platform}-${arch}.tar.gz"
+asset="lira-${platform}-${arch}.tar.gz"
 versions_dir="${app_home}/runtime/versions"
 if [ "$requested" = latest ]; then
   download_base="${base_url}/latest/download"
@@ -103,7 +103,7 @@ trap 'rm -rf "$staging"; [ -z "${release_json:-}" ] || rm -f "$release_json"' EX
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-say "Installing localboard ${requested} (${platform}/${arch})..."
+say "Installing lira ${requested} (${platform}/${arch})..."
 sums=""
 for name in SHA256SUMS checksums.txt; do
   result=0; fetch "$name" "${staging}/${name}" || result=$?
@@ -121,13 +121,13 @@ actual="$(checksum "${staging}/${asset}")"
 [ "$actual" = "$expected" ] || fail "checksum mismatch for ${asset}"
 tar -xzf "${staging}/${asset}" -C "$staging" || fail "could not unpack ${asset}"
 rm -f "${staging}/${asset}" "$sums"
-[ -f "${staging}/localboard" ] || fail "${asset} has no localboard executable"
-chmod 755 "${staging}/localboard"
-version_line="$("${staging}/localboard" --version)" || fail "the downloaded executable does not run"
-version="${version_line#localboard v}"
+[ -f "${staging}/lira" ] || fail "${asset} has no lira executable"
+chmod 755 "${staging}/lira"
+version_line="$("${staging}/lira" --version)" || fail "the downloaded executable does not run"
+version="${version_line#lira v}"
 case "$version" in "" | */* | .* | *" "*) fail "the downloaded executable reports an unexpected version: ${version_line}" ;; esac
-[ "$requested" = latest ] || [ "$version" = "$requested" ] || fail "the v${requested} release contains localboard v${version}"
+[ "$requested" = latest ] || [ "$version" = "$requested" ] || fail "the v${requested} release contains lira v${version}"
 mkdir -p "$bin_dir"
-LOCALBOARD_INSTALL_SOURCE="${staging}/localboard" LOCALBOARD_INSTALL_CLI="${bin_dir}/localboard" \
-  "${staging}/localboard" --install-entry || fail "could not complete LocalBoard installation"
-say "Installed LocalBoard ${version}. Open http://127.0.0.1:4747 or run localboard."
+LIRA_INSTALL_SOURCE="${staging}/lira" LIRA_INSTALL_CLI="${bin_dir}/lira" \
+  "${staging}/lira" --install-entry || fail "could not complete Lira installation"
+say "Installed Lira ${version}. Open http://127.0.0.1:4747 or run lira."

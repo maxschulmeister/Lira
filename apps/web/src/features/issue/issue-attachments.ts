@@ -1,5 +1,5 @@
-import { type FullFields, type Issue } from "@localboard/shared/issue-model";
-import { resourceMediaIds } from "@localboard/shared/issue-resource";
+import { type FullFields, type Issue } from "@lira/shared/issue-model";
+import { resourceMediaIds } from "@lira/shared/issue-resource";
 
 
 type Attachments = NonNullable<Issue["attachments"]>;

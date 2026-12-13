@@ -1,13 +1,13 @@
 import { fetchApi } from "../lib/profile";
-import { getIssueField, type Full, type Issue, type IssueDraft } from "@localboard/shared/issue-model";
-import { normalizeDocument } from "@localboard/shared/document";
+import { getIssueField, type Full, type Issue, type IssueDraft } from "@lira/shared/issue-model";
+import { normalizeDocument } from "@lira/shared/document";
 /** Converts optimistic edits to submissions and applies Jira results. The server owns accepted writes;
  * browser storage retains drafts, local-only data and undo. Reopening follows server receipts before replaying drafts. */
 import type { LocalChange, LocalState } from "./local-data";
 import { type Answer } from "./outbox";
 import { connectBrowserOutbox } from "./browser-outbox";
 import { aliasAttachments, settleUploads } from "./jira-media";
-import { opsFor, namesKey, renameCommentIds, renameIds, type Op, type Side } from "@localboard/shared/jira-ops";
+import { opsFor, namesKey, renameCommentIds, renameIds, type Op, type Side } from "@lira/shared/jira-ops";
 import { jiraCommentId } from "../features/media/media-edits";
 import {
   adoptJira,
@@ -64,7 +64,7 @@ async function beforeRecovered(answer: Answer) {
       });
       if (response.ok) break;
     } catch { /* The receipt and drafts remain available until the server can read Jira again. */ }
-    set({ writeError: { key, text: "Saved to LocalBoard. Waiting to compare retained drafts with Jira…", retrying: true } });
+    set({ writeError: { key, text: "Saved to Lira. Waiting to compare retained drafts with Jira…", retrying: true } });
     await new Promise(resolve => setTimeout(resolve, 1000));
   }
   const remote: Answer["result"] = await response.json();

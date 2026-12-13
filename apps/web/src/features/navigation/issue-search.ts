@@ -1,13 +1,13 @@
 import { adfToText } from "../../state/document-text";
-import { type Issue } from "@localboard/shared/issue-model";
-import { matchRank } from "@localboard/shared/search-rank";
-import type { IssueResource } from "@localboard/shared/issue-resource";
-export { matchIssues, matchesSearchFilters } from "@localboard/shared/issue-search";
+import { type Issue } from "@lira/shared/issue-model";
+import { matchRank } from "@lira/shared/search-rank";
+import type { IssueResource } from "@lira/shared/issue-resource";
+export { matchIssues, matchesSearchFilters } from "@lira/shared/issue-search";
 
-import { parseQuery, type SearchFilter } from "@localboard/shared/issue-search-query";
+import { parseQuery, type SearchFilter } from "@lira/shared/issue-search-query";
 
-export { parseQuery, shorthandKey, SEARCH_ORDERINGS } from "@localboard/shared/issue-search-query";
-export type { SearchFilter, SearchOrdering } from "@localboard/shared/issue-search-query";
+export { parseQuery, shorthandKey, SEARCH_ORDERINGS } from "@lira/shared/issue-search-query";
+export type { SearchFilter, SearchOrdering } from "@lira/shared/issue-search-query";
 
 export type DocumentMatch = { issue: Issue; resource: IssueResource };
 /** Documents whose title or body holds every typed word and quoted phrase (every document for an empty query): title

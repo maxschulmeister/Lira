@@ -1,5 +1,5 @@
 /**
- * Reusable, recalculatable performance audit for LocalBoard (Web + Electron + SQLite).
+ * Reusable, recalculatable performance audit for Lira (Web + Electron + SQLite).
  *
  * Usage:
  *   bun run perf:audit [--save <name-or-path>] [--compare <name-or-path>] [--desktop-issues <N>] [--skip-desktop]
@@ -171,7 +171,7 @@ function measureBundle(): BundleMetrics {
 }
 
 function measureSqlite(count = 10_000): SqliteMetrics {
-  const dir = join(tmpdir(), `localboard-perf-sqlite-${Date.now()}`);
+  const dir = join(tmpdir(), `lira-perf-sqlite-${Date.now()}`);
   mkdirSync(dir, { recursive: true });
   const dbPath = join(dir, "cache.db");
   const db = new Database(dbPath, { create: true, strict: true });
@@ -290,7 +290,7 @@ const delta = (before: number, after: number, unit: string) => {
 };
 
 function printReport(report: AuditReport, base?: AuditReport) {
-  console.log(`\n=== LocalBoard Performance Audit (${report.gitSha}) ===`);
+  console.log(`\n=== Lira Performance Audit (${report.gitSha}) ===`);
   const rows: [string, string, string?, string?][] = [
     ["Entry JS (raw)", kb(report.bundle.entryJsBytes), base ? kb(base.bundle.entryJsBytes) : undefined, base ? delta(base.bundle.entryJsBytes, report.bundle.entryJsBytes, "KB") : undefined],
     ["Entry JS (gzip)", kb(report.bundle.entryJsGzipBytes), base ? kb(base.bundle.entryJsGzipBytes) : undefined, base ? delta(base.bundle.entryJsGzipBytes, report.bundle.entryJsGzipBytes, "KB") : undefined],

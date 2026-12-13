@@ -1,6 +1,6 @@
 /** What the desktop shell asks of the page: open an OS link's route here, finish local saves before it quits, and show
  *  the app's update offer. */
-import { commentRoute, isAppRoutePath } from "@localboard/contracts/desktop-bridge";
+import { commentRoute, isAppRoutePath } from "@lira/contracts/desktop-bridge";
 import { desktopBridge, macTitleBar } from "../lib/desktop";
 import { defaultProfileId, profileId, profileOf } from "../lib/profile";
 import { goBack, goForward, router } from "../features/navigation/app-navigation";

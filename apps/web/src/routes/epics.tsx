@@ -17,8 +17,8 @@ import { useBoardIssues } from "../state/board-issues";
 import { beginCreate } from "../state/issue-actions";
 import { useStore } from "../state/store";
 import { useStoredState } from "../state/stored-state";
-import { projectChoices } from "@localboard/shared/board-catalog";
-import { isEpic } from "@localboard/shared/epics";
+import { projectChoices } from "@lira/shared/board-catalog";
+import { isEpic } from "@lira/shared/epics";
 
 export function EpicsScreen() {
   const issues = useStore((s) => s.issues);

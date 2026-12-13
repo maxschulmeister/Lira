@@ -4,7 +4,7 @@
  * on first paint so clicking a row never mutates or shifts the left sidebar.
  */
 import type { Database } from "bun:sqlite";
-import type { InboxRowEnrichment } from "@localboard/shared/inbox-model";
+import type { InboxRowEnrichment } from "@lira/shared/inbox-model";
 
 export type StoredInboxEnrichment = {
   updatedAt: number;

@@ -1,5 +1,5 @@
-import type { Board } from "@localboard/shared/issue-model";
-import type { SyncHealth } from "@localboard/shared/property-poll";
+import type { Board } from "@lira/shared/issue-model";
+import type { SyncHealth } from "@lira/shared/property-poll";
 import type { IssueStore } from "./issue-store";
 
 type BoardIssue = { key: string; fields: { updated?: string } };

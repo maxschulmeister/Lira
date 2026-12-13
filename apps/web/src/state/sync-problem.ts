@@ -1,9 +1,9 @@
-import type { SyncHealth } from "@localboard/shared/property-poll";
+import type { SyncHealth } from "@lira/shared/property-poll";
 
 /** The footer's warning: the server gone (the poll itself failed), else why the mirror can't read Jira; "" when all is well.
  *  Without it a stopped server, an expired token or a Jira outage leaves the app showing old data as if it were current. */
 export function syncProblem(health: SyncHealth | undefined, pollFailed: boolean): string {
-  if (pollFailed) return "Can't reach the LocalBoard server. Your edits are kept locally until it reconnects.";
+  if (pollFailed) return "Can't reach the Lira server. Your edits are kept locally until it reconnects.";
   return health?.errors.length ? `Not syncing with Jira: ${health.errors.join(" ")}` : "";
 }
 

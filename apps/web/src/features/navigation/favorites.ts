@@ -1,6 +1,6 @@
 /** Sidebar favorites (boards, views, issues, documents), stored per account in this browser and shared by its tabs. */
 import { set } from "../../state/store";
-import type { SavedView } from "@localboard/shared/saved-view-model";
+import type { SavedView } from "@lira/shared/saved-view-model";
 import { onFavoritesChange, savedFavorites } from "../../state/browser-preferences";
 
 /** Toggles against the stored list, so another tab's favorites aren't overwritten (R2-issue-fields-D1). */

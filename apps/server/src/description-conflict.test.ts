@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { documentDigest, descriptionBaseText, mediaIdSwapOnly, type AdfDocument } from "@localboard/shared/document";
-import { DESCRIPTION_CONFLICT, opsFor } from "@localboard/shared/jira-ops";
-import { descriptionSession } from "@localboard/web/features/issue/description-session";
+import { documentDigest, descriptionBaseText, mediaIdSwapOnly, type AdfDocument } from "@lira/shared/document";
+import { DESCRIPTION_CONFLICT, opsFor } from "@lira/shared/jira-ops";
+import { descriptionSession } from "@lira/web/features/issue/description-session";
 import { createWriteLifecycleHarness } from "./write-lifecycle-harness";
 
 test("descriptionSession and server conflict detection catch formatting-only and media-only remote changes", async () => {
@@ -57,7 +57,7 @@ test("descriptionSession and server conflict detection catch formatting-only and
 
   // 2. Client recover() preserves a formatting-only draft after reload instead of discarding it.
   const store2 = new Map<string, string>();
-  store2.set("localboard:description-draft:ns:TEST-2", JSON.stringify({ doc: localDraftFormatted, base: JSON.stringify(baseDoc) }));
+  store2.set("lira:description-draft:ns:TEST-2", JSON.stringify({ doc: localDraftFormatted, base: JSON.stringify(baseDoc) }));
   let recoveredDoc: AdfDocument | undefined;
   const session2 = descriptionSession(
     { key: "TEST-2", namespace: "ns", stored: "" },

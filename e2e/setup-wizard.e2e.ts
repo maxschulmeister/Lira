@@ -6,7 +6,7 @@ test("unconfigured server opens Setup Wizard, validates Jira credentials, picks 
 }) => {
   await app.seed({ needsSetup: true });
 
-  await expect(page.getByRole("heading", { name: "LocalBoard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lira" })).toBeVisible();
   await expect(page.getByText("Connect your Jira Cloud account to get started.")).toBeVisible();
 
   const siteInput = page.getByLabel("Jira site");
@@ -36,7 +36,7 @@ test("unconfigured server opens Setup Wizard, validates Jira credentials, picks 
   await expect(page.getByText("1 board selected")).toBeVisible();
 
   // Launch transitions straight into the live board with no page reload.
-  await page.getByRole("button", { name: "Launch LocalBoard" }).click();
+  await page.getByRole("button", { name: "Launch Lira" }).click();
   await expect(page.getByRole("grid", { name: "Todo" }).getByRole("row").first()).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Second board" }),
@@ -61,11 +61,11 @@ test("a setup screen left open in a second tab moves on once setup finishes in t
     await tab.getByRole("button", { name: "Continue" }).click();
     await tab.getByRole("listbox", { name: "Jira boards" }).getByRole("option", { name: /Second board/i }).click();
   }
-  await page.getByRole("button", { name: "Launch LocalBoard" }).click();
+  await page.getByRole("button", { name: "Launch Lira" }).click();
   await expect(page.getByRole("grid", { name: "Todo" }).getByRole("row").first()).toBeVisible();
 
   // The stale tab's Launch lands on the board instead of a raw 404 error.
-  await second.getByRole("button", { name: "Launch LocalBoard" }).click();
+  await second.getByRole("button", { name: "Launch Lira" }).click();
   await expect(second.getByRole("grid", { name: "Todo" }).getByRole("row").first()).toBeVisible();
   await expect(second.getByRole("alert")).toHaveCount(0);
   // One step past: the board works (the sidebar lists the chosen space).
@@ -86,7 +86,7 @@ test("an idle setup screen in another tab leaves setup by itself when setup fini
   await page.getByLabel("Jira API token").fill("good-token");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("listbox", { name: "Jira boards" }).getByRole("option", { name: /Second board/i }).click();
-  await page.getByRole("button", { name: "Launch LocalBoard" }).click();
+  await page.getByRole("button", { name: "Launch Lira" }).click();
   await expect(page.getByRole("grid", { name: "Todo" }).getByRole("row").first()).toBeVisible();
 
   // Untouched, the second tab notices within its next status check.

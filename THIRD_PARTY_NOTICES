@@ -1,4 +1,4 @@
-LocalBoard's desktop shell (app protocol, OS links, IPC, application menu, window
+Lira's desktop shell (app protocol, OS links, IPC, application menu, window
 state and recovery), bootstrap, development runner, server ownership lock, CLI
 installer (install.sh), desktop CLI shim and app activation, the update,
 uninstall and service commands, and the developer checks (check:changed, the

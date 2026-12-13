@@ -3,11 +3,10 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { migrateLegacyMacOsRoots } from "./cli/env";
-import index from "@localboard/web/index.html";
-import { localNavigationOnly, localOnly } from "@localboard/shared/local-request";
-import { appRootIdentity } from "@localboard/contracts/app-root";
-import { READINESS_PATH, READINESS_PROTOCOL, type ServerOwnerKind, type ServerReadiness } from "@localboard/contracts/readiness";
+import index from "@lira/web/index.html";
+import { localNavigationOnly, localOnly } from "@lira/shared/local-request";
+import { appRootIdentity } from "@lira/contracts/app-root";
+import { READINESS_PATH, READINESS_PROTOCOL, type ServerOwnerKind, type ServerReadiness } from "@lira/contracts/readiness";
 import { canonicalOrigin, canonicalRedirect, withCanonicalHost } from "./canonical-origin";
 import { portCandidates } from "./config";
 import { configuredPort, instanceHome, loadLocalSettingsFromDisk, savePortSetting } from "./server-config";
@@ -21,17 +20,16 @@ import { acquireServerOwnership, serverIdentity } from "./server-ownership";
 import { createServerLifetime, type ServerLifetime } from "./server-lifetime";
 import { serverUpdates } from "./server-updates";
 import { gitHubConnection } from "./github-pull-requests";
-import { GITHUB_STATUS_PATH } from "@localboard/contracts/github-status";
+import { GITHUB_STATUS_PATH } from "@lira/contracts/github-status";
 import { SERVER_VERSION } from "./version";
 
 const validProfileId = /^[a-z0-9][a-z0-9-]{0,59}$/;
-const missingApi = localOnly(() => new Response("Unknown LocalBoard API or profile", { status: 404 }));
+const missingApi = localOnly(() => new Response("Unknown Lira API or profile", { status: 404 }));
 
 type StartOptions = { port?: number; fallback?: boolean; ownerKind?: ServerOwnerKind };
 
 /** Starts the server with exclusive ownership of its app root. */
 export async function startServer(options: StartOptions = {}) {
-  if (!process.env.LOCALBOARD_HOME) migrateLegacyMacOsRoots();
   const home = instanceHome();
   mkdirSync(home, { recursive: true });
   const lock = acquireServerOwnership(home);
@@ -272,7 +270,7 @@ async function serveProfiles(home: string, options: StartOptions, lifetime: Serv
   // An explicit --port/PORT is for this run only; the default and fallback choices are remembered.
   try {
     if (fallback) await savePortSetting(listeningPort);
-    console.log(`localboard on ${server.url}`);
+    console.log(`lira on ${server.url}`);
     return Object.assign(server, { readiness: readiness() });
   } catch (error) {
     await server.stop(true);

@@ -1,7 +1,7 @@
 /* oxlint-disable react/refs -- Imperative editor/menu snapshots use refs and explicitly trigger renders when their visible state changes. */
 import { matchesKeyboardEvent, parseHotkey, useHotkey } from "@tanstack/react-hotkeys";
 import { adfToText } from "../../state/document-text";
-import { discardLateMedia, documentHasMedia, lateMediaDiscarded } from "@localboard/shared/document";
+import { discardLateMedia, documentHasMedia, lateMediaDiscarded } from "@lira/shared/document";
 import { Button } from "../../components/button";
 import { Toolbar } from "../../components/toolbar";
 import { EditorActions, EditorArea, EditorFrame, presentations } from "./editor-frame";
@@ -53,7 +53,7 @@ import { expandNodeView } from "./expand-node-view";
 import { codeBlockNodeView } from "./code-block-view";
 import { smartLinkNodeView } from "./smart-link-view";
 import { codeBlockKeys, codeHighlightPlugin } from "./code-block-editing";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { EditorView, type NodeViewConstructor } from "prosemirror-view";
 import { baseKeymap, chainCommands, toggleMark } from "prosemirror-commands";
 import { keymap } from "prosemirror-keymap";

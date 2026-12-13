@@ -10,8 +10,8 @@ import { AppLink } from "../navigation/app-link";
 import { ui } from "../navigation/app-navigation";
 import { shortDate } from "../../lib/due-date";
 import { issueBoardId } from "../../state/store";
-import type { Issue } from "@localboard/shared/issue-model";
-import { progressOf } from "@localboard/shared/progress";
+import type { Issue } from "@lira/shared/issue-model";
+import { progressOf } from "@lira/shared/progress";
 import type { EpicDisplay } from "./epic-display";
 import type { EpicGroup, EpicRow } from "./epic-rows";
 

@@ -1,9 +1,9 @@
 import { useId, useMemo, type ReactNode } from "react";
-import type { Board, Issue, Sprint } from "@localboard/shared/issue-model";
-import { sprintScope } from "@localboard/shared/view-model";
+import type { Board, Issue, Sprint } from "@lira/shared/issue-model";
+import { sprintScope } from "@lira/shared/view-model";
 import {
   burnUp, daysLeft, percent, sprintCapacity, sprintRange, sprintStatus, sprintTotals, type BurnUp, type SprintTotals,
-} from "@localboard/shared/sprint-model";
+} from "@lira/shared/sprint-model";
 import { Icon, ProgressRing } from "../../components/icons";
 import { LabelChip } from "../../components/label-chip";
 import { useStore } from "../../state/store";

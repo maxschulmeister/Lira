@@ -1,5 +1,5 @@
-import type { Issue } from "@localboard/shared/issue-model";
-import type { IssueSearchQuery } from "@localboard/shared/issue-search-query";
+import type { Issue } from "@lira/shared/issue-model";
+import type { IssueSearchQuery } from "@lira/shared/issue-search-query";
 
 const systems = [
   "webhook dispatcher", "search gateway", "billing pipeline", "account settings", "audit exporter",

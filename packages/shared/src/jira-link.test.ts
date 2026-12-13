@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseHttpUrl, parseJiraIssueKey, parseJiraIssueUrl, withLocalboardWebBypass } from "./jira-link";
+import { parseHttpUrl, parseJiraIssueKey, parseJiraIssueUrl, withLiraWebBypass } from "./jira-link";
 
 describe("parseJiraIssueKey", () => {
   test("normalizes valid issue keys and rejects invalid ones", () => {
@@ -98,7 +98,7 @@ describe("parseJiraIssueUrl", () => {
     });
   });
 
-  test("ignores non-issue URLs, Confluence /wiki, non-http(s) schemes, and localboard_web=1", () => {
+  test("ignores non-issue URLs, Confluence /wiki, non-http(s) schemes, and lira_web=1", () => {
     expect(parseJiraIssueUrl("https://acme.atlassian.net/jira/settings/personal/notifications")).toBeNull();
     expect(parseJiraIssueUrl("https://acme.atlassian.net/jira/dashboards/10000")).toBeNull();
     expect(parseJiraIssueUrl("https://acme.atlassian.net/jira/software/c/projects/VB/boards/42")).toBeNull();
@@ -106,42 +106,42 @@ describe("parseJiraIssueUrl", () => {
     expect(parseJiraIssueUrl("https://acme.atlassian.net/wiki/spaces/ENG?selectedIssue=VB-1")).toBeNull();
     expect(parseJiraIssueUrl("javascript:alert(1)")).toBeNull();
     expect(parseJiraIssueUrl("file:///browse/VB-1")).toBeNull();
-    expect(parseJiraIssueUrl("https://acme.atlassian.net/browse/VB-1?localboard_web=1")).toBeNull();
+    expect(parseJiraIssueUrl("https://acme.atlassian.net/browse/VB-1?lira_web=1")).toBeNull();
   });
 });
 
-describe("withLocalboardWebBypass", () => {
-  test("appends localboard_web=1 while preserving query params and hash", () => {
+describe("withLiraWebBypass", () => {
+  test("appends lira_web=1 while preserving query params and hash", () => {
     expect(
-      withLocalboardWebBypass(
+      withLiraWebBypass(
         "https://acme.atlassian.net/browse/VB-1?focusedCommentId=10#comment-10",
         "https://acme.atlassian.net",
       ),
-    ).toBe("https://acme.atlassian.net/browse/VB-1?focusedCommentId=10&localboard_web=1#comment-10");
+    ).toBe("https://acme.atlassian.net/browse/VB-1?focusedCommentId=10&lira_web=1#comment-10");
   });
 
-  test("is idempotent when localboard_web=1 is already present and canonicalizes duplicates", () => {
-    const url = "https://acme.atlassian.net/browse/VB-1?localboard_web=1#comment-10";
-    expect(withLocalboardWebBypass(url, "https://acme.atlassian.net")).toBe(url);
+  test("is idempotent when lira_web=1 is already present and canonicalizes duplicates", () => {
+    const url = "https://acme.atlassian.net/browse/VB-1?lira_web=1#comment-10";
+    expect(withLiraWebBypass(url, "https://acme.atlassian.net")).toBe(url);
     expect(
-      withLocalboardWebBypass(
-        "https://acme.atlassian.net/browse/VB-1?localboard_web=0&localboard_web=1#comment-10",
+      withLiraWebBypass(
+        "https://acme.atlassian.net/browse/VB-1?lira_web=0&lira_web=1#comment-10",
         "https://acme.atlassian.net",
       ),
-    ).toBe("https://acme.atlassian.net/browse/VB-1?localboard_web=1#comment-10");
+    ).toBe("https://acme.atlassian.net/browse/VB-1?lira_web=1#comment-10");
   });
 
   test("leaves non-matching hosts and non-http(s) URLs untouched", () => {
     const gh = "https://github.com/org/repo/pull/1";
-    expect(withLocalboardWebBypass(gh, "https://acme.atlassian.net")).toBe(gh);
-    expect(withLocalboardWebBypass("mailto:test@example.com", "https://acme.atlassian.net")).toBe(
+    expect(withLiraWebBypass(gh, "https://acme.atlassian.net")).toBe(gh);
+    expect(withLiraWebBypass("mailto:test@example.com", "https://acme.atlassian.net")).toBe(
       "mailto:test@example.com",
     );
   });
 
   test("appends unconditionally to valid http(s) URLs when jiraSite is omitted", () => {
-    expect(withLocalboardWebBypass("https://other.atlassian.net/browse/OPS-9")).toBe(
-      "https://other.atlassian.net/browse/OPS-9?localboard_web=1",
+    expect(withLiraWebBypass("https://other.atlassian.net/browse/OPS-9")).toBe(
+      "https://other.atlassian.net/browse/OPS-9?lira_web=1",
     );
   });
 });

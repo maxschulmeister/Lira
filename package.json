@@ -1,16 +1,16 @@
 {
-  "name": "localboard",
-  "version": "0.4.10",
+  "name": "lira",
+  "version": "0.5.0",
   "private": true,
   "description": "A fast, Linear-inspired local UI for Jira Cloud Kanban boards.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sairajchouhan/LocalBoard.git"
+    "url": "https://github.com/sairajchouhan/Lira.git"
   },
-  "homepage": "https://github.com/sairajchouhan/LocalBoard#readme",
+  "homepage": "https://github.com/sairajchouhan/Lira#readme",
   "bugs": {
-    "url": "https://github.com/sairajchouhan/LocalBoard/issues"
+    "url": "https://github.com/sairajchouhan/Lira/issues"
   },
   "keywords": [
     "jira",
@@ -31,7 +31,7 @@
     "perf:startup": "bun --no-env-file perf/startup.ts",
     "perf:prod-startup": "bun --no-env-file scripts/measure-prod-startup.ts",
     "profile:startup": "bun --no-env-file scripts/profile-startup.ts",
-    "build:desktop": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=@localboard/desktop",
+    "build:desktop": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=@lira/desktop",
     "dist:desktop": "bun --no-env-file apps/desktop/scripts/package.ts --dist",
     "smoke:desktop": "bun --no-env-file scripts/smoke-desktop-app.ts",
     "stage:release": "bun --no-env-file scripts/stage-release.ts",
@@ -40,7 +40,7 @@
     "build:server": "bun scripts/build-server.ts",
     "build:binary": "bun scripts/build-binary.ts",
     "release": "bun scripts/release.ts",
-    "build": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=@localboard/web",
+    "build": "TURBO_TELEMETRY_DISABLED=1 turbo run build --filter=@lira/web",
     "typecheck": "bun check",
     "typecheck:packages": "TURBO_TELEMETRY_DISABLED=1 turbo run typecheck",
     "check:all": "bun scripts/check.ts",
@@ -66,10 +66,10 @@
     "import": "bun scripts/import.ts"
   },
   "dependencies": {
-    "@localboard/contracts": "workspace:*",
-    "@localboard/server": "workspace:*",
-    "@localboard/shared": "workspace:*",
-    "@localboard/web": "workspace:*",
+    "@lira/contracts": "workspace:*",
+    "@lira/server": "workspace:*",
+    "@lira/shared": "workspace:*",
+    "@lira/web": "workspace:*",
     "bun-plugin-tailwind": "^0.1.2"
   },
   "devDependencies": {

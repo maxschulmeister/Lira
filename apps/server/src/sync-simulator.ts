@@ -1,4 +1,4 @@
-import type { PullRequest } from "@localboard/shared/pull-requests";
+import type { PullRequest } from "@lira/shared/pull-requests";
 import {
   cadence,
   connectHeats,

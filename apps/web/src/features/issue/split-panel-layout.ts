@@ -20,7 +20,7 @@ export function splitPanelLayout(containerWidth: number, saved: number): SplitPa
  * `boardSplitPanelWidth` is a browserSession user setting (persistence 2): each write goes to this tab's sessionStorage
  * and to localStorage as the default a new tab starts from; a read prefers the tab's own value.
  */
-const KEY = "localboard:boardSplitPanelWidth";
+const KEY = "lira:boardSplitPanelWidth";
 
 export function readSplitPanelWidth(): number {
   try {

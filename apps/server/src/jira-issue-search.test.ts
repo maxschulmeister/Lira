@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseIssueSearch, type IssueSearchQuery } from "@localboard/shared/issue-search-query";
+import { parseIssueSearch, type IssueSearchQuery } from "@lira/shared/issue-search-query";
 import { searchJql } from "./jira-issue-search";
 
 const query = (patch: Partial<IssueSearchQuery>): IssueSearchQuery => ({ q: "", filters: [], ordering: "relevance", ...patch });

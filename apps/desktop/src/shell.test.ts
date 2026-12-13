@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { externalWebUrl, isAppRoutePath } from "@localboard/contracts/desktop-bridge";
+import { externalWebUrl, isAppRoutePath } from "@lira/contracts/desktop-bridge";
 import { isTrustedSender } from "./ipc";
 import { argvRoute, linkRoute } from "./links";
 import { applicationMenu, claimedAccelerators } from "./menu";
@@ -10,30 +10,30 @@ import { DEFAULT_WINDOW_SIZE, fitsDisplay, initialBounds, parseWindowState } fro
 
 describe("OS links", () => {
   test("issue and open links map to validated app routes", () => {
-    expect(linkRoute("localboard://issue/SYN-12", "localboard")).toBe("/issue/SYN-12");
-    expect(linkRoute("localboard://open/board/1", "localboard")).toBe("/board/1");
-    expect(linkRoute("localboard://open/p/personal/inbox?tab=all", "localboard")).toBe("/p/personal/inbox?tab=all");
-    expect(linkRoute("localboard://open", "localboard")).toBe("/");
-    expect(argvRoute(["/Applications/LocalBoard.app/Contents/MacOS/LocalBoard", "--flag", "localboard://issue/AB-1"], "localboard"))
+    expect(linkRoute("lira://issue/SYN-12", "lira")).toBe("/issue/SYN-12");
+    expect(linkRoute("lira://open/board/1", "lira")).toBe("/board/1");
+    expect(linkRoute("lira://open/p/personal/inbox?tab=all", "lira")).toBe("/p/personal/inbox?tab=all");
+    expect(linkRoute("lira://open", "lira")).toBe("/");
+    expect(argvRoute(["/Applications/Lira.app/Contents/MacOS/Lira", "--flag", "lira://issue/AB-1"], "lira"))
       .toBe("/issue/AB-1");
   });
 
   test("the serving host, other schemes and anything outside the app's routes are refused", () => {
     for (const link of [
-      "localboard://app/board/1",
-      "localboard-dev://issue/SYN-1",
-      "localboard://issue/syn-1",
-      "localboard://issue/SYN-1/../../x",
-      "localboard://issue/SYN-1?x=1",
-      "localboard://open/api/issues",
-      "localboard://open/.well-known/localboard/readiness",
-      "localboard://open/board/%2e%2e/api",
-      "localboard://open/board/1#frag",
-      "localboard://user@open/board/1",
-      "localboard://evil/board/1",
+      "lira://app/board/1",
+      "lira-dev://issue/SYN-1",
+      "lira://issue/syn-1",
+      "lira://issue/SYN-1/../../x",
+      "lira://issue/SYN-1?x=1",
+      "lira://open/api/issues",
+      "lira://open/.well-known/lira/readiness",
+      "lira://open/board/%2e%2e/api",
+      "lira://open/board/1#frag",
+      "lira://user@open/board/1",
+      "lira://evil/board/1",
       "https://example.com/board/1",
-    ]) expect(linkRoute(link, "localboard")).toBeUndefined();
-    expect(argvRoute(["--inspect", "localboard://app/x"], "localboard")).toBeUndefined();
+    ]) expect(linkRoute(link, "lira")).toBeUndefined();
+    expect(argvRoute(["--inspect", "lira://app/x"], "lira")).toBeUndefined();
   });
 
   test("app route paths", () => {
@@ -47,27 +47,27 @@ describe("OS links", () => {
 
   test("openExternal takes only credential-free http(s) URLs", () => {
     expect(externalWebUrl("https://site.atlassian.net/browse/SYN-1")).toBe("https://site.atlassian.net/browse/SYN-1");
-    for (const url of ["file:///etc/passwd", "javascript:alert(1)", "localboard://app/", "https://u:p@example.com", "mailto:a@b.c", 42]) {
+    for (const url of ["file:///etc/passwd", "javascript:alert(1)", "lira://app/", "https://u:p@example.com", "mailto:a@b.c", 42]) {
       expect(externalWebUrl(url)).toBeUndefined();
     }
   });
 });
 
 describe("IPC sender guard", () => {
-  const mainFrame = { url: "localboard://app/board/1" };
+  const mainFrame = { url: "lira://app/board/1" };
   const webContents = { mainFrame };
   const window = { webContents, isDestroyed: () => false };
   test("answers the app window's main frame on the app origin", () => {
-    expect(isTrustedSender({ sender: webContents, senderFrame: mainFrame }, window, "localboard://app")).toBe(true);
+    expect(isTrustedSender({ sender: webContents, senderFrame: mainFrame }, window, "lira://app")).toBe(true);
   });
   test("rejects subframes, other windows, a main frame moved off-origin and a destroyed window", () => {
-    expect(isTrustedSender({ sender: webContents, senderFrame: { url: "localboard://app/x" } }, window, "localboard://app")).toBe(false);
-    expect(isTrustedSender({ sender: { mainFrame }, senderFrame: mainFrame }, window, "localboard://app")).toBe(false);
+    expect(isTrustedSender({ sender: webContents, senderFrame: { url: "lira://app/x" } }, window, "lira://app")).toBe(false);
+    expect(isTrustedSender({ sender: { mainFrame }, senderFrame: mainFrame }, window, "lira://app")).toBe(false);
     const moved = { url: "data:text/html,<script>desktopBridge.serverInfo()</script>" };
-    expect(isTrustedSender({ sender: { mainFrame: moved }, senderFrame: moved }, { webContents: { mainFrame: moved }, isDestroyed: () => false }, "localboard://app")).toBe(false);
-    expect(isTrustedSender({ sender: webContents, senderFrame: null }, window, "localboard://app")).toBe(false);
-    expect(isTrustedSender({ sender: webContents, senderFrame: mainFrame }, { webContents, isDestroyed: () => true }, "localboard://app")).toBe(false);
-    expect(isTrustedSender({ sender: webContents, senderFrame: mainFrame }, undefined, "localboard://app")).toBe(false);
+    expect(isTrustedSender({ sender: { mainFrame: moved }, senderFrame: moved }, { webContents: { mainFrame: moved }, isDestroyed: () => false }, "lira://app")).toBe(false);
+    expect(isTrustedSender({ sender: webContents, senderFrame: null }, window, "lira://app")).toBe(false);
+    expect(isTrustedSender({ sender: webContents, senderFrame: mainFrame }, { webContents, isDestroyed: () => true }, "lira://app")).toBe(false);
+    expect(isTrustedSender({ sender: webContents, senderFrame: mainFrame }, undefined, "lira://app")).toBe(false);
   });
 });
 
@@ -123,17 +123,17 @@ describe("recovery backoff", () => {
 
 describe("application menu", () => {
   const template = (platform: NodeJS.Platform, development: boolean) =>
-    applicationMenu({ appName: "LocalBoard", platform, development, contents: () => {}, zoom: () => {}, help: () => {} });
+    applicationMenu({ appName: "Lira", platform, development, contents: () => {}, zoom: () => {}, help: () => {} });
 
   test("keeps T3's app/edit/view/window/help menus and DevTools only in development", () => {
-    expect(template("darwin", false).map((item) => item.label ?? item.role)).toEqual(["LocalBoard", "File", "Edit", "View", "windowMenu", "help"]);
+    expect(template("darwin", false).map((item) => item.label ?? item.role)).toEqual(["Lira", "File", "Edit", "View", "windowMenu", "help"]);
     expect(claimedAccelerators(template("darwin", false)).some((accelerator) => accelerator.endsWith("+I"))).toBe(false);
     expect(claimedAccelerators(template("darwin", true))).toContain("Alt+Mod+I");
   });
 
   test("Check for Updates… sits under About when the build has an updater", () => {
     let checked = 0;
-    const menu = applicationMenu({ appName: "LocalBoard", platform: "darwin", development: false, contents: () => {}, zoom: () => {}, help: () => {}, checkForUpdates: () => void checked++ });
+    const menu = applicationMenu({ appName: "Lira", platform: "darwin", development: false, contents: () => {}, zoom: () => {}, help: () => {}, checkForUpdates: () => void checked++ });
     const appItems = menu[0]!.submenu as { label?: string; role?: string; click?: () => void }[];
     expect(appItems.slice(0, 2).map((item) => item.label ?? item.role)).toEqual(["about", "Check for Updates…"]);
     appItems[1]!.click?.();

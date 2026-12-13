@@ -4,8 +4,8 @@ import { Database } from "bun:sqlite";
 import { issueStore } from "./issue-store";
 import { propertyFeed } from "./property-feed";
 import { completeUploadedAttachment, createRuntimeRoutes, type RuntimeRoutesDeps } from "./runtime-routes";
-import { ISSUE_BATCH_SIZE, ISSUE_STREAM_TYPE, type IssueBootFrame } from "@localboard/shared/issue-boot";
-import type { Board } from "@localboard/shared/issue-model";
+import { ISSUE_BATCH_SIZE, ISSUE_STREAM_TYPE, type IssueBootFrame } from "@lira/shared/issue-boot";
+import type { Board } from "@lira/shared/issue-model";
 
 class FakeNoAnswer extends Error {}
 
@@ -15,7 +15,7 @@ function localRequest<T extends string = string>(
   params: Record<string, string> = {},
 ): BunRequest<T> {
   const req = new Request(`http://127.0.0.1:3002${path}`, {
-    headers: { "X-Localboard-Write-Id": crypto.randomUUID(), host: "127.0.0.1:3002", origin: "http://127.0.0.1:3002", ...(init.headers as Record<string, string>) },
+    headers: { "X-Lira-Write-Id": crypto.randomUUID(), host: "127.0.0.1:3002", origin: "http://127.0.0.1:3002", ...(init.headers as Record<string, string>) },
     ...init,
   });
   return Object.assign(req, { params }) as unknown as BunRequest<T>;
@@ -111,7 +111,7 @@ function makeDeps(overrides: Partial<RuntimeRoutesDeps<string>> = {}): RuntimeRo
 
 async function completed(routes: ReturnType<typeof createRuntimeRoutes>, response: Response) {
   if (response.status !== 202) return response;
-  const id = response.headers.get("X-Localboard-Write")!;
+  const id = response.headers.get("X-Lira-Write")!;
   for (let n = 0; n < 100; n++) {
     const result = await routes["/api/writes/:id"](localRequest(`/api/writes/${id}`, {}, { id }));
     if (result.status !== 202) return result;
@@ -674,7 +674,7 @@ describe("createRuntimeRoutes", () => {
 test("journal APIs reject foreign origins, malformed operations and conflicting reuse of a receipt", async () => {
   const routes = createRuntimeRoutes(makeDeps());
   const submit = (ops: unknown) => routes["/api/issues/:key/ops"].POST(localRequest("/api/issues/TEST-1/ops", {
-    method: "POST", headers: { "X-Localboard-Write-Id": "one-request" }, body: JSON.stringify({ ops }),
+    method: "POST", headers: { "X-Lira-Write-Id": "one-request" }, body: JSON.stringify({ ops }),
   }, { key: "TEST-1" }));
   expect((await submit([{ op: "fields", fields: { priority: 42 } }])).status).toBe(400);
   expect((await submit([{ op: "not-a-write" }])).status).toBe(400);
@@ -713,7 +713,7 @@ test("sprint mutations obey the write gate and reach the journal with a stable r
   expect(sent).toEqual([]);
   const response = await send(command);
   expect(response.status).toBe(202);
-  const client = response.headers.get("X-Localboard-Write");
+  const client = response.headers.get("X-Lira-Write");
   expect(client).toEqual(expect.any(String));
   expect((await completed(routes, response)).status).toBe(200);
   expect(sent).toEqual([{ key: "sprint-board-3", board: 3, ops: [{ op: "sprint.manage", board: 3, command, client }] }]);

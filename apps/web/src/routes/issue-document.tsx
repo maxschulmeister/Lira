@@ -1,4 +1,4 @@
-import { type Issue, type User } from "@localboard/shared/issue-model";
+import { type Issue, type User } from "@lira/shared/issue-model";
 /* oxlint-disable react/immutability -- Session callbacks and mutable imperative models are intentionally owned outside React state. */
 /* oxlint-disable react/refs -- Imperative editor/menu snapshots use refs and explicitly trigger renders when their visible state changes. */
 import { FavoriteButton } from "../features/navigation/favorite-button";
@@ -20,7 +20,7 @@ import { COMPOSER_TITLE, focusEditorAt, titleKeyDown } from "../features/editor/
 import { Adf } from "../features/editor/adf";
 import { adfToMarkdown, copyDocument } from "../features/issue/issue-copy";
 import { COPY_FAILED, showNotification } from "../state/app-notifications";
-import { normalizeDocument, type AdfDocument } from "@localboard/shared/document";
+import { normalizeDocument, type AdfDocument } from "@lira/shared/document";
 import { get, ME, set, useStore, usePeople } from "../state/store";
 import { firstKey } from "../state/browser-outbox";
 import { actions, keepIssueFiles, uploadIssueFile } from "../state/issue-actions";
@@ -28,7 +28,7 @@ import { flushLocalChanges } from "../state/local-database";
 import { readStored } from "../lib/browser-storage";
 import { navigate } from "../features/navigation/app-navigation";
 import { toggleFavorite } from "../features/navigation/favorites";
-import type { DocumentRevision, IssueResource } from "@localboard/shared/issue-resource";
+import type { DocumentRevision, IssueResource } from "@lira/shared/issue-resource";
 import { documentURL } from "../features/issue/issue-resources";
 import { ActionMenu, type ActionEntry } from "../components/action-menu";
 import { useCommand } from "../features/navigation/commands";
@@ -94,7 +94,7 @@ function DocumentProvider({
   resource: IssueResource;
   children: ReactNode;
 }) {
-  const draftKey = `localboard:resource-draft:${get().namespace}:${issue.key}:${resource.id}`;
+  const draftKey = `lira:resource-draft:${get().namespace}:${issue.key}:${resource.id}`;
   const read = (): Draft =>
     readStored(
       draftKey,

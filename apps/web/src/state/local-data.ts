@@ -8,14 +8,14 @@ import {
   type FullEditableField,
   type Issue,
   type IssueField,
-} from "@localboard/shared/issue-model";
-import { validCommentStates } from "@localboard/shared/comment-thread";
-import { resourceURL, validDocumentProperties, validLinkPreview } from "@localboard/shared/issue-resource";
+} from "@lira/shared/issue-model";
+import { validCommentStates } from "@lira/shared/comment-thread";
+import { resourceURL, validDocumentProperties, validLinkPreview } from "@lira/shared/issue-resource";
 
-import { localFileBlob } from "@localboard/shared/media-types";
+import { localFileBlob } from "@lira/shared/media-types";
 import { validMediaEdits } from "../features/media/media-edits";
-import { renameIds } from "@localboard/shared/jira-ops";
-import { withMembership } from "@localboard/shared/board-membership";
+import { renameIds } from "@lira/shared/jira-ops";
+import { withMembership } from "@lira/shared/board-membership";
 
 
 export type Snapshot = {
@@ -485,7 +485,7 @@ export class LocalDatabase {
     factory: IDBFactory = globalThis.indexedDB,
   ): Promise<LocalDatabase> {
     if (!factory) throw new Error("This browser does not provide local database storage.");
-    const open = factory.open(`localboard:local:v1:${namespace}`, 1);
+    const open = factory.open(`lira:local:v1:${namespace}`, 1);
     open.onupgradeneeded = () => {
       for (const name of ["state", "files", "recovery"])
         if (!open.result.objectStoreNames.contains(name)) open.result.createObjectStore(name);

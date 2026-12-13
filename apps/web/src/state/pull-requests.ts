@@ -1,8 +1,8 @@
 import { fetchApi } from "../lib/profile";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { QueryObserver } from "@tanstack/query-core";
-import type { Issue } from "@localboard/shared/issue-model";
-import { pullRequestStatusIn, type PullRequest } from "@localboard/shared/pull-requests";
+import type { Issue } from "@lira/shared/issue-model";
+import { pullRequestStatusIn, type PullRequest } from "@lira/shared/pull-requests";
 import { get, queryClient, useStore } from "./store";
 
 type PullRequestIssue = Pick<Issue, "key" | "prCount" | "prStatus" | "prNumber">;

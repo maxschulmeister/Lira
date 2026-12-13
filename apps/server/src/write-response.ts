@@ -1,5 +1,5 @@
-import { localOnly, type LocalHandler } from "@localboard/shared/local-request";
-import { RETRY_STATUS, type RetryBody } from "@localboard/shared/write-transport";
+import { localOnly, type LocalHandler } from "@lira/shared/local-request";
+import { RETRY_STATUS, type RetryBody } from "@lira/shared/write-transport";
 
 export function writesDisabledResponse(): Response {
   return Response.json({ error: "Jira writes are disabled for this site." }, { status: 403 });

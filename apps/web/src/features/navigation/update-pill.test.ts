@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { DesktopUpdateState } from "@localboard/contracts/desktop-update";
+import type { DesktopUpdateState } from "@lira/contracts/desktop-update";
 import { updatePill } from "./update-pill";
 
 const desktop = (change: Partial<DesktopUpdateState>): DesktopUpdateState => ({

@@ -5,8 +5,8 @@ import {
   parseDesktopBootstrap,
   readDesktopMessage,
   type DesktopBootstrapReply,
-} from "@localboard/contracts/desktop-bootstrap";
-import { migrateLegacyMacOsRoots, readSavedPort, resolveInstancePaths } from "./cli/env";
+} from "@lira/contracts/desktop-bootstrap";
+import { readSavedPort, resolveInstancePaths } from "./cli/env";
 import { DEFAULT_PORT } from "./config";
 import { startOrDiscover } from "./launcher";
 
@@ -20,7 +20,6 @@ export async function runDesktopSidecar(): Promise<void> {
   pipe.once("end", () => process.exit(0));
   pipe.once("error", () => process.exit(1));
 
-  if (!home && !process.env.LOCALBOARD_HOME) migrateLegacyMacOsRoots();
   const paths = resolveInstancePaths({ home });
   const result = await startOrDiscover({
     paths,

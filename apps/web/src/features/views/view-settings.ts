@@ -3,7 +3,7 @@ import { useSearchText } from "../../state/server-data";
 /** Controls edit browser preferences on boards, a detached draft in the editor, and browser-local overrides on saved views. */
 import { boardPreferenceKey, get, set, storedViewPreferences, useStore, effectiveViewSettings } from "../../state/store";
 import { navigate, setOverlay, setViewDraft } from "../navigation/app-navigation";
-import { emptyOverlay } from "@localboard/shared/saved-view-model";
+import { emptyOverlay } from "@lira/shared/saved-view-model";
 import { saveDefaults } from "../../state/browser-preferences";
 import {
   defaultDisplayBaseline,
@@ -20,7 +20,7 @@ import {
   type FilterGroup,
   type Preferences,
   type Rule,
-} from "@localboard/shared/view-model";
+} from "@lira/shared/view-model";
 
 type State = ReturnType<typeof get>;
 

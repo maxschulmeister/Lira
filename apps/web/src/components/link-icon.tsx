@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { faviconSrc } from "@localboard/shared/smart-link";
+import { faviconSrc } from "@lira/shared/smart-link";
 import { GitHubLogo, Icon } from "./icons";
 import { apiURL } from "../lib/profile";
 

@@ -1,9 +1,9 @@
-import { activityFields } from "@localboard/shared/issue-model";
-import type { ActivityField, Actor, PropertyActivity } from "@localboard/shared/issue-model";
+import { activityFields } from "@lira/shared/issue-model";
+import type { ActivityField, Actor, PropertyActivity } from "@lira/shared/issue-model";
 export type { ActivityField, Actor, PropertyActivity };
-import { type ImageComment, type MediaEdit } from "@localboard/shared/issue-model";
+import { type ImageComment, type MediaEdit } from "@lira/shared/issue-model";
 
-import type { IssueResource } from "@localboard/shared/issue-resource";
+import type { IssueResource } from "@lira/shared/issue-resource";
 /** Local property history, kept the way Linear keeps an actor's edits (observed on RAJ-52, 2026-11-07/08):
  * an edit joins the actor's latest group while that group was last edited under GROUP_MS ago, and the group keeps its first time;
  * a field already in the group is updated, and hidden (but kept) when it returns to its value before the group. */
@@ -54,10 +54,10 @@ export function labelDelta(before: unknown, after: unknown) {
     now = new Set((after as string[] | null) ?? []);
   return { added: [...now].filter((l) => !was.has(l)), removed: [...was].filter((l) => !now.has(l)) };
 }
-import type { Relation } from "@localboard/shared/relations";
+import type { Relation } from "@lira/shared/relations";
 export type { Relation };
 /** The other issue's role, as Linear's Issue options › Remove names it (RAJ-52): a blocked-by relation lists the "Blocking issue". */
-export { RELATION_ISSUE } from "@localboard/shared/relations";
+export { RELATION_ISSUE } from "@lira/shared/relations";
 // RAJ-52: edits 30.5 min, 5 min and about 60 min after the group's last edit joined it; one 62.7 min after started a new group.
 // ponytail: the cut-off is in [60, 62.7] min; 60 is the round number inside it.
 export const GROUP_MS = 60 * 60_000;

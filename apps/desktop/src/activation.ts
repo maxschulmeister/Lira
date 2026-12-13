@@ -11,7 +11,7 @@ import {
   type DesktopActivationAddress,
   type DesktopActivationRequest,
   type DesktopActivationResponse,
-} from "@localboard/contracts/desktop-activation";
+} from "@lira/contracts/desktop-activation";
 
 export type ActivationServer = { close(): Promise<void> };
 
@@ -80,7 +80,7 @@ export async function startActivationServer(input: {
       const request = parseDesktopActivationRequest(parsed);
       if (!request) return finish(invalid("invalid-request", "The request is invalid."));
       void Promise.resolve().then(() => input.handle(request)).then(finish, () => {
-        finish({ version: DESKTOP_ACTIVATION_PROTOCOL_VERSION, requestId: request.requestId, ok: false, code: "unavailable", message: "LocalBoard could not open its window." });
+        finish({ version: DESKTOP_ACTIVATION_PROTOCOL_VERSION, requestId: request.requestId, ok: false, code: "unavailable", message: "Lira could not open its window." });
       });
     });
     socket.on("error", () => socket.destroy());

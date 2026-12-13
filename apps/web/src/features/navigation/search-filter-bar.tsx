@@ -9,11 +9,11 @@ import { FilterIcon } from "../filters/filter-icons";
 import { FilterOperatorMenu } from "../filters/filter-operator-menu";
 import { plural } from "../filters/property-filter";
 import { useStore } from "../../state/store";
-import { compareText } from "@localboard/shared/compare";
-import { epicName, epicOf } from "@localboard/shared/epics";
-import { peopleOf } from "@localboard/shared/people";
-import { equalOperators } from "@localboard/shared/view-model";
-import { SEARCH_FILTER_FIELDS, type SearchFilter } from "@localboard/shared/issue-search-query";
+import { compareText } from "@lira/shared/compare";
+import { epicName, epicOf } from "@lira/shared/epics";
+import { peopleOf } from "@lira/shared/people";
+import { equalOperators } from "@lira/shared/view-model";
+import { SEARCH_FILTER_FIELDS, type SearchFilter } from "@lira/shared/issue-search-query";
 import { toggleSearchValue } from "./issue-search";
 
 export const SearchFilterBar = memo(function SearchFilterBar({

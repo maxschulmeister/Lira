@@ -1,12 +1,12 @@
 import { subIssueCount } from "../issue/sub-issue-model";
 import { dueQualifier } from "../../lib/due-date";
-import { issueStatus } from "@localboard/shared/board-catalog";
-import { compareText } from "@localboard/shared/compare";
-import { epicOf, isEpic } from "@localboard/shared/epics";
-import { projectBoard } from "@localboard/shared/board-membership";
-import type { Board, Issue, Status } from "@localboard/shared/issue-model";
-import { priorityRank } from "@localboard/shared/priority";
-import { progressOf, type Completion } from "@localboard/shared/progress";
+import { issueStatus } from "@lira/shared/board-catalog";
+import { compareText } from "@lira/shared/compare";
+import { epicOf, isEpic } from "@lira/shared/epics";
+import { projectBoard } from "@lira/shared/board-membership";
+import type { Board, Issue, Status } from "@lira/shared/issue-model";
+import { priorityRank } from "@lira/shared/priority";
+import { progressOf, type Completion } from "@lira/shared/progress";
 import type { EpicDisplay } from "./epic-display";
 
 type Milestone = NonNullable<Issue["milestones"]>[number] & { progress: { done: number; total: number } };

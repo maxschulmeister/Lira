@@ -1,7 +1,7 @@
-import type { Issue } from "@localboard/shared/issue-model";
+import type { Issue } from "@lira/shared/issue-model";
 import { sharedMemo } from "../lib/shared-memo";
 import { useStore } from "./store";
-import { onBoard } from "@localboard/shared/board-membership";
+import { onBoard } from "@lira/shared/board-membership";
 
 const shared = sharedMemo();
 

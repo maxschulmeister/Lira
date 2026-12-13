@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import type { Op } from "@localboard/shared/jira-ops";
+import type { Op } from "@lira/shared/jira-ops";
 import { createWriteJournal, type JournalResult, type WriteSubmission } from "./write-journal";
 import { writeLedger } from "./write-ledger";
 import { createJiraWrites, uploadFailure } from "./jira-writes";
@@ -223,7 +223,7 @@ export function createSyntheticJira() {
     // Create issue
     if (cleanPath === "/rest/api/3/issue" && method === "POST") {
       const body = JSON.parse(String(init.body ?? "{}"));
-      const client = body.properties?.find((p: any) => p.key === "localboard")?.value?.client as string | undefined;
+      const client = body.properties?.find((p: any) => p.key === "lira")?.value?.client as string | undefined;
       const key = `TEST-${nextIssueNum++}`;
       const summary = String(body.fields?.summary ?? "Untitled");
       const created: SyntheticIssue = {
@@ -297,7 +297,7 @@ export function createSyntheticJira() {
         return { comments: list, total: list.length } as T;
       }
       const body = JSON.parse(String(init.body ?? "{}"));
-      const client = body.properties?.find((p: any) => p.key === "localboard")?.value?.client as string | undefined;
+      const client = body.properties?.find((p: any) => p.key === "lira")?.value?.client as string | undefined;
       const id = String(nextCommentNum++);
       const comment: SyntheticComment = {
         id,

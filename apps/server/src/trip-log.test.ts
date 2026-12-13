@@ -2,12 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { groupTrips } from "@localboard/shared/jira-trips";
+import { groupTrips } from "@lira/shared/jira-trips";
 import { tripLog } from "./trip-log";
 
 describe("tripLog", () => {
   test("rejects non-arrays, filters invalid entries, creates parent directories, and writes valid JSONL", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "localboard-trips-"));
+    const dir = mkdtempSync(join(tmpdir(), "lira-trips-"));
     try {
       const target = join(dir, "nested", "trips.jsonl");
       const handler = tripLog(() => target);

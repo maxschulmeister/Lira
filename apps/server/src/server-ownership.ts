@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 
 export class ServerAlreadyRunningError extends Error {
   constructor(appRoot: string) {
-    super(`A LocalBoard server already owns ${appRoot} and did not answer discovery. Stop that server or use a separate app home.`);
+    super(`A Lira server already owns ${appRoot} and did not answer discovery. Stop that server or use a separate app home.`);
     this.name = "ServerAlreadyRunningError";
   }
 }

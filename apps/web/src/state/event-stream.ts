@@ -21,8 +21,8 @@ export type EventHandlers = {
 };
 export type EventStream = { want: (wanted: string) => void; close: () => void };
 
-const CHANNEL = "localboard:events";
-const LOCK = "localboard:events";
+const CHANNEL = "lira:events";
+const LOCK = "lira:events";
 const HIDDEN = "?hidden=1";
 /** A tab that has not announced its want for this long has gone: tabs are killed without a goodbye. */
 const PEER_TTL = 10_000;

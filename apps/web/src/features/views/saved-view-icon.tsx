@@ -1,5 +1,5 @@
 import { Icon, type IconName } from "../../components/icons";
-import type { SavedView } from "@localboard/shared/saved-view-model";
+import type { SavedView } from "@lira/shared/saved-view-model";
 
 /** A saved view's icon (Linear's `rk`): its emoji, or its named icon at 16px, in its colour. */
 export function SavedViewIcon({ view }: { view: Pick<SavedView, "icon" | "color"> }) {

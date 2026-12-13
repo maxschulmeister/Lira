@@ -1,4 +1,4 @@
-import { localOnly } from "@localboard/shared/local-request";
+import { localOnly } from "@lira/shared/local-request";
 import type { Database } from "bun:sqlite";
 import type {
   NotificationActivity,
@@ -6,7 +6,7 @@ import type {
   NotificationCoverage,
   NotificationDecision,
   NotificationObservation,
-} from "@localboard/shared/notification-activity";
+} from "@lira/shared/notification-activity";
 
 export function createNotificationActivity(db: Database, now = Date.now) {
   db.run(`

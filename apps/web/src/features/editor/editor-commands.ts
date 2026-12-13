@@ -1,5 +1,5 @@
 import { chainCommands, exitCode, lift } from "prosemirror-commands";
-import { fitTitle } from "@localboard/shared/issue-title";
+import { fitTitle } from "@lira/shared/issue-title";
 import {
   InputRule,
   inputRules,

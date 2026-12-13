@@ -1,7 +1,7 @@
 import { apiURL, fetchApi, isolatedProfile, profileId, routePath } from "../lib/profile";
 import { chunkReload, retryImport } from "../lib/chunk-reload";
-import { type User, type Full, type Issue, type Board, type JiraOptions } from "@localboard/shared/issue-model";
-import { assertNever, sendWriteRequest } from "@localboard/shared/write-transport";
+import { type User, type Full, type Issue, type Board, type JiraOptions } from "@lira/shared/issue-model";
+import { assertNever, sendWriteRequest } from "@lira/shared/write-transport";
 /**
  * Loading the app: the account, boards, issues and saved views from the server, this account's saved local data over
  * them, then the poll, Jira sync and the window listeners. The app machine runs a load and keeps its error on
@@ -42,11 +42,11 @@ import { preloadIssueScreens } from "../routes/tree";
 import { startDesktopShell } from "./desktop-shell";
 import { liveFavorites } from "../features/navigation/favorites";
 import { savedViewData, viewError } from "../features/views/saved-views";
-import { defaultPreferences, parseDisplayDefault } from "@localboard/shared/view-model";
+import { defaultPreferences, parseDisplayDefault } from "@lira/shared/view-model";
 import { createActor, fromPromise, waitFor } from "xstate";
 import { appMachine, inspector, StillSyncing } from "./machines";
 import { syncProgress } from "./sync-problem";
-import type { SyncHealth } from "@localboard/shared/property-poll";
+import type { SyncHealth } from "@lira/shared/property-poll";
 import {
   savedBoard,
   savedDefaults,
@@ -58,13 +58,13 @@ import {
   savedViewWorkingCopies,
   scopePreferences,
 } from "./browser-preferences";
-import { resolveHomePlace } from "@localboard/shared/home-view";
+import { resolveHomePlace } from "@lira/shared/home-view";
 import { queryClient, commit, get, set, ME } from "./store";
 import { reopenComposer, restoreSelection } from "../features/issue/refused-create";
 import { pruneSubIssueDrafts } from "../features/issue/sub-issue-draft";
 import { issueBootPath } from "./issue-boot";
 import { internIssue } from "./issue-intern";
-import { issuesForBoard } from "@localboard/shared/board-membership";
+import { issuesForBoard } from "@lira/shared/board-membership";
 import { afterBootPaint } from "../boot-shell";
 import { hydrateSharedPreferences, onSharedPreferencesChange, refreshSharedPreferences } from "./shared-preferences";
 
@@ -100,7 +100,7 @@ export async function reloadAfterSetup() {
 /** The issue an issue page's address names (`/issue/KEY/…`), as Linear's `preloadTargetForPath` reads it. Jira keys
  *  need no decoding. */
 const issueOfPath = (path: string) => path.match(/^\/issue\/([^/]+)/)?.[1];
-const BOOT_SNAPSHOT_KEY = "localboard:boot-snapshot";
+const BOOT_SNAPSHOT_KEY = "lira:boot-snapshot";
 let hydratedFromSnapshot = false;
 export const isSnapshotHydrated = () => hydratedFromSnapshot;
 
@@ -112,7 +112,7 @@ type SavedBootSnapshot = {
   user: User;
   writable: boolean;
   boards: Board[];
-  savedViews: import("@localboard/shared/saved-view-model").SavedView[];
+  savedViews: import("@lira/shared/saved-view-model").SavedView[];
   userState?: unknown;
   issues: Issue[];
 };
@@ -124,7 +124,7 @@ type SavedBootSnapshot = {
 export function hydrateBootSnapshot(): boolean {
   if (typeof window === "undefined" || get().boards.length > 0) return false;
   try {
-    if (localStorage.getItem("localboard:has-local-edits") !== "0") return false;
+    if (localStorage.getItem("lira:has-local-edits") !== "0") return false;
     const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
     if (!raw) return false;
     const snap = JSON.parse(raw) as Partial<SavedBootSnapshot> | null;
@@ -192,7 +192,7 @@ export function hydrateBootSnapshot(): boolean {
       savedViews,
       favorites: liveFavorites(savedViews),
     }, false);
-    navigate({ board, view: preferences[board]?.display.openIn ?? "side" });
+    if (!get().activeViewId) navigate({ board, view: preferences[board]?.display.openIn ?? "side" });
     startNavigation();
     void preloadIssueScreens();
     void router.load().catch(() => {});
@@ -224,7 +224,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   type BootResponse = {
     client: ClientResponse;
     boards: Board[];
-    views: import("@localboard/shared/saved-view-model").SavedView[];
+    views: import("@lira/shared/saved-view-model").SavedView[];
     userState?: unknown;
   };
   type BootPrefetch = {
@@ -232,9 +232,9 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     issuesPath?: string | null;
     issues?: Promise<Response> | null;
   };
-  const win = typeof window !== "undefined" ? (window as Window & { localboardBootPrefetch?: BootPrefetch }) : undefined;
-  const prefetch = win?.localboardBootPrefetch;
-  if (win) win.localboardBootPrefetch = undefined;
+  const win = typeof window !== "undefined" ? (window as Window & { liraBootPrefetch?: BootPrefetch }) : undefined;
+  const prefetch = win?.liraBootPrefetch;
+  if (win) win.liraBootPrefetch = undefined;
   const bootFetch = prefetch?.boot ?? fetchApi("/api/boot", { signal: bootSignal() });
   const bootResponse = await bootFetch
     .then(async (res) => {
@@ -263,7 +263,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   }
   if (get().needsSetup) commit({ needsSetup: null });
   if (profileId && client.profileId !== profileId)
-    throw new Error("Could not load the requested LocalBoard profile");
+    throw new Error("Could not load the requested Lira profile");
   if (!client.site || !client.user?.id || !client.user.name)
     throw new Error("Jira account setup is incomplete");
   Object.assign(ME, client.user);
@@ -326,8 +326,8 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   hydratedFromSnapshot = false;
   // Save the speculative boot path so index.html can start fetching /api/issues in parallel with JS parse on next launch.
   try {
-    if (speculativePath) localStorage.setItem("localboard:boot-issues-url", speculativePath);
-    else localStorage.removeItem("localboard:boot-issues-url");
+    if (speculativePath) localStorage.setItem("lira:boot-issues-url", speculativePath);
+    else localStorage.removeItem("lira:boot-issues-url");
   } catch {}
   let prefetchedIssues: Promise<Response> | undefined;
   if (prefetch?.issues) {
@@ -342,7 +342,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     : list();
   let skipIdbWait = false;
   try {
-    skipIdbWait = localStorage.getItem("localboard:has-local-edits") === "0";
+    skipIdbWait = localStorage.getItem("lira:has-local-edits") === "0";
   } catch {}
   let local = emptyLocalState();
   let startSaving: (() => void) | undefined;
@@ -402,7 +402,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     favorites: liveFavorites(savedViews),
     ...history,
   }, false);
-  navigate({ board, view: preferences[board]?.display.openIn ?? "side" });
+  if (!get().activeViewId) navigate({ board, view: preferences[board]?.display.openIn ?? "side" });
   startSaving?.();
   // Warm the issue detail chunk immediately in parallel with first paint so clicking any ticket opens in ~1 frame.
   if (typeof document !== "undefined") void preloadIssueScreens();
@@ -442,7 +442,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
         lastVisited: savedLastVisited(),
       });
       const nextBootPath = issueBootPath(new URL(location.href), nextHome, state.boards, state.preferences, []);
-      if (nextBootPath) localStorage.setItem("localboard:boot-issues-url", nextBootPath);
+      if (nextBootPath) localStorage.setItem("lira:boot-issues-url", nextBootPath);
     } catch {}
   };
   const startBackground = () => {

@@ -342,7 +342,7 @@ test("continuous typing checkpoints the draft and hiding flushes the last edit",
   await pressC(page);
   const title = composer(page).getByRole("textbox", { name: "Issue title", exact: true });
   const storedTitle = () => page.evaluate(() => {
-    const key = Object.keys(localStorage).find((name) => name.startsWith("localboard:create-issue-draft:v1:"));
+    const key = Object.keys(localStorage).find((name) => name.startsWith("lira:create-issue-draft:v1:"));
     return key && JSON.parse(localStorage.getItem(key)!).title;
   });
   await page.clock.pauseAt(new Date(Date.now() + 1000));

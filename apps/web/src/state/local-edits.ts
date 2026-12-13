@@ -1,5 +1,5 @@
 import { replaceEqualDeep } from "@tanstack/query-core";
-import type { SearchText } from "@localboard/shared/issue-search-text";
+import type { SearchText } from "@lira/shared/issue-search-text";
 import {
   copyFullField,
   copyIssueField,
@@ -15,7 +15,7 @@ import {
   type FullFields,
   type Issue,
   type IssueField,
-} from "@localboard/shared/issue-model";
+} from "@lira/shared/issue-model";
 /**
  * Issue state and optimistic edits: what the store shows is Jira's copy with this browser's edits on top.
  *
@@ -24,13 +24,13 @@ import {
  * under them, moves them when Jira assigns a created issue its key, and hands what must survive a reload to the saved
  * data. Callers never see the ledger: they ask questions (`isLocalIssue`, `hasLocalJiraChanges`) or say what happened.
  */
-import type { PropertyEntries } from "@localboard/shared/property-poll";
+import type { PropertyEntries } from "@lira/shared/property-poll";
 import { adfToText } from "./document-text";
-import { visibleCommentTotal } from "@localboard/shared/comment-thread";
-import { normalizeDocument } from "@localboard/shared/document";
+import { visibleCommentTotal } from "@lira/shared/comment-thread";
+import { normalizeDocument } from "@lira/shared/document";
 import { rollbackActivity, recordActivity } from "../features/issue/issue-activity";
 import { aliasAttachments, uploadedAttachments } from "./jira-media";
-import { JIRA_ISSUE_FIELDS, namesKey, renameIds, type Op } from "@localboard/shared/jira-ops";
+import { JIRA_ISSUE_FIELDS, namesKey, renameIds, type Op } from "@lira/shared/jira-ops";
 import type { LocalChange, Snapshot } from "./local-data";
 import type { WriteResult } from "./outbox";
 import { get, ME, set } from "./store";

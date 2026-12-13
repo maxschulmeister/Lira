@@ -9,7 +9,7 @@ import { InboxPushDelivery } from "./features/inbox/desktop-notifications";
 import { get, useStore } from "./state/store";
 import { getFocus, resolveIssueKey } from "./lib/focus-store";
 import { countRender } from "./lib/render-counts";
-import type { Board } from "@localboard/shared/issue-model";
+import type { Board } from "@lira/shared/issue-model";
 import { chunkReload } from "./lib/chunk-reload";
 import { loadable, preloadAtIdle } from "./lib/loadable";
 import { lazyLoadable } from "./lib/lazy-loadable";

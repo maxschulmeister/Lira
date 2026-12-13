@@ -1,4 +1,4 @@
-export const title = "Localboard accepted write recovery";
+export const title = "Lira accepted write recovery";
 export const state = v => ({
   Storage: v.durable ? v.done ? "Completed" : "Durable, pending" : "Not accepted",
   Client: v.acked ? "Acknowledged" : "Waiting for acknowledgement",

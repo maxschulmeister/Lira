@@ -1,11 +1,11 @@
-# electron-builder config for the LocalBoard desktop app (macOS arm64 first: `dir` here, DMG + ZIP with `--dist`; Linux and
+# electron-builder config for the Lira desktop app (macOS arm64 first: `dir` here, DMG + ZIP with `--dist`; Linux and
 # Windows come later).
 # The shell is bundled by scripts/build.ts, so the package carries no node_modules; the Bun-compiled server runs from
 # Contents/Resources, outside ASAR, as an executable. `bun scripts/package.ts` stages the app outside the workspace and
 # runs electron-builder on this file (paths below are relative to that staging directory).
-appId: com.localboard.app
-productName: LocalBoard
-copyright: Copyright © 2026 LocalBoard contributors
+appId: com.lira.app
+productName: Lira
+copyright: Copyright © 2026 Lira contributors
 directories:
   output: release
 files:
@@ -15,8 +15,8 @@ files:
   - package.json
 asar: true
 extraResources:
-  - from: dist/resources/localboard
-    to: localboard
+  - from: dist/resources/lira
+    to: lira
   # Written into the stage by scripts/package.ts (scripts/licenses.ts and Electron's dist).
   - from: dist/licenses/THIRD_PARTY_LICENSES.txt
     to: THIRD_PARTY_LICENSES.txt
@@ -33,6 +33,6 @@ mac:
   hardenedRuntime: false
   gatekeeperAssess: false
 protocols:
-  - name: LocalBoard
+  - name: Lira
     schemes:
-      - localboard
+      - lira

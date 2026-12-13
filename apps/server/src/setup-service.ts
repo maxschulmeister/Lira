@@ -1,6 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { AvailableBoard, AvailableBoardsResult } from "@localboard/shared/available-board";
+import type { AvailableBoard, AvailableBoardsResult } from "@lira/shared/available-board";
 import { boardFromInput, boardIDs, siteURL, type LocalSettings } from "./config";
 import { JiraError } from "./jira";
 import { listBrowserJiraBoards } from "./jira-boards";
@@ -130,7 +130,7 @@ export async function saveInstanceSetup(
   const next = storedPort === undefined ? settings : { ...settings, port: storedPort };
   await Bun.write(settingsFile, JSON.stringify(next, null, 2) + "\n");
 
-  if (!home || targetHome === process.env.LOCALBOARD_HOME) {
+  if (!home || targetHome === process.env.LIRA_HOME) {
     process.env.JIRA_EMAIL = credentials.email;
     process.env.JIRA_TOKEN = credentials.token;
     delete process.env.JIRA_URL;

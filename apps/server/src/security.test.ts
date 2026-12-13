@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
 import { canWrite, jira } from "./jira";
-import { isLocalRequest, localOnly } from "@localboard/shared/local-request";
+import { isLocalRequest, localOnly } from "@lira/shared/local-request";
 import { remoteImage } from "./remote-image";
 import { viewRepository } from "./view-repository";
 import { normalizeSiteInput } from "./setup-service";

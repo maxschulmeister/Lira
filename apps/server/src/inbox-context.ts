@@ -1,12 +1,12 @@
 /**
  * Server-side read-only notification context enrichment for both Confluence and Jira.
- * Reuses Localboard's local mirror for mirrored Jira issues and caches read-only GETs
+ * Reuses Lira's local mirror for mirrored Jira issues and caches read-only GETs
  * for Confluence pages and unmirrored Jira issues.
  */
-import { adfText, notificationSource, type InboxFeed, type InboxItem, type InboxNote, type InboxRowEnrichment } from "@localboard/shared/inbox-model";
-import type { InboxContext } from "@localboard/shared/inbox-context";
-import { summarizeJiraGroup, type JiraIssueSnapshot, type JiraReply } from "@localboard/shared/inbox-jira-context";
-import type { HistoryEntry } from "@localboard/shared/jira-history";
+import { adfText, notificationSource, type InboxFeed, type InboxItem, type InboxNote, type InboxRowEnrichment } from "@lira/shared/inbox-model";
+import type { InboxContext } from "@lira/shared/inbox-context";
+import { summarizeJiraGroup, type JiraIssueSnapshot, type JiraReply } from "@lira/shared/inbox-jira-context";
+import type { HistoryEntry } from "@lira/shared/jira-history";
 import { createConfluenceContextService, type ConfluenceRead } from "./confluence-context";
 import type { InboxEnrichmentStore } from "./inbox-enrichment-store";
 

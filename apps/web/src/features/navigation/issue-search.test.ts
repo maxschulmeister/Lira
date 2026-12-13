@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { Issue } from "@localboard/shared/issue-model";
-import type { SearchTextLookup } from "@localboard/shared/issue-search-text";
+import type { Issue } from "@lira/shared/issue-model";
+import type { SearchTextLookup } from "@lira/shared/issue-search-text";
 import { searchFixture } from "../../../../../scripts/fixtures/search";
 import { queryCases, scanIssues } from "../../../../../scripts/search-benchmark";
 import { distinctJiraHits, matchIssues, matchesSearchFilters, toggleSearchValue, type SearchFilter } from "./issue-search";

@@ -6,8 +6,8 @@
  * - a favorite: `d5n`'s actions.
  * One builder per kind, so the right-click and any button that opens the same menu list the same rows.
  */
-import type { Board } from "@localboard/shared/issue-model";
-import { defaultPreferences } from "@localboard/shared/view-model";
+import type { Board } from "@lira/shared/issue-model";
+import { defaultPreferences } from "@lira/shared/view-model";
 import { joinGroups, type ActionEntry } from "../../components/action-menu";
 import { get } from "../../state/store";
 import { COPY_FAILED, showNotification } from "../../state/app-notifications";

@@ -1,6 +1,6 @@
 import type { ActionEntry } from "../../components/action-menu";
 import { hoistValues, type ScoredAction } from "../../lib/fuzzy-score";
-import { GROUPINGS, ORDERINGS, type Display } from "@localboard/shared/view-model";
+import { GROUPINGS, ORDERINGS, type Display } from "@lira/shared/view-model";
 
 /**
  * The grouping and ordering choices, one source for the Display menu's selects, the ⌥⇧G / ⌥⇧O command pages and ⌘K's hoisted

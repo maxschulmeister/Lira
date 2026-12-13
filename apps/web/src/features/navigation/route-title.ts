@@ -5,10 +5,10 @@
  * watches an issue's URL, which carries its title's slug), and keeps the Inbox count live (`DocumentTitleUpdater`).
  * Pure: the store, the router and the inbox feed hand it what it reads (route-title-updater.tsx).
  */
-import type { Board, Issue } from "@localboard/shared/issue-model";
-import { PERSON_TABS, type PersonTab } from "@localboard/shared/people";
-import type { SavedView, ViewDraft } from "@localboard/shared/saved-view-model";
-import { isSprintScope, sprintScope, type Scope } from "@localboard/shared/view-model";
+import type { Board, Issue } from "@lira/shared/issue-model";
+import { PERSON_TABS, type PersonTab } from "@lira/shared/people";
+import type { SavedView, ViewDraft } from "@lira/shared/saved-view-model";
+import { isSprintScope, sprintScope, type Scope } from "@lira/shared/view-model";
 import type { ListPlace, Place } from "./navigation";
 
 /** Linear's breadcrumb separator in titles (`${team.name} › ${page}`). */

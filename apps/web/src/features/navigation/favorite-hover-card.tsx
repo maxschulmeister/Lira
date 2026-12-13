@@ -19,15 +19,15 @@ import { subIssueCount } from "../issue/sub-issue-model";
 import { IssueCard } from "../issue/issue-hover-card";
 import { DocumentGlyph, documentEditor } from "../issue/document-glyph";
 import { SavedViewIcon } from "../views/saved-view-icon";
-import type { SavedView } from "@localboard/shared/saved-view-model";
+import type { SavedView } from "@lira/shared/saved-view-model";
 import { ViewFilterChips } from "../views/view-controls";
-import { boardFor, onBoard } from "@localboard/shared/board-membership";
-import { statusById } from "@localboard/shared/board-catalog";
-import { isEpic } from "@localboard/shared/epics";
-import { compareText } from "@localboard/shared/compare";
-import { progressOf } from "@localboard/shared/progress";
-import type { Board, Issue } from "@localboard/shared/issue-model";
-import type { IssueResource } from "@localboard/shared/issue-resource";
+import { boardFor, onBoard } from "@lira/shared/board-membership";
+import { statusById } from "@lira/shared/board-catalog";
+import { isEpic } from "@lira/shared/epics";
+import { compareText } from "@lira/shared/compare";
+import { progressOf } from "@lira/shared/progress";
+import type { Board, Issue } from "@lira/shared/issue-model";
+import type { IssueResource } from "@lira/shared/issue-resource";
 import { AppLink, IssueKeyLink } from "./app-link";
 
 /** What a sidebar favorite stands for, as its row resolved it: a document is the issue it belongs to and its resource. */

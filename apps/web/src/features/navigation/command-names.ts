@@ -1,5 +1,5 @@
-import type { Issue } from "@localboard/shared/issue-model";
-import { epicOf } from "@localboard/shared/epics";
+import type { Issue } from "@lira/shared/issue-model";
+import { epicOf } from "@lira/shared/epics";
 
 /**
  * ⌘K's names for the registry's commands: Linear's action `name` outside a contextual menu (startup-root.CnUSfl4j.js), keyed by

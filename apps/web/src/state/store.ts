@@ -1,16 +1,16 @@
 import { QueryClient } from "@tanstack/query-core";
-import type { PropertyProgress } from "@localboard/shared/property-poll";
-import type { User, Issue, Board, Full, IssueDraft, JiraOptions } from "@localboard/shared/issue-model";
-import { issueStatus, knownPeople } from "@localboard/shared/board-catalog";
-import { boardFor } from "@localboard/shared/board-membership";
+import type { PropertyProgress } from "@lira/shared/property-poll";
+import type { User, Issue, Board, Full, IssueDraft, JiraOptions } from "@lira/shared/issue-model";
+import { issueStatus, knownPeople } from "@lira/shared/board-catalog";
+import { boardFor } from "@lira/shared/board-membership";
 import { useMemo, useSyncExternalStore } from "react";
-import { defaultPreferences, type DisplayDefault, type FilterGroup, type Preferences } from "@localboard/shared/view-model";
+import { defaultPreferences, type DisplayDefault, type FilterGroup, type Preferences } from "@lira/shared/view-model";
 import type { UiContext } from "./machines";
 import type { DeleteConfirmation } from "./inbox-store";
 import type { ViewGroups } from "../features/views/view-groups";
 import { isMyIssues, type Screen } from "../features/navigation/navigation";
 import type { Trail } from "../features/navigation/issue-trail";
-import type { PersonTab } from "@localboard/shared/people";
+import type { PersonTab } from "@lira/shared/people";
 import {
   persistPreferences,
   rememberViewDetails,
@@ -24,7 +24,7 @@ import {
   savedViewPreferences,
   viewDetailsOpen,
 } from "./browser-preferences";
-import type { PageFilters } from "@localboard/shared/page-filters";
+import type { PageFilters } from "@lira/shared/page-filters";
 export type Overlay =
   | null
   | "palette"
@@ -64,13 +64,13 @@ export type Overlay =
   | "inbox-push"
   | "snooze";
 export type View = "side" | "page";
-export type { SavedView } from "@localboard/shared/saved-view-model";
+export type { SavedView } from "@lira/shared/saved-view-model";
 import {
   type SavedView,
   type ViewDraft,
   emptyOverlay,
   mergeFilters,
-} from "@localboard/shared/saved-view-model";
+} from "@lira/shared/saved-view-model";
 
 export const ME: User = { id: "", name: "Me" };
 
@@ -145,10 +145,10 @@ export type State = {
   trail: Trail | null;
   /** The open issue page was opened by its address alone; see navigation.ts. */
   direct: boolean;
-  overlayFilters: import("@localboard/shared/view-model").FilterGroup;
+  overlayFilters: import("@lira/shared/view-model").FilterGroup;
   /** Each page's temporary filter (shared/page-filters.ts); `overlayFilters` is the one on screen. */
   pageFilters: PageFilters;
-  viewWorkingCopies: import("@localboard/shared/saved-view-model").ViewWorkingCopies;
+  viewWorkingCopies: import("@lira/shared/saved-view-model").ViewWorkingCopies;
   /** The page on screen's settings, its temporary filter included: the open view's or editor's, else its board's (or My
    *  issues'). Derived in `commit`; view-settings.ts and view-model.ts `boardView` both read it. */
   viewPreferences: Preferences | null;

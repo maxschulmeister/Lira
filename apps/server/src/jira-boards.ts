@@ -3,7 +3,7 @@ import {
   sortAvailableBoards,
   type AvailableBoard,
   type AvailableBoardsResult,
-} from "@localboard/shared/available-board";
+} from "@lira/shared/available-board";
 
 export type JiraRead = (path: string) => Promise<unknown>;
 

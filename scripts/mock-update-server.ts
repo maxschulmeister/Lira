@@ -1,9 +1,9 @@
 // Adapted from pingdotgg/t3code@2306a1f2 scripts/mock-update-server.ts
 /**
  * `bun scripts/mock-update-server.ts`: a loopback update feed for testing the desktop updater. It serves the files of one
- * release directory (default `release-mock/` at the repo root, or LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_ROOT) on
- * 127.0.0.1 at LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_PORT (default: one the OS picks, printed on start). Point a packaged
- * app at it with LOCALBOARD_DESKTOP_MOCK_UPDATES=1 and the same port variable; stage the release there with
+ * release directory (default `release-mock/` at the repo root, or LIRA_DESKTOP_MOCK_UPDATE_SERVER_ROOT) on
+ * 127.0.0.1 at LIRA_DESKTOP_MOCK_UPDATE_SERVER_PORT (default: one the OS picks, printed on start). Point a packaged
+ * app at it with LIRA_DESKTOP_MOCK_UPDATES=1 and the same port variable; stage the release there with
  * `bun scripts/stage-release.ts` (latest-mac.yml, the ZIP it names and their blockmaps).
  *
  * Only existing regular files under the root are served; anything else, a path escaping the root or a symlink out of
@@ -13,7 +13,7 @@
 import { realpathSync, statSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 
-/** The installed LocalBoard's port window, the user's 6000, and T3's default (often taken by other dev servers). */
+/** The installed Lira's port window, the user's 6000, and T3's default (often taken by other dev servers). */
 const RESERVED_PORTS = new Set([6000, 3000, 4800, ...Array.from({ length: 10 }, (_, i) => 4747 + i)]);
 
 export type MockUpdateRequest = { path: string; status: number; range?: string };
@@ -88,15 +88,15 @@ export function startMockUpdateServer(options: { root: string; port?: number; lo
 }
 
 if (import.meta.main) {
-  const rawPort = process.env.LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_PORT?.trim();
+  const rawPort = process.env.LIRA_DESKTOP_MOCK_UPDATE_SERVER_PORT?.trim();
   const port = rawPort ? Number(rawPort) : 0;
-  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_PORT must be a port number.");
-  const root = process.env.LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_ROOT?.trim() || resolve(import.meta.dir, "..", "release-mock");
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("LIRA_DESKTOP_MOCK_UPDATE_SERVER_PORT must be a port number.");
+  const root = process.env.LIRA_DESKTOP_MOCK_UPDATE_SERVER_ROOT?.trim() || resolve(import.meta.dir, "..", "release-mock");
   const server = startMockUpdateServer({
     root,
     port,
     log: (request) => console.log(`${request.status} ${request.path}${request.range ? ` (${request.range})` : ""}`),
   });
   console.log(`Mock update feed for ${server.root} on ${server.url}`);
-  console.log(`Launch the packaged app with LOCALBOARD_DESKTOP_MOCK_UPDATES=1 LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_PORT=${server.port}`);
+  console.log(`Launch the packaged app with LIRA_DESKTOP_MOCK_UPDATES=1 LIRA_DESKTOP_MOCK_UPDATE_SERVER_PORT=${server.port}`);
 }

@@ -28,7 +28,7 @@ const dirs: string[] = [];
 afterAll(() => {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
-function tempDir(prefix = "localboard-credentials-") {
+function tempDir(prefix = "lira-credentials-") {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   dirs.push(dir);
   return dir;

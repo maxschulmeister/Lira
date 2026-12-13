@@ -7,7 +7,7 @@ import { Text } from "../../components/text";
 import { showNotification } from "../../state/app-notifications";
 import { actions } from "../../state/issue-actions";
 import { get, useStore } from "../../state/store";
-import type { Issue, User } from "@localboard/shared/issue-model";
+import type { Issue, User } from "@lira/shared/issue-model";
 import {
   currentVersion,
   descriptionVersions,

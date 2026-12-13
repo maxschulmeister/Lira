@@ -69,4 +69,4 @@ export function parseEpicDisplay(raw: unknown): EpicDisplay {
   };
 }
 
-export const epicDisplayKey = (namespace: string) => `localboard:epics-display:v1:${namespace}`;
+export const epicDisplayKey = (namespace: string) => `lira:epics-display:v1:${namespace}`;

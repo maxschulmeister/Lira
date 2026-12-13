@@ -1,5 +1,5 @@
 /**
- * Bumps LocalBoard's version in package.json.
+ * Bumps Lira's version in package.json.
  * Usage:
  *   bun run release 0.1.4
  *   bun run release v0.1.4

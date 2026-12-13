@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./app";
 
 /**
- * Reusable keyboard & focus state-machine harness for LocalBoard.
+ * Reusable keyboard & focus state-machine harness for Lira.
  *
  * Models interaction contexts (board, list, peek, issue, inbox, overlay/dialog, editor)
  * and asserts single-focus-chain, foreground-ownership, and activation-prediction

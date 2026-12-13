@@ -1,8 +1,8 @@
 import type { Database } from "bun:sqlite";
-import { matchIssues, matchesSearchFilters } from "@localboard/web/features/navigation/issue-search";
-import type { Issue } from "@localboard/shared/issue-model";
-import { parseQuery, shorthandKey, type SearchOrdering } from "@localboard/shared/issue-search-query";
-import { matchRank } from "@localboard/shared/search-rank";
+import { matchIssues, matchesSearchFilters } from "@lira/web/features/navigation/issue-search";
+import type { Issue } from "@lira/shared/issue-model";
+import { parseQuery, shorthandKey, type SearchOrdering } from "@lira/shared/issue-search-query";
+import { matchRank } from "@lira/shared/search-rank";
 import { searchFixture, searchQueries } from "./fixtures/search";
 
 // The pre-index matcher, kept here to check exact result and ranking parity.

@@ -1,7 +1,7 @@
 /**
- * Compiles localboard (CLI + server + bundled React/Tailwind web app) into a single self-contained native executable.
+ * Compiles lira (CLI + server + bundled React/Tailwind web app) into a single self-contained native executable.
  * Usage:
- *   bun scripts/build-binary.ts [--target bun-darwin-arm64] [--out dist/bin/localboard] [--test] [--version 0.2.0]
+ *   bun scripts/build-binary.ts [--target bun-darwin-arm64] [--out dist/bin/lira] [--test] [--version 0.2.0]
  * `--test` keeps test seams (the fake legacy key store, the fake launchctl) that a release build compiles out.
  * `--version` stamps a version other than package.json's (fixture release feeds).
  */
@@ -12,7 +12,7 @@ import path from "node:path";
 type CompileTarget = Exclude<Bun.BuildConfig["compile"], boolean | string | undefined>["target"];
 
 let target: CompileTarget | undefined;
-let outfile = "dist/bin/localboard";
+let outfile = "dist/bin/lira";
 let flavor: "release" | "test" = "release";
 let version = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
 
@@ -40,8 +40,8 @@ const result = await Bun.build({
   minify: true,
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
-    "process.env.LOCALBOARD_BUILD_FLAVOR": JSON.stringify(flavor),
-    "process.env.LOCALBOARD_BUILD_VERSION": JSON.stringify(version),
+    "process.env.LIRA_BUILD_FLAVOR": JSON.stringify(flavor),
+    "process.env.LIRA_BUILD_VERSION": JSON.stringify(version),
   },
 });
 

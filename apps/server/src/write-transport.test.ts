@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { classifyWriteResponse, RETRY_STATUS, sendWriteRequest } from "@localboard/shared/write-transport";
+import { classifyWriteResponse, RETRY_STATUS, sendWriteRequest } from "@lira/shared/write-transport";
 import { retryWriteResponse, writeJsonResponse } from "./write-response";
 
 test("server retry responses and 503 answers classify as no_answer, never refused", async () => {
@@ -30,7 +30,7 @@ test("network failures classify as unreachable and Jira 4xx/502 answers classify
   });
   expect(unreachable).toEqual({
     kind: "unreachable",
-    error: "Can't reach the LocalBoard server.",
+    error: "Can't reach the Lira server.",
     cause: boom,
   });
 

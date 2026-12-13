@@ -1,11 +1,11 @@
 import { apiURL } from "../../lib/profile";
-import { type ImageCrop } from "@localboard/shared/issue-model";
+import { type ImageCrop } from "@lira/shared/issue-model";
 import { Button, ButtonLink, IconButton } from "../../components/button";
 import { notifyMedia } from "./media-toast";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useHotkeys, type UseHotkeyDefinition } from "@tanstack/react-hotkeys";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { copyMediaImage } from "./image-blob";
 import { Icon } from "../../components/icons";
 import { ImageCropEditor } from "./image-crop";

@@ -1,9 +1,9 @@
-import { pollWriteReceipt, fetchWriteEndpoint } from "@localboard/shared/write-transport";
+import { pollWriteReceipt, fetchWriteEndpoint } from "@lira/shared/write-transport";
 import { readStored } from "../lib/browser-storage";
 import { apiURL, fetchApi, profileKey } from "../lib/profile";
 import { prepareOps, uploadingIn } from "./jira-media";
 import { createOutbox, type OutboxEvents } from "./outbox";
-import { sprintBoardOfWrite, sprintWriteKey, type Op, type SprintCommand, type SprintWrite } from "@localboard/shared/jira-ops";
+import { sprintBoardOfWrite, sprintWriteKey, type Op, type SprintCommand, type SprintWrite } from "@lira/shared/jira-ops";
 import { get, set } from "./store";
 import { forgetWriteReceipt, rememberWriteReceipt, writeReceiptIds, writeStatusURL } from "./write-receipts";
 
@@ -14,7 +14,7 @@ type IssueWriteEffects = Pick<OutboxEvents, "uploadsOnly" | "answered" | "moved"
 };
 let issueEffects: IssueWriteEffects & { beforeRecovered: (answer: import("./outbox").Answer) => Promise<void> };
 const recovering = new Map<string, string>();
-const sprintQueuePrefix = () => `${profileKey("localboard-sprint-write")}:`;
+const sprintQueuePrefix = () => `${profileKey("lira-sprint-write")}:`;
 const sprintQueueItem = (id: string) => sprintQueuePrefix() + id;
 function stagedSprints(): SprintWrite[] {
   try {
@@ -28,7 +28,7 @@ function stagedSprints(): SprintWrite[] {
   }
 }
 
-const UNREACHABLE = "Can't reach the LocalBoard server. Your edits are kept locally — retrying…";
+const UNREACHABLE = "Can't reach the Lira server. Your edits are kept locally — retrying…";
 const writes = createOutbox(
   {
     post: (key, body, accepted, progress) => {
@@ -41,7 +41,7 @@ const writes = createOutbox(
       const board = sprintBoardOfWrite(key);
       const url = board === undefined ? `/api/issues/${encodeURIComponent(key)}/ops` : `/api/boards/${board}/sprints`;
       return fetchWriteEndpoint(apiURL(url), {
-        method: "POST", headers: { "Content-Type": "application/json", ...(id ? { "X-Localboard-Write-Id": id } : {}) },
+        method: "POST", headers: { "Content-Type": "application/json", ...(id ? { "X-Lira-Write-Id": id } : {}) },
         body: JSON.stringify(body),
       }, fetch, accepted, progress);
     },

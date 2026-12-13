@@ -1,5 +1,5 @@
 {
-  "name": "@localboard/server",
+  "name": "@lira/server",
   "private": true,
   "type": "module",
   "exports": {
@@ -31,9 +31,9 @@
     "./service-install": "./src/service-install.ts"
   },
   "dependencies": {
-    "@localboard/contracts": "workspace:*",
-    "@localboard/shared": "workspace:*",
-    "@localboard/web": "workspace:*"
+    "@lira/contracts": "workspace:*",
+    "@lira/shared": "workspace:*",
+    "@lira/web": "workspace:*"
   },
   "scripts": {
     "typecheck": "bun check --no-script src"

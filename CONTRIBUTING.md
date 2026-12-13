@@ -1,4 +1,4 @@
-# Contributing to localboard
+# Contributing to lira
 
 Thanks for your interest in contributing!
 
@@ -20,7 +20,7 @@ Use the app's workspace menu to add a personal sandbox. Keep the work workspace 
 For source development on macOS, stop the existing server in Rex before switching launch modes, then run in its Rex window:
 
 ```sh
-bun run dev "$HOME/Library/Application Support/LocalBoard"
+bun run dev "$HOME/Library/Application Support/Lira"
 ```
 
 This mode restarts the backend on source changes and keeps Jira writes disabled. To test the production build, use `bun start` with the same home, then select the personal workspace. Existing named folders below `instances/` are legacy import sources, not new sandbox profiles. See [the architecture guide](./ARCHITECTURE.md).

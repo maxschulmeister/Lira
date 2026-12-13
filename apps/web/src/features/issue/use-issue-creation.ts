@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import type { FullFields, Issue, JiraAccount, User } from "@localboard/shared/issue-model";
-import { jiraUser as accountUser } from "@localboard/shared/person-name";
+import type { FullFields, Issue, JiraAccount, User } from "@lira/shared/issue-model";
+import { jiraUser as accountUser } from "@lira/shared/person-name";
 
 /** A Jira user record (`creator`, `reporter`, a comment's `author`) as this app's user; null for none. */
 export const jiraUser = (a: JiraAccount | null | undefined): User | null => (a ? accountUser(a) : null);

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, renameSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { isValidInstanceName, profileDirectories } from "../instance-files";
@@ -12,9 +12,9 @@ export function defaultAppRoot(
   env: Environment = process.env,
   platform: string = process.platform,
 ): string {
-  if (platform === "darwin") return join(homeDir, "Library", "Application Support", "LocalBoard");
-  if (env.XDG_DATA_HOME?.trim()) return join(resolve(env.XDG_DATA_HOME.trim()), "localboard");
-  return join(homeDir, ".local", "share", "localboard");
+  if (platform === "darwin") return join(homeDir, "Library", "Application Support", "Lira");
+  if (env.XDG_DATA_HOME?.trim()) return join(resolve(env.XDG_DATA_HOME.trim()), "lira");
+  return join(homeDir, ".local", "share", "lira");
 }
 
 /** Rebuildable app root (cache.db, trips): macOS Caches, else the XDG cache dir. */
@@ -23,31 +23,9 @@ export function defaultCacheRoot(
   env: Environment = process.env,
   platform: string = process.platform,
 ): string {
-  if (platform === "darwin") return join(homeDir, "Library", "Caches", "LocalBoard");
-  if (env.XDG_CACHE_HOME?.trim()) return join(resolve(env.XDG_CACHE_HOME.trim()), "localboard");
-  return join(homeDir, ".cache", "localboard");
-}
-
-/**
- * One-time macOS directory rename from legacy `Localboard` to `LocalBoard`.
- * Uses `readdirSync` so it updates stored casing on both case-insensitive and case-sensitive APFS volumes.
- */
-export function migrateLegacyMacOsRoots(
-  homeDir: string = homedir(),
-  platform: string = process.platform,
-): void {
-  if (platform !== "darwin") return;
-  for (const folder of ["Application Support", "Caches"] as const) {
-    const parent = join(homeDir, "Library", folder);
-    try {
-      const entries = readdirSync(parent);
-      if (entries.includes("Localboard") && !entries.includes("LocalBoard")) {
-        renameSync(join(parent, "Localboard"), join(parent, "LocalBoard"));
-      }
-    } catch {
-      // Missing parent directory or permission error; ignore and let normal startup handle creation.
-    }
-  }
+  if (platform === "darwin") return join(homeDir, "Library", "Caches", "Lira");
+  if (env.XDG_CACHE_HOME?.trim()) return join(resolve(env.XDG_CACHE_HOME.trim()), "lira");
+  return join(homeDir, ".cache", "lira");
 }
 
 export type InstancePaths = {
@@ -62,7 +40,7 @@ export type InstancePaths = {
   tripsFile: string;
 };
 
-/** Resolves a profile's durable folder and rebuildable cache. `LOCALBOARD_HOME` (or `home`) overrides both roots. */
+/** Resolves a profile's durable folder and rebuildable cache. `LIRA_HOME` (or `home`) overrides both roots. */
 export function resolveInstancePaths(options: {
   instance?: string;
   home?: string;
@@ -76,7 +54,7 @@ export function resolveInstancePaths(options: {
   if (!isValidInstanceName(instance)) {
     throw new Error(`Invalid instance name "${instance}": use letters, digits, ".", "-" and "_".`);
   }
-  const explicitHome = options.home?.trim() || env.LOCALBOARD_HOME?.trim();
+  const explicitHome = options.home?.trim() || env.LIRA_HOME?.trim();
   const homeDir = options.homeDir ?? homedir();
   const appRoot = explicitHome ? resolve(explicitHome) : defaultAppRoot(homeDir, env, platform);
   const cacheRoot = explicitHome ? resolve(explicitHome) : defaultCacheRoot(homeDir, env, platform);

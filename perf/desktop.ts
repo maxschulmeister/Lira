@@ -13,7 +13,7 @@ const count = Number(args.find(arg => !arg.startsWith("--")) ?? 50_000);
 if (many && stress) throw Error("Choose either --many-boards or --stress");
 if (stress && (explore || count < 402)) throw Error("Stress mode needs at least 402 tickets and cannot run with --explore");
 if (!Number.isSafeInteger(count) || count < 100) throw Error("Expected at least 100 tickets");
-const dir = mkdtempSync(join(tmpdir(), "localboard-perf-"));
+const dir = mkdtempSync(join(tmpdir(), "lira-perf-"));
 try {
   if (memory) console.error(`[memory] Building renderer bundle...`);
   const build = await Bun.build({

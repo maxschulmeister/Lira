@@ -1,6 +1,6 @@
-# How LocalBoard runs
+# How Lira runs
 
-LocalBoard runs in your browser with one local Bun server. The CLI starts or discovers that server, which owns profiles, SQLite data and Jira sync.
+Lira runs in your browser with one local Bun server. The CLI starts or discovers that server, which owns profiles, SQLite data and Jira sync.
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ Undo remains per client. A held comment delete can be cancelled locally. Once a 
 | Drafts, local-only documents, undo, retained files | Existing browser storage and account/profile namespace. Preserved. |
 | Browser receipt references | Request IDs only. Operations and accepted upload bytes live on the server. |
 
-On macOS, the durable root is `~/Library/Application Support/LocalBoard` and the cache root is `~/Library/Caches/LocalBoard`. Named profiles live below their existing `profiles/<id>` directories. Linux uses the existing XDG roots. `LOCALBOARD_HOME` remains the single home override. This change adds no directories, ports, services, dependencies or credential store.
+On macOS, the durable root is `~/Library/Application Support/Lira` and the cache root is `~/Library/Caches/Lira`. Named profiles live below their existing `profiles/<id>` directories. Linux uses the existing XDG roots. `LIRA_HOME` remains the single home override. This change adds no directories, ports, services, dependencies or credential store.
 
 Old cache receipts are copied in a transaction before writes start. Existing durable rows win, and the original cache remains intact. Do not clear an old cache before the first upgraded startup imports it.
 
@@ -62,7 +62,7 @@ All requests below use the selected profile's API prefix.
 - `GET /api/writes` lists pending requests, their operations and retry counts.
 - `GET /api/writes/<id>` returns `202` while pending, then Jira's result or refusal.
 - `GET /api/writes/<id>/request` returns that request's immutable input.
-- A receipt-aware submit sends `X-Localboard-Write-Id`. Reusing an ID for different operations returns `409`.
+- A receipt-aware submit sends `X-Lira-Write-Id`. Reusing an ID for different operations returns `409`.
 
 The server refuses cross-origin access to these APIs. Durable account scopes prevent another account using the same request ID from claiming the work. A disabled-write profile retains jobs without executing them.
 
@@ -74,7 +74,7 @@ Server acceptance (`202 Accepted` after durable commit into `write_jobs` in prof
 
 | Stage | Where it lives | Who owns retries | Safe to close app? | UI promise (`app-chrome.tsx`) |
 | --- | --- | --- | --- | --- |
-| **Unsent draft / held delete** | Browser `local-edits.ts` + IndexedDB + `outbox.ts` (`!job.accepted` or `heldDeletes`) | Browser outbox (`reach()` every 5s or on `online` event) | **No** (`beforeunload` warns while `outbox.unsent()` is true) | `Sending N to Jira…` (or `Still sending N to Jira: Can't reach the LocalBoard server…` when offline) |
+| **Unsent draft / held delete** | Browser `local-edits.ts` + IndexedDB + `outbox.ts` (`!job.accepted` or `heldDeletes`) | Browser outbox (`reach()` every 5s or on `online` event) | **No** (`beforeunload` warns while `outbox.unsent()` is true) | `Sending N to Jira…` (or `Still sending N to Jira: Can't reach the Lira server…` when offline) |
 | **Server-accepted (pending)** | Server `write_jobs` (`result IS NULL`) + browser `write-receipts.ts` (ID only) | Server `write-journal.ts` (`drain()`, exponential backoff `5s..60s`) | **Yes** (server completes or resumes on restart; browser reattaches by receipt ID) | `Sending N to Jira…` while first attempt runs; `Still sending N to Jira: <error>` once server retries or loses server contact |
 | **Uncertain (lost Jira answer / 5xx / 429 / crash mid-write)** | Server `write_jobs` (`attempts > 0`, `result IS NULL`) + `write_ledger` intent | Server `write-journal.ts` + `jira-writes.ts` reconciliation | **Yes** | `Still sending N to Jira: <error>` with `Retry now` action |
 | **Jira-confirmed** | Server `write_jobs` (`result` committed, `bytes = NULL`) + `write_aliases` + mirror | None (terminal) | **Yes** | `Saved to Jira` (only when `pendingWrites === 0`, `pendingInbox === 0`, and `!writeError`) |
@@ -86,7 +86,7 @@ Server acceptance (`202 Accepted` after durable commit into `write_jobs` in prof
 Every `Op` in `packages/shared/src/jira-ops.ts` (plus binary uploads via `/api/issues/:key/attachments`) follows one of three retry-safety rules:
 
 - **Idempotent overwrites / set-state:** `fields`, `status`, `rank`, `watcher`, `link`, `weblink`, `attachment.delete`, `comment.edit`, `comment.delete`, `delete`. Safe to replay on `resend: true` (Jira converges to the desired value; `fields.description` checks `descriptionBase` against Jira's current text to prevent silent clobbering; `comment.delete` waits out the 8s browser undo window while counting as pending so the UI never claims `Saved to Jira` early).
-- **At-most-once creates with durable dedupe keys:** `create` (`client` property tag `localboard`), `comment` (`client` property tag `localboard`), and `upload` (`client` digest + filename/size/author ledger match). `write-journal.ts` stamps a deterministic `client` ID (`request:<writeId>:<index>`) at acceptance if omitted, and persists `attempts = attempts + 1` **before** contacting Jira so a `SIGKILL` mid-request always enters the reconciliation path on restart.
+- **At-most-once creates with durable dedupe keys:** `create` (`client` property tag `lira`), `comment` (`client` property tag `lira`), and `upload` (`client` digest + filename/size/author ledger match). `write-journal.ts` stamps a deterministic `client` ID (`request:<writeId>:<index>`) at acceptance if omitted, and persists `attempts = attempts + 1` **before** contacting Jira so a `SIGKILL` mid-request always enters the reconciliation path on restart.
 - **Ordering and dependency chains:**
   - Writes to different issues run independently in `write-journal.ts`; a blocked or backing-off issue never stalls unrelated issues.
   - Writes to the same issue stay strictly ordered by `seq`.
@@ -144,7 +144,7 @@ Desktop builds without a configured signing identity use an explicit ad-hoc macO
 
 ## Keyboard & focus interaction contract
 
-LocalBoard follows a **single-owner focus and selection architecture** verified against live Linear (`linear.app`):
+Lira follows a **single-owner focus and selection architecture** verified against live Linear (`linear.app`):
 
 - **Durable open route (`store.selected` + `store.panel`):** Owns only the open issue in the URL/history (`/issue/KEY`, `?issue=KEY`). Browsing focus never mutates `store.selected` or calls `navigate()`.
 - **Ephemeral browsing focus (`apps/web/src/lib/focus-store.ts`):** Pure reactive store owning the single `active` item across Board, List, Saved Views, Epics, Inbox, and Sub-issues, plus zero-rerender pointer `hovered` state, input `modality`, non-modal `peek`, `panelReturn` memory, foreground modal `layers`, and pure `resolveIssueKey()` / `resolveEscapeAction()` resolvers.

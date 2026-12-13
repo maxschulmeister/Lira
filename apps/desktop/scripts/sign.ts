@@ -1,7 +1,7 @@
 /**
  * macOS signing for local builds, run by electron-builder's afterPack so the DMG and ZIP carry a signed app. With no
- * identity (no Developer ID yet) it signs ad hoc. `LOCALBOARD_MAC_SIGN_IDENTITY` (a certificate SHA-1, or its name) and
- * `LOCALBOARD_MAC_SIGN_KEYCHAIN` sign with a local test identity from that keychain file instead, never from the login
+ * identity (no Developer ID yet) it signs ad hoc. `LIRA_MAC_SIGN_IDENTITY` (a certificate SHA-1, or its name) and
+ * `LIRA_MAC_SIGN_KEYCHAIN` sign with a local test identity from that keychain file instead, never from the login
  * keychain: Squirrel.Mac installs an update only when it is signed like the running app, which an ad-hoc signature (its
  * code hash) never is. The Bun sidecar in Contents/Resources is not a nested-code location `--deep` walks, so it is signed
  * first, on its own, then sealed into the bundle's signature as a resource.
@@ -9,7 +9,7 @@
 import { join } from "node:path";
 import type { AfterPackContext } from "electron-builder";
 
-const SIDECAR_IDENTIFIER = "com.localboard.app.server";
+const SIDECAR_IDENTIFIER = "com.lira.app.server";
 
 function codesign(args: string[]): string {
   const run = Bun.spawnSync(["codesign", ...args], { stdout: "pipe", stderr: "pipe" });
@@ -18,16 +18,16 @@ function codesign(args: string[]): string {
   return output;
 }
 
-export const sidecarPath = (app: string) => join(app, "Contents", "Resources", "localboard");
+export const sidecarPath = (app: string) => join(app, "Contents", "Resources", "lira");
 
 export type SigningIdentity = { identity: string; keychain: string };
 
 /** The test identity named in the environment, if any (both variables, or neither). */
 export function signingIdentityFromEnv(env: Record<string, string | undefined> = process.env): SigningIdentity | undefined {
-  const identity = env.LOCALBOARD_MAC_SIGN_IDENTITY?.trim();
-  const keychain = env.LOCALBOARD_MAC_SIGN_KEYCHAIN?.trim();
+  const identity = env.LIRA_MAC_SIGN_IDENTITY?.trim();
+  const keychain = env.LIRA_MAC_SIGN_KEYCHAIN?.trim();
   if (!identity && !keychain) return undefined;
-  if (!identity || !keychain) throw new Error("Set both LOCALBOARD_MAC_SIGN_IDENTITY and LOCALBOARD_MAC_SIGN_KEYCHAIN, or neither.");
+  if (!identity || !keychain) throw new Error("Set both LIRA_MAC_SIGN_IDENTITY and LIRA_MAC_SIGN_KEYCHAIN, or neither.");
   return { identity, keychain };
 }
 

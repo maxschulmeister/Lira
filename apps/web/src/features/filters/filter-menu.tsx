@@ -1,4 +1,4 @@
-import { type Board } from "@localboard/shared/issue-model";
+import { type Board } from "@lira/shared/issue-model";
 import { memo, useState, type ReactNode } from "react";
 import { FilterIcon } from "./filter-icons";
 import { Icon, type IconName } from "../../components/icons";
@@ -7,7 +7,7 @@ import { ui } from "../navigation/app-navigation";
 import { datePresets, FieldValues, Path, PresetRow, PropertyFilter, useFieldFilter } from "./property-filter";
 import { useBoardHasEstimates } from "../views/view-settings";
 
-import { type Field } from "@localboard/shared/view-model";
+import { type Field } from "@lira/shared/view-model";
 
 /** `divider` draws Linear's separator above the entry; `glyph` is a Linear icon, `icon` ours for Jira-only fields. */
 type Entry = {

@@ -11,7 +11,7 @@ import {
   DESKTOP_SET_BADGE,
   DESKTOP_SET_THEME,
   type DesktopBridge,
-} from "@localboard/contracts/desktop-bridge";
+} from "@lira/contracts/desktop-bridge";
 import {
   DESKTOP_UPDATE_CHANGED,
   DESKTOP_UPDATE_CHECK,
@@ -19,7 +19,7 @@ import {
   DESKTOP_UPDATE_INSTALL,
   DESKTOP_UPDATE_STATE,
   type DesktopUpdateState,
-} from "@localboard/contracts/desktop-update";
+} from "@lira/contracts/desktop-update";
 
 const desktopBridge: DesktopBridge = {
   serverInfo: () => ipcRenderer.invoke(DESKTOP_SERVER_INFO),
@@ -56,7 +56,7 @@ const desktopBridge: DesktopBridge = {
 };
 contextBridge.exposeInMainWorld("desktopBridge", desktopBridge);
 
-if (process.argv.includes("--localboard-trace-startup")) {
+if (process.argv.includes("--lira-trace-startup")) {
   window.addEventListener("DOMContentLoaded", () => {
     const observer = new MutationObserver(() => {
       if (!document.querySelector('[role="row"][data-key]')) return;
@@ -68,7 +68,7 @@ if (process.argv.includes("--localboard-trace-startup")) {
           const stage = path.startsWith("/api/") ? path.slice(5) : "";
           return allowed.has(stage) ? [{ stage, start: Math.round(entry.startTime), end: Math.round(entry.responseEnd) }] : [];
         });
-        void ipcRenderer.invoke("localboard:startup-trace", { elapsed: performance.now(), resources }).catch(() => {});
+        void ipcRenderer.invoke("lira:startup-trace", { elapsed: performance.now(), resources }).catch(() => {});
       });
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });

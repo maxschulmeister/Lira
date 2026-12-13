@@ -1,5 +1,5 @@
-import { type Issue, type RankAnchor } from "@localboard/shared/issue-model";
-import { anchorFor, rankBeside } from "@localboard/shared/board-rank";
+import { type Issue, type RankAnchor } from "@lira/shared/issue-model";
+import { anchorFor, rankBeside } from "@lira/shared/board-rank";
 
 /** One dropped card: its new rank and the card Jira ranks it beside (manual order), or neither (its group changes only). */
 export type Move = { key: string; rank?: string; rankAnchor?: RankAnchor };

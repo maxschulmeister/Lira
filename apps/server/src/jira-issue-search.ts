@@ -1,5 +1,5 @@
-import type { Issue } from "@localboard/shared/issue-model";
-import { parseIssueSearch, parseQuery, shorthandKey, type IssueSearchQuery } from "@localboard/shared/issue-search-query";
+import type { Issue } from "@lira/shared/issue-model";
+import { parseIssueSearch, parseQuery, shorthandKey, type IssueSearchQuery } from "@lira/shared/issue-search-query";
 import { JiraError, JiraTimeout, type jira } from "./jira";
 import { searchMentionPeople } from "./jira-people";
 import { issueProjection } from "./issue-projection";

@@ -1,5 +1,5 @@
-import { normalizeDocument } from "@localboard/shared/document";
-import type { IssueDraft } from "@localboard/shared/issue-model";
+import { normalizeDocument } from "@lira/shared/document";
+import type { IssueDraft } from "@lira/shared/issue-model";
 import { actions, beginCreate } from "../../state/issue-actions";
 import { refusedSelectionCreate } from "../../state/selection-create";
 import { get, subscribe } from "../../state/store";

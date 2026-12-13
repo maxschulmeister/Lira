@@ -89,7 +89,7 @@ test("57 edits made offline are sent once the browser is back online, exactly on
   await retitle(page, "Renamed offline");
   await setPriority(page, "Low", "High");
 
-  await expect(saveStatus(page)).toContainText("Can't reach the LocalBoard server. Your edits are kept locally — retrying…");
+  await expect(saveStatus(page)).toContainText("Can't reach the Lira server. Your edits are kept locally — retrying…");
   await expect(row(page, "TEST-2", "Renamed offline")).toBeVisible();
   expect(await app.jiraWrites()).toEqual([]);
 
@@ -126,7 +126,7 @@ test("57 an edit made offline before the app finished loading is still sent once
 
   await retitle(page, "Renamed offline");
 
-  await expect(saveStatus(page)).toContainText("Can't reach the LocalBoard server. Your edits are kept locally — retrying…");
+  await expect(saveStatus(page)).toContainText("Can't reach the Lira server. Your edits are kept locally — retrying…");
   await page.context().setOffline(false);
   await expect.poll(app.jiraWrites, RESEND).toEqual([{ key: "TEST-2", ops: rename("Renamed offline") }]);
   await expect(saveStatus(page)).toHaveText("Saved to Jira");
@@ -175,7 +175,7 @@ test("57 a file put into a description offline is refused as Linear refuses it, 
   await description(page).getByText("Steps to reproduce", { exact: true }).click();
   await page.keyboard.press("End");
   await page.keyboard.type(" while offline");
-  await expect(saveStatus(page)).toContainText("Can't reach the LocalBoard server. Your edits are kept locally — retrying…");
+  await expect(saveStatus(page)).toContainText("Can't reach the Lira server. Your edits are kept locally — retrying…");
 
   await page.context().setOffline(false);
 
@@ -603,7 +603,7 @@ test("57 a document's image stays in Jira after the uploads settle", async ({ pa
   await expect(body.locator('[aria-busy="true"]')).toHaveCount(0);
   // Saved before the reload, so the document itself, not its reload draft, holds the file for the cleaner.
   await expect
-    .poll(() => page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("localboard:resource-draft:"))))
+    .poll(() => page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("lira:resource-draft:"))))
     .toBe(false);
   const [upload] = await app.uploads();
 
@@ -681,7 +681,7 @@ test("an unsent legacy draft is preserved and submitted on the next browser load
   const composer = page.getByRole("dialog", { name: "Create issue" });
   await composer.getByRole("textbox", { name: "Issue title", exact: true }).fill(summary);
   await composer.getByRole("button", { name: "Create issue" }).click();
-  await expect(saveStatus(page)).toContainText("Can't reach the LocalBoard server. Your edits are kept locally — retrying…");
+  await expect(saveStatus(page)).toContainText("Can't reach the Lira server. Your edits are kept locally — retrying…");
   expect(await app.jiraWrites()).toEqual([]);
 
   const asked = page.waitForEvent("dialog");
@@ -862,7 +862,7 @@ test("60 closing a tab with unsent edits asks first, and once they land it close
   await page.route("**/api/issues/*/ops", (route) => route.abort());
 
   await retitle(page, "Not sent yet");
-  await expect(saveStatus(page)).toContainText("Can't reach the LocalBoard server. Your edits are kept locally — retrying…");
+  await expect(saveStatus(page)).toContainText("Can't reach the Lira server. Your edits are kept locally — retrying…");
 
   const asked = page.waitForEvent("dialog");
   await page.close({ runBeforeUnload: true });
@@ -1081,7 +1081,7 @@ test("63 deleting a parent issue locally or while closed cleans up its sub-issue
 
   const draftKeys = () =>
     page.evaluate(() =>
-      Object.keys(localStorage).filter((k) => k.startsWith("localboard:sub-issue-draft:v1:")),
+      Object.keys(localStorage).filter((k) => k.startsWith("lira:sub-issue-draft:v1:")),
     );
   await expect.poll(draftKeys).toEqual([expect.stringMatching(/:TEST-2$/)]);
 
@@ -1091,7 +1091,7 @@ test("63 deleting a parent issue locally or while closed cleans up its sub-issue
     localStorage.setItem(existing.replace(/:TEST-2$/, ":TEST-999"), JSON.stringify({ title: "Stale orphan" }));
   });
 
-  // Delete TEST-2 directly in localboard.
+  // Delete TEST-2 directly in lira.
   await page.getByRole("button", { name: "Issue options" }).click();
   await page.getByRole("dialog", { name: "Issue options" }).getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("dialog", { name: /^Delete "TEST-2 . Browser fixture 2"\?$/ }).getByRole("button", { name: "Delete", exact: true }).click();

@@ -1,11 +1,11 @@
-import { DESKTOP_LINK_SCHEME } from "@localboard/contracts/desktop-bridge";
+import { DESKTOP_LINK_SCHEME } from "@lira/contracts/desktop-bridge";
 import {
   isAtlassianHost,
   parseHttpUrl,
   parseJiraIssueKey,
   parseJiraIssueUrl,
-  withLocalboardWebBypass,
-} from "@localboard/shared/jira-link";
+  withLiraWebBypass,
+} from "@lira/shared/jira-link";
 
 export type OpenLinkProfile = {
   id: string;
@@ -57,10 +57,10 @@ function desktopHandoff(profileId: string, key: string, commentId?: string): Res
   const app = `${DESKTOP_LINK_SCHEME}://open${issueRoute(profileId, key)}${comment ? `?comment=${comment}` : ""}`;
   const here = issueLocation(profileId, key, comment);
   return new Response(
-    `<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>${escapeHtml(key)} · LocalBoard</title>
+    `<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>${escapeHtml(key)} · Lira</title>
 <meta http-equiv="refresh" content="0;url=${escapeHtml(app)}">
 <style>body{font:14px system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;color:#888}a{color:inherit}</style>
-<p data-localboard-handoff>Opened ${escapeHtml(key)} in LocalBoard. <a href="${escapeHtml(app)}">Open again</a> · <a href="${escapeHtml(here)}">Open in this tab</a></p>`,
+<p data-lira-handoff>Opened ${escapeHtml(key)} in Lira. <a href="${escapeHtml(app)}">Open again</a> · <a href="${escapeHtml(here)}">Open in this tab</a></p>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
   );
 }
@@ -75,8 +75,8 @@ function openUrlParam(requestUrl: URL): string | null {
 
 /**
  * Resolves `GET /open?url=<jira-url>` or `GET /open?key=<KEY>&profile=<id>` to a local issue route,
- * or safely redirects unmatched/non-issue http(s) URLs back to the web with `localboard_web=1`. With `to=desktop` before
- * `url`, an issue opens in the desktop app instead (the LocalBoard browser extension's choice).
+ * or safely redirects unmatched/non-issue http(s) URLs back to the web with `lira_web=1`. With `to=desktop` before
+ * `url`, an issue opens in the desktop app instead (the Lira browser extension's choice).
  */
 export function resolveOpenLink(req: Request, profiles: Iterable<OpenLinkProfile>): Response {
   const requestUrl = new URL(req.url);
@@ -106,7 +106,7 @@ export function resolveOpenLink(req: Request, profiles: Iterable<OpenLinkProfile
       return badRequest("Unsupported host.");
     }
 
-    return redirect(withLocalboardWebBypass(safeUrl.toString()));
+    return redirect(withLiraWebBypass(safeUrl.toString()));
   }
 
   const rawKey = requestUrl.searchParams.get("key");

@@ -4,7 +4,7 @@ import { IconButton } from "../../components/button";
 import { Icon } from "../../components/icons";
 import { Sortable } from "../../components/sortable";
 import { Text } from "../../components/text";
-import { moveGroup, type Bucket, type Grouping } from "@localboard/shared/view-model";
+import { moveGroup, type Bucket, type Grouping } from "@lira/shared/view-model";
 import { GroupIcon } from "./group-icon";
 import { useViewGroups } from "./view-groups";
 import { hideGroup, setGroupOrder, showGroup } from "./view-settings";

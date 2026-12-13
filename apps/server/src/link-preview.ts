@@ -1,4 +1,4 @@
-import { resourceURL, type LinkPreview } from "@localboard/shared/issue-resource";
+import { resourceURL, type LinkPreview } from "@lira/shared/issue-resource";
 /** Named references pages use in titles and descriptions; numeric ones are read by number. */
 const NAMED: Record<string, string> = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–",

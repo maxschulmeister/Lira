@@ -7,7 +7,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { isAbsolute, join, resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
-const MARKER = "# localboard: scripts/install-hooks.ts";
+const MARKER = "# lira: scripts/install-hooks.ts";
 const HOOK = `#!/bin/sh
 ${MARKER}
 # Lints the staged files (scripts/check-staged.ts). Skip once with git commit --no-verify; remove with
@@ -27,10 +27,10 @@ if (process.argv.includes("--uninstall")) {
     rmSync(hook);
     console.log(`Removed ${hook}.`);
   } else {
-    console.log(existsSync(hook) ? `${hook} was not installed by LocalBoard; left it alone.` : "No LocalBoard pre-commit hook installed.");
+    console.log(existsSync(hook) ? `${hook} was not installed by Lira; left it alone.` : "No Lira pre-commit hook installed.");
   }
 } else if (existsSync(hook) && !ours) {
-  console.error(`${hook} already exists and was not written by LocalBoard; left it alone. Add \`bun run check:staged\` to it yourself.`);
+  console.error(`${hook} already exists and was not written by Lira; left it alone. Add \`bun run check:staged\` to it yourself.`);
   process.exitCode = 1;
 } else {
   mkdirSync(hooks, { recursive: true });

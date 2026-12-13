@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { QueryClient, type InfiniteData } from "@tanstack/query-core";
 import { createInboxStore, type Feed } from "./inbox-store";
 import { Unreachable } from "./jira-media";
-import { reminderItem, unreadCount, type InboxItem } from "@localboard/shared/inbox-model";
+import { reminderItem, unreadCount, type InboxItem } from "@lira/shared/inbox-model";
 
 const row = (n: number, unread: boolean): InboxItem => ({
   id: `group-${n}`,

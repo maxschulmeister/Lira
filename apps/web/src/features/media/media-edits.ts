@@ -1,4 +1,4 @@
-import type { ImageCrop, ImageComment, MediaEdit } from "@localboard/shared/issue-model";
+import type { ImageCrop, ImageComment, MediaEdit } from "@lira/shared/issue-model";
 /** Image comments with a Jira id are real Jira comments, so `comments` already counts them. */
 export const jiraCommentId = (id: string) => /^\d+$/.test(id);
 export function commentCount(issue: {

@@ -3,8 +3,8 @@
  *  this does the same with Jira keys. One GraphQL search per poll covers every configured organisation and repository: the first
  *  poll reads the backfill window, each later one only what changed since the poll before. */
 import type { Database } from "bun:sqlite";
-import { sortPullRequests, withGitHubAuthorAvatar, type PullRequest } from "@localboard/shared/pull-requests";
-import type { GitHubStatus, GitHubTokenSource } from "@localboard/contracts/github-status";
+import { sortPullRequests, withGitHubAuthorAvatar, type PullRequest } from "@lira/shared/pull-requests";
+import type { GitHubStatus, GitHubTokenSource } from "@lira/contracts/github-status";
 import { refreshUserPath, run, type Run } from "./login-shell";
 
 type Environment = Record<string, string | undefined>;
@@ -223,7 +223,7 @@ export async function gitHubToken(ports?: CredentialPorts): Promise<string | und
 type FetchUser = (token: string) => Promise<Response>;
 const fetchUser: FetchUser = (token) =>
   fetch("https://api.github.com/user", {
-    headers: { Authorization: `bearer ${token}`, "User-Agent": "localboard" },
+    headers: { Authorization: `bearer ${token}`, "User-Agent": "lira" },
     signal: AbortSignal.timeout(10_000),
   });
 
@@ -268,7 +268,7 @@ export function gitHubClient(token: () => Promise<string | undefined>, fetcher: 
       requests++;
       return fetcher("https://api.github.com/graphql", {
         method: "POST",
-        headers: { Authorization: `bearer ${held}`, "Content-Type": "application/json", "User-Agent": "localboard" },
+        headers: { Authorization: `bearer ${held}`, "Content-Type": "application/json", "User-Agent": "lira" },
         body: JSON.stringify({ query, variables }),
       });
     };

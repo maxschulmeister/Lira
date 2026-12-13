@@ -1,7 +1,7 @@
 import { DueIcon, ProgressRing } from "../../components/icons";
 import { shortDate } from "../../lib/due-date";
-import type { MilestoneSummary } from "@localboard/shared/milestones";
-import { progressOf } from "@localboard/shared/progress";
+import type { MilestoneSummary } from "@lira/shared/milestones";
+import { progressOf } from "@lira/shared/progress";
 
 /**
  * A milestone group's header line, read-only: its release date (Jira's `releaseDate`, Linear's target date) with the due-date

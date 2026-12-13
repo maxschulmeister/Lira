@@ -1,6 +1,6 @@
 import { compareText } from "./compare";
 
-/** One Jira board available to add as a space in localboard. */
+/** One Jira board available to add as a space in lira. */
 export type AvailableBoard = {
   id: number;
   name: string;

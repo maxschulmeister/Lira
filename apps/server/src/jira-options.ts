@@ -1,4 +1,4 @@
-import type { JiraOptions, JiraVersion } from "@localboard/shared/issue-model";
+import type { JiraOptions, JiraVersion } from "@lira/shared/issue-model";
 import { selectableJiraPeople, type JiraPerson } from "./jira-people";
 import type { jira as jiraRequest } from "./jira";
 

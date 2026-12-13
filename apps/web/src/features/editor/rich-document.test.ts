@@ -40,7 +40,7 @@ import {
   sameDocument,
   type AdfDocument,
   type AdfNode,
-} from "@localboard/shared/document";
+} from "@lira/shared/document";
 import { richSchema } from "./rich-document";
 
 type CorpusEntry = {

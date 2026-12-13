@@ -1,18 +1,18 @@
 // Adapted from pingdotgg/t3code@2306a1f2 apps/desktop/src/backend/DesktopBackendManager.ts
 import { spawn } from "node:child_process";
-import { recordDesktopPreferences } from "@localboard/server/service-runtime";
-import { readSavedPort } from "@localboard/server/cli/env";
-import { ensureService, installService } from "@localboard/server/service-install";
+import { recordDesktopPreferences } from "@lira/server/service-runtime";
+import { readSavedPort } from "@lira/server/cli/env";
+import { ensureService, installService } from "@lira/server/service-install";
 import { isAbsolute } from "node:path";
 import { Duplex } from "node:stream";
-import { appRootIdentity } from "@localboard/contracts/app-root";
+import { appRootIdentity } from "@lira/contracts/app-root";
 import {
   DESKTOP_BOOTSTRAP_FD,
   parseDesktopBootstrapReply,
   readDesktopMessage,
   type DesktopBootstrap,
-} from "@localboard/contracts/desktop-bootstrap";
-import { parseServerReadiness, READINESS_PATH, type ServerReadiness } from "@localboard/contracts/readiness";
+} from "@lira/contracts/desktop-bootstrap";
+import { parseServerReadiness, READINESS_PATH, type ServerReadiness } from "@lira/contracts/readiness";
 
 export type DesktopBackend = {
   readiness: ServerReadiness;
@@ -36,7 +36,7 @@ export async function startBackend(options: {
 }): Promise<DesktopBackend> {
   const { executable, args, bootstrap, appRoot, version, signal } = options;
   signal.throwIfAborted();
-  if (!isAbsolute(executable)) throw new Error("The LocalBoard server executable must have an absolute path.");
+  if (!isAbsolute(executable)) throw new Error("The Lira server executable must have an absolute path.");
 
   if (options.packaged) {
     const port = bootstrap.port ?? readSavedPort(appRoot) ?? 4747;
@@ -44,7 +44,7 @@ export async function startBackend(options: {
       const response = await fetch(`http://127.0.0.1:${port}${READINESS_PATH}`, { redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(1500)]) }).catch(() => undefined);
       if (!response?.ok) return undefined;
       const ready = parseServerReadiness(await response.json());
-      if (!ready || ready.appRootId !== appRootIdentity(appRoot)) throw new Error("The running LocalBoard bridge is incompatible with this app.");
+      if (!ready || ready.appRootId !== appRootIdentity(appRoot)) throw new Error("The running Lira bridge is incompatible with this app.");
       return ready;
     };
     const previous = await probe();
@@ -80,7 +80,7 @@ export async function startBackend(options: {
       if (ready) return { readiness: ready, owned: false, exited: new Promise<void>(() => {}), close: async () => {} };
       await new Promise((done) => setTimeout(done, 100));
     }
-    throw new Error("LocalBoard could not open. Reopen the app to repair the installation.");
+    throw new Error("Lira could not open. Reopen the app to repair the installation.");
   }
 
   const child = spawn(executable, [...args, "--bootstrap-fd", String(DESKTOP_BOOTSTRAP_FD)], {
@@ -103,7 +103,7 @@ export async function startBackend(options: {
   try {
     if (!(pipe instanceof Duplex)) {
       child.on("error", () => {});
-      throw new Error("Could not open the LocalBoard desktop startup pipe.");
+      throw new Error("Could not open the Lira desktop startup pipe.");
     }
     const failed = new AbortController();
     child.on("error", (error) => failed.abort(error));
@@ -113,13 +113,13 @@ export async function startBackend(options: {
     pipe.write(JSON.stringify(bootstrap) + "\n");
     const reply = parseDesktopBootstrapReply(await response);
     if (reply.kind === "legacy") {
-      throw new Error("The running LocalBoard bridge is incompatible with this desktop app.");
+      throw new Error("The running Lira bridge is incompatible with this desktop app.");
     }
 
     const expected = reply.readiness;
     if (expected.appRootId !== appRootIdentity(appRoot) ||
       (reply.kind === "owned" && (expected.owner.pid !== child.pid || expected.owner.kind !== "desktop"))) {
-      throw new Error("The running LocalBoard bridge is incompatible with this desktop app.");
+      throw new Error("The running Lira bridge is incompatible with this desktop app.");
     }
     const probe = await fetch(expected.url + READINESS_PATH, {
       redirect: "error",
@@ -129,7 +129,7 @@ export async function startBackend(options: {
     if (!ready || ready.url !== expected.url || ready.appRootId !== expected.appRootId ||
       ready.version !== expected.version || ready.owner.id !== expected.owner.id ||
       ready.owner.pid !== expected.owner.pid || ready.owner.kind !== expected.owner.kind) {
-      throw new Error("The LocalBoard server did not confirm desktop startup.");
+      throw new Error("The Lira server did not confirm desktop startup.");
     }
 
     if (reply.kind === "attached") {

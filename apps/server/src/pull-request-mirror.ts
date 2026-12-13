@@ -12,7 +12,7 @@ import {
   withGitHubPullRequests,
   withPullRequestNumber,
   type PullRequest,
-} from "@localboard/shared/pull-requests";
+} from "@lira/shared/pull-requests";
 import { manualPrTtl, SYNC_POLICY, type SyncPolicy } from "./sync-scheduler";
 
 type PullRequestMirrorOptions = {

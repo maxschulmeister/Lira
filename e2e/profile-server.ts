@@ -1,4 +1,4 @@
-import { startServer } from "@localboard/server/start";
+import { startServer } from "@lira/server/start";
 
 const status = { id: "1", name: "To Do", statusCategory: { key: "new", name: "To Do" } };
 const titles = new Map([["Work", "Work issue"], ["Personal", "Personal issue"]]);

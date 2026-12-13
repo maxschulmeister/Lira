@@ -5,14 +5,14 @@ import { readLoginShellPath, userPathRefresher, type Run } from "./login-shell";
 const BARE = "/usr/bin:/bin:/usr/sbin:/sbin";
 const MISE = "/Users/me/.local/share/mise/installs/gh/bin";
 
-/** A Mac where `gh` lives where only the interactive login shell puts it (mise, Homebrew), and LocalBoard runs on launchd's bare
+/** A Mac where `gh` lives where only the interactive login shell puts it (mise, Homebrew), and Lira runs on launchd's bare
  *  PATH, as the background service does. `gh` answers only when the PATH it's run with reaches it. */
 function mac({ shell = true, signedIn = true }: { shell?: boolean; signedIn?: boolean } = {}) {
   const calls: string[][] = [];
   const exec: Run = async (command, env) => {
     calls.push(command);
     if (command[1] === "-ilc")
-      return shell ? { exitCode: 0, stdout: `Last login: today\n\n__LOCALBOARD_PATH__${MISE}:${BARE}__LOCALBOARD_PATH__\n` } : { exitCode: 1, stdout: "" };
+      return shell ? { exitCode: 0, stdout: `Last login: today\n\n__LIRA_PATH__${MISE}:${BARE}__LIRA_PATH__\n` } : { exitCode: 1, stdout: "" };
     if (command[0] === "gh") {
       if (!env?.PATH?.split(":").includes(MISE)) return { exitCode: 127, stdout: "" };
       return signedIn ? { exitCode: 0, stdout: "gho_secret\n" } : { exitCode: 1, stdout: "" };

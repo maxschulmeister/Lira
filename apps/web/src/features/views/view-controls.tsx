@@ -1,11 +1,11 @@
 import { lazyLoadable } from "../../lib/lazy-loadable";
 import { loadable } from "../../lib/loadable";
-import { type Issue, type Board } from "@localboard/shared/issue-model";
+import { type Issue, type Board } from "@lira/shared/issue-model";
 import { showNotification } from "../../state/app-notifications";
 import { useActiveView, useOverlayFilters } from "./saved-views";
 import { saveOverlayToView, ui } from "../navigation/app-navigation";
 import { filterBarFilters, clearFilters, filterBarChips, resetDisplay, setDisplay, updateRule, useBoardHasEstimates, useFilterBarCount, useViewSettings, saveDefault, resetSavedView } from "./view-settings";
-import { canMergeOverlay, hasSavedViewChanges } from "@localboard/shared/saved-view-model";
+import { canMergeOverlay, hasSavedViewChanges } from "@lira/shared/saved-view-model";
 import { viewShortcutId } from "./view-shortcut";
 import { createToolbarView } from "./view-toolbar-actions";
 import {
@@ -55,7 +55,7 @@ import {
   type Field,
   type FilterGroup,
   type Rule,
-} from "@localboard/shared/view-model";
+} from "@lira/shared/view-model";
 
 // Fetched by the idle walk early, as Linear's filter panels are (`preloadOrder:30`); once loaded, new mounts render
 // directly without suspending (R2-D6) and offline failures reset cleanly on retry.

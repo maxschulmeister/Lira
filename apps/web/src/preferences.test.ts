@@ -1,19 +1,19 @@
 import { describe, expect, test } from "bun:test";
-import { AUTO_ASSIGN_DEFAULTS, AUTO_ASSIGN_LABELS, branchCopyStartStatus, parseAutoAssign } from "@localboard/shared/auto-assign";
+import { AUTO_ASSIGN_DEFAULTS, AUTO_ASSIGN_LABELS, branchCopyStartStatus, parseAutoAssign } from "@lira/shared/auto-assign";
 import {
   DEFAULT_HOME_VIEW,
   HOME_VIEW_OPTIONS,
   parseHomeView,
   parseLastVisited,
   resolveHomePlace,
-} from "@localboard/shared/home-view";
-import { THEME_DEFAULT, THEME_KEY, THEME_OPTIONS, parseTheme, resolveTheme } from "@localboard/shared/theme";
+} from "@lira/shared/home-view";
+import { THEME_DEFAULT, THEME_KEY, THEME_OPTIONS, parseTheme, resolveTheme } from "@lira/shared/theme";
 import { applyTheme, installTheme } from "./lib/theme";
 import { legacyPlace } from "./routes/tree";
 import { isBranchBypassHotkey } from "./features/navigation/shortcuts";
 import { copyAltNames } from "./features/issue/issue-copy";
 import { COMMAND_ALT_NAMES } from "./features/navigation/command-names";
-import type { Board } from "@localboard/shared/issue-model";
+import type { Board } from "@lira/shared/issue-model";
 
 const boardWithStarted: Board = {
   id: 1,
@@ -253,8 +253,8 @@ describe("default home view (#13)", () => {
 
 describe("hidden settings migration", () => {
   test("validateDraft and migrateLegacyViews strip legacy scope and mine fields without error", async () => {
-    const { validateDraft, migrateLegacyViews } = await import("@localboard/shared/saved-view-model");
-    const { defaultDisplay, defaultPreferences } = await import("@localboard/shared/view-model");
+    const { validateDraft, migrateLegacyViews } = await import("@lira/shared/saved-view-model");
+    const { defaultDisplay, defaultPreferences } = await import("@lira/shared/view-model");
     const legacy = {
       id: "legacy-view-1",
       board: 1,
@@ -297,7 +297,7 @@ describe("hidden settings migration", () => {
       const ns = "https://migration-test.atlassian.net/u-mig";
       scopePreferences(ns);
       store.set(
-        `localboard:views:v1:${ns}`,
+        `lira:views:v1:${ns}`,
         JSON.stringify({
           0: { scope: "active" },
           1: { scope: "active" },
@@ -312,8 +312,8 @@ describe("hidden settings migration", () => {
   });
 
   test("parseInboxView, parsePushSettings, and parseCodeDisplay strip unknown keys and invalid values", async () => {
-    const { parseInboxView } = await import("@localboard/shared/inbox-model");
-    const { parsePushSettings } = await import("@localboard/shared/inbox-push");
+    const { parseInboxView } = await import("@lira/shared/inbox-model");
+    const { parsePushSettings } = await import("@lira/shared/inbox-push");
     const { parseCodeDisplay } = await import("./features/editor/code-block");
 
     const inboxView = parseInboxView({

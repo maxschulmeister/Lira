@@ -6,7 +6,7 @@
 import type { ComponentProps } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { routeNotFound } from "../../routes/tree";
-import type { SavedView } from "@localboard/shared/saved-view-model";
+import type { SavedView } from "@lira/shared/saved-view-model";
 import { useStore } from "../../state/store";
 import { shortcutTitle, type Keys } from "../../components/keycap";
 import { AppLink, SavedViewLink } from "./app-link";

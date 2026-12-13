@@ -64,7 +64,7 @@ test("Server unreachable during edit keeps work locally and recovers immediately
   await titleInput.press("Tab");
 
   const saveStatus = page.getByRole("status", { name: "Jira save status" });
-  await expect(saveStatus).toContainText("Can't reach the LocalBoard server. Your edits are kept locally — retrying…");
+  await expect(saveStatus).toContainText("Can't reach the Lira server. Your edits are kept locally — retrying…");
   const retryNow = saveStatus.getByRole("button", { name: "Retry now" });
   await expect(retryNow).toBeVisible();
 

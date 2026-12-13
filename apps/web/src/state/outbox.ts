@@ -1,6 +1,6 @@
-import { type Full, type Issue } from "@localboard/shared/issue-model";
-import { DESCRIPTION_CONFLICT, mergeOps, opsFor, renameCommentIds, renameIds, type Op, type Side } from "@localboard/shared/jira-ops";
-import { assertNever, classifyWriteResponse, type ReceiptProgress } from "@localboard/shared/write-transport";
+import { type Full, type Issue } from "@lira/shared/issue-model";
+import { DESCRIPTION_CONFLICT, mergeOps, opsFor, renameCommentIds, renameIds, type Op, type Side } from "@lira/shared/jira-ops";
+import { assertNever, classifyWriteResponse, type ReceiptProgress } from "@lira/shared/write-transport";
 import { NoAnswer, Unreachable, withoutLocalMedia } from "./jira-media";
 
 
@@ -72,7 +72,7 @@ export type OutboxEvents = {
   pending(count: number): void;
   /** A status line for the footer. */
   status(text: string): void;
-  /** The localboard server can't be reached while sending `key`'s write (it goes again until it can); null once it answers. */
+  /** The lira server can't be reached while sending `key`'s write (it goes again until it can); null once it answers. */
   unreachable(key: string | null): void;
   /** Jira couldn't settle `key`'s write; it goes again later. `shown`: it has failed often enough to show as an error. */
   retrying(key: string, text: string, shown: boolean): void;

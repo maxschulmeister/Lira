@@ -1,5 +1,5 @@
-import { type Board, type Issue, type Sprint, type User } from "@localboard/shared/issue-model";
-import { NO_SPRINT, sprintChoices, sprintRange, sprintStatus } from "@localboard/shared/sprint-model";
+import { type Board, type Issue, type Sprint, type User } from "@lira/shared/issue-model";
+import { NO_SPRINT, sprintChoices, sprintRange, sprintStatus } from "@lira/shared/sprint-model";
 import { memo, Suspense, use, useEffect, useState } from "react";
 import { useStableCallback } from "../../lib/stable-callback";
 import { useBoardIssues } from "../../state/board-issues";
@@ -12,10 +12,10 @@ import {
   priorityChoices,
   milestoneChoices,
   statuses,
-} from "@localboard/shared/board-catalog";
+} from "@lira/shared/board-catalog";
 import { useStore, ME, issueBoardId, issueBoard } from "../../state/store";
 import { refreshOptions } from "../../state/server-data";
-import { priorityLabel } from "@localboard/shared/priority";
+import { priorityLabel } from "@lira/shared/priority";
 import { personKeywords, rowKeywords } from "../../lib/fuzzy-score";
 import { hotkeyOf } from "../navigation/shortcuts";
 import { LoadingState } from "../../components/empty-state";
@@ -35,7 +35,7 @@ import { LIMIT_HEIGHT } from "../../components/menu-geometry";
 import { MenuSurface, MenuSurfaceContext } from "../../components/menu-surface";
 import { CheckRow } from "../../components/action-menu";
 import { actions } from "../../state/issue-actions";
-import { epicChoices } from "@localboard/shared/epics";
+import { epicChoices } from "@lira/shared/epics";
 import { CommandMenu, useCommandTarget } from "../../components/command-menu";
 
 /** Linear's property menu (RAJ-52 status, priority, assignee and labels): 208px wide beside the open issue's property button, a 36px

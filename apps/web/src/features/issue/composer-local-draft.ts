@@ -1,8 +1,8 @@
 import { onDraftFlush } from "../../state/draft-flush";
 import { Debouncer } from "@tanstack/pacer";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { type Issue, type IssueDraft } from "@localboard/shared/issue-model";
-import { documentHasMedia, normalizeDocument, type AdfDocument } from "@localboard/shared/document";
+import { type Issue, type IssueDraft } from "@lira/shared/issue-model";
+import { documentHasMedia, normalizeDocument, type AdfDocument } from "@lira/shared/document";
 import { adfToText } from "../../state/document-text";
 import { onStoredChange, writeStored } from "../../state/stored-state";
 import { readStored } from "../../lib/browser-storage";
@@ -30,7 +30,7 @@ export type ComposerLocalDraft = {
 };
 
 /** One per account, as Linear's `draftName` is `<name>_<userId>`. */
-export const localDraftKey = (namespace: string) => `localboard:create-issue-draft:v1:${namespace}`;
+export const localDraftKey = (namespace: string) => `lira:create-issue-draft:v1:${namespace}`;
 
 /** How long after the last change the draft is written; a reload or close in between flushes it at once. */
 export const SAVE_WAIT = 400;
@@ -88,7 +88,7 @@ export function writeLocalDraft(namespace: string, draft: ComposerLocalDraft | u
 
 /** The drafts list ("Saved drafts (n)"), per account. */
 export type SavedComposerDraft = { id: string; title: string; fields: IssueDraft };
-export const savedDraftsKey = (namespace: string) => `localboard:composer-drafts:v1:${namespace}`;
+export const savedDraftsKey = (namespace: string) => `lira:composer-drafts:v1:${namespace}`;
 export const parseSavedDrafts = (raw: unknown): SavedComposerDraft[] =>
   Array.isArray(raw)
     ? raw.filter((d) => d && typeof d.id === "string" && typeof d.title === "string" && d.fields && typeof d.fields === "object")

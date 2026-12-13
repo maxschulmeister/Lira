@@ -1,77 +1,58 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defaultAppRoot, defaultCacheRoot, migrateLegacyMacOsRoots, parseEnvText, resolveInstancePaths } from "./env";
+import { defaultAppRoot, defaultCacheRoot, parseEnvText, resolveInstancePaths } from "./env";
 import { parseCliArgs } from "./index";
 import { listenerPort } from "../launcher";
 import { serverIdentity } from "../server-ownership";
 import { DEFAULT_PORT } from "../config";
-import { appRootIdentity } from "@localboard/contracts/app-root";
-import { parseServerReadiness, READINESS_PATH, READINESS_PROTOCOL } from "@localboard/contracts/readiness";
+import { appRootIdentity } from "@lira/contracts/app-root";
+import { parseServerReadiness, READINESS_PATH, READINESS_PROTOCOL } from "@lira/contracts/readiness";
 import { SERVER_VERSION } from "../version";
 
 describe("CLI env & instance paths", () => {
   test("uses one app root for durable data and a sibling cache root", () => {
     expect(defaultAppRoot("/Users/alice", {}, "darwin")).toBe(
-      "/Users/alice/Library/Application Support/LocalBoard",
+      "/Users/alice/Library/Application Support/Lira",
     );
-    expect(defaultCacheRoot("/Users/alice", {}, "darwin")).toBe("/Users/alice/Library/Caches/LocalBoard");
-    expect(defaultAppRoot("/home/alice", {}, "linux")).toBe("/home/alice/.local/share/localboard");
-    expect(defaultCacheRoot("/home/alice", {}, "linux")).toBe("/home/alice/.cache/localboard");
+    expect(defaultCacheRoot("/Users/alice", {}, "darwin")).toBe("/Users/alice/Library/Caches/Lira");
+    expect(defaultAppRoot("/home/alice", {}, "linux")).toBe("/home/alice/.local/share/lira");
+    expect(defaultCacheRoot("/home/alice", {}, "linux")).toBe("/home/alice/.cache/lira");
     expect(defaultAppRoot("/home/alice", { XDG_DATA_HOME: "/tmp/data" }, "linux")).toBe(
-      "/tmp/data/localboard",
+      "/tmp/data/lira",
     );
     expect(defaultCacheRoot("/home/alice", { XDG_CACHE_HOME: "/tmp/cache" }, "linux")).toBe(
-      "/tmp/cache/localboard",
+      "/tmp/cache/lira",
     );
 
     const paths = resolveInstancePaths({ homeDir: "/Users/alice", env: {}, platform: "darwin" });
     expect(paths.instance).toBe("default");
-    expect(paths.appRoot).toBe("/Users/alice/Library/Application Support/LocalBoard");
-    expect(paths.cacheRoot).toBe("/Users/alice/Library/Caches/LocalBoard");
-    expect(paths.instanceDir).toBe("/Users/alice/Library/Application Support/LocalBoard");
-    expect(paths.cacheDir).toBe("/Users/alice/Library/Caches/LocalBoard");
-    expect(paths.cacheFile).toBe("/Users/alice/Library/Caches/LocalBoard/cache.db");
-    expect(paths.tripsFile).toBe("/Users/alice/Library/Caches/LocalBoard/trips.jsonl");
-    expect(paths.userFile).toBe("/Users/alice/Library/Application Support/LocalBoard/user.db");
+    expect(paths.appRoot).toBe("/Users/alice/Library/Application Support/Lira");
+    expect(paths.cacheRoot).toBe("/Users/alice/Library/Caches/Lira");
+    expect(paths.instanceDir).toBe("/Users/alice/Library/Application Support/Lira");
+    expect(paths.cacheDir).toBe("/Users/alice/Library/Caches/Lira");
+    expect(paths.cacheFile).toBe("/Users/alice/Library/Caches/Lira/cache.db");
+    expect(paths.tripsFile).toBe("/Users/alice/Library/Caches/Lira/trips.jsonl");
+    expect(paths.userFile).toBe("/Users/alice/Library/Application Support/Lira/user.db");
 
     const work = resolveInstancePaths({ instance: "work", homeDir: "/Users/alice", env: {}, platform: "darwin" });
-    expect(work.instanceDir).toBe("/Users/alice/Library/Application Support/LocalBoard/profiles/work");
-    expect(work.cacheDir).toBe("/Users/alice/Library/Caches/LocalBoard/profiles/work");
-    expect(work.userFile).toBe("/Users/alice/Library/Application Support/LocalBoard/profiles/work/user.db");
+    expect(work.instanceDir).toBe("/Users/alice/Library/Application Support/Lira/profiles/work");
+    expect(work.cacheDir).toBe("/Users/alice/Library/Caches/Lira/profiles/work");
+    expect(work.userFile).toBe("/Users/alice/Library/Application Support/Lira/profiles/work/user.db");
 
-    // LOCALBOARD_HOME (or an explicit home) keeps durable data and cache together in that folder.
-    const explicit = resolveInstancePaths({ home: "/tmp/bj-test", env: { LOCALBOARD_HOME: "/tmp/other" } });
+    // LIRA_HOME (or an explicit home) keeps durable data and cache together in that folder.
+    const explicit = resolveInstancePaths({ home: "/tmp/bj-test", env: { LIRA_HOME: "/tmp/other" } });
     expect(explicit.appRoot).toBe("/tmp/bj-test");
     expect(explicit.instanceDir).toBe("/tmp/bj-test");
     expect(explicit.cacheDir).toBe("/tmp/bj-test");
     expect(explicit.cacheFile).toBe("/tmp/bj-test/cache.db");
     expect(explicit.userFile).toBe("/tmp/bj-test/user.db");
 
-    const envHome = resolveInstancePaths({ env: { LOCALBOARD_HOME: "/tmp/bj-env" } });
+    const envHome = resolveInstancePaths({ env: { LIRA_HOME: "/tmp/bj-env" } });
     expect(envHome.appRoot).toBe("/tmp/bj-env");
     expect(envHome.instanceDir).toBe("/tmp/bj-env");
-  });
-
-  test("migrateLegacyMacOsRoots renames legacy Localboard directories to LocalBoard", () => {
-    const fakeHome = mkdtempSync(join(tmpdir(), "localboard-migrate-"));
-    try {
-      const appSupport = join(fakeHome, "Library", "Application Support");
-      const caches = join(fakeHome, "Library", "Caches");
-      mkdirSync(join(appSupport, "Localboard"), { recursive: true });
-      mkdirSync(join(caches, "Localboard"), { recursive: true });
-
-      migrateLegacyMacOsRoots(fakeHome, "darwin");
-
-      expect(readdirSync(appSupport)).toContain("LocalBoard");
-      expect(readdirSync(appSupport)).not.toContain("Localboard");
-      expect(readdirSync(caches)).toContain("LocalBoard");
-      expect(readdirSync(caches)).not.toContain("Localboard");
-    } finally {
-      rmSync(fakeHome, { recursive: true, force: true });
-    }
   });
 
   test("parseEnvText handles quotes, export prefixes, and comments", () => {
@@ -110,7 +91,7 @@ async function runCliArgs(home: string, ...args: string[]) {
     import { resolveInstancePaths, readSavedPort } from ${JSON.stringify(join(import.meta.dir, "env.ts"))};
     const paths = resolveInstancePaths({ home: ${JSON.stringify(home)} });
     const result = await startOrDiscover({ paths, port: ${portIndex >= 0 ? Number(args[portIndex + 1]) : 'readSavedPort(paths.appRoot) ?? 4747'}, fallback: false, profileId: ${JSON.stringify(instanceIndex >= 0 ? args[instanceIndex + 1] : 'default')} });
-    if (result.kind === "attached") console.log("localboard is already running on " + result.url);
+    if (result.kind === "attached") console.log("lira is already running on " + result.url);
   `], { env: { PATH: process.env.PATH }, stdout: "pipe", stderr: "pipe" });
   const [exitCode, stdout, stderr] = await Promise.all([
     child.exited,
@@ -162,7 +143,7 @@ describe("CLI listener discovery", () => {
       const port = Number(server.url.port);
       const started = await runCli(home, port, "start", "--no-open", "--instance", "personal");
       expect(started.exitCode).toBe(0);
-      expect(started.stdout).toContain(`localboard is already running on ${server.url.origin}/p/personal`);
+      expect(started.stdout).toContain(`lira is already running on ${server.url.origin}/p/personal`);
 
       const missing = await runCli(home, port, "start", "--no-open", "--instance", "missing");
       expect(missing.exitCode).toBe(1);
@@ -173,7 +154,7 @@ describe("CLI listener discovery", () => {
     }
   });
 
-  test("rejects foreign 503 responses and a LocalBoard listener for another home", async () => {
+  test("rejects foreign 503 responses and a Lira listener for another home", async () => {
     const home = mkdtempSync(join(tmpdir(), "bj-cli-foreign-"));
     let unavailable = true;
     const server = Bun.serve({
@@ -243,7 +224,7 @@ describe("CLI listener table", () => {
 
       const started = await runCliArgs(home, "start", "--no-open", "--instance", "personal");
       expect(started.exitCode).toBe(0);
-      expect(started.stdout).toContain(`localboard is already running on ${server.url.origin}/p/personal`);
+      expect(started.stdout).toContain(`lira is already running on ${server.url.origin}/p/personal`);
 
     } finally {
       await server.stop(true);
@@ -253,14 +234,14 @@ describe("CLI listener table", () => {
 });
 
 test("source and installed launchers concurrently discover one existing owner without opening another runtime", async () => {
-  const home = mkdtempSync(join(tmpdir(), "localboard-shared-start-"));
+  const home = mkdtempSync(join(tmpdir(), "lira-shared-start-"));
   const owner = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => Response.json({
     serverId: String(Bun.hash(home)), profiles: [{ id: "default", label: "Fixture" }],
   }) });
   await Bun.write(join(home, "settings.json"), JSON.stringify({ port: owner.port }));
   const children = [
-    Bun.spawn([process.execPath, "--no-env-file", "apps/server/src/index.ts"], { env: { PATH: process.env.PATH, HOME: home, LOCALBOARD_HOME: home, NODE_ENV: "development", PORT: "" }, stdout: "pipe", stderr: "pipe" }),
-    Bun.spawn([process.execPath, "--no-env-file", "apps/server/src/index.ts"], { env: { PATH: process.env.PATH, HOME: home, LOCALBOARD_HOME: home, PORT: "" }, stdout: "pipe", stderr: "pipe" }),
+    Bun.spawn([process.execPath, "--no-env-file", "apps/server/src/index.ts"], { env: { PATH: process.env.PATH, HOME: home, LIRA_HOME: home, NODE_ENV: "development", PORT: "" }, stdout: "pipe", stderr: "pipe" }),
+    Bun.spawn([process.execPath, "--no-env-file", "apps/server/src/index.ts"], { env: { PATH: process.env.PATH, HOME: home, LIRA_HOME: home, PORT: "" }, stdout: "pipe", stderr: "pipe" }),
   ];
   try {
     expect(await Promise.all(children.map(child => child.exited))).toEqual([0, 0]);
@@ -274,11 +255,11 @@ test("source and installed launchers concurrently discover one existing owner wi
 }, 10000);
 
 test("simultaneous fresh source and CLI launches bind one server for the same home", async () => {
-  const home = mkdtempSync(join(tmpdir(), "localboard-one-owner-"));
+  const home = mkdtempSync(join(tmpdir(), "lira-one-owner-"));
   const reserves = [0, 0].map(() => Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response() }));
   const [sourcePort, cliPort] = reserves.map((server) => server.port);
   await Promise.all(reserves.map((server) => server.stop(true)));
-  const env = { PATH: process.env.PATH, HOME: home, LOCALBOARD_HOME: home };
+  const env = { PATH: process.env.PATH, HOME: home, LIRA_HOME: home };
   const children = [
     Bun.spawn([process.execPath, "--no-env-file", "apps/server/src/index.ts"], { env: { ...env, PORT: String(sourcePort), NODE_ENV: "development" }, stdout: "pipe", stderr: "pipe" }),
     Bun.spawn([process.execPath, "--no-env-file", "apps/server/src/index.ts"], { env: { ...env, PORT: String(cliPort) }, stdout: "pipe", stderr: "pipe" }),
@@ -289,8 +270,8 @@ test("simultaneous fresh source and CLI launches bind one server for the same ho
   });
   try {
     for (let n = 0; n < 500 && !output.some(text => text.includes("already running")); n++) await Bun.sleep(10);
-    expect(output.filter(text => text.includes("localboard on http://"))).toHaveLength(1);
-    const ownerIndex = output.findIndex((line) => line.includes("localboard on http://"));
+    expect(output.filter(text => text.includes("lira on http://"))).toHaveLength(1);
+    const ownerIndex = output.findIndex((line) => line.includes("lira on http://"));
     const origin = `http://127.0.0.1:${ownerIndex === 0 ? sourcePort : cliPort}`;
     const unusedPort = ownerIndex === 0 ? cliPort : sourcePort;
     expect(output.filter((line) => line.includes(`already running on ${origin}`))).toHaveLength(1);
@@ -325,7 +306,7 @@ test("simultaneous fresh source and CLI launches bind one server for the same ho
 }, 15000);
 
 test("a home held by a live owner blocks a fresh launch with no listener to attach to", async () => {
-  const home = mkdtempSync(join(tmpdir(), "localboard-held-owner-"));
+  const home = mkdtempSync(join(tmpdir(), "lira-held-owner-"));
   const reservation = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response() });
   const port = Number(reservation.url.port);
   await reservation.stop(true);

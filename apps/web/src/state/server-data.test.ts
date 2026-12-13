@@ -69,7 +69,7 @@ test("a boot read whose answer never comes ends in the boot error, not the splas
   const { fetchJson } = await import("./server-data");
   answer(parked);
   // Boot reads carry a deadline (app-load.ts `bootSignal`), so the load fails into the screen with Retry.
-  await expect(fetchJson("/api/client", AbortSignal.timeout(20))).rejects.toThrow("Can't reach the LocalBoard server.");
+  await expect(fetchJson("/api/client", AbortSignal.timeout(20))).rejects.toThrow("Can't reach the Lira server.");
 });
 
 test("an issue pane that failed while offline reads the issue again when the browser reconnects", async () => {

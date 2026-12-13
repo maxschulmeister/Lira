@@ -23,7 +23,7 @@ export async function installService(input: {
   if (input.installer.kind === "cli") {
     const path = input.installer.path;
     const target = runtimePaths(input.appRoot).executable;
-    if (existsSync(path) && readLauncherTarget(path) !== target) throw new Error("Another command occupies the LocalBoard launcher path.");
+    if (existsSync(path) && readLauncherTarget(path) !== target) throw new Error("Another command occupies the Lira launcher path.");
     const script = launcherScript(target);
     if (!existsSync(path) || readFileSync(path, "utf8") !== script) {
       mkdirSync(dirname(path), { recursive: true });

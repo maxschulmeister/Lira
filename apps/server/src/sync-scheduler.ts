@@ -1,4 +1,4 @@
-import type { PullRequest } from "@localboard/shared/pull-requests";
+import type { PullRequest } from "@lira/shared/pull-requests";
 
 /** How often each background read runs while a visible tab is connected (`active`) and while none is (`idle`: hidden tabs or none). */
 export type Cadence = { active: number; idle: number };

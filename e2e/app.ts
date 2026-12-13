@@ -12,7 +12,7 @@ import type {
 } from "../scripts/fixture-controls";
 
 export type { FixtureSettings, JiraWrite } from "../scripts/fixture-controls";
-import type { Trip } from "@localboard/shared/jira-trips";
+import type { Trip } from "@lira/shared/jira-trips";
 
 export { expect } from "@playwright/test";
 
@@ -37,7 +37,7 @@ export type App = {
   unanswered(count: number, options?: { applied?: boolean; uploads?: boolean }): Promise<void>;
   /** Someone changes an issue in Jira, and open tabs are told. Answers the id of a comment it added. */
   changeInJira(change: JiraChange): Promise<{ commentId?: string }>;
-  /** LocalBoard's update feed offers `version` from now on (the fixture runs 1.0.0). */
+  /** Lira's update feed offers `version` from now on (the fixture runs 1.0.0). */
   release(version: string): Promise<void>;
   /** Updates a pull request's status (e.g. merged on GitHub) and notifies open tabs via SSE. */
   updatePullRequest(change: PullRequestChange): Promise<void>;

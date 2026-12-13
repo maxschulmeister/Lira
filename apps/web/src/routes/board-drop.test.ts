@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Issue } from "@localboard/shared/issue-model";
+import type { Issue } from "@lira/shared/issue-model";
 import { dropPlan } from "./board-drop";
 
 const issue = (key: string, rank: string): Issue => ({

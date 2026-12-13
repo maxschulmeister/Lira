@@ -1,13 +1,13 @@
-/** Runs one copy of localboard: `bun scripts/instance.ts <start|dev|setup> <name|path> [setup args]`.
+/** Runs one copy of lira: `bun scripts/instance.ts <start|dev|setup> <name|path> [setup args]`.
  *  An instance is a folder holding everything one Jira site and account needs: `settings.json` (site, boards, the edits
  *  switch), `user.db` and `cache.db`; its Jira token lives in its private `secrets/` record.
  *  A name is `instances/<name>`; anything with a `/` is a folder path.
  *  `start` builds the instance to `dist/<folder name>` and runs it in production; `dev` restarts its backend on source changes; `setup`
  *  makes the folder and connects it to Jira. The shell's env still lands on top, so `PORT=3031 bun start personal` moves
- *  the port. `LOCALBOARD_DIST` moves the build, so a second copy of an instance doesn't overwrite the one already running. */
+ *  the port. `LIRA_DIST` moves the build, so a second copy of an instance doesn't overwrite the one already running. */
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import { repoInstanceHome } from "@localboard/server/instance-files";
+import { repoInstanceHome } from "@lira/server/instance-files";
 
 const COMMANDS = ["start", "dev", "setup"] as const;
 type Command = (typeof COMMANDS)[number];
@@ -48,8 +48,8 @@ try {
 if (command === "setup") mkdirSync(home, { recursive: true });
 else if (!isFolder(home)) fail(`There is no instance at ${path.relative(root, home) || home}.`);
 
-const env = { ...process.env, LOCALBOARD_HOME: home };
-const out = process.env.LOCALBOARD_DIST || path.join("dist", path.basename(home));
+const env = { ...process.env, LIRA_HOME: home };
+const out = process.env.LIRA_DIST || path.join("dist", path.basename(home));
 
 /** Runs `args` from the repo root, passing Ctrl+C and kill on to it; resolves to its exit code. */
 async function run(args: string[], extra: Record<string, string> = {}) {

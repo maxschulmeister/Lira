@@ -11,7 +11,7 @@ const redirected = (url: string, settings = DEFAULTS) => {
   return rules[1]!.action.redirect!.regexSubstitution!.replace("\\0", match);
 };
 
-test("issue links of every Jira shape go to LocalBoard's /open, raw and last", () => {
+test("issue links of every Jira shape go to Lira's /open, raw and last", () => {
   for (const url of [
     "https://acme.atlassian.net/browse/VB-123",
     "https://acme.atlassian.net/browse/vb-123?focusedCommentId=9",
@@ -25,13 +25,13 @@ test("issue links of every Jira shape go to LocalBoard's /open, raw and last", (
   );
 });
 
-test("pages that aren't an issue, LocalBoard's own Open in Jira, and a turned-off extension stay in Jira", () => {
+test("pages that aren't an issue, Lira's own Open in Jira, and a turned-off extension stay in Jira", () => {
   for (const url of [
     "https://acme.atlassian.net/wiki/spaces/ENG/pages/1",
     "https://acme.atlassian.net/jira/software/c/projects/VB/boards/1",
     "https://acme.atlassian.net/jira/software/c/projects/VB/issues/?jql=project%3DVB",
-    "https://acme.atlassian.net/browse/VB-123?localboard_web=1",
-    "https://acme.atlassian.net/browse/VB-123?focusedCommentId=9&localboard_web=1",
+    "https://acme.atlassian.net/browse/VB-123?lira_web=1",
+    "https://acme.atlassian.net/browse/VB-123?focusedCommentId=9&lira_web=1",
     "https://evil.example/browse/VB-1",
     "https://acme.atlassian.net.evil.example/browse/VB-1",
   ])

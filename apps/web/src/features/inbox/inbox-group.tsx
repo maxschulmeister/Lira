@@ -22,8 +22,8 @@ import {
   type InboxGroupPage,
   type InboxItem,
   type InboxNote,
-} from "@localboard/shared/inbox-model";
-import { type User } from "@localboard/shared/issue-model";
+} from "@lira/shared/inbox-model";
+import { type User } from "@lira/shared/issue-model";
 import { NoteSentence } from "./note-sentence";
 
 type GroupData = InfiniteData<InboxGroupPage, string>;

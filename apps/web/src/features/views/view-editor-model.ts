@@ -1,11 +1,11 @@
-import { type Board, type Issue } from "@localboard/shared/issue-model";
+import { type Board, type Issue } from "@lira/shared/issue-model";
 
-import type { Field, FilterGroup } from "@localboard/shared/view-model";
+import type { Field, FilterGroup } from "@lira/shared/view-model";
 import { choiceLabels, type FilterCatalog } from "../filters/property-filter";
-import { statuses } from "@localboard/shared/board-catalog";
-import { epicName, epicOf, lookupIn, parentOf, type IssueLookup } from "@localboard/shared/epics";
-import { issueDescription } from "@localboard/shared/issue-search-text";
-import { priorityLabel } from "@localboard/shared/priority";
+import { statuses } from "@lira/shared/board-catalog";
+import { epicName, epicOf, lookupIn, parentOf, type IssueLookup } from "@lira/shared/epics";
+import { issueDescription } from "@lira/shared/issue-search-text";
+import { priorityLabel } from "@lira/shared/priority";
 /** The view name the editor suggests while its name is empty: the filtered values, by the names the filter chips show (a
  *  status's name, a person's, "Current user" for `$me`), else Linear's fallback `All issues` (`Z`: `All ${modelType}`). */
 export function viewPlaceholder(

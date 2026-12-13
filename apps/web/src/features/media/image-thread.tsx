@@ -1,4 +1,4 @@
-import { type ImageComment } from "@localboard/shared/issue-model";
+import { type ImageComment } from "@lira/shared/issue-model";
 import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 import { useHotkey, useHotkeys } from "@tanstack/react-hotkeys";

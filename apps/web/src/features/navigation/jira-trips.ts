@@ -1,8 +1,8 @@
 import { fetchApi, profileKey } from "../../lib/profile";
 import { readStored } from "../../lib/browser-storage";
 import { get } from "../../state/store";
-import { withLocalboardWebBypass } from "@localboard/shared/jira-link";
-import { JIRA_MESSAGES, jiraMessagesIn, jiraPath, parseTrip, type JiraMessage, type Trip } from "@localboard/shared/jira-trips";
+import { withLiraWebBypass } from "@lira/shared/jira-link";
+import { JIRA_MESSAGES, jiraMessagesIn, jiraPath, parseTrip, type JiraMessage, type Trip } from "@lira/shared/jira-trips";
 
 /**
  * Records each trip to the Jira site this app is connected to (shared/jira-trips.ts). Every link the browser follows is seen
@@ -11,7 +11,7 @@ import { JIRA_MESSAGES, jiraMessagesIn, jiraPath, parseTrip, type JiraMessage, t
  * server when it can be reached, as the write outbox does: a failed send waits and goes again, and sooner once back online.
  */
 
-const QUEUE = profileKey("localboard:trips"),
+const QUEUE = profileKey("lira:trips"),
   // ponytail: fixed 5 s wait between sends the server didn't take (the outbox's UNREACHABLE_WAIT); keeps at most 1,000.
   RETRY_WAIT = 5000,
   KEPT = 1000;
@@ -102,7 +102,7 @@ export const recordJiraMessages = (text: string) => jiraMessagesIn(text).forEach
 /** Opens `url` in a new tab: every tab the app opens itself goes through here, named by `kind`. */
 export function openTab(url: string, kind: string, features = "noopener") {
   recordTrip(kind, url);
-  window.open(withLocalboardWebBypass(url, get().site), "_blank", features);
+  window.open(withLiraWebBypass(url, get().site), "_blank", features);
 }
 
 /** The control a link belongs to: the closest `data-trip` around it, else just a link. */
@@ -111,8 +111,8 @@ export const tripKindOf = (element: Element | null) => element?.closest("[data-t
 /**
  * Records the links the browser follows itself: a click, or a middle click, on a link that no handler took over. That is
  * only known once every handler has run (an issue link in a document opens here and prevents the default), so it is read
- * after the event. External links to the connected Jira site are rewritten with `localboard_web=1` so the browser extension
- * never bounces them back into LocalBoard. A link in text being edited doesn't open on a click. Once per page; sends what
+ * after the event. External links to the connected Jira site are rewritten with `lira_web=1` so the browser extension
+ * never bounces them back into Lira. A link in text being edited doesn't open on a click. Once per page; sends what
  * an earlier page kept.
  */
 export function watchJiraLinks() {
@@ -134,7 +134,7 @@ export function watchJiraLinks() {
     if (event.defaultPrevented) return;
     const link = linkFor(event);
     if (!link) return;
-    const bypassed = withLocalboardWebBypass(link.href, get().site);
+    const bypassed = withLiraWebBypass(link.href, get().site);
     if (bypassed === link.href) return;
     event.preventDefault();
     recordTrip(tripKindOf(link), link.href);

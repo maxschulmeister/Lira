@@ -5,7 +5,7 @@ import { Text } from "../../components/text";
 import { FileBlockLoading } from "./file-block";
 import { useEffect, useMemo, useState } from "react";
 import type { MediaProps } from "./media-loader";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { keptAttachment } from "../../state/local-database";
 import { Adf } from "../editor/adf";
 import { downloadURL, isShownImage, mediaContainerStyle, mediaDimensions, safeExternalImage } from "./media-layout";

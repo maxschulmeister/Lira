@@ -4,7 +4,7 @@ import { preservedLabel } from "./editor-shape";
 import { Schema, type MarkSpec, type Node as EditorNode, type NodeSpec } from "prosemirror-model";
 import { tableNodes } from "prosemirror-tables";
 import { embedFrame, embedSource } from "./embed";
-import { smartLinkText } from "@localboard/shared/smart-link";
+import { smartLinkText } from "@lira/shared/smart-link";
 
 import {
   normalizeDocument,
@@ -13,7 +13,7 @@ import {
   type AdfMark,
   type AdfNode,
   type AdfDocument,
-} from "@localboard/shared/document";
+} from "@lira/shared/document";
 export {
   normalizeDocument,
   safeLink,
@@ -21,7 +21,7 @@ export {
   type AdfMark,
   type AdfNode,
   type AdfDocument,
-} from "@localboard/shared/document";
+} from "@lira/shared/document";
 type Original = { data: Record<string, unknown>; hadContent: boolean };
 const original = { default: null };
 const attrs = { original };

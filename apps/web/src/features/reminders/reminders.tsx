@@ -1,4 +1,4 @@
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { hasConfirmation } from "../../state/app-notifications";
 import { toasts } from "../../components/toast-queue";
 import { useSyncExternalStore } from "react";

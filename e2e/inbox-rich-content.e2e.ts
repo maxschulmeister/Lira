@@ -1,5 +1,5 @@
 import { expect, test } from "./app";
-import type { InboxContext } from "@localboard/shared/inbox-context";
+import type { InboxContext } from "@lira/shared/inbox-context";
 
 const inboxLink = (page: import("@playwright/test").Page) =>
   page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: /^Inbox/ });

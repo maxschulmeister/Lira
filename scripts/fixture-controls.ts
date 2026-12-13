@@ -1,6 +1,6 @@
 /** What the fixture server (scripts/fixture-server.ts) accepts on its control endpoints, shared with the e2e harness. */
-import type { Op } from "@localboard/shared/jira-ops";
-import type { PullRequest } from "@localboard/shared/pull-requests";
+import type { Op } from "@lira/shared/jira-ops";
+import type { PullRequest } from "@lira/shared/pull-requests";
 
 /** `POST /__fixture`: resets the fake Jira. Every field left out resets to its default. */
 /** A catalog fix version: its name, or its name with the dates and state Jira lists it with. */

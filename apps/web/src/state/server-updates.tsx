@@ -1,5 +1,5 @@
 /**
- * The LocalBoard server's updater (apps/server/src/server-updates.ts) as the page sees it: asked every 10 s while the app
+ * The Lira server's updater (apps/server/src/server-updates.ts) as the page sees it: asked every 10 s while the app
  * is visible and the desktop updater does not own the update pill. Installing restarts the server; the page reconnects on its own.
  */
 import { useEffect, useSyncExternalStore } from "react";
@@ -51,7 +51,7 @@ export async function installServerUpdate() {
     const message = body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : "Could not install the update.";
     set({ ...current, status: "error", message });
   } catch {
-    set({ ...current, status: "error", message: "Could not reach LocalBoard." });
+    set({ ...current, status: "error", message: "Could not reach Lira." });
   }
 }
 

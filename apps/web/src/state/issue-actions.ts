@@ -1,4 +1,4 @@
-import { type Board, type CommentState, type ImageCrop, type MediaEdit, type User, type Issue, type Full, type IssueDraft, type RankAnchor } from "@localboard/shared/issue-model";
+import { type Board, type CommentState, type ImageCrop, type MediaEdit, type User, type Issue, type Full, type IssueDraft, type RankAnchor } from "@lira/shared/issue-model";
 /**
  * The edits a person makes to issues. Each action records one undo step (undo-history.ts) whose before/after is sent
  * to Jira (jira-sync.ts) on a writable site, and is kept locally until Jira has it (local-edits.ts). Files are kept
@@ -9,7 +9,7 @@ import { removeFocusKey } from "../lib/focus-store";
 import { focusItemAndDeliver } from "../components/focus-dom";
 import { startKeyboardAction } from "../lib/keyboard-timing";
 import { fetchJson, loadFull, loadSearchText } from "./server-data";
-import { issueDescription } from "@localboard/shared/issue-search-text";
+import { issueDescription } from "@lira/shared/issue-search-text";
 import type { Snapshot } from "./local-data";
 import {
   addLocalFiles,
@@ -31,36 +31,36 @@ import {
   withJiraLinks,
 } from "./local-edits";
 import { announceCreated, showNotification } from "./app-notifications";
-import { assignableUsers, projectChoices, statusById, statuses } from "@localboard/shared/board-catalog";
-import { duplicateStatus } from "@localboard/shared/duplicate-status";
-import { createDefaults } from "@localboard/shared/create-defaults";
-import { branchCopyStartStatus, createAssignee, startAssignee } from "@localboard/shared/auto-assign";
+import { assignableUsers, projectChoices, statusById, statuses } from "@lira/shared/board-catalog";
+import { duplicateStatus } from "@lira/shared/duplicate-status";
+import { createDefaults } from "@lira/shared/create-defaults";
+import { branchCopyStartStatus, createAssignee, startAssignee } from "@lira/shared/auto-assign";
 import { savedAutomations } from "./browser-preferences";
 import { viewSettings } from "../features/views/view-settings";
 import { navigate, ui } from "../features/navigation/app-navigation";
 import { adfToText } from "./document-text";
-import { sprintForScope, type Grouping } from "@localboard/shared/view-model";
-import { documentHasMedia, normalizeDocument, sameDocument, textToAdf, type AdfDocument } from "@localboard/shared/document";
+import { sprintForScope, type Grouping } from "@lira/shared/view-model";
+import { documentHasMedia, normalizeDocument, sameDocument, textToAdf, type AdfDocument } from "@lira/shared/document";
 import { reminderTime } from "../features/reminders/reminder-display";
-import type { DueReminder } from "@localboard/shared/inbox-model";
-import { typeChoices, canHaveSubIssues, canParent, defaultIssueType } from "@localboard/shared/issue-properties";
-import { canNest, epicLocked, epicOf, epicPatch, parentOf } from "@localboard/shared/epics";
-import { replyParent, visibleCommentTotal } from "@localboard/shared/comment-thread";
+import type { DueReminder } from "@lira/shared/inbox-model";
+import { typeChoices, canHaveSubIssues, canParent, defaultIssueType } from "@lira/shared/issue-properties";
+import { canNest, epicLocked, epicOf, epicPatch, parentOf } from "@lira/shared/epics";
+import { replyParent, visibleCommentTotal } from "@lira/shared/comment-thread";
 
 import {
   resourceMediaIds,
   type DocumentProperties,
   type IssueResource,
   type LinkPreview,
-} from "@localboard/shared/issue-resource";
+} from "@lira/shared/issue-resource";
 import { recordRelation } from "../features/issue/issue-activity";
 import { newSubIssueDraft, removeSubIssueDraft } from "../features/issue/sub-issue-draft";
-import { inverseKind, type Relation } from "@localboard/shared/relations";
+import { inverseKind, type Relation } from "@lira/shared/relations";
 import { Unreachable, uploadPlaced } from "./jira-media";
 import { trackDraftUpload } from "../features/issue/draft-uploads";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { get, set, timed, ME, boardOf, issueBoardId } from "./store";
-import { onBoard } from "@localboard/shared/board-membership";
+import { onBoard } from "@lira/shared/board-membership";
 
 let transaction: { label: string; before: Map<string, Snapshot> } | null = null;
 /** Makes one undo step of what `fn` changes to the issues `key` names, and sends it to Jira unless `quiet`. Nested calls join the
@@ -450,7 +450,7 @@ export const actions = {
       }
       // Jira already has this version: queued edits are dropped and nothing is written (R2-D3).
       if (!cancelWrites(key)) {
-        showNotification({ text: "This change is already saved to LocalBoard.", detail: "Wait for Jira to finish, then use Undo to reverse it." });
+        showNotification({ text: "This change is already saved to Lira.", detail: "Wait for Jira to finish, then use Undo to reverse it." });
         return;
       }
       record(

@@ -1,6 +1,6 @@
 ---
 name: verify-focus
-description: Formally verify changes to LocalBoard's keyboard focus, selection, pointer-hover, View Peek, foreground overlay/dialog layer stack, and route focus restoration state machine using TLA+ and TLC. Use whenever editing focus-store.ts, focus-dom.ts, dialog.tsx, menu-surface.tsx, shortcuts.tsx, app-navigation.ts, board-view.tsx, epics.tsx, inbox.tsx, jira-sync.ts, or issue-actions.ts focus transitions.
+description: Formally verify changes to Lira's keyboard focus, selection, pointer-hover, View Peek, foreground overlay/dialog layer stack, and route focus restoration state machine using TLA+ and TLC. Use whenever editing focus-store.ts, focus-dom.ts, dialog.tsx, menu-surface.tsx, shortcuts.tsx, app-navigation.ts, board-view.tsx, epics.tsx, inbox.tsx, jira-sync.ts, or issue-actions.ts focus transitions.
 ---
 
 # Verify focus, overlay, and navigation state machine

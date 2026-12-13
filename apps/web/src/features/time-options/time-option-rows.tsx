@@ -2,7 +2,7 @@ import { loadable } from "../../lib/loadable";
 import { useEffect, useState } from "react";
 import { Icon } from "../../components/icons";
 import { Menu } from "../../components/menu";
-import { defaultTimeOptions, menuTimeOptions, type TimeOption } from "@localboard/shared/time-options";
+import { defaultTimeOptions, menuTimeOptions, type TimeOption } from "@lira/shared/time-options";
 
 /** Linear's search placeholder in every time menu (`fF.nlpSearchPlaceholder`). */
 export const TIME_PLACEHOLDER = "Try: 4 pm, 2 days, in 5 weeks…";

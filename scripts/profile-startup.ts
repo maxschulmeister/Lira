@@ -84,7 +84,7 @@ export async function profileStartup(options: { seconds: number; out: string; is
   console.log(`[profile-startup] recording ${seconds}s of a dev:desktop start into ${out}`);
   const runner = Bun.spawn([process.execPath, "--no-env-file", join(repo, "scripts/dev-desktop.ts"), "--issues", String(issues)], {
     cwd: repo,
-    env: { ...process.env, LOCALBOARD_STARTUP_PROFILE_DIR: out, LOCALBOARD_STARTUP_PROFILE_SECONDS: String(seconds) },
+    env: { ...process.env, LIRA_STARTUP_PROFILE_DIR: out, LIRA_STARTUP_PROFILE_SECONDS: String(seconds) },
     stdout: "inherit",
     stderr: "inherit",
   });

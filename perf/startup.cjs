@@ -7,7 +7,7 @@ const total = Number(totalArg);
 const spawnEpoch = Number(spawnEpochArg);
 const elapsed = () => +(Date.now() - spawnEpoch).toFixed(1);
 
-const scheme = "localboard-startup";
+const scheme = "lira-startup";
 app.commandLine.appendSwitch("js-flags", "--max-semi-space-size=8");
 app.commandLine.appendSwitch("use-mock-keychain");
 app.setPath("userData", userDataDir);

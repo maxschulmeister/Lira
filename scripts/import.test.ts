@@ -12,9 +12,9 @@ function write(path: string, text: string) {
 /** An old layout: settings and the token in config, cache in the cache sibling, user.db in the data sibling. */
 function oldLayout(base: string) {
   const home = join(base, "home");
-  const config = join(home, ".config/localboard/instances/work");
-  const cache = join(home, ".cache/localboard/instances/work");
-  const data = join(home, ".local/share/localboard/instances/work");
+  const config = join(home, ".config/lira/instances/work");
+  const cache = join(home, ".cache/lira/instances/work");
+  const data = join(home, ".local/share/lira/instances/work");
   write(join(config, "settings.json"), JSON.stringify({ site: "https://work.example.test", boards: [1], writes: false }));
   write(join(config, "credentials.env"), 'JIRA_EMAIL="work@example.test"\nJIRA_TOKEN="fixture-token"\n');
   write(join(config, "drafts/draft-1.json"), '{"summary":"unsent"}');
@@ -37,7 +37,7 @@ function filesUnder(dir: string, base = dir): Map<string, string> {
 
 describe("bun run import", () => {
   test("--dry-run prints every file and changes nothing", async () => {
-    const base = mkdtempSync(join(tmpdir(), "localboard-import-dry-"));
+    const base = mkdtempSync(join(tmpdir(), "lira-import-dry-"));
     const old = oldLayout(base);
     const root = join(base, "new");
     const lines: string[] = [];
@@ -68,7 +68,7 @@ describe("bun run import", () => {
   });
 
   test("copies a full old layout into the new roots and stores the token", async () => {
-    const base = mkdtempSync(join(tmpdir(), "localboard-import-full-"));
+    const base = mkdtempSync(join(tmpdir(), "lira-import-full-"));
     const old = oldLayout(base);
     const root = join(base, "new");
     const cacheRoot = join(base, "new-cache");
@@ -106,7 +106,7 @@ describe("bun run import", () => {
   });
 
   test("a repeated import changes nothing", async () => {
-    const base = mkdtempSync(join(tmpdir(), "localboard-import-repeat-"));
+    const base = mkdtempSync(join(tmpdir(), "lira-import-repeat-"));
     const old = oldLayout(base);
     const root = join(base, "new");
     const cacheRoot = join(base, "new-cache");
@@ -131,7 +131,7 @@ describe("bun run import", () => {
   });
 
   test("a second --from becomes a profile and leaves the default's credentials file alone", async () => {
-    const base = mkdtempSync(join(tmpdir(), "localboard-import-profiles-"));
+    const base = mkdtempSync(join(tmpdir(), "lira-import-profiles-"));
     const work = join(base, "instances/work");
     const personal = join(base, "instances/personal");
     write(join(work, "settings.json"), JSON.stringify({ site: "work" }));
@@ -173,7 +173,7 @@ describe("bun run import", () => {
   });
 
   test("a profile that already has a private record gets no plain credentials copy", async () => {
-    const base = mkdtempSync(join(tmpdir(), "localboard-import-record-"));
+    const base = mkdtempSync(join(tmpdir(), "lira-import-record-"));
     const old = oldLayout(base);
     const root = join(base, "new");
     try {
@@ -187,7 +187,7 @@ describe("bun run import", () => {
   });
 
   test("an interrupted import resumes and leaves no temp files", async () => {
-    const base = mkdtempSync(join(tmpdir(), "localboard-import-interrupt-"));
+    const base = mkdtempSync(join(tmpdir(), "lira-import-interrupt-"));
     const old = oldLayout(base);
     const root = join(base, "new");
     const cacheRoot = join(base, "new-cache");

@@ -6,7 +6,7 @@ import { MenuSurface } from "../../components/menu-surface";
 import { COMMAND_MENU_WIDTH } from "../../components/command-menu";
 import { issueAt, navigate, ui } from "../navigation/app-navigation";
 import { statusOf, useStore } from "../../state/store";
-import { progressOf } from "@localboard/shared/progress";
+import { progressOf } from "@lira/shared/progress";
 import { epicRows } from "./epic-rows";
 
 const close = () => ui.send({ type: "overlay.close" });

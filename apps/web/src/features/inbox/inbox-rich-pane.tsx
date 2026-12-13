@@ -1,5 +1,5 @@
 /**
- * Rich notification content components for Localboard Inbox:
+ * Rich notification content components for Lira Inbox:
  * - Confluence Page Updated: section-grouped inline diffs, keyed table cell deltas, code diffs, media/macro tokens, no-op notices
  * - Confluence Inline Comments: batched Q&A sweep table (bursts) + anchor-quote Q&A cards + resolved auto-collapse
  * - Confluence Replies, Mentions & AI Runs: quoted-parent replies, @you vs @other triage, atomic AI workflow run cards
@@ -11,7 +11,7 @@ import { Button } from "../../components/button";
 import { GridLoader } from "../../components/loader";
 import { Text } from "../../components/text";
 import { activityTime, fullTime } from "../issue/issue-dates";
-import type { DiffHunk, SectionDiff, WordSpan } from "@localboard/shared/confluence-diff";
+import type { DiffHunk, SectionDiff, WordSpan } from "@lira/shared/confluence-diff";
 import {
   parseActorAttribution,
   type ConfluenceAiRun,
@@ -22,8 +22,8 @@ import {
   type JiraFieldDiff,
   type StateBadge,
   type StateTone,
-} from "@localboard/shared/inbox-context";
-import { notificationSource, type InboxItem } from "@localboard/shared/inbox-model";
+} from "@lira/shared/inbox-context";
+import { notificationSource, type InboxItem } from "@lira/shared/inbox-model";
 import { useInboxContext } from "./inbox-context-query";
 
 const TONE_CLASS: Record<StateTone, string> = {

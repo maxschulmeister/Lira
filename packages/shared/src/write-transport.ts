@@ -61,9 +61,9 @@ export async function fetchWriteEndpoint(
   onProgress?: (progress: ReceiptProgress) => void,
 ): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (!headers.has("X-Localboard-Write-Id")) headers.set("X-Localboard-Write-Id", crypto.randomUUID());
+  if (!headers.has("X-Lira-Write-Id")) headers.set("X-Lira-Write-Id", crypto.randomUUID());
   let response = await fetchFn(url, { ...init, headers });
-  const id = response.status === 202 ? response.headers.get("X-Localboard-Write") : null;
+  const id = response.status === 202 ? response.headers.get("X-Lira-Write") : null;
   if (!id) return response;
   if (!/^[a-zA-Z0-9:_-]{1,160}$/.test(id)) throw new Error("Invalid server write receipt.");
   onAccepted?.();
@@ -117,7 +117,7 @@ export async function sendWriteRequest<T>(
     if (ignoreUnreachable?.()) return new Promise<never>(() => {});
     return {
       kind: "unreachable",
-      error: "Can't reach the LocalBoard server.",
+      error: "Can't reach the Lira server.",
       cause,
     };
   }

@@ -1,7 +1,7 @@
 import { appPath } from "../lib/profile";
-import { compareText } from "@localboard/shared/compare";
+import { compareText } from "@lira/shared/compare";
 import { NotificationActivityScreen } from "../features/inbox/notification-activity";
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 /** Linear's Inbox over Jira's in-app notifications. Read state goes to Jira; delete and snooze stay in this browser, because Jira's notification API has neither. */
 import { useEffect, useRef, useState, type Ref } from "react";
 import { ActionMenu, type ActionEntry } from "../components/action-menu";
@@ -13,19 +13,19 @@ import { FutureTimeStep } from "../features/reminders/future-time-step";
 import { FilterBar, FilterBlock, openedBy, valueIcons, type OpenedBy } from "../components/filter-block";
 import { FilterOperatorMenu } from "../features/filters/filter-operator-menu";
 import { plural } from "../features/filters/property-filter";
-import { equalOperators } from "@localboard/shared/view-model";
+import { equalOperators } from "@lira/shared/view-model";
 import { FindField } from "../components/find-field";
 import { Tabs } from "../components/tabs";
 import { Text } from "../components/text";
 import { Icon, PriorityIcon, StatusIcon, TypeDot, type IconName } from "../components/icons";
-import { FILTER_FIELDS, filterOperator, withOperator, withoutFilter, describe, emptyInbox, groupSummary, rowLabel, feedCategory, hasFilters, missingIssueNote, needsWholeFeed, notificationSource, shortAgo, statusChange, type FilterField, type InboxItem, type InboxView, snoozeMarks, type SnoozeMarks } from "@localboard/shared/inbox-model";
+import { FILTER_FIELDS, filterOperator, withOperator, withoutFilter, describe, emptyInbox, groupSummary, rowLabel, feedCategory, hasFilters, missingIssueNote, needsWholeFeed, notificationSource, shortAgo, statusChange, type FilterField, type InboxItem, type InboxView, snoozeMarks, type SnoozeMarks } from "@lira/shared/inbox-model";
 import { CommentCard, InboxGroupUpdates } from "../features/inbox/inbox-group";
 import { NoteSentence } from "../features/inbox/note-sentence";
 import { InboxRichPane } from "../features/inbox/inbox-rich-pane";
 import { rememberCommentBody } from "../features/inbox/inbox-context-query";
-import { findSiblingPageBundles, isThirdPartyAssignment } from "@localboard/shared/inbox-context";
+import { findSiblingPageBundles, isThirdPartyAssignment } from "@lira/shared/inbox-context";
 import { TIME_PLACEHOLDER, TimeOptionRows } from "../features/time-options/time-option-rows";
-import { snoozedFor } from "@localboard/shared/time-options";
+import { snoozedFor } from "@lira/shared/time-options";
 import { SnoozedLine, UnsnoozedMark } from "../features/inbox/snooze-marks";
 import { fullTime } from "../features/issue/issue-dates";
 import { dueLabel } from "../lib/due-date";
@@ -50,7 +50,7 @@ import { InboxIssuePane, NARROW_INBOX_PANE } from "./issue-view";
 import { firstKey } from "../state/browser-outbox";
 import { Unreachable } from "../state/jira-media";
 import { SelectRow, Toggle, ViewOptions } from "../components/display-options";
-import { PUSH_CATEGORIES, pushCategoryOn } from "@localboard/shared/inbox-push";
+import { PUSH_CATEGORIES, pushCategoryOn } from "@lira/shared/inbox-push";
 import {
   disableDesktopNotifications,
   enableDesktopNotifications,
@@ -701,7 +701,7 @@ function Menus({ base }: { base: InboxItem[] }) {
             name: "Notification activity",
             run: () => window.location.assign(appPath("/inbox?activity=1")),
           },
-          // Jira's own notification settings: localboard has none of its own.
+          // Jira's own notification settings: lira has none of its own.
           {
             name: "Go to settings",
             run: () => openTab(`${site}/jira/settings/personal/notifications`, "notification-settings"),

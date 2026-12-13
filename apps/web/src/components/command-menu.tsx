@@ -1,4 +1,4 @@
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { createContext, use, type ReactNode } from "react";
 
 import { MenuSurface } from "./menu-surface";

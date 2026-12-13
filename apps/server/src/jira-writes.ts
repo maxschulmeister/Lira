@@ -1,15 +1,15 @@
 import { moveSprintIssues, runSprintCommand } from "./jira-sprint-writes";
 import { jiraSprint, readSprints } from "./jira-sprints";
-import { sprintWriteKey, type SprintWrite, type SprintDetails } from "@localboard/shared/jira-ops";
+import { sprintWriteKey, type SprintWrite, type SprintDetails } from "@lira/shared/jira-ops";
 import { JiraError, type JiraRequest } from "./jira";
 import type { createMirror } from "./mirror";
 import type { WriteLedger } from "./write-ledger";
-import { DESCRIPTION_CONFLICT, renameCommentIds, type Op } from "@localboard/shared/jira-ops";
-import { descriptionBases, documentDigest } from "@localboard/shared/document";
-import { inwardKind, jiraLinkType, LINEAR_TYPES } from "@localboard/shared/relations";
-import { TITLE_MAX, TITLE_TOO_LONG } from "@localboard/shared/issue-title";
-import { defaultIssueType } from "@localboard/shared/issue-properties";
-import { JIRA_MESSAGES } from "@localboard/shared/jira-trips";
+import { DESCRIPTION_CONFLICT, renameCommentIds, type Op } from "@lira/shared/jira-ops";
+import { descriptionBases, documentDigest } from "@lira/shared/document";
+import { inwardKind, jiraLinkType, LINEAR_TYPES } from "@lira/shared/relations";
+import { TITLE_MAX, TITLE_TOO_LONG } from "@lira/shared/issue-title";
+import { defaultIssueType } from "@lira/shared/issue-properties";
+import { JIRA_MESSAGES } from "@lira/shared/jira-trips";
 
 const at = (key: string) => `/rest/api/3/issue/${encodeURIComponent(key)}`;
 
@@ -61,7 +61,7 @@ type Context = {
 };
 
 /** The entity property a create carries its client id in, so a send whose answer was lost can be found in Jira. */
-const TAG = "localboard";
+const TAG = "lira";
 const tag = (client: string | undefined) =>
   client ? { properties: [{ key: TAG, value: { client } }] } : {};
 const tagged = (properties: any, client: string) =>
@@ -363,7 +363,7 @@ export function createJiraWrites({
     const create = async ({ name, goal, startDate, endDate }: SprintDetails) => {
       const ledgerId = `sprint:${op.client}`;
       const hash = new Bun.CryptoHasher("sha256").update(ledgerId).digest("hex").slice(0, 24);
-      const marker = `LocalBoard ${hash}`;
+      const marker = `Lira ${hash}`;
       const made = await once(
         ledgerId,
         (id) => stillThere(`${path}/${id}`),
@@ -815,7 +815,7 @@ export function createJiraWrites({
       }
       default:
         throw new UserError(
-          `LocalBoard does not know how to send "${(op as { op?: string }).op}" to Jira.`,
+          `Lira does not know how to send "${(op as { op?: string }).op}" to Jira.`,
         );
     }
   }

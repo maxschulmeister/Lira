@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { smartLink, type SmartLinkDetails } from "@localboard/shared/smart-link";
+import { smartLink, type SmartLinkDetails } from "@lira/shared/smart-link";
 
 /** An issue's status moves, so its read is short-lived; a page title rarely changes. Misses are kept as long as issues. */
 export const ISSUE_FRESH_MS = 10 * 60_000;

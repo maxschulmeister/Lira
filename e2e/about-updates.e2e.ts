@@ -9,7 +9,7 @@ test("Settings › About checks for updates on demand, then installs the one it 
   const settings = page.getByRole("dialog", { name: "Preferences" });
   await settings.getByRole("button", { name: "About" }).click();
   await expect(settings.getByRole("heading", { name: "About" })).toBeVisible();
-  await expect(settings.getByText("LocalBoard 1.0.0")).toBeVisible();
+  await expect(settings.getByText("Lira 1.0.0")).toBeVisible();
 
   // Nothing newer: the check answers in place.
   await settings.getByRole("button", { name: "Check for updates" }).click();
@@ -20,13 +20,13 @@ test("Settings › About checks for updates on demand, then installs the one it 
   await settings.getByRole("button", { name: "Check for updates" }).click();
   await expect(settings.getByText("Version 1.1.0 is available.")).toBeVisible();
   await settings.getByRole("button", { name: "Update", exact: true }).click();
-  await expect(settings.getByText("Installing. LocalBoard reconnects on its own.")).toBeVisible();
+  await expect(settings.getByText("Installing. Lira reconnects on its own.")).toBeVisible();
   await expect(settings.getByRole("button", { name: "Updating…" })).toBeDisabled();
   // One updater row, never a second one for the desktop app.
   await expect(settings.locator(".settings-row")).toHaveCount(1);
 });
 
-test("in the desktop app, About shows one LocalBoard row: the desktop app's own update", async ({ page, app }) => {
+test("in the desktop app, About shows one Lira row: the desktop app's own update", async ({ page, app }) => {
   const shell = await fakeMacShell(page);
   await app.seed();
   await expect(page.getByRole("grid", { name: "Todo" })).toBeVisible();
@@ -36,7 +36,7 @@ test("in the desktop app, About shows one LocalBoard row: the desktop app's own 
   await settings.getByRole("button", { name: "About" }).click();
   const rows = settings.locator(".settings-row");
   await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText("LocalBoard 1.0.0");
+  await expect(rows).toContainText("Lira 1.0.0");
   await expect(rows).toContainText("Version 1.1.0 is available.");
   await expect(settings.getByText("Desktop app")).toHaveCount(0);
 

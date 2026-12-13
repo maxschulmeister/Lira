@@ -1,5 +1,5 @@
 /**
- * Single DOM bridge for LocalBoard's focus architecture.
+ * Single DOM bridge for Lira's focus architecture.
  *
  * Owns:
  * - Ref-based focusable element registry (`registerFocusable`)

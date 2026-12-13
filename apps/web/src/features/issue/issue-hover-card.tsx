@@ -6,9 +6,9 @@ import type { CardRules } from "../../components/tooltip-rules";
 import { Icon, PriorityIcon, StatusIcon } from "../../components/icons";
 import { IssueKeyLink } from "../navigation/app-link";
 import { get, statusOf } from "../../state/store";
-import type { Issue } from "@localboard/shared/issue-model";
-import type { Relation } from "@localboard/shared/relations";
-import { epicName, epicOf } from "@localboard/shared/epics";
+import type { Issue } from "@lira/shared/issue-model";
+import type { Relation } from "@lira/shared/relations";
+import { epicName, epicOf } from "@lira/shared/epics";
 
 /** Linear Hft/Wft/Kft: interactive issue card, 550ms. One card for relation pills, Activity's relation rows, issue mention chips
  *  and issue favorites; it opens above by default, as on an issue mention chip; relation pills pass `left`, the sidebar `right`.

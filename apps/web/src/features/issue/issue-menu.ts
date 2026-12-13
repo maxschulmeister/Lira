@@ -1,21 +1,21 @@
-import { issueSprint } from "@localboard/shared/view-model";
-import { sprintChoices } from "@localboard/shared/sprint-model";
-import { type Issue, type IssueDraft } from "@localboard/shared/issue-model";
+import { issueSprint } from "@lira/shared/view-model";
+import { sprintChoices } from "@lira/shared/sprint-model";
+import { type Issue, type IssueDraft } from "@lira/shared/issue-model";
 import { createElement } from "react";
 import { get, boardOf, ME, issueBoardId, sprintBoardFor } from "../../state/store";
 import { actions, beginCreate } from "../../state/issue-actions";
 import { isLocalIssue, hasLocalJiraChanges } from "../../state/local-edits";
 import { ui } from "../navigation/app-navigation";
 import { toggleFavorite } from "../navigation/favorites";
-import { canHaveParent, canHaveSubIssues, needsParent } from "@localboard/shared/issue-properties";
-import { epicChoices, epicLocked, epicOf, epicPatch, nestable, parentOf } from "@localboard/shared/epics";
+import { canHaveParent, canHaveSubIssues, needsParent } from "@lira/shared/issue-properties";
+import { epicChoices, epicLocked, epicOf, epicPatch, nestable, parentOf } from "@lira/shared/epics";
 import { createIssueDocument } from "./issue-resources";
 import { withMoveEntry } from "./sub-issue-model";
 import { MOVES, moveAvailability, runShortcut, hotkeyOf } from "../navigation/shortcuts";
 import { copyAltNames, copyIssue, copyKinds, copyIcons, copyNames, copyShortcuts } from "./issue-copy";
 import { reminderSubmenu } from "../reminders/reminders";
 import { post } from "../navigation/commands";
-import { RELATION_ISSUE, jiraLinkType, relationName } from "@localboard/shared/relations";
+import { RELATION_ISSUE, jiraLinkType, relationName } from "@lira/shared/relations";
 import { DueRows, IssueAssigneeRows, IssueLabelRows } from "./property-menu";
 import type { ActionEntry } from "../../components/action-menu";
 import { Icon, PriorityIcon, StatusIcon, type IconName } from "../../components/icons";
@@ -27,9 +27,9 @@ import {
   knownLabels,
   priorityChoices,
   statuses,
-} from "@localboard/shared/board-catalog";
+} from "@lira/shared/board-catalog";
 import { boardIssues as boardIssuesOf } from "../../state/board-issues";
-import { priorityLabel } from "@localboard/shared/priority";
+import { priorityLabel } from "@lira/shared/priority";
 export type IssueMenuDialog =
   | "status"
   | "priority"

@@ -1,6 +1,6 @@
 /**
  * Single source of truth for ephemeral interactive focus, hover, modality, Peek,
- * panel return memory, and foreground modal layers across LocalBoard.
+ * panel return memory, and foreground modal layers across Lira.
  *
  * Ownership boundary:
  * - `store.selected` + `store.panel` own ONLY the durable URL-routed open issue

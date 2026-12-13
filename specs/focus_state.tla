@@ -1,5 +1,5 @@
 ---- MODULE focus_state ----
-\* Formal model of LocalBoard's keyboard focus, selection, pointer-hover,
+\* Formal model of Lira's keyboard focus, selection, pointer-hover,
 \* foreground overlay/dialog layer stack, View Peek, and route navigation state machine:
 \*   - apps/web/src/lib/focus-store.ts: focusItem, syncFocusFromDom, clearFocus,
 \*     setHoveredItem, setSurfaceOrder, syncFocusFromRoute, pushFocusLayer,

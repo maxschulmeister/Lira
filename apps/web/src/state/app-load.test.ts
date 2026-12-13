@@ -67,7 +67,7 @@ test("qa-list-4: a boot read the browser parks ends in the boot error with Retry
     // The boot read's deadline ended it in the failed state: the boot screen with Try again, not the splash.
     expect(settled).toBe(true);
     expect(app.getSnapshot().matches("failed")).toBe(true);
-    expect(app.getSnapshot().context.error).toBe("Can't reach the LocalBoard server.");
+    expect(app.getSnapshot().context.error).toBe("Can't reach the Lira server.");
   } finally {
     app.stop();
   }

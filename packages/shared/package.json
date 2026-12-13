@@ -1,5 +1,5 @@
 {
-  "name": "@localboard/shared",
+  "name": "@lira/shared",
   "private": true,
   "type": "module",
   "exports": {

@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
-import { attachmentGateway, jiraAttachmentReader, type AttachmentIssue } from "@localboard/shared/attachment-media";
-import { avatarProxy, type AvatarCache } from "@localboard/shared/avatar-proxy";
+import { attachmentGateway, jiraAttachmentReader, type AttachmentIssue } from "@lira/shared/attachment-media";
+import { avatarProxy, type AvatarCache } from "@lira/shared/avatar-proxy";
 import { faviconProxy } from "./favicon";
 import { smartLinkCache } from "./smart-link";
 

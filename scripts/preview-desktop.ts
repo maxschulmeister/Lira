@@ -1,8 +1,8 @@
 /**
  * `bun run preview:desktop [--skip-build] [--fresh] [--trace] [--writable]`
  *
- * Builds the exact packaged desktop `.app` (`LocalBoard Test.app`, identical ASAR + compiled sidecar to release)
- * and launches it against an isolated, read-only snapshot of your local prod LocalBoard cache & settings.
+ * Builds the exact packaged desktop `.app` (`Lira Test.app`, identical ASAR + compiled sidecar to release)
+ * and launches it against an isolated, read-only snapshot of your local prod Lira cache & settings.
  *
  * Safety guarantees:
  * - Never touches your running prod app on :4747, its LaunchAgent, its Keychain, or its files.
@@ -14,7 +14,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { defaultAppRoot, defaultCacheRoot } from "@localboard/server/cli/env";
+import { defaultAppRoot, defaultCacheRoot } from "@lira/server/cli/env";
 import { desktopVersion, packageDesktop } from "../apps/desktop/scripts/package";
 
 const repo = resolve(import.meta.dir, "..");
@@ -24,12 +24,12 @@ const fresh = args.has("--fresh");
 const trace = args.has("--trace");
 const writable = args.has("--writable");
 
-const previewRoot = join(homedir(), "Library", "Caches", "LocalBoard-preview");
+const previewRoot = join(homedir(), "Library", "Caches", "Lira-preview");
 const previewHome = join(previewRoot, "home");
 const previewUserData = join(previewRoot, "userData");
 const previewOut = join(repo, "apps", "desktop", "release", "preview");
-const appBundle = join(previewOut, "mac-arm64", "LocalBoard Test.app");
-const appExecutable = join(appBundle, "Contents", "MacOS", "LocalBoard Test");
+const appBundle = join(previewOut, "mac-arm64", "Lira Test.app");
+const appExecutable = join(appBundle, "Contents", "MacOS", "Lira Test");
 
 const forbidden = (port: number) => port === 6000 || port === 4800 || (port >= 4747 && port <= 4756);
 function isolatedPort(): number {
@@ -62,7 +62,7 @@ function snapshotProdData() {
   const prodApp = defaultAppRoot();
   const prodCache = defaultCacheRoot();
   if (!existsSync(prodApp)) {
-    throw new Error(`No LocalBoard data found at ${prodApp}.`);
+    throw new Error(`No Lira data found at ${prodApp}.`);
   }
   console.error(`[preview] Snapshotting prod data into ${previewHome} (${writable ? "WRITABLE" : "read-only"})...`);
   rmSync(previewHome, { recursive: true, force: true });
@@ -72,7 +72,7 @@ function snapshotProdData() {
   for (const name of ["settings.json", "user.db", "user.db-wal", "user.db-shm", "secrets"]) {
     copyIfExists(join(prodApp, name), join(previewHome, name));
   }
-  // Copy rebuildable cache (cache.db + WAL) into previewHome (LOCALBOARD_HOME overrides both appRoot and cacheRoot).
+  // Copy rebuildable cache (cache.db + WAL) into previewHome (LIRA_HOME overrides both appRoot and cacheRoot).
   for (const name of ["cache.db", "cache.db-wal", "cache.db-shm"]) {
     copyIfExists(join(prodCache, name), join(previewHome, name));
   }
@@ -109,7 +109,7 @@ mkdirSync(previewUserData, { recursive: true });
 
 if (!skipBuild || !existsSync(appExecutable)) {
   const version = desktopVersion();
-  console.error(`[preview] Packaging LocalBoard Test.app (v${version}, release ASAR + compiled sidecar)...`);
+  console.error(`[preview] Packaging Lira Test.app (v${version}, release ASAR + compiled sidecar)...`);
   await packageDesktop({
     version,
     flavor: "test",
@@ -122,19 +122,19 @@ if (!skipBuild || !existsSync(appExecutable)) {
 }
 
 const port = isolatedPort();
-console.error(`[preview] Launching LocalBoard Test.app on isolated port ${port} (${writable ? "WRITABLE" : "read-only"})...`);
+console.error(`[preview] Launching Lira Test.app on isolated port ${port} (${writable ? "WRITABLE" : "read-only"})...`);
 console.error(`[preview] Quit with Cmd+Q; re-run with \`bun run preview:desktop --skip-build\` to test Cmd+Q -> relaunch.`);
 
 const child = Bun.spawn([appExecutable], {
   env: {
     ...process.env,
     ELECTRON_RUN_AS_NODE: undefined,
-    LOCALBOARD_HOME: previewHome,
-    LOCALBOARD_DESKTOP_USER_DATA: previewUserData,
-    LOCALBOARD_TEST_OWN_SIDECAR: "1",
-    LOCALBOARD_DISABLE_AUTO_UPDATE: "1",
+    LIRA_HOME: previewHome,
+    LIRA_DESKTOP_USER_DATA: previewUserData,
+    LIRA_TEST_OWN_SIDECAR: "1",
+    LIRA_DISABLE_AUTO_UPDATE: "1",
     PORT: String(port),
-    ...(trace ? { LOCALBOARD_TRACE_STARTUP: "1" } : {}),
+    ...(trace ? { LIRA_TRACE_STARTUP: "1" } : {}),
   },
   stdout: "inherit",
   stderr: "inherit",

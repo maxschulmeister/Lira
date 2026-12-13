@@ -1,6 +1,6 @@
 import { routePath } from "../../lib/profile";
 import { createElement, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { normalizeDocument } from "@localboard/shared/document";
+import { normalizeDocument } from "@lira/shared/document";
 import { Adf, withTaskToggled } from "./adf";
 import { adfToText } from "../../state/document-text";
 import { EditorActions, EditorArea, EditorFrame } from "./editor-frame";

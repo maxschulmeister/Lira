@@ -1,9 +1,9 @@
 import { Sortable } from "../../components/sortable";
 import { useSidebarOrder } from "./sidebar-order";
-import { isSprintScope, sprintForScope, sprintScope, type Scope } from "@localboard/shared/view-model";
+import { isSprintScope, sprintForScope, sprintScope, type Scope } from "@lira/shared/view-model";
 import { CreateSprint } from "../sprints/sprint-controls";
 import { AppLink } from "./app-link";
-import { type Board } from "@localboard/shared/issue-model";
+import { type Board } from "@lira/shared/issue-model";
 import { BoardBreadcrumbs, PageHeader } from "./breadcrumbs";
 import { SidebarLink, SidebarViewLink, sidebarRowClass, sidebarTip } from "./sidebar-link";
 import { FavoriteButton } from "./favorite-button";
@@ -13,7 +13,7 @@ import { openViewEditor, ViewMenu, ViewContextMenu, ViewEditorPage } from "../vi
 import { ViewFavorites, SavedViewIcon } from "../views/views-navigation";
 import { memo, useEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { isMyIssues } from "./navigation";
-import { PERSON_TABS } from "@localboard/shared/people";
+import { PERSON_TABS } from "@lira/shared/people";
 import { Icon } from "../../components/icons";
 import { get, set, timed, useStore } from "../../state/store";
 import { countRender } from "../../lib/render-counts";
@@ -70,7 +70,7 @@ import { SpaceIcon } from "../../components/space-icon";
 import { GridLoader } from "../../components/loader";
 
 /** Linear's sidebar preferences (BJ-76): collapsed sections, and when Inbox and My issues show (Customize sidebar). */
-const SIDEBAR_KEY = profileKey("localboard:sidebar:v1");
+const SIDEBAR_KEY = profileKey("lira:sidebar:v1");
 
 // --- chrome ---
 
@@ -853,7 +853,7 @@ const parseOpen = (raw: unknown) => raw !== false;
 
 /** Linear's team Cycles row: a disclosure that keeps its state, with Current (while a sprint runs) and Upcoming under it. */
 function SprintSidebar({ board, lit }: { board: Board; lit: SprintRow | undefined }) {
-  const [open, setOpen] = useStoredState(profileKey(`localboard:sprint-sidebar:v1:${board.id}`), parseOpen, true);
+  const [open, setOpen] = useStoredState(profileKey(`lira:sprint-sidebar:v1:${board.id}`), parseOpen, true);
   const upcoming = board.sprints?.find(({ state }) => state === "future");
   const current = board.sprints?.some(({ state }) => state === "active");
   const children: [SprintRow, Scope, string, string][] = [];

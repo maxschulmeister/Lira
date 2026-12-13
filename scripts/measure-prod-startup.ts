@@ -1,7 +1,7 @@
 /**
- * `bun run perf:prod-startup [--runs=5] [--app=/Applications/LocalBoard.app] [--keep-open]`
+ * `bun run perf:prod-startup [--runs=5] [--app=/Applications/Lira.app] [--keep-open]`
  *
- * Repeatedly launches and cleanly quits your installed LocalBoard.app with `LOCALBOARD_TRACE_STARTUP=1`
+ * Repeatedly launches and cleanly quits your installed Lira.app with `LIRA_TRACE_STARTUP=1`
  * to measure true wall-clock `Cmd+Q` -> relaunch startup speed on your real workspace.
  *
  * Measures per run (from process spawn t=0):
@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const runsArg = args.find((a) => a.startsWith("--runs="));
 const runs = runsArg ? Number(runsArg.split("=")[1]) : 5;
 const appArg = args.find((a) => a.startsWith("--app="));
-const appPath = appArg ? appArg.split("=")[1]! : "/Applications/LocalBoard.app";
+const appPath = appArg ? appArg.split("=")[1]! : "/Applications/Lira.app";
 const outArg = args.find((a) => a.startsWith("--out="));
 const stamp = new Date().toISOString().replaceAll(":", "-").replace(/\.\d+Z$/, "Z");
 const outPath = resolve(outArg ? outArg.split("=")[1]! : join(import.meta.dir, "..", ".raj", "tmp", `prod-startup-${stamp}.json`));
@@ -26,11 +26,11 @@ if (!Number.isSafeInteger(runs) || runs < 1 || runs > 20) {
 }
 
 const executable = appPath.endsWith(".app")
-  ? join(appPath, "Contents", "MacOS", appPath.includes("LocalBoard Test") ? "LocalBoard Test" : "LocalBoard")
+  ? join(appPath, "Contents", "MacOS", appPath.includes("Lira Test") ? "Lira Test" : "Lira")
   : appPath;
 
 if (!existsSync(executable)) {
-  throw new Error(`LocalBoard executable not found at ${executable}`);
+  throw new Error(`Lira executable not found at ${executable}`);
 }
 
 type ResourceTiming = { stage: string; start: number; end: number };
@@ -53,7 +53,7 @@ type RunMetrics = {
 };
 
 async function quitExisting() {
-  const appName = appPath.includes("LocalBoard Test") ? "LocalBoard Test" : "LocalBoard";
+  const appName = appPath.includes("Lira Test") ? "Lira Test" : "Lira";
   const proc = Bun.spawn(["osascript", "-e", `tell application "${appName}" to quit`], {
     stdout: "ignore",
     stderr: "ignore",
@@ -65,7 +65,7 @@ async function quitExisting() {
 async function runOnce(label: string, quitAfter: boolean): Promise<RunMetrics> {
   const spawnEpoch = Date.now();
   const child = Bun.spawn([executable], {
-    env: { ...process.env, LOCALBOARD_TRACE_STARTUP: "1" },
+    env: { ...process.env, LIRA_TRACE_STARTUP: "1" },
     stdout: "ignore",
     stderr: "pipe",
   });

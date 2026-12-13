@@ -1,5 +1,5 @@
 /**
- * `bun run audit [--audit-level moderate]`: `bun audit` against the lockfile, split by what LocalBoard ships. An
+ * `bun run audit [--audit-level moderate]`: `bun audit` against the lockfile, split by what Lira ships. An
  * advisory on a package that is bundled into the desktop shell or the server sidecar (scripts/licenses.ts, from the
  * bundler's metafiles) fails the gate at or above the level; one that only reaches build and dev tooling (electron-builder,
  * test and lint tools) is listed as a warning. `bun audit --prod` is not the shipped set: electron-updater is a

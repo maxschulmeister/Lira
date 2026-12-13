@@ -1,4 +1,4 @@
-/** Whether LocalBoard can read GitHub's pull requests, for Settings: `GET /api/github` (a fresh check). */
+/** Whether Lira can read GitHub's pull requests, for Settings: `GET /api/github` (a fresh check). */
 export type GitHubTokenSource = "GITHUB_TOKEN" | "gh";
 export type GitHubStatus =
   | { state: "connected"; account: string; source: GitHubTokenSource }

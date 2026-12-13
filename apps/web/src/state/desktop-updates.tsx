@@ -4,8 +4,8 @@
  * answers a check the user asked for that found nothing, since no pill appears for it.
  */
 import { useSyncExternalStore } from "react";
-import type { DesktopBridge } from "@localboard/contracts/desktop-bridge";
-import type { DesktopUpdateState } from "@localboard/contracts/desktop-update";
+import type { DesktopBridge } from "@lira/contracts/desktop-bridge";
+import type { DesktopUpdateState } from "@lira/contracts/desktop-update";
 import { showNotification } from "./app-notifications";
 
 let state: DesktopUpdateState | undefined;
@@ -26,7 +26,7 @@ function apply(next: DesktopUpdateState) {
   if (previous === undefined || next.userCheck <= previous.userCheck) return;
   if (!next.enabled) showNotification({ text: "Updates are off", detail: next.message ?? undefined });
   else if (next.status === "error") showNotification({ text: "Couldn’t check for updates", detail: next.message ?? undefined, error: true });
-  else if (next.status === "up-to-date") showNotification({ text: "LocalBoard is up to date", detail: `You have the newest version, ${next.currentVersion}.` });
+  else if (next.status === "up-to-date") showNotification({ text: "Lira is up to date", detail: `You have the newest version, ${next.currentVersion}.` });
 }
 
 let started = false;

@@ -2,8 +2,8 @@ import { LoadingState } from "../../components/empty-state";
 import { Text } from "../../components/text";
 import { FileBlockLoading } from "./file-block";
 import { createElement, useEffect, useSyncExternalStore } from "react";
-import type { AdfNode } from "@localboard/shared/document";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import type { AdfNode } from "@lira/shared/document";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { mediaContainerStyle, mediaDimensions } from "./media-layout";
 import { loadable } from "../../lib/loadable";
 

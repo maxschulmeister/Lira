@@ -1,6 +1,6 @@
 /** A due reminder's delivery: Linear files an `issueReminder` notification in the inbox and pushes it, so a reminder that
  *  came due while the app was closed is still there, unread, when it opens. */
-import { reminderItem } from "@localboard/shared/inbox-model";
+import { reminderItem } from "@lira/shared/inbox-model";
 import { actions } from "../../state/issue-actions";
 import { issueKeyURL } from "../issue/issue-urls";
 import { inbox } from "../inbox/inbox";

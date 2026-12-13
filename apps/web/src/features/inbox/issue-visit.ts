@@ -2,7 +2,7 @@
  *  `useIssueVisit` for the issue, `useCommentsSeen` for its comments. The inbox's own rows read by its 300 ms rule instead,
  *  as Linear skips both when the issue was opened from the inbox (`issueOrigin.type === "inbox"`). */
 import { useEffect, useSyncExternalStore, type RefObject } from "react";
-import { createSeenTracker } from "@localboard/shared/inbox-visit";
+import { createSeenTracker } from "@lira/shared/inbox-visit";
 import { useStore } from "../../state/store";
 import { inboxShown } from "../navigation/navigation";
 import { commentSeen, useFeed, visitIssue } from "./inbox";

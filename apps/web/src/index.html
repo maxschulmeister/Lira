@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LocalBoard</title>
+    <title>Lira</title>
     <!-- Linear preloads its upright Inter file so text paints in Inter on the first frame (index.css @font-face). -->
     <link rel="preload" href="./assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
 
@@ -19,21 +19,21 @@
       var apiPrefix = profile ? "/api/p/" + profile[1] : "/api";
       var bootUrl = apiPrefix + "/boot";
       try {
-        var issuesPath = localStorage.getItem("localboard:boot-issues-url");
+        var issuesPath = localStorage.getItem("lira:boot-issues-url");
         var issuesUrl = issuesPath && issuesPath.indexOf("/api/issues?") === 0
           ? (profile ? apiPrefix + issuesPath.slice(4) : issuesPath)
           : null;
-        window.localboardBootPrefetch = {
+        window.liraBootPrefetch = {
           boot: fetch(bootUrl, { cache: "no-store" }),
           issuesPath: issuesPath || null,
           issues: issuesUrl ? fetch(issuesUrl, { cache: "no-store" }) : null,
         };
       } catch {}
       try {
-        if (localStorage.getItem("localboard:sidebar") === "hidden") document.documentElement.classList.add("sidebar-hidden");
-        var w = Number(localStorage.getItem("localboard:sidebar-width"));
+        if (localStorage.getItem("lira:sidebar") === "hidden") document.documentElement.classList.add("sidebar-hidden");
+        var w = Number(localStorage.getItem("lira:sidebar-width"));
         if (w) document.documentElement.style.setProperty("--boot-sidebar", Math.min(330, Math.max(192, w)) + "px");
-        var t = localStorage.getItem("localboard:theme");
+        var t = localStorage.getItem("lira:theme");
         var r = t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = r;
         document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {

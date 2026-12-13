@@ -4,8 +4,8 @@ import { historyEvents } from "../issue/issue-activity";
 import { notifiedChanges } from "../issue/jira-history";
 import { useIssueHistory } from "../../state/issue-history-query";
 import { useStore } from "../../state/store";
-import { bareUpdate, type InboxNote } from "@localboard/shared/inbox-model";
-import type { Issue } from "@localboard/shared/issue-model";
+import { bareUpdate, type InboxNote } from "@lira/shared/inbox-model";
+import type { Issue } from "@lira/shared/issue-model";
 
 type Props = {
   note: Pick<InboxNote, "actor" | "kind" | "message" | "time">;

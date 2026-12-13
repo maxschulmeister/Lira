@@ -1,4 +1,4 @@
-import type { AvatarCache } from "@localboard/shared/avatar-proxy";
+import type { AvatarCache } from "@lira/shared/avatar-proxy";
 
 const MAX_BYTES = 256 * 1024;
 const FRESH_MS = 7 * 24 * 3600_000;

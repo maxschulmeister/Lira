@@ -10,7 +10,7 @@ const many = process.argv.includes("--many-boards");
 const memory = process.argv.includes("--memory");
 const pause = many ? 250 : stress ? 20 : 300;
 const steps = stress ? 50 : 6;
-const scheme = "localboard-bench";
+const scheme = "lira-bench";
 app.commandLine.appendSwitch("js-flags", "--max-semi-space-size=8 --optimize-for-size");
 app.setPath("userData", dir);
 protocol.registerSchemesAsPrivileged([{ scheme, privileges: {

@@ -1,11 +1,11 @@
-import { type Board, type Issue, type IssueDraft } from "@localboard/shared/issue-model";
+import { type Board, type Issue, type IssueDraft } from "@lira/shared/issue-model";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { get, set } from "../../state/store";
 import { actions, keepComposerFiles } from "../../state/issue-actions";
 import { restoreLocalFiles } from "../../state/local-database";
-import { discardLateMedia, lateMediaDiscarded, normalizeDocument, type AdfDocument } from "@localboard/shared/document";
-import { rankBetween } from "@localboard/shared/view-model";
+import { discardLateMedia, lateMediaDiscarded, normalizeDocument, type AdfDocument } from "@lira/shared/document";
+import { rankBetween } from "@lira/shared/view-model";
 import { childrenByParent } from "./sub-issue-model";
 import { emptySubIssueDraft, nextSubIssueProperties, readSubIssueDraft, reopenedSubIssueDraft, saveSubIssueDraft, newSubIssueDraft, subIssueDraftFilled, subIssueDraftKey, type SubIssueDraft } from "./sub-issue-draft";
 

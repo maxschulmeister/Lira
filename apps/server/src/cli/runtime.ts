@@ -6,11 +6,11 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 /**
- * The independent CLI install (install.sh, `localboard update`): `<app root>/runtime/versions/<version>/localboard`, a
+ * The independent CLI install (install.sh, `lira update`): `<app root>/runtime/versions/<version>/lira`, a
  * `runtime/launchers` list of the launcher scripts pointing into it, and a two-line launcher script in the user's bin
  * folder. Replacing that script with rename(2) is the atomic switch between versions.
  */
-export const COMMAND = "localboard";
+export const COMMAND = "lira";
 const INSTALL_COMPLETE = ".install-complete";
 const MAX_LAUNCHER_BYTES = 4096;
 const LAUNCHER = /^#!\/bin\/sh\nexec '((?:[^']|'\\'')*)' "\$@"\n$/;
@@ -29,7 +29,7 @@ const real = (path: string) => {
   }
 };
 
-/** The version directory name when `candidate` is exactly `<versionsDir>/<version>/localboard`. */
+/** The version directory name when `candidate` is exactly `<versionsDir>/<version>/lira`. */
 export function versionOfExecutable(versionsDir: string, candidate: string): string | undefined {
   for (const [base, file] of [[versionsDir, candidate], [real(versionsDir), real(candidate)]] as const) {
     const parts = relative(base, resolve(file)).split(/[\\/]/);
@@ -39,7 +39,7 @@ export function versionOfExecutable(versionsDir: string, candidate: string): str
 }
 
 /**
- * The runtime a running executable belongs to: exactly `<...>/runtime/versions/<v>/localboard` with a matching
+ * The runtime a running executable belongs to: exactly `<...>/runtime/versions/<v>/lira` with a matching
  * `.install-complete`, since uninstall deletes that whole `runtime` folder.
  */
 export function runtimeOfExecutable(executable: string): { layout: RuntimeLayout; version: string } | undefined {
@@ -116,18 +116,18 @@ export { compareVersions } from "../release-version";
 
 export type ReleaseFeed = { baseUrl: string };
 
-/** GitHub Releases, or a mirror (LOCALBOARD_RELEASE_BASE_URL) with the same `latest/download` and `download/v<version>` paths. */
+/** GitHub Releases, or a mirror (LIRA_RELEASE_BASE_URL) with the same `latest/download` and `download/v<version>` paths. */
 export function releaseFeed(env: Record<string, string | undefined> = process.env): ReleaseFeed {
-  const override = env.LOCALBOARD_RELEASE_BASE_URL?.trim().replace(/\/+$/, "");
-  const repo = env.LOCALBOARD_REPO?.trim() || "sairajchouhan/LocalBoard";
+  const override = env.LIRA_RELEASE_BASE_URL?.trim().replace(/\/+$/, "");
+  const repo = env.LIRA_REPO?.trim() || "sairajchouhan/Lira";
   return { baseUrl: override || `https://github.com/${repo}/releases` };
 }
 
 export function releaseAsset(platform: NodeJS.Platform = process.platform, arch: string = process.arch): string {
   const os = platform === "darwin" ? "darwin" : platform === "linux" ? "linux" : undefined;
   const cpu = arch === "arm64" ? "arm64" : arch === "x64" ? "x64" : undefined;
-  if (!os || !cpu) throw new Error(`There is no localboard release for ${platform}-${arch}.`);
-  return `localboard-${os}-${cpu}.tar.gz`;
+  if (!os || !cpu) throw new Error(`There is no lira release for ${platform}-${arch}.`);
+  return `lira-${os}-${cpu}.tar.gz`;
 }
 
 function releaseUrl(feed: ReleaseFeed, version: string | undefined, file: string) {
@@ -141,7 +141,7 @@ async function download(url: string): Promise<Uint8Array | undefined> {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-/** `SHA256SUMS` (T3's name), or the `checksums.txt` that existing LocalBoard releases carry. */
+/** `SHA256SUMS` (T3's name), or the `checksums.txt` that existing Lira releases carry. */
 async function expectedChecksum(feed: ReleaseFeed, version: string | undefined, asset: string): Promise<string> {
   for (const name of ["SHA256SUMS", "checksums.txt"]) {
     const body = await download(releaseUrl(feed, version, name));
@@ -199,9 +199,9 @@ export async function stageRelease(input: {
     const executable = join(staging, COMMAND);
     if (!existsSync(executable) || !statSync(executable).isFile()) throw new Error(`${asset} has no ${COMMAND} executable.`);
     const probe = run([executable, "--version"]);
-    const version = /^localboard v(\S+)\s*$/.exec(probe.stdout)?.[1];
-    if (probe.code !== 0 || !version) throw new Error("The downloaded localboard does not run.");
-    if (requested && version !== requested) throw new Error(`The release for v${requested} contains localboard v${version}.`);
+    const version = /^lira v(\S+)\s*$/.exec(probe.stdout)?.[1];
+    if (probe.code !== 0 || !version) throw new Error("The downloaded lira does not run.");
+    if (requested && version !== requested) throw new Error(`The release for v${requested} contains lira v${version}.`);
     const existing = installedVersion(layout, version);
     if (existing) {
       await installRuntime({ appRoot: dirname(layout.runtimeDir), source: existing, version });

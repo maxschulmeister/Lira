@@ -11,28 +11,28 @@ import { automationsKey, homeViewKey, sendCommentKey } from "../../state/browser
 import { useDesktopUpdate } from "../../state/desktop-updates";
 import { refetchProperties } from "../../state/server-data";
 import { useStoredState } from "../../state/stored-state";
-import { GITHUB_STATUS_PATH, type GitHubStatus } from "@localboard/contracts/github-status";
+import { GITHUB_STATUS_PATH, type GitHubStatus } from "@lira/contracts/github-status";
 import {
   AUTO_ASSIGN_DEFAULTS,
   AUTO_ASSIGN_LABELS,
   parseAutoAssign,
   type AutoAssignPreferences,
-} from "@localboard/shared/auto-assign";
+} from "@lira/shared/auto-assign";
 import {
   DEFAULT_HOME_VIEW,
   HOME_VIEW_LABEL,
   HOME_VIEW_OPTIONS,
   parseHomeView,
   type DefaultHomeView,
-} from "@localboard/shared/home-view";
-import { THEME_LABEL, THEME_OPTIONS, type ThemePreference } from "@localboard/shared/theme";
+} from "@lira/shared/home-view";
+import { THEME_LABEL, THEME_OPTIONS, type ThemePreference } from "@lira/shared/theme";
 import {
   parseSendCommentOn,
   SEND_COMMENT_ON_DEFAULT,
   SEND_COMMENT_ON_LABEL,
   SEND_COMMENT_ON_OPTIONS,
   type SendCommentOn,
-} from "@localboard/shared/send-comment";
+} from "@lira/shared/send-comment";
 import { ui } from "./app-navigation";
 import {
   openSettings,
@@ -163,7 +163,7 @@ const errorOf = async (response: Response, fallback: string) => {
   return body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : fallback;
 };
 
-/** The server LocalBoard runs on: the hourly check run now, then the same install the update toast offers. */
+/** The server Lira runs on: the hourly check run now, then the same install the update toast offers. */
 function ServerUpdateRow() {
   const [update, setUpdate] = useState<ServerUpdate>();
   const [busy, setBusy] = useState<"checking" | "installing">();
@@ -183,7 +183,7 @@ function ServerUpdateRow() {
       setUpdate(next);
       if (next.status === "idle") setNote("Up to date.");
     } catch {
-      setNote("Could not reach LocalBoard.");
+      setNote("Could not reach Lira.");
     } finally {
       setBusy(undefined);
     }
@@ -192,15 +192,15 @@ function ServerUpdateRow() {
     setBusy("installing");
     setNote(undefined);
     const response = await fetch("/api/updates", { method: "POST" }).catch(() => undefined);
-    if (response?.ok) return setNote("Installing. LocalBoard reconnects on its own.");
+    if (response?.ok) return setNote("Installing. Lira reconnects on its own.");
     setBusy(undefined);
-    setNote(response ? await errorOf(response, "Could not install the update.") : "Could not reach LocalBoard.");
+    setNote(response ? await errorOf(response, "Could not install the update.") : "Could not reach Lira.");
   };
   if (!update) return null;
   const available = update.status === "available" && update.availableVersion;
   return (
     <UpdateRow
-      name="LocalBoard"
+      name="Lira"
       version={update.currentVersion}
       status={note ?? (available ? `Version ${update.availableVersion} is available.` : update.message)}
       action={
@@ -213,7 +213,7 @@ function ServerUpdateRow() {
   );
 }
 
-/** LocalBoard's one updater, chosen as the sidebar pill chooses it (update-pill.ts): the desktop app updates itself and
+/** Lira's one updater, chosen as the sidebar pill chooses it (update-pill.ts): the desktop app updates itself and
  *  installs the server it carries, so where it can update, it is the only row; elsewhere the server updates itself. */
 function UpdatesRow() {
   const desktop = useDesktopUpdate();
@@ -234,7 +234,7 @@ function DesktopUpdateRow({ update }: { update: NonNullable<ReturnType<typeof us
       : update.status === "downloaded" ? [`Version ${version} is ready.`, { label: "Restart to update", run: run(desktop.installUpdate) }]
       : [update.status === "up-to-date" ? "Up to date." : update.status === "error" ? (update.message ?? undefined) : undefined,
         { label: "Check for updates", run: run(desktop.checkForUpdate) }];
-  return <UpdateRow name="LocalBoard" version={update.currentVersion} status={status} action={action} />;
+  return <UpdateRow name="Lira" version={update.currentVersion} status={status} action={action} />;
 }
 
 const PREFERENCE_IDS = Object.keys(AUTO_ASSIGN_LABELS) as (keyof AutoAssignPreferences)[];

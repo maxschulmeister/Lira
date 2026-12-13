@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-const directory = process.env.LOCALBOARD_STARTUP_PROFILE_DIR;
+const directory = process.env.LIRA_STARTUP_PROFILE_DIR;
 if (directory) {
   const out = join(directory, "server");
   mkdirSync(out, { recursive: true });

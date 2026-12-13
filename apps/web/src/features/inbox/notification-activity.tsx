@@ -1,7 +1,7 @@
 import { fetchApi } from "../../lib/profile";
 import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "../../components/button";
-import { activityLine, type NotificationActivityPage } from "@localboard/shared/notification-activity";
+import { activityLine, type NotificationActivityPage } from "@lira/shared/notification-activity";
 
 async function readActivity(before: number | null, signal: AbortSignal): Promise<NotificationActivityPage> {
   const path = before === null ? "/api/inbox/activity" : `/api/inbox/activity?before=${before}`;

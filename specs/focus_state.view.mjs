@@ -1,4 +1,4 @@
-export const title = "LocalBoard focus, selection, hover, overlay, and navigation state machine";
+export const title = "Lira focus, selection, hover, overlay, and navigation state machine";
 
 export const state = (v) => ({
   Route:

@@ -1,5 +1,5 @@
-import { type Issue, type IssueDraft } from "@localboard/shared/issue-model";
-import { isEpic, type IssueLookup } from "@localboard/shared/epics";
+import { type Issue, type IssueDraft } from "@lira/shared/issue-model";
+import { isEpic, type IssueLookup } from "@lira/shared/epics";
 
 type Project = NonNullable<Issue["project"]>;
 /**

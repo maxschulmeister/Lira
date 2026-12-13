@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { MediaView } from "../media/media-loader";
-import type { Attachment } from "@localboard/shared/attachment-media";
-import { jiraDate, safeLink } from "@localboard/shared/document";
+import type { Attachment } from "@lira/shared/attachment-media";
+import { jiraDate, safeLink } from "@lira/shared/document";
 import { Icon } from "../../components/icons";
 import { ReadonlyCodeBlock } from "./code-block";
 import { embedFrame, embedSource } from "./embed";

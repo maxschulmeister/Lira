@@ -1,15 +1,15 @@
 /**
- * Seeds a disposable app home the way an older LocalBoard left it (old-cache.sql), with a Jira credential in the profile's
+ * Seeds a disposable app home the way an older Lira left it (old-cache.sql), with a Jira credential in the profile's
  * private record, for `bun run smoke:desktop`. The site is made up and never answers: the board must come from the
  * migrated cache alone.
  */
 import { Database } from "bun:sqlite";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { credentialProfileKey, saveCredentials } from "@localboard/server/credentials";
+import { credentialProfileKey, saveCredentials } from "@lira/server/credentials";
 
 export const LAUNCH_ISSUE_KEY = "LCH-1";
-export const LAUNCH_ISSUE_TITLE = "Kept from an older LocalBoard";
+export const LAUNCH_ISSUE_TITLE = "Kept from an older Lira";
 export const LAUNCH_DONE_TITLE = "Finished before the upgrade";
 export const LAUNCH_RECEIPT_CLIENT = "launch-fixture-client";
 

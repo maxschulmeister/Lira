@@ -1,14 +1,14 @@
 import { apiURL, fetchApi } from "../lib/profile";
-import type { Op } from "@localboard/shared/jira-ops";
-import { issueAttachments, type Attachment } from "@localboard/shared/attachment-media";
-import { assertNever, sendWriteRequest } from "@localboard/shared/write-transport";
+import type { Op } from "@lira/shared/jira-ops";
+import { issueAttachments, type Attachment } from "@lira/shared/attachment-media";
+import { assertNever, sendWriteRequest } from "@lira/shared/write-transport";
 import { readStored } from "../lib/browser-storage";
 import { localFile, localFileURL, retainJiraFile } from "./local-database";
 
 /** `found`: matched after a lost answer rather than answered by Jira (see uploadAttachment). */
 export type Uploaded = { attachment: Attachment & { found?: boolean }; collection: string };
 const mappings = new Map<string, Uploaded>();
-const slot = (key: string, id: string) => `localboard:upload:${key}:${id}`;
+const slot = (key: string, id: string) => `lira:upload:${key}:${id}`;
 function known(key: string, id: string): Uploaded | undefined {
   const name = slot(key, id);
   if (mappings.has(name)) return mappings.get(name);
@@ -34,10 +34,10 @@ export class UploadRefused extends Error {}
 /** The server answered 503: Jira didn't answer the upload, so it may have the file. The same upload (same client id) goes
  *  again, and the server gives back what the first send made. */
 export class NoAnswer extends Error {}
-/** fetch's own failure: the localboard server couldn't be reached, so the request got no answer and nothing reached Jira. */
+/** fetch's own failure: the lira server couldn't be reached, so the request got no answer and nothing reached Jira. */
 export class Unreachable extends Error {
   constructor(cause: unknown) {
-    super("Can't reach the LocalBoard server.", { cause });
+    super("Can't reach the Lira server.", { cause });
   }
 }
 const request = (url: string, init?: RequestInit) =>
@@ -155,8 +155,8 @@ export function settleUploads(key: string, full: any) {
   aliasAttachments(key, []);
   const ids = new Set(full ? issueAttachments(full).map((file) => file.id) : []);
   for (const [name, value] of mappings)
-    if (name.startsWith(`localboard:upload:${key}:`) && !ids.has(value.attachment.id))
-      remember(key, name.slice(`localboard:upload:${key}:`.length));
+    if (name.startsWith(`lira:upload:${key}:`) && !ids.has(value.attachment.id))
+      remember(key, name.slice(`lira:upload:${key}:`.length));
 }
 export function aliasAttachments(
   key: string,
@@ -166,16 +166,16 @@ export function aliasAttachments(
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const name = localStorage.key(i);
-      if (name?.startsWith(`localboard:upload:${key}:`))
-        known(key, name.slice(`localboard:upload:${key}:`.length));
+      if (name?.startsWith(`lira:upload:${key}:`))
+        known(key, name.slice(`lira:upload:${key}:`.length));
     }
   } catch {}
   for (const file of local) known(key, file.id);
   const aliases = new Map<string, { id: string; mediaId?: string }>();
   for (const [name, value] of mappings)
-    if (name.startsWith(`localboard:upload:${key}:`))
+    if (name.startsWith(`lira:upload:${key}:`))
       aliases.set(value.attachment.id, {
-        id: name.slice(`localboard:upload:${key}:`.length),
+        id: name.slice(`lira:upload:${key}:`.length),
         mediaId: value.attachment.mediaId,
       });
   return files.map((file) => ({ ...file, ...aliases.get(file.id) }));

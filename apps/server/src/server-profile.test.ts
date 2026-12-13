@@ -24,7 +24,7 @@ afterEach(() => {
 test("a named profile ignores the shell's Jira credentials", async () => {
   process.env.JIRA_EMAIL = "shell@team.com";
   process.env.JIRA_TOKEN = "shell-secret";
-  const home = mkdtempSync(join(tmpdir(), "localboard-profile-"));
+  const home = mkdtempSync(join(tmpdir(), "lira-profile-"));
   try {
     const named = await openServerProfile("personal", home, join(home, "cache"), { NODE_ENV: "production" });
     expect(named.envToken()).toBeUndefined();
@@ -39,7 +39,7 @@ test("a named profile ignores the shell's Jira credentials", async () => {
 });
 
 test("setup persists a fake credential across a fresh process with private permissions", async () => {
-  const home = mkdtempSync(join(tmpdir(), "localboard-setup-restart-"));
+  const home = mkdtempSync(join(tmpdir(), "lira-setup-restart-"));
   try {
     const profile = await openServerProfile("default", home, home, {});
     expect(profile.configured()).toBe(false);

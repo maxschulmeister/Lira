@@ -1,5 +1,5 @@
-import type { PropertyEntries, PropertyPoll, PropertyProgress, SyncHealth } from "@localboard/shared/property-poll";
-import { INITIAL_BOOT_MAX, INITIAL_BOOT_PER_STATUS, ISSUE_BATCH_SIZE } from "@localboard/shared/issue-boot";
+import type { PropertyEntries, PropertyPoll, PropertyProgress, SyncHealth } from "@lira/shared/property-poll";
+import { INITIAL_BOOT_MAX, INITIAL_BOOT_PER_STATUS, ISSUE_BATCH_SIZE } from "@lira/shared/issue-boot";
 import { projectProperty } from "./issue-projection";
 import type { IssueStore } from "./issue-store";
 

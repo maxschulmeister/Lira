@@ -1,5 +1,5 @@
 import { expect, test } from "./app";
-import type { RenderSnapshot } from "@localboard/web/lib/render-counts";
+import type { RenderSnapshot } from "@lira/web/lib/render-counts";
 
 const SEED = {
   writable: true,

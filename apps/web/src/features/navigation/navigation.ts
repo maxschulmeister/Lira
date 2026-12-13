@@ -3,14 +3,14 @@
  * screen and the preference it changes, and the place (what an address names) each screen shows. app-navigation.ts
  * applies the result to the store, the ui machine and the router; nothing here touches the browser, so tests run it directly.
  */
-import { defaultPreferences, type Display, type DisplayDefault, type FilterGroup, type Preferences, type Scope } from "@localboard/shared/view-model";
-import { decodeOverlay, emptyOverlay, encodeOverlay, type SavedView, type ViewDraft } from "@localboard/shared/saved-view-model";
+import { defaultPreferences, type Display, type DisplayDefault, type FilterGroup, type Preferences, type Scope } from "@lira/shared/view-model";
+import { decodeOverlay, emptyOverlay, encodeOverlay, type SavedView, type ViewDraft } from "@lira/shared/saved-view-model";
 import type { View } from "../../state/store";
-import type { PersonTab } from "@localboard/shared/people";
+import type { PersonTab } from "@lira/shared/people";
 import { keptFavorite } from "./sidebar-active";
 import { nextTrail, pageIssue, type Trail, type TrailStep } from "./issue-trail";
-import { boardFor } from "@localboard/shared/board-membership";
-import { boardPage, personPage, viewPage, withPageFilter, type PageFilters } from "@localboard/shared/page-filters";
+import { boardFor } from "@lira/shared/board-membership";
+import { boardPage, personPage, viewPage, withPageFilter, type PageFilters } from "@lira/shared/page-filters";
 
 export type Screen = {
   board: number;

@@ -3,7 +3,7 @@ import { isScope, type Scope } from "./view-model";
 
 /**
  * Linear's "Default home view" preference (`X3.general.defaultHomeView` in startup-entry.Dt5YDWdY.js), adapted to
- * localboard's routes with "Last visited" as the default so existing launch behavior is preserved until changed.
+ * lira's routes with "Last visited" as the default so existing launch behavior is preserved until changed.
  */
 export type DefaultHomeView = "last-visited" | "inbox" | "my-issues" | "all-issues" | "active-issues" | "epics";
 
@@ -11,7 +11,7 @@ export const DEFAULT_HOME_VIEW: DefaultHomeView = "last-visited";
 
 export const HOME_VIEW_LABEL = {
   name: "Default home view",
-  description: "Select which view to display when launching LocalBoard",
+  description: "Select which view to display when launching Lira",
 } as const;
 
 export const HOME_VIEW_OPTIONS = [

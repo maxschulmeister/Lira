@@ -5,7 +5,7 @@ import { Menu } from "../../components/menu";
 import { MenuSurface } from "../../components/menu-surface";
 import { navigate } from "../navigation/app-navigation";
 import { get, useStore, issueBoardId } from "../../state/store";
-import type { Issue } from "@localboard/shared/issue-model";
+import type { Issue } from "@lira/shared/issue-model";
 import type { TrailStep } from "../navigation/issue-trail";
 import { childrenVariant, directSubIssues, PARENT_LINE, statusOf } from "./sub-issue-model";
 

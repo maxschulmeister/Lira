@@ -9,7 +9,7 @@ import {
   resizableMedia,
   resizedMedia,
 } from "../media/media-layout";
-import type { AdfNode } from "@localboard/shared/document";
+import type { AdfNode } from "@lira/shared/document";
 export type MediaNodeView = NodeView & { updateContext: () => void };
 
 /** Media remains an exact ADF atom, while controls isolate events and empty frame clicks select the atom. */

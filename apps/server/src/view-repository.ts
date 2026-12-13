@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
-import { isSameOriginRequest } from "@localboard/shared/local-request";
-import { validateDraft, type SavedView } from "@localboard/shared/saved-view-model";
-import { parseGroupIds, parsePreferences } from "@localboard/shared/view-model";
+import { isSameOriginRequest } from "@lira/shared/local-request";
+import { validateDraft, type SavedView } from "@lira/shared/saved-view-model";
+import { parseGroupIds, parsePreferences } from "@lira/shared/view-model";
 
 /** `changed` runs after every write that succeeds, so open tabs can be told (R3-views-filters-D-5: Linear syncs views live). */
 export function viewRepository(db: Database, changed: () => void = () => {}) {

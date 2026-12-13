@@ -1,8 +1,8 @@
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { expect, test } from "bun:test";
 import { createOutbox, type Answer, type OutboxPorts } from "./outbox";
 import { Unreachable } from "./jira-media";
-import { DESCRIPTION_CONFLICT, type Side } from "@localboard/shared/jira-ops";
+import { DESCRIPTION_CONFLICT, type Side } from "@lira/shared/jira-ops";
 
 
 const issue = (key: string, extra: Partial<Issue> = {}): Issue => ({

@@ -7,8 +7,8 @@ import { usePullRequestStatus } from "../../state/pull-requests";
 import { openIssueByKey } from "../navigation/app-navigation";
 import { useSmartLinkDetails } from "../../state/smart-link-details";
 import { get, statusOf, subscribe } from "../../state/store";
-import { safeLink } from "@localboard/shared/document";
-import { githubPullRequest, smartLink, type SmartLink as Target } from "@localboard/shared/smart-link";
+import { safeLink } from "@lira/shared/document";
+import { githubPullRequest, smartLink, type SmartLink as Target } from "@lira/shared/smart-link";
 
 /** Linear's mention chip (startup-root `jE`): an image kept on the first line with its text, then a muted prefix (an issue's
  *  key) and the label. One chip for every smart link kind, in read-only documents and the editor alike. */

@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
-import { jiraAvatar } from "@localboard/shared/avatar-url";
-import type { HistoryEntry, HistoryItem } from "@localboard/shared/jira-history";
+import { jiraAvatar } from "@lira/shared/avatar-url";
+import type { HistoryEntry, HistoryItem } from "@lira/shared/jira-history";
 
 /** Bump when the stored shape changes, so old rows are read again. */
 export const HISTORY_CACHE_VERSION = "3";

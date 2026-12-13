@@ -3,8 +3,8 @@ import { AsyncQueuer, Debouncer } from "@tanstack/pacer";
 import { QueryObserver, type Query, type QueryClient, type QueryObserverResult } from "@tanstack/query-core";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { queryClient } from "./store";
-import type { HistoryEntry } from "@localboard/shared/jira-history";
-import { isAppKey } from "@localboard/shared/jira-ops";
+import type { HistoryEntry } from "@lira/shared/jira-history";
+import { isAppKey } from "@lira/shared/jira-ops";
 
 export type HistoryKey = readonly ["history", string, string];
 export const historyOptions = (key: string, stamp: string | undefined) => ({

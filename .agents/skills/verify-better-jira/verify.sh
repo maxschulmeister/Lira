@@ -12,8 +12,8 @@ APP=http://127.0.0.1:$PORT
 API=http://127.0.0.1:$PORT/api
 WORK_SITE=contentstack.atlassian.net
 EVIDENCE=.raj/tmp/verify/runs
-# `.raj/restart-server.sh` runs `bun start "$HOME/Library/Application Support/LocalBoard-dev"`, which builds dist/LocalBoard-dev/index.js.
-BUILD=dist/LocalBoard-dev/index.js
+# `.raj/restart-server.sh` runs `bun start "$HOME/Library/Application Support/Lira-dev"`, which builds dist/Lira-dev/index.js.
+BUILD=dist/Lira-dev/index.js
 
 fail() { print -u2 "verify: $*"; exit 1; }
 field() { print -r -- "$1" | python3 -c "import sys,json;print(json.load(sys.stdin).get('$2',''))" 2>/dev/null; }

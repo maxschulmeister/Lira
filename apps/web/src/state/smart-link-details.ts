@@ -2,7 +2,7 @@ import { fetchApi } from "../lib/profile";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { QueryObserver } from "@tanstack/query-core";
 import { queryClient } from "./store";
-import type { SmartLinkDetails } from "@localboard/shared/smart-link";
+import type { SmartLinkDetails } from "@lira/shared/smart-link";
 
 const detailsKey = (url: string) => ["smart-link", url] as const;
 type Key = ReturnType<typeof detailsKey>;

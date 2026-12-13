@@ -1,9 +1,9 @@
 /** Process-crash test host. All persistence is in the test's temporary directory; the only upstream is fake Jira. */
 import { Database } from "bun:sqlite";
-import { createJiraWrites } from "@localboard/server/jira-writes";
-import { JiraError, type JiraRequest } from "@localboard/server/jira";
-import { createWriteJournal, type WriteSubmission } from "@localboard/server/write-journal";
-import { writeLedger } from "@localboard/server/write-ledger";
+import { createJiraWrites } from "@lira/server/jira-writes";
+import { JiraError, type JiraRequest } from "@lira/server/jira";
+import { createWriteJournal, type WriteSubmission } from "@lira/server/write-journal";
+import { writeLedger } from "@lira/server/write-ledger";
 
 const db = new Database(process.env.RECOVERY_DB!);
 db.run("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL");

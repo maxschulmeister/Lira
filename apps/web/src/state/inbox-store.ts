@@ -1,4 +1,4 @@
-import { type Issue, type Status } from "@localboard/shared/issue-model";
+import { type Issue, type Status } from "@lira/shared/issue-model";
 import { showNotification, INBOX_NOTIFICATION_ID } from "./app-notifications";
 import { toasts } from "../components/toast-queue";
 import { NoAnswer, Unreachable } from "./jira-media";
@@ -8,7 +8,7 @@ import {
   type InfiniteData,
   type QueryClient,
 } from "@tanstack/query-core";
-import { DEFAULT_PUSH, type PushSettings } from "@localboard/shared/inbox-push";
+import { DEFAULT_PUSH, type PushSettings } from "@lira/shared/inbox-push";
 import {
   DEFAULT_VIEW,
   facetsOf,
@@ -31,7 +31,7 @@ import {
   withoutFilter,
   needsWholeFeed,
   LOADING_ORDER,
-} from "@localboard/shared/inbox-model";
+} from "@lira/shared/inbox-model";
 
 export type Feed = InboxFeed & { writable: boolean };
 export type Category = "all" | "direct" | "watching";

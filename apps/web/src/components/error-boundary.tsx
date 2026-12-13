@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<
   }
   override componentDidCatch(error: unknown, info: ErrorInfo) {
     resetFailedLazyLoadables();
-    console.error("[localboard] render error", error, info.componentStack);
+    console.error("[lira] render error", error, info.componentStack);
     this.props.onError?.(error);
   }
   reset = () => {

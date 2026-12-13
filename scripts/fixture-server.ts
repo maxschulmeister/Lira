@@ -1,48 +1,48 @@
-import type { Full, Issue, JiraOptions } from "@localboard/shared/issue-model";
-import type { PropertyEntries, PropertyProgress, SyncHealth } from "@localboard/shared/property-poll";
+import type { Full, Issue, JiraOptions } from "@lira/shared/issue-model";
+import type { PropertyEntries, PropertyProgress, SyncHealth } from "@lira/shared/property-poll";
 import { Database } from "bun:sqlite";
 import { createJiraWrites } from "../apps/server/src/jira-writes";
 import { JiraError } from "../apps/server/src/jira";
 import { writeLedger } from "../apps/server/src/write-ledger";
 import { isSprintCommand } from "../apps/server/src/write-request";
-import { createWriteJournal } from "@localboard/server/write-journal";
-import { openUserData } from "@localboard/server/user-state";
-import { createNotificationActivity, notificationActivityRoutes, notificationCatchUpRoutes } from "@localboard/server/notification-activity";
-import { feedActivity } from "@localboard/server/atlassian-notification-activity";
+import { createWriteJournal } from "@lira/server/write-journal";
+import { openUserData } from "@lira/server/user-state";
+import { createNotificationActivity, notificationActivityRoutes, notificationCatchUpRoutes } from "@lira/server/notification-activity";
+import { feedActivity } from "@lira/server/atlassian-notification-activity";
 const viewDb = new Database(":memory:");
 const activity = createNotificationActivity(viewDb);
 const activityRoutes = notificationActivityRoutes(activity);
 // Like the server, a saved view tells every open tab ("views").
 /** Disposable browser-test data. No Jira client, credentials, or cache are imported. */
-import index from "@localboard/web/index.html";
+import index from "@lira/web/index.html";
 import editorMediaFixture from "./editor-media-fixture.html";
 import tailwind from "bun-plugin-tailwind";
-import { attachmentGateway } from "@localboard/shared/attachment-media";
-import { previewFrom } from "@localboard/server/link-preview";
-import { GROUP_FIRST, GROUP_PAGE, groupPage, mapFeed } from "@localboard/shared/inbox-model";
+import { attachmentGateway } from "@lira/shared/attachment-media";
+import { previewFrom } from "@lira/server/link-preview";
+import { GROUP_FIRST, GROUP_PAGE, groupPage, mapFeed } from "@lira/shared/inbox-model";
 import { markGroup } from "./fixture-inbox";
 import { boardOps } from "./fixture-ops";
 import { sprintBoard, sprintFixture } from "./fixture-sprints";
-import { boardFromInput } from "@localboard/server/config";
-import { filterAvailableBoards, type AvailableBoardsResult } from "@localboard/shared/available-board";
-import { avatarProxy, memoryAvatarCache } from "@localboard/shared/avatar-proxy";
-import { DESCRIPTION_CONFLICT, sprintWriteKey, type Op } from "@localboard/shared/jira-ops";
-import { adfToText, descriptionBases, textToAdf } from "@localboard/shared/document";
+import { boardFromInput } from "@lira/server/config";
+import { filterAvailableBoards, type AvailableBoardsResult } from "@lira/shared/available-board";
+import { avatarProxy, memoryAvatarCache } from "@lira/shared/avatar-proxy";
+import { DESCRIPTION_CONFLICT, sprintWriteKey, type Op } from "@lira/shared/jira-ops";
+import { adfToText, descriptionBases, textToAdf } from "@lira/shared/document";
 import { searchFixture } from "./fixtures/search";
-import { TITLE_MAX, TITLE_TOO_LONG } from "@localboard/shared/issue-title";
-import { inverseKind } from "@localboard/shared/relations";
-import { leadingStatus, type PullRequest } from "@localboard/shared/pull-requests";
+import { TITLE_MAX, TITLE_TOO_LONG } from "@lira/shared/issue-title";
+import { inverseKind } from "@lira/shared/relations";
+import { leadingStatus, type PullRequest } from "@lira/shared/pull-requests";
 import type { FixtureSettings, FixtureUpload, FixtureVersion, InboxPush, JiraChange, PullRequestChange, Refusal, Unanswered } from "./fixture-controls";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { tripLog } from "@localboard/server/trip-log";
-import { createJiraIssueSearch, jiraIssueSearchResponse } from "@localboard/server/jira-issue-search";
-import { NOTIFICATION_SW } from "@localboard/server/runtime-routes";
-import { epicOf, hierarchyLevel } from "@localboard/shared/epics";
+import { tripLog } from "@lira/server/trip-log";
+import { createJiraIssueSearch, jiraIssueSearchResponse } from "@lira/server/jira-issue-search";
+import { NOTIFICATION_SW } from "@lira/server/runtime-routes";
+import { epicOf, hierarchyLevel } from "@lira/shared/epics";
 
 /** The fixture's own instance folder, for the trips to Jira the app records (the server keeps them in instances/<name>). */
-const home = mkdtempSync(join(tmpdir(), "localboard-fixture-")),
+const home = mkdtempSync(join(tmpdir(), "lira-fixture-")),
   tripsFile = join(home, "trips.jsonl");
 const userPath = join(home, "user.db");
 const userData = openUserData(userPath, ":memory:", viewDb, push);
@@ -1604,7 +1604,7 @@ function makeJournal() {
       return (await (await upload(new Request("http://fixture/", { method: "POST", body: form }), input.key)).json());
     } });
 }
-const acceptedWrite = (id: string) => Response.json({ id }, { status: 202, headers: { "X-Localboard-Write": id } });
+const acceptedWrite = (id: string) => Response.json({ id }, { status: 202, headers: { "X-Lira-Write": id } });
 async function handle(req: Request) {
   const url = new URL(req.url),
     path = url.pathname;
@@ -1829,7 +1829,7 @@ async function handle(req: Request) {
     const body: { ops?: { command?: unknown }[] } = await req.json();
     const command = body.ops?.[0]?.command;
     if (!isSprintCommand(command)) return Response.json({ error: "Invalid sprint request." }, { status: 400 });
-    const id = req.headers.get("X-Localboard-Write-Id") ?? crypto.randomUUID();
+    const id = req.headers.get("X-Lira-Write-Id") ?? crypto.randomUUID();
     journal.submit(id, { kind: "ops", key: sprintWriteKey(sprintBoard.id), board: sprintBoard.id, settle: false, resend: false,
       ops: [{ op: "sprint.manage", board: sprintBoard.id, client: id, command }] });
     requests.push({ method: req.method, path, status: 202, body });
@@ -1840,7 +1840,7 @@ async function handle(req: Request) {
     const key = decodeURIComponent(ops[1]!),
       sent = (await req.json()).ops;
     if (serverWrites && sent.length) {
-      const id = req.headers.get("X-Localboard-Write-Id") ?? crypto.randomUUID();
+      const id = req.headers.get("X-Lira-Write-Id") ?? crypto.randomUUID();
       journal.submit(id, { kind: "ops", key, ops: sent, settle: true, resend: false });
       requests.push({ method: req.method, path, status: 202, body: { ops: sent } });
       return acceptedWrite(id);
@@ -1865,7 +1865,7 @@ async function handle(req: Request) {
       const form = await req.formData(), file = form.get("file"), client = form.get("client");
       if (!(file instanceof File)) return new Response(null, { status: 400 });
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const id = req.headers.get("X-Localboard-Write-Id") ?? crypto.randomUUID();
+      const id = req.headers.get("X-Lira-Write-Id") ?? crypto.randomUUID();
       journal.submit(id, { kind: "upload", key, name: file.name, type: file.type, client: typeof client === "string" ? client : id,
         digest: new Bun.CryptoHasher("sha256").update(bytes).digest("hex") }, bytes);
       requests.push({ method: req.method, path, status: 202 });
@@ -1886,7 +1886,7 @@ async function handle(req: Request) {
   // answer "already set up" so a setup screen left open elsewhere moves on.
   if (path === "/api/setup/status" && req.method === "GET") return Response.json({ needsSetup });
   if (!needsSetup && path.startsWith("/api/setup/")) {
-    return Response.json({ alreadyConfigured: true, error: "LocalBoard is already set up." }, { status: 409 });
+    return Response.json({ alreadyConfigured: true, error: "Lira is already set up." }, { status: 409 });
   }
   if (path === "/api/setup/connect" && req.method === "POST") {
     const body = (await req.json().catch(() => ({}))) as { site?: string; email?: string; token?: string };

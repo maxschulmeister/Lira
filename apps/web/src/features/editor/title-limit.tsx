@@ -1,6 +1,6 @@
 import { useEffect, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { Text } from "../../components/text";
-import { passesTitleLimit, TITLE_MAX, TITLE_TOO_LONG } from "@localboard/shared/issue-title";
+import { passesTitleLimit, TITLE_MAX, TITLE_TOO_LONG } from "@lira/shared/issue-title";
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 /** How long the message stays: Linear's `uQ` label clears itself after 2s (`setTimeout(()=>{g(!1)},2e3)`). */

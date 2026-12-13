@@ -14,41 +14,41 @@ import {
   type Forwarder,
 } from "./protocol";
 
-const scheme = "localboard";
+const scheme = "lira";
 const listener = "http://127.0.0.1:51900";
 
 describe("forwardTarget", () => {
   test("maps app paths and queries onto the listener", () => {
-    expect(forwardTarget("localboard://app/board/1?x=1", scheme, listener)?.href).toBe(`${listener}/board/1?x=1`);
-    expect(forwardTarget("localboard://app/api/issues/SYN-1/attachments", scheme, listener)?.href)
+    expect(forwardTarget("lira://app/board/1?x=1", scheme, listener)?.href).toBe(`${listener}/board/1?x=1`);
+    expect(forwardTarget("lira://app/api/issues/SYN-1/attachments", scheme, listener)?.href)
       .toBe(`${listener}/api/issues/SYN-1/attachments`);
-    expect(forwardTarget("localboard://app/", scheme, listener)?.href).toBe(`${listener}/`);
+    expect(forwardTarget("lira://app/", scheme, listener)?.href).toBe(`${listener}/`);
   });
 
   test("refuses other schemes, hosts, credentials and encoded separators", () => {
     for (const url of [
-      "localboard-dev://app/board/1",
-      "localboard://issue/SYN-1",
-      "localboard://evil.example/api/issues",
-      "localboard://user:pw@app/api",
-      "localboard://app/api%2fissues",
-      "localboard://app/api%5Cissues",
-      "localboard://app/a%00b",
-      "localboard://app/%E0%A4%A",
+      "lira-dev://app/board/1",
+      "lira://issue/SYN-1",
+      "lira://evil.example/api/issues",
+      "lira://user:pw@app/api",
+      "lira://app/api%2fissues",
+      "lira://app/api%5Cissues",
+      "lira://app/a%00b",
+      "lira://app/%E0%A4%A",
       "https://app/api",
     ]) expect(forwardTarget(url, scheme, listener)).toBeUndefined();
   });
 
   test("never leaves the listener origin, even for dot segments or a doubled slash", () => {
-    expect(forwardTarget("localboard://app/../../etc/passwd", scheme, listener)?.origin).toBe(listener);
-    expect(forwardTarget("localboard://app//evil.example/x", scheme, listener)).toBeUndefined();
+    expect(forwardTarget("lira://app/../../etc/passwd", scheme, listener)?.origin).toBe(listener);
+    expect(forwardTarget("lira://app//evil.example/x", scheme, listener)).toBeUndefined();
   });
 });
 
 describe("headers", () => {
   test("strips the synthetic origin, fetch metadata, hop-by-hop headers and credentials", () => {
     const stripped = forwardHeaders(new Headers({
-      Host: "app", Origin: "localboard://app", Referer: "localboard://app/x", Cookie: "a=1", Authorization: "Basic x",
+      Host: "app", Origin: "lira://app", Referer: "lira://app/x", Cookie: "a=1", Authorization: "Basic x",
       "Proxy-Authorization": "x", "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors", Connection: "keep-alive",
       "Content-Length": "5", "Accept-Encoding": "gzip", "Content-Type": "multipart/form-data; boundary=b", "X-Write-Id": "w1",
       Range: "bytes=0-9", Accept: "text/event-stream",
@@ -57,31 +57,31 @@ describe("headers", () => {
   });
 
   test("a request from another origin or site is not an app request", () => {
-    expect(isAppRequest(new Headers(), "localboard://app")).toBe(true);
-    expect(isAppRequest(new Headers({ Origin: "localboard://app", "Sec-Fetch-Site": "same-origin" }), "localboard://app")).toBe(true);
-    expect(isAppRequest(new Headers({ Origin: "https://evil.example" }), "localboard://app")).toBe(false);
-    expect(isAppRequest(new Headers({ Origin: "null" }), "localboard://app")).toBe(false);
-    expect(isAppRequest(new Headers({ "Sec-Fetch-Site": "cross-site" }), "localboard://app")).toBe(false);
+    expect(isAppRequest(new Headers(), "lira://app")).toBe(true);
+    expect(isAppRequest(new Headers({ Origin: "lira://app", "Sec-Fetch-Site": "same-origin" }), "lira://app")).toBe(true);
+    expect(isAppRequest(new Headers({ Origin: "https://evil.example" }), "lira://app")).toBe(false);
+    expect(isAppRequest(new Headers({ Origin: "null" }), "lira://app")).toBe(false);
+    expect(isAppRequest(new Headers({ "Sec-Fetch-Site": "cross-site" }), "lira://app")).toBe(false);
   });
 
   test("custom-scheme origins compare by scheme and host, not Node's opaque \"null\"", () => {
-    expect(isSameOrigin("localboard://app/inbox", "localboard://app")).toBe(true);
-    expect(isSameOrigin("localboard://other/inbox", "localboard://app")).toBe(false);
-    expect(isSameOrigin("data:text/html,x", "localboard://app")).toBe(false);
-    expect(isSameOrigin("localboard-dev://app/", "localboard://app")).toBe(false);
+    expect(isSameOrigin("lira://app/inbox", "lira://app")).toBe(true);
+    expect(isSameOrigin("lira://other/inbox", "lira://app")).toBe(false);
+    expect(isSameOrigin("data:text/html,x", "lira://app")).toBe(false);
+    expect(isSameOrigin("lira-dev://app/", "lira://app")).toBe(false);
   });
 });
 
 describe("redirects", () => {
   const target = new URL(`${listener}/open?key=SYN-1`);
   test("listener redirects come back on the app origin", () => {
-    expect(appRedirect("/issue/SYN-1", target, "localboard://app")).toBe("localboard://app/issue/SYN-1");
-    expect(appRedirect(`${listener}/inbox?x=1#c`, target, "localboard://app")).toBe("localboard://app/inbox?x=1#c");
+    expect(appRedirect("/issue/SYN-1", target, "lira://app")).toBe("lira://app/issue/SYN-1");
+    expect(appRedirect(`${listener}/inbox?x=1#c`, target, "lira://app")).toBe("lira://app/inbox?x=1#c");
   });
   test("a redirect off the listener is refused", () => {
-    expect(appRedirect("https://site.atlassian.net/browse/SYN-1", target, "localboard://app")).toBeUndefined();
-    expect(appRedirect("http://127.0.0.1:4747/inbox", target, "localboard://app")).toBeUndefined();
-    expect(appRedirect("//evil.example/x", target, "localboard://app")).toBeUndefined();
+    expect(appRedirect("https://site.atlassian.net/browse/SYN-1", target, "lira://app")).toBeUndefined();
+    expect(appRedirect("http://127.0.0.1:4747/inbox", target, "lira://app")).toBeUndefined();
+    expect(appRedirect("//evil.example/x", target, "lira://app")).toBeUndefined();
   });
 });
 
@@ -96,7 +96,7 @@ describe("forwardRequest", () => {
     calls.length = 0;
     const body = new Uint8Array(256 * 1024).map((_, i) => i % 251);
     const response = await forwardRequest({
-      request: new Request("localboard://app/api/issues/SYN-1/attachments", {
+      request: new Request("lira://app/api/issues/SYN-1/attachments", {
         method: "POST", body, headers: { "Content-Type": "application/octet-stream", Cookie: "x=1" },
       }),
       scheme,
@@ -119,7 +119,7 @@ describe("forwardRequest", () => {
     let push: (text: string) => void = () => {};
     const stream = new ReadableStream<Uint8Array>({ start: (controller) => { push = (text) => controller.enqueue(new TextEncoder().encode(text)); } });
     const response = await forwardRequest({
-      request: new Request("localboard://app/api/events", { headers: { Accept: "text/event-stream" } }),
+      request: new Request("lira://app/api/events", { headers: { Accept: "text/event-stream" } }),
       scheme, listener: () => listener,
       fetch: async () => new Response(stream, { headers: { "Content-Type": "text/event-stream" } }),
     });
@@ -134,7 +134,7 @@ describe("forwardRequest", () => {
   test("a renderer that drops an event stream aborts the listener fetch, so its socket is released", async () => {
     let signal: AbortSignal | undefined;
     const response = await forwardRequest({
-      request: new Request("localboard://app/api/events"), scheme, listener: () => listener,
+      request: new Request("lira://app/api/events"), scheme, listener: () => listener,
       fetch: async (_url, init) => {
         signal = init.signal ?? undefined;
         return new Response(new ReadableStream({ start: (controller) => controller.enqueue(new TextEncoder().encode(": open\n\n")) }));
@@ -149,17 +149,17 @@ describe("forwardRequest", () => {
 
   test("rewrites listener redirects and refuses foreign ones", async () => {
     const redirect = (location: string) => forwardRequest({
-      request: new Request("localboard://app/open?key=SYN-1"), scheme, listener: () => listener,
+      request: new Request("lira://app/open?key=SYN-1"), scheme, listener: () => listener,
       fetch: async () => new Response(null, { status: 302, headers: { Location: location } }),
     });
     const local = await redirect("/issue/SYN-1");
     expect(local.status).toBe(302);
-    expect(local.headers.get("location")).toBe("localboard://app/issue/SYN-1");
+    expect(local.headers.get("location")).toBe("lira://app/issue/SYN-1");
     expect((await redirect("https://site.atlassian.net/browse/SYN-1")).status).toBe(502);
   });
 
   test("no listener, or a listener that cannot be reached, is a network error the renderer retries", async () => {
-    const request = () => new Request("localboard://app/api/events");
+    const request = () => new Request("lira://app/api/events");
     await expect(forwardRequest({ request: request(), scheme, listener: () => undefined, fetch: answering(() => new Response()) }))
       .rejects.toThrow("not running");
     await expect(forwardRequest({
@@ -171,9 +171,9 @@ describe("forwardRequest", () => {
     calls.length = 0;
     const fetch = answering(() => new Response());
     const forward = (request: Request) => forwardRequest({ request, scheme, listener: () => listener, fetch });
-    expect((await forward(new Request("localboard://app/api/issues", { method: "POST", headers: { Origin: "https://evil.example" } }))).status).toBe(403);
-    expect((await forward(new Request("localboard://app/api", { method: "TRACE" }))).status).toBe(403);
-    expect((await forward(new Request("localboard://app/api%2fissues"))).status).toBe(404);
+    expect((await forward(new Request("lira://app/api/issues", { method: "POST", headers: { Origin: "https://evil.example" } }))).status).toBe(403);
+    expect((await forward(new Request("lira://app/api", { method: "TRACE" }))).status).toBe(403);
+    expect((await forward(new Request("lira://app/api%2fissues"))).status).toBe(404);
     expect(calls).toHaveLength(0);
   });
 });
@@ -181,7 +181,7 @@ describe("forwardRequest", () => {
 describe("allowSchemeRequest", () => {
   const app = 7;
   const request = (overrides: Partial<Parameters<typeof allowSchemeRequest>[0]>) => ({
-    url: "localboard://app/api/user-state", resourceType: "xhr", webContentsId: app, frame: { origin: "localboard://app" }, ...overrides,
+    url: "lira://app/api/user-state", resourceType: "xhr", webContentsId: app, frame: { origin: "lira://app" }, ...overrides,
   });
   test("the app window's own frames may use the scheme", () => {
     expect(allowSchemeRequest(request({}), app, scheme)).toBe(true);
@@ -201,28 +201,28 @@ describe("allowSchemeRequest", () => {
 
 describe("serveStaticAsset", () => {
   test("serves hashed assets with immutable caching, SPA routes with no-store index.html, and skips API routes", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "localboard-static-"));
+    const dir = mkdtempSync(join(tmpdir(), "lira-static-"));
     try {
       writeFileSync(join(dir, "index.html"), "<!doctype html><html>new-version</html>");
       writeFileSync(join(dir, "chunk-abc12345.js"), "console.log(1);");
       writeFileSync(join(dir, "chunk-def67890.css"), "body{}");
 
-      const js = serveStaticAsset(new Request("localboard://app/chunk-abc12345.js"), scheme, dir);
+      const js = serveStaticAsset(new Request("lira://app/chunk-abc12345.js"), scheme, dir);
       expect(js?.status).toBe(200);
       expect(js?.headers.get("content-type")).toContain("application/javascript");
       expect(js?.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
       expect(await js?.text()).toBe("console.log(1);");
 
-      const spa = serveStaticAsset(new Request("localboard://app/board/1/all"), scheme, dir);
+      const spa = serveStaticAsset(new Request("lira://app/board/1/all"), scheme, dir);
       expect(spa?.status).toBe(200);
       expect(spa?.headers.get("content-type")).toContain("text/html");
       expect(spa?.headers.get("cache-control")).toBe("no-store");
       expect(await spa?.text()).toContain("new-version");
 
-      expect(serveStaticAsset(new Request("localboard://app/api/client"), scheme, dir)).toBeUndefined();
-      expect(serveStaticAsset(new Request("localboard://app/sw.js"), scheme, dir)).toBeUndefined();
-      expect(serveStaticAsset(new Request("localboard://app/open?key=A-1"), scheme, dir)).toBeUndefined();
-      expect(serveStaticAsset(new Request("localboard://app/api/client", { method: "POST" }), scheme, dir)).toBeUndefined();
+      expect(serveStaticAsset(new Request("lira://app/api/client"), scheme, dir)).toBeUndefined();
+      expect(serveStaticAsset(new Request("lira://app/sw.js"), scheme, dir)).toBeUndefined();
+      expect(serveStaticAsset(new Request("lira://app/open?key=A-1"), scheme, dir)).toBeUndefined();
+      expect(serveStaticAsset(new Request("lira://app/api/client", { method: "POST" }), scheme, dir)).toBeUndefined();
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -231,7 +231,7 @@ describe("serveStaticAsset", () => {
   test("forwardRequest awaits waitForListener while initial backend startup finishes", async () => {
     let active: string | undefined;
     const response = await forwardRequest({
-      request: new Request("localboard://app/api/boot"),
+      request: new Request("lira://app/api/boot"),
       scheme,
       listener: () => active,
       waitForListener: async () => {

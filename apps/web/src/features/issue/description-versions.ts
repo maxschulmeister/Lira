@@ -6,9 +6,9 @@
  * kept locally (edits replaced here, refused or unsent text) join the same list, as Linear's timeline (`IDt`) merges its
  * history entries and agent checkpoints into one.
  */
-import type { AdfDocument } from "@localboard/shared/document";
-import type { Issue } from "@localboard/shared/issue-model";
-import type { HistoryEntry } from "@localboard/shared/jira-history";
+import type { AdfDocument } from "@lira/shared/document";
+import type { Issue } from "@lira/shared/issue-model";
+import type { HistoryEntry } from "@lira/shared/jira-history";
 import type { Actor, PropertyActivity } from "./issue-activity";
 import { mergeHistory } from "./jira-history";
 

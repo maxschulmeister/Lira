@@ -128,7 +128,7 @@ async function setupDesktopNotifications(page: Page, app: App, fixtureUrl: strin
     .poll(() => swNotifications(page), { timeout: 10_000 })
     .toContainEqual(
       expect.objectContaining({
-        title: "LocalBoard",
+        title: "Lira",
         body: "Desktop notifications are enabled.",
       }),
     );
@@ -140,7 +140,7 @@ async function setupDesktopNotifications(page: Page, app: App, fixtureUrl: strin
     .poll(() => swNotifications(page), { timeout: 10_000 })
     .toContainEqual(
       expect.objectContaining({
-        title: "LocalBoard",
+        title: "Lira",
         body: "Desktop notifications are working.",
       }),
     );
@@ -203,7 +203,7 @@ test("the desktop notifications switch asks the browser from the click and turns
   // Granted is visible: the switch is on, the test row it unlocks appears, and the choice persisted.
   await expect(page.getByRole("button", { name: "Send test" })).toBeVisible();
   expect(await page.evaluate(() => Object.entries(localStorage).some(([k, v]) =>
-    k.startsWith("localboard:inbox-push:v1:") && v.includes('"enabled":true')))).toBe(true);
+    k.startsWith("lira:inbox-push:v1:") && v.includes('"enabled":true')))).toBe(true);
 });
 
 test("when the browser refuses to ask, the panel says so instead of doing nothing", async ({ page, app }) => {
@@ -360,22 +360,22 @@ test("desktop notifications also fire when the focused tab shows Inbox", async (
   ]);
 });
 
-test("reopening shows one summary for activity received while Localboard was away", async ({
+test("reopening shows one summary for activity received while Lira was away", async ({
   page, app, context, fixtureUrl,
 }) => {
   await setupDesktopNotifications(page, app, fixtureUrl);
   await expect.poll(() => page.evaluate(() =>
-    Object.keys(localStorage).some((key) => key.startsWith("localboard:inbox-presence:v1:")),
+    Object.keys(localStorage).some((key) => key.startsWith("lira:inbox-presence:v1:")),
   )).toBe(true);
   await page.evaluate(() => {
-    const key = Object.keys(localStorage).find((name) => name.startsWith("localboard:inbox-presence:v1:"));
+    const key = Object.keys(localStorage).find((name) => name.startsWith("lira:inbox-presence:v1:"));
     if (key) localStorage.setItem(key, JSON.stringify(Date.now() - 60_000));
   });
   await page.close();
   await app.pushInbox({
     n: 10,
     key: "TEST-10",
-    title: "While Localboard was closed",
+    title: "While Lira was closed",
     type: "mentioned",
     actor: "Sam",
     message: "Sam mentioned you in a comment",

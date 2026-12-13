@@ -1,5 +1,5 @@
-import { mapNote, notificationSource, type InboxFeed, type InboxNote } from "@localboard/shared/inbox-model";
-import type { NotificationCoverage, NotificationObservation } from "@localboard/shared/notification-activity";
+import { mapNote, notificationSource, type InboxFeed, type InboxNote } from "@lira/shared/inbox-model";
+import type { NotificationCoverage, NotificationObservation } from "@lira/shared/notification-activity";
 
 /** What the activity page says about Confluence. The bell both sources are read from is Jira's, so a site with no Confluence
  *  would count as covered; its own wiki API is asked instead, and a refusal is said in words (D6). */

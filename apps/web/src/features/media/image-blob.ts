@@ -1,5 +1,5 @@
 import { fetchApi, isApiURL } from "../../lib/profile";
-import { type ImageCrop } from "@localboard/shared/issue-model";
+import { type ImageCrop } from "@lira/shared/issue-model";
 import { copyImageAsync } from "../../lib/clipboard";
 
 /** An image's bytes, read the way its URL allows: our own API with the session cookie, anything else anonymously. */

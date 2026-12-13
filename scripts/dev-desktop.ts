@@ -9,9 +9,9 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, watch, writeFileSync, typ
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
-import { appRootIdentity } from "@localboard/contracts/app-root";
-import { parseServerReadiness, READINESS_PATH } from "@localboard/contracts/readiness";
-import { DEFAULT_PORT, PORT_FALLBACKS } from "@localboard/server/config";
+import { appRootIdentity } from "@lira/contracts/app-root";
+import { parseServerReadiness, READINESS_PATH } from "@lira/contracts/readiness";
+import { DEFAULT_PORT, PORT_FALLBACKS } from "@lira/server/config";
 import { buildDesktopShell } from "../apps/desktop/scripts/build";
 import { ensureElectron } from "../apps/desktop/scripts/electron";
 import { startDesktopJira, type DesktopJira } from "./fixtures/desktop-jira";
@@ -27,10 +27,10 @@ const forcedShutdownTimeoutMs = 6_000;
 const sidecarExitTimeoutMs = 5_000;
 const crashLoopWindowMs = 5_000;
 const parentWatchIntervalMs = 1_000;
-// Host variables Electron and the sidecar need to run. Nothing Jira, GitHub, cache or LocalBoard comes from the shell.
+// Host variables Electron and the sidecar need to run. Nothing Jira, GitHub, cache or Lira comes from the shell.
 const inheritedVariables = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TERM"];
 
-const root = mkdtempSync(join(realpathSync(tmpdir()), "localboard-dev-desktop-"));
+const root = mkdtempSync(join(realpathSync(tmpdir()), "lira-dev-desktop-"));
 const home = join(root, "home");
 const userData = join(root, "electron-user-data");
 const shellDir = join(root, "shell");
@@ -49,9 +49,9 @@ const expectedExits = new WeakSet<ChildProcess>();
 const watchers: FSWatcher[] = [];
 // `bun run profile:startup` (scripts/profile-startup.ts) sets these: an absolute directory outside the disposable root,
 // which shutdown() deletes, and how long to record.
-const profileDir = process.env.LOCALBOARD_STARTUP_PROFILE_DIR?.trim() || undefined;
-const profileSeconds = Number(process.env.LOCALBOARD_STARTUP_PROFILE_SECONDS) || 20;
-if (profileDir && !isAbsolute(profileDir)) throw new Error("LOCALBOARD_STARTUP_PROFILE_DIR must be an absolute path.");
+const profileDir = process.env.LIRA_STARTUP_PROFILE_DIR?.trim() || undefined;
+const profileSeconds = Number(process.env.LIRA_STARTUP_PROFILE_SECONDS) || 20;
+if (profileDir && !isAbsolute(profileDir)) throw new Error("LIRA_STARTUP_PROFILE_DIR must be an absolute path.");
 
 /** Chromium's startup trace of the shell (browser, renderer and GPU processes), written when the duration ends. */
 function profileArgs(): string[] {
@@ -70,10 +70,10 @@ function profileArgs(): string[] {
 function profileEnvironment(): Record<string, string> {
   if (!profileDir) return {};
   return {
-    LOCALBOARD_STARTUP_PROFILE_DIR: profileDir,
-    LOCALBOARD_STARTUP_PROFILE_SECONDS: String(profileSeconds),
+    LIRA_STARTUP_PROFILE_DIR: profileDir,
+    LIRA_STARTUP_PROFILE_SECONDS: String(profileSeconds),
     NODE_OPTIONS: `--require=${join(repo, "scripts/profile/electron-main.cjs")}`,
-    LOCALBOARD_DESKTOP_BUN_FLAGS: JSON.stringify([
+    LIRA_DESKTOP_BUN_FLAGS: JSON.stringify([
       "--cpu-prof",
       `--cpu-prof-dir=${join(profileDir, "server")}`,
       "--cpu-prof-name=server.cpuprofile",
@@ -86,7 +86,7 @@ function forbiddenPort(candidate: number): boolean {
   return candidate === 6000 || (candidate >= DEFAULT_PORT && candidate <= DEFAULT_PORT + PORT_FALLBACKS);
 }
 
-/** An OS-assigned free loopback port, outside LocalBoard's installed window and 6000. */
+/** An OS-assigned free loopback port, outside Lira's installed window and 6000. */
 async function isolatedPort(): Promise<number> {
   for (let attempt = 0; attempt < 20; attempt++) {
     const candidate = await new Promise<number>((resolvePort, reject) => {
@@ -144,9 +144,9 @@ async function waitForExit(pid: number, timeoutMs: number): Promise<boolean> {
 
 function startApp(): void {
   if (shuttingDown || currentApp) return;
-  const debugPort = process.env.LOCALBOARD_DEV_DEBUG_PORT?.trim();
+  const debugPort = process.env.LIRA_DEV_DEBUG_PORT?.trim();
   if (debugPort && (!/^\d+$/.test(debugPort) || forbiddenPort(Number(debugPort)))) {
-    throw new Error("LOCALBOARD_DEV_DEBUG_PORT must be a port number outside 4747's window and 6000.");
+    throw new Error("LIRA_DEV_DEBUG_PORT must be a port number outside 4747's window and 6000.");
   }
   const args = [...(debugPort ? [`--remote-debugging-port=${debugPort}`] : []), ...profileArgs(), join(shellDir, "main.cjs")];
   const app = spawn(electronPath, args, { cwd: repo, env: childEnv, stdio: "inherit" });
@@ -250,11 +250,11 @@ async function main(): Promise<void> {
 
   childEnv = {
     ...hostEnvironment(),
-    LOCALBOARD_DESKTOP_DEV: "1",
-    LOCALBOARD_DESKTOP_BUN: process.execPath,
-    LOCALBOARD_DESKTOP_SERVER_ENTRY: join(repo, "apps/server/src/cli/index.ts"),
-    LOCALBOARD_DESKTOP_USER_DATA: userData,
-    LOCALBOARD_HOME: home,
+    LIRA_DESKTOP_DEV: "1",
+    LIRA_DESKTOP_BUN: process.execPath,
+    LIRA_DESKTOP_SERVER_ENTRY: join(repo, "apps/server/src/cli/index.ts"),
+    LIRA_DESKTOP_USER_DATA: userData,
+    LIRA_HOME: home,
     PORT: String(port),
     JIRA_EMAIL: jira.email,
     JIRA_TOKEN: jira.token,

@@ -1,5 +1,5 @@
 import { chordKeys, isMac } from "../../components/keycap";
-import { type Bucket } from "@localboard/shared/view-model";
+import { type Bucket } from "@lira/shared/view-model";
 
 /** The tooltip of a list group's collapse chevron (Linear's CollapseListGroupButton `x`): "T to collapse group" over "⌥ click to
  *  collapse all", each line its caps first (`N_`), "expand" while the group is collapsed. A title for the app's Tooltips. */

@@ -1,7 +1,7 @@
 import { expect, test } from "./app";
-import { ISSUE_STREAM_TYPE, type IssueBootFrame } from "@localboard/shared/issue-boot";
-import type { Issue } from "@localboard/shared/issue-model";
-import type { PropertyPoll } from "@localboard/shared/property-poll";
+import { ISSUE_STREAM_TYPE, type IssueBootFrame } from "@lira/shared/issue-boot";
+import type { Issue } from "@lira/shared/issue-model";
+import type { PropertyPoll } from "@lira/shared/property-poll";
 
 const todoCard = (page: import("@playwright/test").Page) =>
   page.getByRole("grid", { name: "Todo" }).getByRole("row", { name: "TEST-2 Browser fixture 2", exact: true });
@@ -113,7 +113,7 @@ test("3. a first sync shows Syncing your Jira boards with its progress, then the
   await expect(waiting).toHaveCount(0);
 });
 
-test("4. the footer says when Jira or the localboard server can't be reached", async ({ page, app }) => {
+test("4. the footer says when Jira or the lira server can't be reached", async ({ page, app }) => {
   const footerAlert = page.getByRole("contentinfo").getByRole("alert", { name: "Jira sync status" });
 
   await app.seed({ syncErrors: ["Jira rejected the API token."] });
@@ -127,7 +127,7 @@ test("4. the footer says when Jira or the localboard server can't be reached", a
   await page.route("**/api/properties*", (route) => route.abort());
   await app.changeInJira({ key: "TEST-2", summary: "Changed while the server is down" });
   await expect(footerAlert).toHaveText(
-    "Can't reach the LocalBoard server. Your edits are kept locally until it reconnects.",
+    "Can't reach the Lira server. Your edits are kept locally until it reconnects.",
   );
 
   await page.unroute("**/api/properties*");

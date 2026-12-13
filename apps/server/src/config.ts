@@ -1,4 +1,4 @@
-import { JIRA_MESSAGES } from "@localboard/shared/jira-trips";
+import { JIRA_MESSAGES } from "@lira/shared/jira-trips";
 
 export type JiraAuth = { site: string; email: string; token: string };
 export type Configuration = JiraAuth & {
@@ -168,7 +168,7 @@ export function boardFromInput(input: string, site: string): number {
     }
     if (url.origin !== site)
       throw new Error(
-        `That board is on ${url.host}, but localboard is connected to ${new URL(site).host}.`,
+        `That board is on ${url.host}, but lira is connected to ${new URL(site).host}.`,
       );
     id =
       url.pathname.match(/\/boards\/(\d+)(?:\/|$)/)?.[1] ?? url.searchParams.get("rapidView") ?? "";

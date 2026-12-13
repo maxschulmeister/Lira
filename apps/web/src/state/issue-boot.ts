@@ -1,7 +1,7 @@
-import { ISSUE_BATCH_SIZE, ISSUE_STREAM_TYPE, type IssueBootFrame } from "@localboard/shared/issue-boot";
-import type { ResolvedHomePlace } from "@localboard/shared/home-view";
-import type { Board, Issue } from "@localboard/shared/issue-model";
-import type { Preferences } from "@localboard/shared/view-model";
+import { ISSUE_BATCH_SIZE, ISSUE_STREAM_TYPE, type IssueBootFrame } from "@lira/shared/issue-boot";
+import type { ResolvedHomePlace } from "@lira/shared/home-view";
+import type { Board, Issue } from "@lira/shared/issue-model";
+import type { Preferences } from "@lira/shared/view-model";
 import { internIssue } from "./issue-intern";
 import { apiURL, routePath } from "../lib/profile";
 

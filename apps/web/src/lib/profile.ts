@@ -12,7 +12,7 @@ export const profileBasepath = profileId ? `/p/${profileId}` : "";
 
 export const appPath = (path: string) => profileBasepath + path;
 export const routePath = (path: string) => path.replace(profileRoute, "") || "/";
-export const profileKey = (key: string) => isolatedProfile ? `localboard:profile:${isolatedProfile}:${key}` : key;
+export const profileKey = (key: string) => isolatedProfile ? `lira:profile:${isolatedProfile}:${key}` : key;
 
 const apiPath = /^\/api\/(?!p\/|profiles(?:[/?#]|$))/;
 const sameOriginPath = (url: string) =>

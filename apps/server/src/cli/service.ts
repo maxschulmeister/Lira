@@ -6,15 +6,15 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 /**
- * The optional background service: a launchd user agent that runs a pinned runtime version's `localboard serve`.
+ * The optional background service: a launchd user agent that runs a pinned runtime version's `lira serve`.
  * It names the versioned executable, not the launcher, so a KeepAlive respawn after a declined restart keeps the
  * running version. launchd re-reads the plist only at bootstrap, so rewriting it is the "update later" path.
  * Linux (systemd) and Windows (Task Scheduler) are not implemented yet.
  */
-const LABEL = "com.localboard.service";
-const TEST_LAUNCHCTL_ENV = "LOCALBOARD_TEST_LAUNCHCTL";
+const LABEL = "com.lira.service";
+const TEST_LAUNCHCTL_ENV = "LIRA_TEST_LAUNCHCTL";
 // Release builds compile the test seam out; a test or source build fails closed without the fake.
-const testSeamAllowed = process.env.LOCALBOARD_BUILD_FLAVOR !== "release";
+const testSeamAllowed = process.env.LIRA_BUILD_FLAVOR !== "release";
 
 export type ServiceDefinition = {
   label: string;
@@ -39,9 +39,9 @@ const xml = (value: string) =>
 export function renderServicePlist(definition: ServiceDefinition): string {
   const string = (value: string) => `<string>${xml(value)}</string>`;
   const environment: Array<[string, string]> = [["PATH", "/usr/bin:/bin:/usr/sbin:/sbin"]];
-  if (definition.appHome) environment.push(["LOCALBOARD_HOME", definition.appHome]);
+  if (definition.appHome) environment.push(["LIRA_HOME", definition.appHome]);
   if (testSeamAllowed) {
-    for (const key of [TEST_LAUNCHCTL_ENV, "LOCALBOARD_RELEASE_BASE_URL", "PORT", "HOME"]) {
+    for (const key of [TEST_LAUNCHCTL_ENV, "LIRA_RELEASE_BASE_URL", "PORT", "HOME"]) {
       const value = process.env[key];
       if (value) environment.push([key, value]);
     }
@@ -92,7 +92,7 @@ export type ServiceController = {
 function launchctlPath(env: Record<string, string | undefined>): string {
   const fake = env[TEST_LAUNCHCTL_ENV]?.trim();
   if (testSeamAllowed) {
-    if (!fake) throw new Error(`This LocalBoard build only manages a background service through ${TEST_LAUNCHCTL_ENV}.`);
+    if (!fake) throw new Error(`This Lira build only manages a background service through ${TEST_LAUNCHCTL_ENV}.`);
     return fake;
   }
   return "/bin/launchctl";
@@ -100,7 +100,7 @@ function launchctlPath(env: Record<string, string | undefined>): string {
 
 export function launchdController(options: { homeDir?: string; env?: Record<string, string | undefined> } = {}): ServiceController {
   if (process.platform === "linux") return systemdController(options);
-  if (process.platform !== "darwin") throw new Error("This platform does not support the LocalBoard background service.");
+  if (process.platform !== "darwin") throw new Error("This platform does not support the Lira background service.");
   const env = options.env ?? process.env;
   const homeDir = options.homeDir ?? homedir();
   const uid = process.getuid?.() ?? 0;
@@ -181,17 +181,17 @@ function systemdController(options: { homeDir?: string; env?: Record<string, str
     },
     install(definition, { start }) {
       const quote = (value: string) => '"' + value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%") + '"';
-      const content = ["[Unit]", "Description=LocalBoard", "[Service]", `ExecStart=${quote(definition.executable)} --service-entry`,
-        ...(definition.appHome ? [`Environment=${quote("LOCALBOARD_HOME=" + definition.appHome)}`] : []),
+      const content = ["[Unit]", "Description=Lira", "[Service]", `ExecStart=${quote(definition.executable)} --service-entry`,
+        ...(definition.appHome ? [`Environment=${quote("LIRA_HOME=" + definition.appHome)}`] : []),
         "Restart=on-failure", "RestartSec=1", "[Install]", "WantedBy=default.target", ""].join("\n");
       mkdirSync(directory, { recursive: true });
       if (!existsSync(path(definition.label)) || readFileSync(path(definition.label), "utf8") !== content) {
         writeFileSync(path(definition.label), content);
-        if (run("daemon-reload").code !== 0) throw new Error("Could not register LocalBoard with the user service manager.");
+        if (run("daemon-reload").code !== 0) throw new Error("Could not register Lira with the user service manager.");
       }
-      if (start && run("enable", "--now", unit(definition.label)).code !== 0) throw new Error("Could not start LocalBoard's user service.");
+      if (start && run("enable", "--now", unit(definition.label)).code !== 0) throw new Error("Could not start Lira's user service.");
     },
-    restart(label) { if (run("restart", unit(label)).code !== 0) throw new Error("Could not reopen LocalBoard."); },
+    restart(label) { if (run("restart", unit(label)).code !== 0) throw new Error("Could not reopen Lira."); },
     uninstall(label) { run("disable", "--now", unit(label)); rmSync(path(label), { force: true }); run("daemon-reload"); },
   };
 }

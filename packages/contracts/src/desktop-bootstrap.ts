@@ -36,7 +36,7 @@ export function parseDesktopBootstrapReply(value: unknown): DesktopBootstrapRepl
       if (readiness) return { kind: value.kind, readiness };
     }
   }
-  throw new Error("Invalid reply from the LocalBoard server.");
+  throw new Error("Invalid reply from the Lira server.");
 }
 
 export function readDesktopMessage(stream: Readable, signal: AbortSignal): Promise<unknown> {
@@ -51,11 +51,11 @@ export function readDesktopMessage(stream: Readable, signal: AbortSignal): Promi
       signal.removeEventListener("abort", onAbort);
     };
     const onError = (error: unknown) => { cleanup(); reject(error); };
-    const onEnd = () => onError(new Error("The LocalBoard startup pipe closed before sending a message."));
+    const onEnd = () => onError(new Error("The Lira startup pipe closed before sending a message."));
     const onAbort = () => onError(signal.reason);
     const onData = (chunk: Buffer) => {
       text += decoder.write(chunk);
-      if (text.length > 16_384) return onError(new Error("The LocalBoard startup message is too large."));
+      if (text.length > 16_384) return onError(new Error("The Lira startup message is too large."));
       const end = text.indexOf("\n");
       if (end === -1) return;
       cleanup();
@@ -63,7 +63,7 @@ export function readDesktopMessage(stream: Readable, signal: AbortSignal): Promi
         const value: unknown = JSON.parse(text.slice(0, end));
         resolve(value);
       } catch {
-        reject(new Error("The LocalBoard startup message is invalid JSON."));
+        reject(new Error("The Lira startup message is invalid JSON."));
       }
     };
     stream.on("data", onData);

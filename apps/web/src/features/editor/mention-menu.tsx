@@ -1,6 +1,6 @@
 import { fetchApi } from "../../lib/profile";
 import { EntityIdentifier } from "../../components/entity-identifier";
-import { type Issue, type User } from "@localboard/shared/issue-model";
+import { type Issue, type User } from "@lira/shared/issue-model";
 /* oxlint-disable react/immutability -- Session callbacks and mutable imperative models are intentionally owned outside React state. */
 /* oxlint-disable react/refs -- Imperative editor/menu snapshots use refs and explicitly trigger renders when their visible state changes. */
 /* oxlint-disable react/set-state-in-effect -- Synchronize local UI state with external resources or reset it when the resource identity changes. */

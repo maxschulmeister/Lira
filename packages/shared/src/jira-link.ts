@@ -6,7 +6,7 @@ const JIRA_ISSUES_PATH_RE = /^\/jira\/(?:software|core|servicedesk)\/(?:.+\/)?is
 const COMMENT_HASH_RE = /^#comment-(\d+)$/;
 const COMMENT_ID_RE = /^\d+$/;
 
-export const LOCALBOARD_WEB_PARAM = "localboard_web";
+export const LIRA_WEB_PARAM = "lira_web";
 
 export type JiraIssueLink = {
   /** Lowercase hostname of the Jira site (e.g. "acme.atlassian.net"). */
@@ -50,12 +50,12 @@ export function parseHttpUrl(raw: string | null | undefined): URL | null {
  * - any non-Confluence path with `?selectedIssue=<KEY>`
  *
  * Returns `null` for non-http(s) URLs, Confluence `/wiki/...` paths, non-issue Jira pages,
- * or URLs carrying `?localboard_web=1`.
+ * or URLs carrying `?lira_web=1`.
  */
 export function parseJiraIssueUrl(raw: string): JiraIssueLink | null {
   const url = parseHttpUrl(raw);
   if (!url) return null;
-  if (url.searchParams.getAll(LOCALBOARD_WEB_PARAM).includes("1")) return null;
+  if (url.searchParams.getAll(LIRA_WEB_PARAM).includes("1")) return null;
 
   const pathname = url.pathname;
   if (pathname === "/wiki" || pathname.startsWith("/wiki/")) return null;
@@ -92,13 +92,13 @@ export function isAtlassianHost(hostname: string): boolean {
 }
 
 /**
- * Appends `localboard_web=1` to an http(s) URL (preserving existing query params and hash)
- * so external Jira navigations from LocalBoard never bounce back into the app.
+ * Appends `lira_web=1` to an http(s) URL (preserving existing query params and hash)
+ * so external Jira navigations from Lira never bounce back into the app.
  *
  * When `jiraSite` is provided, only URLs matching that site's hostname are modified.
- * Idempotent if `localboard_web=1` is already present.
+ * Idempotent if `lira_web=1` is already present.
  */
-export function withLocalboardWebBypass(rawUrl: string, jiraSite?: string): string {
+export function withLiraWebBypass(rawUrl: string, jiraSite?: string): string {
   const url = parseHttpUrl(rawUrl);
   if (!url) return rawUrl;
 
@@ -109,11 +109,11 @@ export function withLocalboardWebBypass(rawUrl: string, jiraSite?: string): stri
     }
   }
 
-  const existing = url.searchParams.getAll(LOCALBOARD_WEB_PARAM);
+  const existing = url.searchParams.getAll(LIRA_WEB_PARAM);
   if (existing.length === 1 && existing[0] === "1") {
     return rawUrl;
   }
 
-  url.searchParams.set(LOCALBOARD_WEB_PARAM, "1");
+  url.searchParams.set(LIRA_WEB_PARAM, "1");
   return url.toString();
 }

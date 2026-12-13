@@ -1,4 +1,4 @@
-import type { Issue } from "@localboard/shared/issue-model";
+import type { Issue } from "@lira/shared/issue-model";
 import type { LocalEdit, LocalState } from "./local-data";
 import { queueSave } from "./local-database";
 import { set } from "./store";
@@ -9,7 +9,7 @@ const undo: LocalEdit[] = [],
  *  ponytail: a duplicated tab copies sessionStorage and shares the history; mint a new id on `pageshow` duplicates if that matters. */
 const undoTab = (() => {
   try {
-    return (sessionStorage["localboard:undo-tab"] ??= crypto.randomUUID()) as string;
+    return (sessionStorage["lira:undo-tab"] ??= crypto.randomUUID()) as string;
   } catch {
     return crypto.randomUUID();
   }

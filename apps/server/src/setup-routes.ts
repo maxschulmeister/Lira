@@ -1,4 +1,4 @@
-import { localApiRoutes, localOnly } from "@localboard/shared/local-request";
+import { localApiRoutes, localOnly } from "@lira/shared/local-request";
 import type { LocalSettings } from "./config";
 import { TOKEN_PAGE } from "./jira-problem";
 import {

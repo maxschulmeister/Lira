@@ -14,7 +14,7 @@ import { get, useStore } from "../../state/store";
 import { countRender } from "../../lib/render-counts";
 import { useCommand } from "../navigation/commands";
 import { fetchPullRequests, prefetchPullRequests, usePullRequests } from "../../state/pull-requests";
-import type { Issue } from "@localboard/shared/issue-model";
+import type { Issue } from "@lira/shared/issue-model";
 import {
   leadingStatus,
   linkedPullRequestEntries,
@@ -24,8 +24,8 @@ import {
   reconcilePullRequests,
   reviewDecision,
   type PullRequest,
-} from "@localboard/shared/pull-requests";
-import { externalTitle, linkBadgeText } from "@localboard/shared/smart-link";
+} from "@lira/shared/pull-requests";
+import { externalTitle, linkBadgeText } from "@lira/shared/smart-link";
 import { SubIssueProgressButton } from "../../components/sub-issue-progress-button";
 import { shortcutTitle } from "../../components/keycap";
 import { IssueHoverCard } from "./issue-hover-card";

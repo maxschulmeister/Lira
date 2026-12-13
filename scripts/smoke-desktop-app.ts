@@ -3,7 +3,7 @@
  * `bun run smoke:desktop [--dmg <file> | --executable <app>/Contents/MacOS/<name>] [--artifacts-dir <dir>]`
  *
  * Installs the packaged desktop app from its DMG (default: the newest in apps/desktop/release) into a temporary folder, or
- * takes an already unpacked executable, and launches it on a temporary home seeded the way an older LocalBoard left it
+ * takes an already unpacked executable, and launches it on a temporary home seeded the way an older Lira left it
  * (scripts/fixtures/desktop-launch). The app runs with PATH=/usr/bin:/bin, so no Bun or Node, an isolated HOME and
  * Electron user data, and a site that never answers: the board must come from the migrated cache. Over DevTools (an
  * OS-assigned port) it waits for the fixture issue, checks the desktop, sidecar and CLI versions agree, closes and reopens
@@ -15,8 +15,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, 
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { parseServerReadiness, READINESS_PATH, type ServerReadiness } from "@localboard/contracts/readiness";
+import { parseServerReadiness, READINESS_PATH, type ServerReadiness } from "@lira/contracts/readiness";
 import { sidecarPath, verifySignatures } from "../apps/desktop/scripts/sign";
+import { serviceLabel } from "../apps/server/src/cli/service";
 import { Cdp, cdpTargets, until, type CdpTarget } from "./desktop-cdp";
 import { LAUNCH_DONE_TITLE, LAUNCH_ISSUE_TITLE, LAUNCH_RECEIPT_CLIENT, readMigratedHome, seedOldHome } from "./fixtures/desktop-launch/seed";
 
@@ -34,7 +35,7 @@ const { values } = parseArgs({
 });
 const artifactsDir = resolve(values["artifacts-dir"] ?? join(repo, "apps", "desktop", "release", "launch-check"));
 
-/** The default port, its fallbacks and 6000 belong to the installed LocalBoard and the user. */
+/** The default port, its fallbacks and 6000 belong to the installed Lira and the user. */
 const forbidden = (port: number) => port === 6000 || port === 4800 || (port >= 4747 && port <= 4756);
 function isolatedPort(range: number): number {
   for (;;) {
@@ -68,7 +69,7 @@ const alive = (pid: number) => {
   }
 };
 
-const scratch = mkdtempSync(join(realpathSync(tmpdir()), "localboard-desktop-launch-"));
+const scratch = mkdtempSync(join(realpathSync(tmpdir()), "lira-desktop-launch-"));
 const home = join(scratch, "app-home");
 const userData = join(scratch, "electron-user-data");
 const userHome = join(scratch, "user-home");
@@ -114,18 +115,18 @@ try {
     PATH: APP_PATH,
     HOME: userHome,
     TMPDIR: process.env.TMPDIR ?? "/tmp",
-    LOCALBOARD_HOME: home,
-    LOCALBOARD_DESKTOP_USER_DATA: userData,
+    LIRA_HOME: home,
+    LIRA_DESKTOP_USER_DATA: userData,
     PORT: String(port),
-    LOCALBOARD_DESKTOP_CLI_INSTALL: "0",
-    LOCALBOARD_TEST_OWN_SIDECAR: "1",
+    LIRA_DESKTOP_CLI_INSTALL: "0",
+    LIRA_TEST_OWN_SIDECAR: "1",
     GITHUB_PR_SOURCES: "off",
     GH_CONFIG_DIR: join(scratch, "gh"),
     // A release build would otherwise ask GitHub Releases for updates 15 s after launch.
-    LOCALBOARD_DISABLE_AUTO_UPDATE: "1",
+    LIRA_DISABLE_AUTO_UPDATE: "1",
   };
   // A release build does not fail closed without these: it would use the real app root, port and command folder.
-  for (const key of ["LOCALBOARD_HOME", "LOCALBOARD_DESKTOP_USER_DATA"] as const) {
+  for (const key of ["LIRA_HOME", "LIRA_DESKTOP_USER_DATA"] as const) {
     if (!isAbsolute(env[key]!) || !env[key]!.startsWith(scratch)) throw new Error(`${key} must be inside ${scratch}.`);
   }
   for (const tool of ["bun", "node"]) {
@@ -160,8 +161,8 @@ try {
   })();
   const devtoolsPort = await debugPort;
 
-  const page = () => until(async () => (await cdpTargets(devtoolsPort)).find((t: CdpTarget) => t.type === "page" && t.url.startsWith("localboard://app")),
-    STEP_TIMEOUT_MS, "the LocalBoard window");
+  const page = () => until(async () => (await cdpTargets(devtoolsPort)).find((t: CdpTarget) => t.type === "page" && t.url.startsWith("lira://app")),
+    STEP_TIMEOUT_MS, "the Lira window");
   const boardShown = async (target: Cdp) => {
     await until(() => target.evaluate<boolean>(`document.body.innerText.includes(${JSON.stringify(LAUNCH_ISSUE_TITLE)})`), STEP_TIMEOUT_MS, "the fixture issue on the board");
     return target.evaluate<string>("location.pathname");
@@ -184,9 +185,9 @@ try {
 
   step = "comparing the desktop, sidecar and CLI versions";
   const userAgent = await cdp.evaluate<string>("navigator.userAgent");
-  const desktop = /\bLocalBoard\/(\S+)/.exec(userAgent)?.[1];
+  const desktop = /\bLira\/(\S+)/.exec(userAgent)?.[1];
   const bridge = await cdp.evaluate<ServerReadiness>("window.desktopBridge.serverInfo()");
-  const cli = bundle ? run([sidecarPath(bundle), "--version"], "localboard --version", env).trim().replace(/^localboard v/, "") : undefined;
+  const cli = bundle ? run([sidecarPath(bundle), "--version"], "lira --version", env).trim().replace(/^lira v/, "") : undefined;
   const plist = bundle
     ? run(["plutil", "-extract", "CFBundleShortVersionString", "raw", "-o", "-", join(bundle, "Contents", "Info.plist")], "Reading Info.plist").trim()
     : undefined;
@@ -208,7 +209,7 @@ try {
     const before = await until(readiness, 10_000, "the sidecar's readiness");
     await cdp.evaluate("window.close()").catch(() => {});
     cdp.close();
-    await until(async () => !(await cdpTargets(devtoolsPort)).some((t) => t.type === "page" && t.url.startsWith("localboard://app")), 10_000, "the window to close");
+    await until(async () => !(await cdpTargets(devtoolsPort)).some((t) => t.type === "page" && t.url.startsWith("lira://app")), 10_000, "the window to close");
     await Bun.sleep(1_500);
     if (child.exitCode !== null) throw new Error(`The app quit (code ${child.exitCode}) when its last window closed.`);
     const during = await readiness();
@@ -233,8 +234,13 @@ try {
   child.kill("SIGTERM");
   const code = await Promise.race([child.exited, Bun.sleep(15_000).then(() => "timeout" as const)]);
   if (code !== 0) throw new Error(`The app quit with ${code}.`);
+  if (bundleId === "com.lira.app" && process.platform === "darwin") {
+    if (!(await readiness())) throw new Error("The background service stopped when the app quit.");
+    const stopped = Bun.spawnSync(["/bin/launchctl", "bootout", `gui/${process.getuid!()}/${serviceLabel(home)}`]);
+    if (stopped.exitCode !== 0) throw new Error("Could not stop the isolated smoke-test service.");
+  }
   if (sidecarPid !== undefined) await until(() => !alive(sidecarPid!), 10_000, `sidecar ${sidecarPid} to exit`);
-  console.log(`PASS quit cleanly; sidecar ${sidecarPid} exited with the app`);
+  console.log(`PASS quit cleanly; isolated sidecar ${sidecarPid} stopped`);
 
   step = "checking the migrated databases";
   const migrated = readMigratedHome(home);
@@ -275,6 +281,8 @@ try {
   process.exitCode = 1;
 } finally {
   cdp?.close();
+  if (bundleId === "com.lira.app" && process.platform === "darwin")
+    Bun.spawnSync(["/bin/launchctl", "bootout", `gui/${process.getuid!()}/${serviceLabel(home)}`], { stdout: "ignore", stderr: "ignore" });
   if (child && child.exitCode === null && child.signalCode === null) {
     child.kill("SIGTERM");
     await Promise.race([child.exited, Bun.sleep(10_000)]);
@@ -283,7 +291,7 @@ try {
   if (sidecarPid !== undefined && alive(sidecarPid)) process.kill(sidecarPid, "SIGKILL");
   deadSite.stop(true);
   if (mount) Bun.spawnSync(["hdiutil", "detach", "-force", mount]);
-  // Only a domain this run created is removed; an installed LocalBoard's preferences stay.
+  // Only a domain this run created is removed; an installed Lira's preferences stay.
   if (bundleId && preferencesFile && !preferencesExisted) {
     Bun.spawnSync(["defaults", "delete", bundleId], { stdout: "ignore", stderr: "ignore" });
     // `defaults delete` leaves an empty plist behind.

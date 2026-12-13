@@ -4,8 +4,8 @@
  * The gateway needs `collabContextRoutingAri` (the site's ARI) to find the feed; without it every feed reads empty.
  */
 import { jiraTimeouts } from "./jira";
-import { GROUP_FIRST, GROUP_PAGE, groupPage, mapFeed, type InboxFeed, type InboxGroupPage, type InboxNote } from "@localboard/shared/inbox-model";
-import type { NotificationObservation } from "@localboard/shared/notification-activity";
+import { GROUP_FIRST, GROUP_PAGE, groupPage, mapFeed, type InboxFeed, type InboxGroupPage, type InboxNote } from "@lira/shared/inbox-model";
+import type { NotificationObservation } from "@lira/shared/notification-activity";
 import { feedActivity } from "./atlassian-notification-activity";
 import type { JiraAuth } from "./config";
 

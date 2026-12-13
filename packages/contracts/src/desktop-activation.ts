@@ -2,7 +2,7 @@
 import { join } from "node:path";
 import { appRootIdentity } from "./app-root";
 
-/** `localboard app` asks the desktop app that owns an app root to open or focus its window over this socket. */
+/** `lira app` asks the desktop app that owns an app root to open or focus its window over this socket. */
 export const DESKTOP_ACTIVATION_PROTOCOL_VERSION = 1;
 export const DESKTOP_ACTIVATION_MAX_BYTES = 64 * 1024;
 
@@ -45,8 +45,8 @@ export function resolveDesktopActivationAddress(input: {
 }): DesktopActivationAddress {
   const name = `${appRootIdentity(input.appRoot).slice(0, 24)}.sock`;
   const maxBytes = input.platform === "linux" ? 107 : 103;
-  let directory = join(input.tempDir, `localboard-${input.userId}`);
-  if (Buffer.byteLength(join(directory, name)) > maxBytes) directory = join("/tmp", `localboard-${input.userId}`);
+  let directory = join(input.tempDir, `lira-${input.userId}`);
+  if (Buffer.byteLength(join(directory, name)) > maxBytes) directory = join("/tmp", `lira-${input.userId}`);
   return { address: join(directory, name), directory };
 }
 

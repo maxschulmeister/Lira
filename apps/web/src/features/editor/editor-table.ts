@@ -1,4 +1,4 @@
-import { compareText } from "@localboard/shared/compare";
+import { compareText } from "@lira/shared/compare";
 import { Fragment, Slice, type Node as EditorNode } from "prosemirror-model";
 import { TextSelection, type Command, type EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

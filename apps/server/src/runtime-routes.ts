@@ -2,18 +2,18 @@ import type { Database } from "bun:sqlite";
 import { isSprintCommand, isWriteOps } from "./write-request";
 import { createWriteJournal, WriteIdentityConflict } from "./write-journal";
 import type { BunRequest } from "bun";
-import type { AvailableBoardsResult } from "@localboard/shared/available-board";
-import type { InboxFeed, InboxGroupPage, InboxItem, InboxNote } from "@localboard/shared/inbox-model";
-import type { InboxContext } from "@localboard/shared/inbox-context";
-import type { Board, JiraAttachment, JiraOptions, User } from "@localboard/shared/issue-model";
-import { localApiRoutes, localOnly } from "@localboard/shared/local-request";
-import { isAppKey, sprintWriteKey, type Op } from "@localboard/shared/jira-ops";
-import type { PropertyPoll, ServerEvent } from "@localboard/shared/property-poll";
-import { columnInScope, isBacklog } from "@localboard/shared/view-model";
-import { ISSUE_STREAM_TYPE } from "@localboard/shared/issue-boot";
+import type { AvailableBoardsResult } from "@lira/shared/available-board";
+import type { InboxFeed, InboxGroupPage, InboxItem, InboxNote } from "@lira/shared/inbox-model";
+import type { InboxContext } from "@lira/shared/inbox-context";
+import type { Board, JiraAttachment, JiraOptions, User } from "@lira/shared/issue-model";
+import { localApiRoutes, localOnly } from "@lira/shared/local-request";
+import { isAppKey, sprintWriteKey, type Op } from "@lira/shared/jira-ops";
+import type { PropertyPoll, ServerEvent } from "@lira/shared/property-poll";
+import { columnInScope, isBacklog } from "@lira/shared/view-model";
+import { ISSUE_STREAM_TYPE } from "@lira/shared/issue-boot";
 import type { propertyFeed } from "./property-feed";
 import { jiraIssueSearchResponse, type createJiraIssueSearch } from "./jira-issue-search";
-import type { SearchTextEntries } from "@localboard/shared/issue-search-text";
+import type { SearchTextEntries } from "@lira/shared/issue-search-text";
 import { jiraProblem } from "./jira-problem";
 import type { JiraAttachment as UploadedJiraAttachment } from "./jira-writes";
 import { localWritableOnly, retryWriteResponse, writeJsonResponse } from "./write-response";
@@ -235,13 +235,13 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
     } catch (error) { return deps.issues.uploadFailure(error); }
   } });
   deps.onStop?.(journal.stop);
-  const accepted = (id: string) => Response.json(journal.status(id) ?? { id }, { status: 202, headers: { "X-Localboard-Write": id, "Cache-Control": "no-store" } });
-  const writeId = (req: Request) => req.headers.get("X-Localboard-Write-Id") ?? crypto.randomUUID();
+  const accepted = (id: string) => Response.json(journal.status(id) ?? { id }, { status: 202, headers: { "X-Lira-Write": id, "Cache-Control": "no-store" } });
+  const writeId = (req: Request) => req.headers.get("X-Lira-Write-Id") ?? crypto.randomUUID();
   const submit = async (req: Request, id: string, input: Parameters<typeof journal.submit>[1], bytes?: Uint8Array) => {
     if (!/^[a-zA-Z0-9:_-]{1,160}$/.test(id)) return Response.json({ error: "Invalid write ID." }, { status: 400 });
     try {
       journal.submit(id, input, bytes);
-      if (req.headers.has("X-Localboard-Write-Id")) return accepted(id);
+      if (req.headers.has("X-Lira-Write-Id")) return accepted(id);
       // An already-open older client or a simple HTTP caller can await the same durable job.
       deps.disableTimeout(req);
       for (;;) {
@@ -272,7 +272,7 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
     // A setup screen left open in another window or tab learns that setup already finished, instead of a 404.
     "/api/setup/status": localOnly(() => Response.json({ needsSetup: false }, { headers: { "Cache-Control": "no-store" } })),
     "/api/setup/*": localOnly(() =>
-      Response.json({ alreadyConfigured: true, error: "LocalBoard is already set up." }, { status: 409 }),
+      Response.json({ alreadyConfigured: true, error: "Lira is already set up." }, { status: 409 }),
     ),
     "/api/views": localOnly(async (req: Request) =>
       deps.views.handle(req, (await deps.clientInfo()).namespace),

@@ -6,7 +6,7 @@ export type ThemePreference = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
 /** Unscoped browser key so index.html's inline head script reads it before first paint. */
-export const THEME_KEY = "localboard:theme";
+export const THEME_KEY = "lira:theme";
 export const THEME_DEFAULT: ThemePreference = "system";
 
 export const THEME_LABEL = {

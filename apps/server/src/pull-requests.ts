@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { pullRequestList, pullRequestProviders, withLinkedPullRequests, type PullRequest } from "@localboard/shared/pull-requests";
+import { pullRequestList, pullRequestProviders, withLinkedPullRequests, type PullRequest } from "@lira/shared/pull-requests";
 
 type Read = <T = any>(path: string) => Promise<T>;
 

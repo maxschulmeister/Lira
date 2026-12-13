@@ -1,7 +1,7 @@
-/** One-time import of the old LocalBoard layout into the app root: `bun run import [--dry-run] [--from <dir>] [--name <label>]`.
+/** One-time import of the old Lira layout into the app root: `bun run import [--dry-run] [--from <dir>] [--name <label>]`.
  *
- *  Reads repo `instances/<name>/`, `~/.config/localboard/instances/*` (with its cache and data siblings), and
- *  `<appRoot>/profiles/*`, then copies into the app root (`~/Library/Application Support/LocalBoard` on macOS).
+ *  Reads repo `instances/<name>/`, `~/.config/lira/instances/*` (with its cache and data siblings), and
+ *  `<appRoot>/profiles/*`, then copies into the app root (`~/Library/Application Support/Lira` on macOS).
  *  It copies, never deletes: every write goes to a temp name and is renamed into place, already-identical files are
  *  skipped, and a repeated or interrupted run converges. Each profile's Jira pair is copied to its `credentials.env`
  *  (0600) for setup's validated "Import from credentials.env"; it never overwrites a profile's private record, and the old
@@ -12,11 +12,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { parseEnvText, resolveInstancePaths } from "@localboard/server/cli/env";
-import type { LocalSettings } from "@localboard/server/config";
+import { parseEnvText, resolveInstancePaths } from "@lira/server/cli/env";
+import type { LocalSettings } from "@lira/server/config";
 import { chmod } from "node:fs/promises";
-import { credentialProfileKey, credentialsLocation } from "@localboard/server/credentials";
-import { profileDirectories } from "@localboard/server/instance-files";
+import { credentialProfileKey, credentialsLocation } from "@lira/server/credentials";
+import { profileDirectories } from "@lira/server/instance-files";
 
 type Environment = Record<string, string | undefined>;
 
@@ -61,9 +61,9 @@ function legacyRoots(homeDir: string, env: Environment) {
   const root = (xdg: string | undefined, fallback: string[]) =>
     xdg?.trim() ? resolve(xdg.trim()) : join(homeDir, ...fallback);
   return {
-    config: join(root(env.XDG_CONFIG_HOME, [".config"]), "localboard"),
-    cache: join(root(env.XDG_CACHE_HOME, [".cache"]), "localboard"),
-    data: join(root(env.XDG_DATA_HOME, [".local", "share"]), "localboard"),
+    config: join(root(env.XDG_CONFIG_HOME, [".config"]), "lira"),
+    cache: join(root(env.XDG_CACHE_HOME, [".cache"]), "lira"),
+    data: join(root(env.XDG_DATA_HOME, [".local", "share"]), "lira"),
   };
 }
 
@@ -235,7 +235,7 @@ export async function runImport(options: ImportOptions = {}): Promise<ImportResu
   const resolved = resolveInstancePaths({
     home: options.root,
     homeDir,
-    env: { ...env, ...(options.root ? { LOCALBOARD_HOME: options.root } : {}) },
+    env: { ...env, ...(options.root ? { LIRA_HOME: options.root } : {}) },
   });
   const appRoot = options.root ? resolve(options.root) : resolved.appRoot;
   const cacheRoot = options.cacheRoot ? resolve(options.cacheRoot) : options.root ? appRoot : resolved.cacheRoot;
@@ -244,7 +244,7 @@ export async function runImport(options: ImportOptions = {}): Promise<ImportResu
     ? [sourceForFrom(options.from, resolved, homeDir, env)]
     : await discoverSources(resolved, homeDir, env);
   if (!sources.length) {
-    log("Nothing to import: no old LocalBoard instances found.");
+    log("Nothing to import: no old Lira instances found.");
     return { copied: 0, skipped: 0, credentials: 0 };
   }
 
@@ -361,7 +361,7 @@ if (import.meta.main) {
     } else if (arg === "-h" || arg === "--help") {
       console.log(
         "bun run import [--dry-run] [--from <dir>] [--name <label>]\n\n" +
-          "Copies the old LocalBoard instances into the app's data root, moves each Jira token into the credential store,\n" +
+          "Copies the old Lira instances into the app's data root, moves each Jira token into the credential store,\n" +
           "and leaves every source file untouched. --dry-run prints each file and changes nothing.",
       );
       process.exit(0);

@@ -32,7 +32,7 @@ export function applicationMenu(commands: MenuCommands): MenuItemConstructorOpti
       submenu: [
         { role: "about" },
         ...updates,
-        ...(commands.uninstall ? [{ label: "Uninstall LocalBoard…", click: () => commands.uninstall?.() }] : []),
+        ...(commands.uninstall ? [{ label: "Uninstall Lira…", click: () => commands.uninstall?.() }] : []),
         { type: "separator" },
         { role: "services" },
         { type: "separator" },

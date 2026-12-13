@@ -1,5 +1,5 @@
 import { loadable } from "../../lib/loadable";
-import { compareText } from "@localboard/shared/compare";
+import { compareText } from "@lira/shared/compare";
 import { InputRule, inputRules } from "prosemirror-inputrules";
 import { caretTrigger, type CaretTrigger } from "./caret-trigger";
 import { deprioritize, fuzzyScore, prioritize } from "../../lib/fuzzy-score";

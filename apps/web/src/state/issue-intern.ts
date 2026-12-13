@@ -1,4 +1,4 @@
-import type { Issue, Status, User } from "@localboard/shared/issue-model";
+import type { Issue, Status, User } from "@lira/shared/issue-model";
 
 const MAX_OBJECT_POOL = 2048;
 const MAX_STRING_POOL = 4096;

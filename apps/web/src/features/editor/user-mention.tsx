@@ -4,7 +4,7 @@ import { CARD_RULES } from "../../components/tooltip-rules";
 import { personAt } from "../navigation/app-navigation";
 import { AppLink } from "../navigation/app-link";
 import { usePeople } from "../../state/store";
-import type { User } from "@localboard/shared/issue-model";
+import type { User } from "@lira/shared/issue-model";
 
 /** The person a mention names: the known person with its id (their photo and current name), else the mention's own text. */
 export const mentionedUser = (people: readonly User[], id: string, label: string): User =>

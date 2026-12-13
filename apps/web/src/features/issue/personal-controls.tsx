@@ -1,11 +1,11 @@
-import { issueSprint } from "@localboard/shared/view-model";
-import { NO_SPRINT } from "@localboard/shared/sprint-model";
-import { compareText } from "@localboard/shared/compare";
+import { issueSprint } from "@lira/shared/view-model";
+import { NO_SPRINT } from "@lira/shared/sprint-model";
+import { compareText } from "@lira/shared/compare";
 import { EntityIdentifier } from "../../components/entity-identifier";
-import { type Board, type Issue, type IssueDraft, type User } from "@localboard/shared/issue-model";
+import { type Board, type Issue, type IssueDraft, type User } from "@lira/shared/issue-model";
 import { EmptyState } from "../../components/empty-state";
-import { typedResourceURL } from "@localboard/shared/issue-resource";
-import { alreadyLinked } from "@localboard/shared/relations";
+import { typedResourceURL } from "@lira/shared/issue-resource";
+import { alreadyLinked } from "@lira/shared/relations";
 import { useStoredState, writeStored } from "../../state/stored-state";
 import { adfToText } from "../../state/document-text";
 import { showNotification, uploadFailed } from "../../state/app-notifications";
@@ -20,7 +20,7 @@ import { createSubIssue, issueMenuEntries } from "./issue-menu";
 import { statusOf } from "./sub-issue-model";
 import { attachmentSplit } from "./issue-attachments";
 import { parentInProject, switchBoard } from "./composer-draft";
-import { TITLE_MAX } from "@localboard/shared/issue-title";
+import { TITLE_MAX } from "@lira/shared/issue-title";
 import { useTitleLimit } from "../editor/title-limit";
 import { draftEligible, parseSavedDrafts, readLocalDraft, resumeDraft, savedDraftsKey, shelveComposerDraft, useComposerLocalDraft, type SavedComposerDraft } from "./composer-local-draft";
 import { shortDate } from "../../lib/due-date";
@@ -29,7 +29,7 @@ import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNod
 import { ComposerEditor } from "../editor/rich-editor-loader";
 import { COMPOSER_TITLE, focusEditorAt, titleKeyDown } from "../editor/title-flow";
 import { MediaView } from "../media/media-loader";
-import { normalizeDocument, documentHasMedia } from "@localboard/shared/document";
+import { normalizeDocument, documentHasMedia } from "@lira/shared/document";
 import { Icon, PriorityIcon, RelationIcon, StatusIcon, TypeDot } from "../../components/icons";
 import { Switch } from "../../components/switch";
 import {
@@ -41,7 +41,7 @@ import {
   defaultIssueType,
   matchRank,
   needsParent,
-} from "@localboard/shared/issue-properties";
+} from "@lira/shared/issue-properties";
 import { Avatar } from "../../components/avatar";
 import { Menu } from "../../components/menu";
 import { LIMIT_HEIGHT } from "../../components/menu-geometry";
@@ -60,14 +60,14 @@ import {
 import { usePeople, get, set, useStore, issueBoardId } from "../../state/store";
 import { actions, beginCreate, keepComposerFiles } from "../../state/issue-actions";
 import { addBoard, fetchAvailableBoards, removeBoard } from "../../state/server-data";
-import { filterAvailableBoards, type AvailableBoard } from "@localboard/shared/available-board";
+import { filterAvailableBoards, type AvailableBoard } from "@lira/shared/available-board";
 import { SpaceIcon } from "../../components/space-icon";
 import { GridLoader, Skeleton } from "../../components/loader";
-import { JIRA_MESSAGES } from "@localboard/shared/jira-trips";
+import { JIRA_MESSAGES } from "@lira/shared/jira-trips";
 import { recordJiraMessage } from "../navigation/jira-trips";
 import { navigate, ui } from "../navigation/app-navigation";
-import { statuses, projectChoices } from "@localboard/shared/board-catalog";
-import { canNest, epicLocked, epicPatch, isEpic, parentOf } from "@localboard/shared/epics";
+import { statuses, projectChoices } from "@lira/shared/board-catalog";
+import { canNest, epicLocked, epicPatch, isEpic, parentOf } from "@lira/shared/epics";
 
 export { MenuSurface as Modal } from "../../components/menu-surface";
 import { MenuSurface as Modal } from "../../components/menu-surface";
@@ -1598,7 +1598,7 @@ export function AddBoard() {
             </p>
           ) : looksLikeUrl ? (
             <Text className="mt-2" as="p" variant="mini" color="muted">
-              Press Add board to connect this Jira board. LocalBoard only reads it.
+              Press Add board to connect this Jira board. Lira only reads it.
             </Text>
           ) : partial && !listError ? (
             <Text className="mt-2" as="p" variant="mini" color="muted">

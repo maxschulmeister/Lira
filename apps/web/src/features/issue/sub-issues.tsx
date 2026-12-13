@@ -1,8 +1,8 @@
 import { EntityIdentifier } from "../../components/entity-identifier";
 import { COMPOSER_TITLE, focusEditorAt, titleKeyDown } from "../editor/title-flow";
 import { useTitleLimit } from "../editor/title-limit";
-import { type Issue } from "@localboard/shared/issue-model";
-import { priorityLabel } from "@localboard/shared/priority";
+import { type Issue } from "@lira/shared/issue-model";
+import { priorityLabel } from "@lira/shared/priority";
 import { Text } from "../../components/text";
 import { SubIssueProgressButton } from "../../components/sub-issue-progress-button";
 import { hasPullRequests, LinkBadges, PullRequestBadge } from "./card-badges";
@@ -45,15 +45,15 @@ import { openInNewTabOnMiddleClick } from "../navigation/middle-click";
 import { appURL } from "./issue-urls";
 import { ActionMenu, type ActionEntry } from "../../components/action-menu";
 import { Avatar } from "../../components/avatar";
-import { statusById } from "@localboard/shared/board-catalog";
+import { statusById } from "@lira/shared/board-catalog";
 import { PropertyPicker, type IssueField } from "./personal-controls";
 import { ResourceForm } from "./issue-resources";
 import { shortDate } from "../../lib/due-date";
 import { fullTime } from "./issue-dates";
 import { hotkeyOf } from "../navigation/shortcuts";
 import { shortcutTitle } from "../../components/keycap";
-import { canHaveSubIssues } from "@localboard/shared/issue-properties";
-import { listedUnder, titleParentOf, type TitleLineVariant } from "@localboard/shared/epics";
+import { canHaveSubIssues } from "@lira/shared/issue-properties";
+import { listedUnder, titleParentOf, type TitleLineVariant } from "@lira/shared/epics";
 import type { TrailStep } from "../navigation/issue-trail";
 import {
   defaultSubIssueDisplay,
@@ -186,7 +186,7 @@ export function SubIssues({ issue }: { issue: Issue }) {
     writable = useStore((s) => s.writable);
   const noPriority = writable ? "Default priority" : "No priority";
   const titleLimit = useTitleLimit();
-  const storageKey = `localboard:sub-issues:v1:${namespace}`;
+  const storageKey = `lira:sub-issues:v1:${namespace}`;
   const [display, setDisplay] = useStoredState(
     storageKey,
     parseDisplay,
@@ -198,7 +198,7 @@ export function SubIssues({ issue }: { issue: Issue }) {
     key: string;
   } | null>(null);
   // Linear keeps each issue's section collapsed across reloads.
-  const collapseKey = `localboard:sub-issues-collapsed:v1:${namespace}:${issue.key}`;
+  const collapseKey = `lira:sub-issues-collapsed:v1:${namespace}:${issue.key}`;
   const [collapsed, setCollapsed] = useStoredState(
     collapseKey,
     (raw) => raw === 1 || raw === true,
@@ -651,7 +651,7 @@ function RenameIssue({ issue, close }: { issue: Issue; close: () => void }) {
     </Dialog>
   );
 }
-const SUB_ISSUE_DRAG = "application/x-localboard-sub-issue";
+const SUB_ISSUE_DRAG = "application/x-lira-sub-issue";
 /** A dragged sub-issue row: its link for drops outside the app, its key for a drop among its siblings. */
 export const subIssueDragItem = (key: string) => dragItem(SUB_ISSUE_DRAG, key, issueKeyURL(key));
 const continues = (rows: { depth: number }[], index: number, level: number) => {

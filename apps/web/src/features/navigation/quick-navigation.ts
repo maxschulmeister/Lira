@@ -1,9 +1,9 @@
-import { type Board, type Issue } from "@localboard/shared/issue-model";
-import { findIssueDocument } from "@localboard/shared/issue-resource";
-import type { SavedView } from "@localboard/shared/saved-view-model";
+import { type Board, type Issue } from "@lira/shared/issue-model";
+import { findIssueDocument } from "@lira/shared/issue-resource";
+import type { SavedView } from "@lira/shared/saved-view-model";
 
-import type { Scope } from "@localboard/shared/view-model";
-import { boardFor } from "@localboard/shared/board-membership";
+import type { Scope } from "@lira/shared/view-model";
+import { boardFor } from "@lira/shared/board-membership";
 
 export type NavigationChoice = {
   id: string;

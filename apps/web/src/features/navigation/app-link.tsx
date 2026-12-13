@@ -4,7 +4,7 @@ import { RouterProvider } from "react-aria-components";
 import { issueAt, linkTo, navigate, openSavedView, router, withFavorite } from "./app-navigation";
 import { useStore } from "../../state/store";
 import { locationOf } from "../../routes/tree";
-import type { SavedView } from "@localboard/shared/saved-view-model";
+import type { SavedView } from "@lira/shared/saved-view-model";
 import type { Destination } from "./navigation";
 
 /**

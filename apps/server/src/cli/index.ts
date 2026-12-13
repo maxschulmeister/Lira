@@ -1,4 +1,4 @@
-import { DESKTOP_BOOTSTRAP_FD } from "@localboard/contracts/desktop-bootstrap";
+import { DESKTOP_BOOTSTRAP_FD } from "@lira/contracts/desktop-bootstrap";
 import { join } from "node:path";
 import { readSavedPort, resolveInstancePaths } from "./env";
 import { DEFAULT_PORT, portNumber } from "../config";
@@ -15,11 +15,11 @@ export function parseCliArgs(argv: readonly string[]): ParsedCli {
     if (argv[0] === "--version" || argv[0] === "-v") return { command: "version" };
     if (argv[0] === "uninstall") return { command: "uninstall" };
   }
-  throw new Error("Unknown command or option. Run localboard --help for usage.");
+  throw new Error("Unknown command or option. Run lira --help for usage.");
 }
 
 export function usage() {
-  return `localboard v${CLI_VERSION} — Linear-speed UI for Jira Cloud\n\nUsage:\n  localboard             Open LocalBoard\n  localboard uninstall   Uninstall LocalBoard\n\nOptions:\n  -h, --help             Show help\n  -v, --version          Show version\n`;
+  return `lira v${CLI_VERSION} — Linear-speed UI for Jira Cloud\n\nUsage:\n  lira             Open Lira\n  lira uninstall   Uninstall Lira\n\nOptions:\n  -h, --help             Show help\n  -v, --version          Show version\n`;
 }
 
 async function main() {
@@ -30,13 +30,13 @@ async function main() {
     return runDesktopSidecar();
   }
   const paths = resolveInstancePaths();
-  const explicitHome = process.env.LOCALBOARD_HOME?.trim() ? paths.appRoot : undefined;
+  const explicitHome = process.env.LIRA_HOME?.trim() ? paths.appRoot : undefined;
   const port = portNumber(Number(process.env.PORT)) ?? readSavedPort(paths.appRoot) ?? DEFAULT_PORT;
   const removal = { appRoot: paths.appRoot, explicitHome, cacheRoot: paths.cacheRoot,
     preferences: [] };
   if (args.length === 1 && args[0] === "--install-entry") {
-    const source = process.env.LOCALBOARD_INSTALL_SOURCE;
-    const installer = process.env.LOCALBOARD_INSTALL_CLI;
+    const source = process.env.LIRA_INSTALL_SOURCE;
+    const installer = process.env.LIRA_INSTALL_CLI;
     if (!source || !installer) throw new Error("Missing installer context.");
     const existing = await discoverServer(paths.appRoot, port);
     await installService({ appRoot: paths.appRoot, explicitHome, source, version: SERVER_VERSION,
@@ -46,11 +46,11 @@ async function main() {
   if (args.length === 1 && args[0] === "--cleanup-entry") {
     await new Promise((done) => setTimeout(done, 500));
     await removeOrphanService(removal);
-    const cleanup = process.env.LOCALBOARD_CLEANUP_TEMP;
+    const cleanup = process.env.LIRA_CLEANUP_TEMP;
     if (cleanup) {
       const { rmSync } = await import("node:fs");
       const { dirname, basename } = await import("node:path");
-      if (dirname(process.execPath) === cleanup && basename(cleanup).startsWith("localboard-cleanup-")) rmSync(cleanup, { recursive: true, force: true });
+      if (dirname(process.execPath) === cleanup && basename(cleanup).startsWith("lira-cleanup-")) rmSync(cleanup, { recursive: true, force: true });
     }
     return;
   }
@@ -60,9 +60,9 @@ async function main() {
       const { spawn } = await import("node:child_process");
       const { copyFileSync, mkdtempSync } = await import("node:fs");
       const { tmpdir } = await import("node:os");
-      const helper = join(mkdtempSync(join(tmpdir(), "localboard-cleanup-")), "localboard");
+      const helper = join(mkdtempSync(join(tmpdir(), "lira-cleanup-")), "lira");
       copyFileSync(process.execPath, helper);
-      const child = spawn(helper, ["--cleanup-entry"], { detached: true, stdio: "ignore", env: { ...process.env, LOCALBOARD_CLEANUP_TEMP: (await import("node:path")).dirname(helper) } });
+      const child = spawn(helper, ["--cleanup-entry"], { detached: true, stdio: "ignore", env: { ...process.env, LIRA_CLEANUP_TEMP: (await import("node:path")).dirname(helper) } });
       child.unref();
       return;
     }
@@ -75,15 +75,15 @@ async function main() {
   }
   const parsed = parseCliArgs(args);
   if (parsed.command === "help") return console.log(usage());
-  if (parsed.command === "version") return console.log(`localboard v${CLI_VERSION}`);
+  if (parsed.command === "version") return console.log(`lira v${CLI_VERSION}`);
   if (parsed.command === "uninstall") {
-    if (!process.stdin.isTTY) throw new Error("Run localboard uninstall in a terminal to confirm removal.");
-    if (!/^y(es)?$/i.test(prompt("Uninstall LocalBoard? [y/N]")?.trim() ?? "")) return;
+    if (!process.stdin.isTTY) throw new Error("Run lira uninstall in a terminal to confirm removal.");
+    if (!/^y(es)?$/i.test(prompt("Uninstall Lira? [y/N]")?.trim() ?? "")) return;
     const deleteData = /^y(es)?$/i.test(prompt("Also delete my data? [y/N]")?.trim() ?? "");
     const { quitDesktopApp } = await import("./app");
     await quitDesktopApp(paths.appRoot);
     await uninstallService({ ...removal, deleteData });
-    return console.log("LocalBoard uninstalled.");
+    return console.log("Lira uninstalled.");
   }
   let existing = await discoverServer(paths.appRoot, port);
   if (existing.status !== "running") {
@@ -96,7 +96,7 @@ async function main() {
       await new Promise((done) => setTimeout(done, 100));
     }
   }
-  if (existing.status !== "running") throw new Error("LocalBoard could not open. Run the installer again to repair it.");
+  if (existing.status !== "running") throw new Error("Lira could not open. Run the installer again to repair it.");
   const url = profileURL(existing, "default");
   const command = process.platform === "darwin" ? "open" : "xdg-open";
   Bun.spawn([command, url], { stdout: "ignore", stderr: "ignore" }).unref();

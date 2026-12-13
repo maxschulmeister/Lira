@@ -86,10 +86,10 @@ function importBoundary(layer, prohibited, message) {
       function check(source) {
         const specifier = stringLiteralValue(source);
         if (!specifier) return;
-        const target = specifier.startsWith("@localboard/web/")
-          ? `apps/web/src/${specifier.slice("@localboard/web/".length)}`
-          : specifier.startsWith("@localboard/server/")
-            ? `apps/server/src/${specifier.slice("@localboard/server/".length)}`
+        const target = specifier.startsWith("@lira/web/")
+          ? `apps/web/src/${specifier.slice("@lira/web/".length)}`
+          : specifier.startsWith("@lira/server/")
+            ? `apps/server/src/${specifier.slice("@lira/server/".length)}`
             : specifier.startsWith(".")
               ? posix.join(dirname(filename), specifier)
               : "";

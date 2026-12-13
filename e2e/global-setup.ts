@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-const ENTRY_ENV = "LOCALBOARD_E2E_FIXTURE_ENTRY";
+const ENTRY_ENV = "LIRA_E2E_FIXTURE_ENTRY";
 
 export function fixtureServerEntry(): string {
   const entry = process.env[ENTRY_ENV];

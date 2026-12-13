@@ -1,7 +1,7 @@
 import { fetchApi } from "../../lib/profile";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import type { Issue } from "@localboard/shared/issue-model";
-import type { IssueSearchQuery } from "@localboard/shared/issue-search-query";
+import type { Issue } from "@lira/shared/issue-model";
+import type { IssueSearchQuery } from "@lira/shared/issue-search-query";
 import { queryClient } from "../../state/store";
 
 class JiraSearchError extends Error {
@@ -30,7 +30,7 @@ async function runJiraSearch(request: string, signal?: AbortSignal): Promise<Iss
     throw new JiraSearchError(
       !navigator.onLine
         ? "You're offline. Showing local results."
-        : "Can't reach the LocalBoard server. Showing local results.",
+        : "Can't reach the Lira server. Showing local results.",
     );
   }
   if (!response.ok) {

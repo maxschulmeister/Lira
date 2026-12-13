@@ -1,18 +1,18 @@
 import { fetchApi } from "../lib/profile";
 import { decodeStored, readStorage } from "../lib/browser-storage";
-import { parseUserState, USER_STATE_KEYS, type UserStateKey } from "@localboard/shared/user-state";
+import { parseUserState, USER_STATE_KEYS, type UserStateKey } from "@lira/shared/user-state";
 
 const storageKeys = (ns: string): Record<UserStateKey, string> => ({
-  "board-display": `localboard:views:v1:${ns}`,
-  "board-defaults": `localboard:defaults:v1:${ns}`,
-  favorites: `localboard:favorites:v1:${ns}`,
-  automations: `localboard:automations:v1:${ns}`,
-  "home-view": `localboard:home-view:v1:${ns}`,
-  "spaces-order": `localboard:sidebar-order:v1:${ns}:spaces`,
-  "views-order": `localboard:sidebar-order:v1:${ns}:views`,
-  "send-comment": `localboard:send-comment:v1:${ns}`,
+  "board-display": `lira:views:v1:${ns}`,
+  "board-defaults": `lira:defaults:v1:${ns}`,
+  favorites: `lira:favorites:v1:${ns}`,
+  automations: `lira:automations:v1:${ns}`,
+  "home-view": `lira:home-view:v1:${ns}`,
+  "spaces-order": `lira:sidebar-order:v1:${ns}:spaces`,
+  "views-order": `lira:sidebar-order:v1:${ns}:views`,
+  "send-comment": `lira:send-comment:v1:${ns}`,
 });
-const pendingKey = (ns: string, key: UserStateKey) => `localboard:user-state-pending:v1:${ns}:${key}`;
+const pendingKey = (ns: string, key: UserStateKey) => `lira:user-state-pending:v1:${ns}:${key}`;
 type Pending = { id: string; value: unknown };
 const readPending = (raw: unknown): Pending | null =>
   raw && typeof raw === "object" && "id" in raw && typeof raw.id === "string" && "value" in raw
@@ -174,7 +174,7 @@ export function refreshSharedPreferences(): Promise<void> {
     }
     if (applied.length) changed(applied);
   };
-  refreshing = withLock(`localboard:user-state:${ns}`, run).catch(() => {}).finally(() => {
+  refreshing = withLock(`lira:user-state:${ns}`, run).catch(() => {}).finally(() => {
     refreshing = undefined;
     if (again) {
       again = false;

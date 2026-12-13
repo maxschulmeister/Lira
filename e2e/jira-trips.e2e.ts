@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test, type App } from "./app";
-import { JIRA_MESSAGES } from "@localboard/shared/jira-trips";
+import { JIRA_MESSAGES } from "@lira/shared/jira-trips";
 
 /** Trips to Jira (packages/shared/src/jira-trips.ts): every way the app sends its user to the Jira site it's connected to is recorded
  *  by the server, with where the user was and the page's path pattern; going somewhere in the app is not. */
@@ -307,7 +307,7 @@ test("a trip made offline is kept, and sent once with its own time when the brow
   await openIssue(page);
   await page.context().setOffline(true);
   await page.locator("[data-trip=issue-key]").click();
-  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("localboard:trips") ?? "[]") as { time: string }[]);
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("lira:trips") ?? "[]") as { time: string }[]);
   await expect.poll(async () => (await kept()).length).toBe(1);
   const { time } = (await kept())[0]!;
   expect(await app.trips()).toEqual([]);

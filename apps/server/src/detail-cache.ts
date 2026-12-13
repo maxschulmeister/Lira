@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import type { Full, FullFields } from "@localboard/shared/issue-model";
+import type { Full, FullFields } from "@lira/shared/issue-model";
 export const DETAIL_CACHE_VERSION = "4";
 
 export type IssueDetailPatch = {

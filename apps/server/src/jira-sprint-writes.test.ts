@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
 import { sprintBoard, sprintFixture } from "../../../scripts/fixture-sprints";
-import { opsFor, sprintWriteKey, type SprintCommand } from "@localboard/shared/jira-ops";
+import { opsFor, sprintWriteKey, type SprintCommand } from "@lira/shared/jira-ops";
 import { createJiraWrites } from "./jira-writes";
 import { JiraError } from "./jira";
 import { writeLedger } from "./write-ledger";

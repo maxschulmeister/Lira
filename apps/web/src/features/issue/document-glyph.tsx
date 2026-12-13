@@ -1,6 +1,6 @@
 import { Icon } from "../../components/icons";
-import type { IssueResource } from "@localboard/shared/issue-resource";
-import type { User } from "@localboard/shared/issue-model";
+import type { IssueResource } from "@lira/shared/issue-resource";
+import type { User } from "@lira/shared/issue-model";
 
 /** The icons a document can take (its page's icon picker), the first its default. */
 export const DOCUMENT_ICONS = ["file", "layers", "list", "board", "calendar", "comment", "link", "pencil", "star", "check"] as const;

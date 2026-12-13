@@ -1,8 +1,8 @@
 import { fetchApi } from "../lib/profile";
-import { type Board, type Full, type Issue, type JiraOptions } from "@localboard/shared/issue-model";
-import { type AvailableBoardsResult } from "@localboard/shared/available-board";
-import type { PropertyEntries, PropertyPoll, PropertyProgress, SseDeltaPayload, SyncHealth } from "@localboard/shared/property-poll";
-import type { KeptOutcome } from "@localboard/shared/inbox-model";
+import { type Board, type Full, type Issue, type JiraOptions } from "@lira/shared/issue-model";
+import { type AvailableBoardsResult } from "@lira/shared/available-board";
+import type { PropertyEntries, PropertyPoll, PropertyProgress, SseDeltaPayload, SyncHealth } from "@lira/shared/property-poll";
+import type { KeptOutcome } from "@lira/shared/inbox-model";
 /**
  * Reading the server's mirror of Jira. Reads go through TanStack Query, which dedupes loads in flight; the property poll
  * merges Jira's changes into the issues (keeping local edits on top, see local-edits.ts) and runs at once when the
@@ -10,13 +10,13 @@ import type { KeptOutcome } from "@localboard/shared/inbox-model";
  */
 import { QueryObserver, replaceEqualDeep, type QueryObserverOptions } from "@tanstack/query-core";
 import { createHistoryWarmer } from "./issue-history-query";
-import { defaultPreferences, parseDisplayDefault } from "@localboard/shared/view-model";
+import { defaultPreferences, parseDisplayDefault } from "@lira/shared/view-model";
 import { mergeBootSearchText, mergeFull, mergeProperties, mergePropertiesDelta, needsFull, needsPropertySnapshot, writeAnswerRevision, writesAnswered } from "./local-edits";
 import { queryClient, get, set, subscribe, useStore, type State } from "./store";
 import { firstSyncNote, syncProblem } from "./sync-problem";
-import { rejoinBoards } from "@localboard/shared/board-membership";
+import { rejoinBoards } from "@lira/shared/board-membership";
 import { useEffect, useState } from "react";
-import { clearSearchIndex, type SearchText } from "@localboard/shared/issue-search-text";
+import { clearSearchIndex, type SearchText } from "@lira/shared/issue-search-text";
 import { readIssueBoot } from "./issue-boot";
 import { internIssue } from "./issue-intern";
 import { openEventStream, type EventStream } from "./event-stream";
@@ -287,7 +287,7 @@ async function read(path: string, signal?: AbortSignal): Promise<Response> {
     throw new Error(
       !navigator.onLine
         ? "You're offline. Reconnect and try again."
-        : "Can't reach the LocalBoard server.",
+        : "Can't reach the Lira server.",
       { cause: error },
     );
   }

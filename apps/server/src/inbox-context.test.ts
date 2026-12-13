@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createInboxContextService } from "./inbox-context";
-import type { InboxItem } from "@localboard/shared/inbox-model";
+import type { InboxItem } from "@lira/shared/inbox-model";
 
 const adf = (text: string) => ({
   type: "doc",

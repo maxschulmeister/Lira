@@ -1,4 +1,4 @@
-import type { SprintCommand, SprintDetails } from "@localboard/shared/jira-ops";
+import type { SprintCommand, SprintDetails } from "@lira/shared/jira-ops";
 import { JiraError, type JiraRequest } from "./jira";
 import { jiraSprint } from "./jira-sprints";
 

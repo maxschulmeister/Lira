@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { filterAvailableBoards } from "@localboard/shared/available-board";
+import { filterAvailableBoards } from "@lira/shared/available-board";
 import { createJiraBoardCatalog, listBrowserJiraBoards, listJiraBoards } from "./jira-boards";
 
 describe("listJiraBoards", () => {

@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
-import type { Board } from "@localboard/shared/issue-model";
-import { statusDates, type History } from "@localboard/shared/issue-properties";
+import type { Board } from "@lira/shared/issue-model";
+import { statusDates, type History } from "@lira/shared/issue-properties";
 import type { jira as jiraRequest } from "./jira";
 import { remoteLinkData, watcherList, type PropertyEnrichment, type RemoteLinks } from "./issue-projection";
 import { recentlyTouchedDue, SYNC_POLICY, type SyncPolicy } from "./sync-scheduler";

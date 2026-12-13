@@ -107,7 +107,7 @@ test("Settings: opaque full-page surface, entry points, and Jira token update", 
   const main = settings.locator("main");
   await expect(main).toHaveCSS("background-color", "lch(5.52 0.4 272)");
   await expect(settings).toHaveCSS("background-color", "lch(2.595 0.4 272)");
-  await page.screenshot({ path: ".raj/tmp/settings-parity/localboard-after.png", scale: "css" });
+  await page.screenshot({ path: ".raj/tmp/settings-parity/lira-after.png", scale: "css" });
   await settings.getByRole("button", { name: "Jira connection", exact: true }).click();
   await expect(settings.getByRole("link", { name: "Open Jira" })).toHaveAttribute("href", "https://fixture.atlassian.net");
   await expect(settings.getByText("alex@example.com")).toBeVisible();

@@ -8,4 +8,4 @@ const { url, kind } = await startOrDiscover({
   paths, port: pinned ?? readSavedPort(paths.appRoot) ?? DEFAULT_PORT,
   fallback: pinned === undefined, profileId: "default", development: process.env.NODE_ENV !== "production",
 });
-if (kind === "attached") console.log(`localboard is already running on ${url}`);
+if (kind === "attached") console.log(`lira is already running on ${url}`);

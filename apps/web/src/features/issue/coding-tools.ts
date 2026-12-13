@@ -1,4 +1,4 @@
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { showNotification } from "../../state/app-notifications";
 import { issueText } from "./issue-copy";
 import type { ActionEntry } from "../../components/action-menu";

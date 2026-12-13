@@ -1,15 +1,15 @@
-import { compareNatural, compareText } from "@localboard/shared/compare";
-import { type Board, type Issue } from "@localboard/shared/issue-model";
-import { issueStatus, statusBoard } from "@localboard/shared/board-catalog";
-import { priorityRank } from "@localboard/shared/priority";
-import { isEpic, listedUnder, type TitleLineVariant } from "@localboard/shared/epics";
+import { compareNatural, compareText } from "@lira/shared/compare";
+import { type Board, type Issue } from "@lira/shared/issue-model";
+import { issueStatus, statusBoard } from "@lira/shared/board-catalog";
+import { priorityRank } from "@lira/shared/priority";
+import { isEpic, listedUnder, type TitleLineVariant } from "@lira/shared/epics";
 import {
   ORDERINGS,
   PROPERTIES,
   pickLabels,
   type Ordering,
   type Property,
-} from "@localboard/shared/view-model";
+} from "@lira/shared/view-model";
 import { estimateChoices } from "../views/view-choices";
 /** The words of the line under an issue's title, per variant (shared/epics.ts titleParentOf), and of the menu its ring opens.
  *  A parent Task: Linear's "Sub-issue of" and Open sub-issue…. An epic: "In epic", and Linear's word for a project's issues

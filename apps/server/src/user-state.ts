@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { USER_STATE_KEYS, parseUserState, type UserState } from "@localboard/shared/user-state";
+import { USER_STATE_KEYS, parseUserState, type UserState } from "@lira/shared/user-state";
 import { writeLedger } from "./write-ledger";
 import { viewRepository } from "./view-repository";
 

@@ -1,7 +1,7 @@
 import { fetchApi } from "../../lib/profile";
 import { issueDocumentChunk } from "../../routes/route-chunks";
 import { DocumentGlyph } from "./document-glyph";
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { openTab } from "../navigation/jira-trips";
 import { COPY_FAILED, showNotification } from "../../state/app-notifications";
 import { LoadingState } from "../../components/empty-state";
@@ -16,7 +16,7 @@ import { Icon } from "../../components/icons";
 import { SiteIcon } from "../../components/link-icon";
 
 import { ActionMenu, type ActionEntry } from "../../components/action-menu";
-import { normalizeDocument } from "@localboard/shared/document";
+import { normalizeDocument } from "@lira/shared/document";
 import { get, ME, set, useStore, issueBoardId } from "../../state/store";
 import { actions } from "../../state/issue-actions";
 import { flushLocalChanges } from "../../state/local-database";
@@ -30,7 +30,7 @@ import {
   typedResourceURL,
   type IssueResource,
   type LinkPreview,
-} from "@localboard/shared/issue-resource";
+} from "@lira/shared/issue-resource";
 import { copyText } from "../../lib/clipboard";
 
 const previewRequested = new Set<string>();

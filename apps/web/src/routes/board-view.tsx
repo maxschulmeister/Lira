@@ -1,11 +1,11 @@
 import { DropZone, isTextDropItem, type DropZoneProps } from "react-aria-components";
 import { fullTime } from "../features/issue/issue-dates";
-import { type Board, type Issue } from "@localboard/shared/issue-model";
-import { epicLocked, epicName, epicOf } from "@localboard/shared/epics";
+import { type Board, type Issue } from "@lira/shared/issue-model";
+import { epicLocked, epicName, epicOf } from "@lira/shared/epics";
 import { VirtualGridList, type ListDrop } from "../components/virtual-grid-list";
 import { useDragAutoScroll } from "../components/drag-auto-scroll";
 import { isMyIssues } from "../features/navigation/navigation";
-import { personIssues } from "@localboard/shared/people";
+import { personIssues } from "@lira/shared/people";
 import { useEffectiveMine, useActiveView, useOverlayFilters } from "../features/views/saved-views";
 import { clearFilters, hideGroup, showGroup, toggleAllCollapsed, toggleCollapsed, useEffectiveSettings } from "../features/views/view-settings";
 import { collapseClick, collapseTip } from "../features/views/group-collapse";
@@ -15,7 +15,7 @@ import { PersonEmptyState, ScopeEmptyState } from "../features/views/empty-state
 import { useRegisterViewGroups } from "../features/views/view-groups";
 import { GroupIcon } from "../features/views/group-icon";
 import { MilestoneSummaryText } from "../features/views/milestone-summary";
-import { milestoneSummaries, versionById, type MilestoneSummary } from "@localboard/shared/milestones";
+import { milestoneSummaries, versionById, type MilestoneSummary } from "@lira/shared/milestones";
 import {
   memo,
   useCallback,
@@ -35,7 +35,7 @@ import { PropertyPicker, type IssueField } from "../features/issue/board-control
 import { hasPullRequests, LinkBadges, PullRequestBadge, SubIssueBadge } from "../features/issue/card-badges";
 import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, TypeDot } from "../components/icons";
 import { ME, get, set, subscribe, timed, useStore, statusOf, issueBoardId } from "../state/store";
-import { priorityLabel } from "@localboard/shared/priority";
+import { priorityLabel } from "@lira/shared/priority";
 import { countRender } from "../lib/render-counts";
 import { rememberBoardScroll, restoreBoardScroll, type BoardScrollPositions } from "../lib/board-cache";
 import { actions, beginCreateInView, record } from "../state/issue-actions";
@@ -69,7 +69,7 @@ import {
   type FilterGroup,
   type Preferences,
   type Property,
-} from "@localboard/shared/view-model";
+} from "@lira/shared/view-model";
 import { BoardDetails, GroupMenu, groupMenuEntries } from "../features/issue/board-controls";
 import { ContextMenu } from "../components/action-menu";
 import { Avatar } from "../components/avatar";
@@ -81,7 +81,7 @@ import { EntityIdentifier } from "../components/entity-identifier";
 import { dropAll, dropPlan } from "./board-drop";
 import { SprintBar, SprintCatalog, SprintDetails, SprintRange } from "../features/sprints/sprint-view";
 import { SprintActions, StartSprint } from "../features/sprints/sprint-controls";
-import { issuesForBoard, issuesList } from "@localboard/shared/board-membership";
+import { issuesForBoard, issuesList } from "@lira/shared/board-membership";
 import { issueKeyURL } from "../features/issue/issue-urls";
 /** How long the j/k selection rests before its details and its neighbours' load: stepping through cards fires no reads. */
 const PREFETCH_DELAY = 90;
@@ -1114,7 +1114,7 @@ const ColumnHeading = memo(function ColumnHeading({
 });
 
 /** Where every board card can be dragged to: any column or swimlane cell of the board. */
-const ISSUE_DRAG = "application/x-localboard-issue";
+const ISSUE_DRAG = "application/x-lira-issue";
 
 /** Linear's `clearSelection`: the board's multi-selection (a column's "Select all") goes. */
 const clearColumnSelection = () => {

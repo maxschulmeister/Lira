@@ -1,7 +1,7 @@
-import { type IssueDraft } from "@localboard/shared/issue-model";
+import { type IssueDraft } from "@lira/shared/issue-model";
 /**
- * The screen reducer and localboard state machines. The XState machines can be pasted into https://stately.ai/viz.
- * Debug: run `localStorage.setItem("localboard:debug","machines")` and reload. The console then logs
+ * The screen reducer and lira state machines. The XState machines can be pasted into https://stately.ai/viz.
+ * Debug: run `localStorage.setItem("lira:debug","machines")` and reload. The console then logs
  * every event and the state it leads to, and `window.machines` holds the running actors.
  *
  *   ui       transitions for the screen snapshot stored in store.ts (navigation, Escape, overlays, and toolbar).
@@ -15,7 +15,7 @@ import { type IssueDraft } from "@localboard/shared/issue-model";
  * `machine.provide(...)`, so these definitions stay free of I/O and can be tested on their own.
  */
 import { assign, fromPromise, setup, type InspectionEvent } from "xstate";
-import type { AdfDocument } from "@localboard/shared/document";
+import type { AdfDocument } from "@lira/shared/document";
 import type { Overlay, View } from "./store";
 
 export type Toolbar = "display" | "filter" | "add-filter" | "advanced";
@@ -154,7 +154,7 @@ export const appMachine = setup({
             error: ({ event }) =>
               // fetch's own error: the request never got an answer.
               event.error instanceof TypeError
-                ? "Can't reach the LocalBoard server."
+                ? "Can't reach the Lira server."
                 : event.error instanceof Error
                   ? event.error.message
                   : "Could not load the Jira mirror.",
@@ -295,7 +295,7 @@ export const autosaveMachine = setup({
 
 let debugging = false;
 try {
-  debugging = localStorage.getItem("localboard:debug") === "machines";
+  debugging = localStorage.getItem("lira:debug") === "machines";
 } catch {
   /* no storage, no logging */
 }

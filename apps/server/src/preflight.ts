@@ -5,6 +5,6 @@ try {
   instanceHome();
   serverConfiguration();
 } catch (error) {
-  console.error(`localboard can't start: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`lira can't start: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);
 }

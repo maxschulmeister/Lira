@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isLocalNavigationRequest } from "@localboard/shared/local-request";
+import { isLocalNavigationRequest } from "@lira/shared/local-request";
 import { resolveOpenLink, type OpenLinkProfile } from "./open-link";
 
 const profiles: OpenLinkProfile[] = [
@@ -40,13 +40,13 @@ describe("GET /open resolver", () => {
     expect(issuesRes.headers.get("location")).toBe("/p/personal/issue/PER-22");
   });
 
-  test("falls back to original URL with localboard_web=1 for unmatched Jira hosts and non-issue Jira URLs", () => {
+  test("falls back to original URL with lira_web=1 for unmatched Jira hosts and non-issue Jira URLs", () => {
     const unmatched = open(
       `url=${encodeURIComponent("https://other.atlassian.net/browse/EXT-1?focusedCommentId=9#comment-9")}`,
     );
     expect(unmatched.status).toBe(302);
     expect(unmatched.headers.get("location")).toBe(
-      "https://other.atlassian.net/browse/EXT-1?focusedCommentId=9&localboard_web=1#comment-9",
+      "https://other.atlassian.net/browse/EXT-1?focusedCommentId=9&lira_web=1#comment-9",
     );
 
     const nonIssue = open(
@@ -54,7 +54,7 @@ describe("GET /open resolver", () => {
     );
     expect(nonIssue.status).toBe(302);
     expect(nonIssue.headers.get("location")).toBe(
-      "https://work.atlassian.net/jira/settings/personal/notifications?localboard_web=1",
+      "https://work.atlassian.net/jira/settings/personal/notifications?lira_web=1",
     );
   });
 
@@ -128,13 +128,13 @@ describe("GET /open resolver", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/html");
     const page = await res.text();
-    expect(page).toContain('content="0;url=localboard://open/p/personal/issue/PER-7?comment=10042"');
+    expect(page).toContain('content="0;url=lira://open/p/personal/issue/PER-7?comment=10042"');
     expect(page).toContain('href="/p/personal/issue/PER-7#comment-10042"');
   });
 
   test("to=desktop still sends a link no profile keeps back to Jira", () => {
     const res = open("to=desktop&url=https://other.atlassian.net/browse/OT-1");
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("https://other.atlassian.net/browse/OT-1?localboard_web=1");
+    expect(res.headers.get("location")).toBe("https://other.atlassian.net/browse/OT-1?lira_web=1");
   });
 });

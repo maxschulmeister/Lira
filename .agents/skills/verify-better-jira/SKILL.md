@@ -17,7 +17,7 @@ Two surfaces. Pick by what the proof needs.
 | app (sandbox) | `http://127.0.0.1:4800/` |
 | API (sandbox) | `http://127.0.0.1:4800/api/…` |
 
-The dev server runs this checkout's source with its own data in `~/Library/Application Support/LocalBoard-dev`. It runs the code it was built from: after a change, the main session rebuilds and restarts it with `.raj/restart-server.sh`; nothing reloads on its own. `:4747` is the user's installed prod copy: never open, drive or restart it.
+The dev server runs this checkout's source with its own data in `~/Library/Application Support/Lira-dev`. It runs the code it was built from: after a change, the main session rebuilds and restarts it with `.raj/restart-server.sh`; nothing reloads on its own. `:4747` is the user's installed prod copy: never open, drive or restart it.
 
 Never start a second server, on another port or from another build. Only the main session starts or stops the dev server.
 
@@ -29,7 +29,7 @@ Worktrees have no `:4800` of their own. Prove a worktree change on the real sand
 .agents/skills/verify-better-jira/verify.sh doctor
 ```
 
-Read-only: GETs only, no clicks, no writes. It reads `/api/client` and passes only when the `site` is the sandbox Jira (never `contentstack.atlassian.net`), `writable` is `true`, and its issue list is non-empty. It warns when workspace source is newer than the build the dev server runs (`dist/LocalBoard-dev/index.js`). Run it first, and again whenever anything looks off. If it reports another site, stop and drive nothing.
+Read-only: GETs only, no clicks, no writes. It reads `/api/client` and passes only when the `site` is the sandbox Jira (never `contentstack.atlassian.net`), `writable` is `true`, and its issue list is non-empty. It warns when workspace source is newer than the build the dev server runs (`dist/Lira-dev/index.js`). Run it first, and again whenever anything looks off. If it reports another site, stop and drive nothing.
 
 ## Drive
 

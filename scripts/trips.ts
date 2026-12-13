@@ -1,8 +1,8 @@
 /** `bun run trips <name|path>`: what sent this instance's user back to Jira (packages/shared/src/jira-trips.ts), most frequent first.
  *  Reads the instance's trips.jsonl, which its server writes; a name is `instances/<name>`, anything with a `/` a folder. */
 import path from "node:path";
-import { repoInstanceHome } from "@localboard/server/instance-files";
-import { groupTrips } from "@localboard/shared/jira-trips";
+import { repoInstanceHome } from "@lira/server/instance-files";
+import { groupTrips } from "@lira/shared/jira-trips";
 
 const target = process.argv[2];
 if (!target) {

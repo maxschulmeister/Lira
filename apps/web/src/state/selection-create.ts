@@ -1,4 +1,4 @@
-import type { AdfDocument, AdfNode } from "@localboard/shared/document";
+import type { AdfDocument, AdfNode } from "@lira/shared/document";
 
 // Keep the replaced content until Jira accepts or refuses its create. Restoration addresses the reference,
 // so subsequent edits elsewhere in the source description survive a refused create.

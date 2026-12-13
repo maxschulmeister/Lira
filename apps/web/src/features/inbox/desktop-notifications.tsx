@@ -1,8 +1,8 @@
 import { appPath, defaultProfileId, fetchApi, profileBasepath, profileId } from "../../lib/profile";
 /** Browser notifications for new Inbox rows, delivered through the Notification API and /sw.js. */
 import { useCallback, useEffect, useRef } from "react";
-import { commentAnchor, notificationSource, type InboxItem } from "@localboard/shared/inbox-model";
-import { newPushes, noteIds, parsePushTarget, PUSH_TARGET_PARAM, pushCategoryOn, pushContent, type Push, type PushTarget } from "@localboard/shared/inbox-push";
+import { commentAnchor, notificationSource, type InboxItem } from "@lira/shared/inbox-model";
+import { newPushes, noteIds, parsePushTarget, PUSH_TARGET_PARAM, pushCategoryOn, pushContent, type Push, type PushTarget } from "@lira/shared/inbox-push";
 import { ME, get, issueBoardId, useStore } from "../../state/store";
 import { showNotification } from "../../state/app-notifications";
 import { readStored } from "../../lib/browser-storage";
@@ -18,7 +18,7 @@ export const pushPermission = (): PushPermission =>
 let swRegistration: Promise<ServiceWorkerRegistration | null> | undefined;
 let swMessageBound = false;
 
-/** Registers Localboard's notification-only Service Worker (`/sw.js`) so Chrome uses persistent worker notifications. */
+/** Registers Lira's notification-only Service Worker (`/sw.js`) so Chrome uses persistent worker notifications. */
 async function ensureNotificationWorker(): Promise<ServiceWorkerRegistration | null> {
   // A worker notification's click cannot raise the desktop window, so the desktop app posts window notifications.
   if (desktopBridge || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
@@ -81,7 +81,7 @@ export async function postDesktopNotification(
   options: DesktopNotifyOptions = {},
 ): Promise<"worker" | "window"> {
   const { item, target, ...rest } = options;
-  const safeTitle = title || "LocalBoard";
+  const safeTitle = title || "Lira";
   const reg = await ensureNotificationWorker();
   if (reg?.showNotification) {
     await reg.showNotification(safeTitle, {
@@ -125,9 +125,9 @@ export async function enableDesktopNotifications() {
   }
   if (permission === "granted") {
     inbox.changePush({ enabled: true });
-    void postDesktopNotification("LocalBoard", {
+    void postDesktopNotification("Lira", {
       body: "Desktop notifications are enabled.",
-      tag: `localboard-enabled-${Date.now()}`,
+      tag: `lira-enabled-${Date.now()}`,
     }).catch(() => {});
     return;
   }
@@ -153,9 +153,9 @@ export async function sendTestDesktopNotification() {
     return;
   }
   try {
-    const channel = await postDesktopNotification("LocalBoard", {
+    const channel = await postDesktopNotification("Lira", {
       body: "Desktop notifications are working.",
-      tag: `localboard-test-${Date.now()}`,
+      tag: `lira-test-${Date.now()}`,
     });
     showNotification({
       text: `Test notification sent (${channel})`,
@@ -174,7 +174,7 @@ export async function sendTestDesktopNotification() {
 /** A notification and the profile that raised it: one origin serves every profile, so a click must open its own. A cold
  *  Service Worker click carries just the exact target. */
 type PushedNotification = { item: InboxItem | PushTarget; profile?: string };
-const pendingPushKey = (profile: string) => `localboard:pending-push:v1:${profile}`;
+const pendingPushKey = (profile: string) => `lira:pending-push:v1:${profile}`;
 const profilePrefix = (profile: string) => profile === defaultProfileId ? "" : `/p/${profile}`;
 
 /** Opens what a notification is about in the window showing its profile, switching profiles first when the click lands
@@ -252,7 +252,7 @@ async function show(push: Push) {
 }
 
 async function deliver(pushes: Push[]) {
-  const key = `localboard:inbox-pushed:v1:${get().namespace}`;
+  const key = `lira:inbox-pushed:v1:${get().namespace}`;
   const run = async () => {
     const delivered = new Set(readStored(
       key,
@@ -285,7 +285,7 @@ export function pushReminder(item: InboxItem) {
 /** The notifications each account's feed held when this tab first fetched it, and every one fetched since. */
 const knownBy = new Map<string, Set<string>>();
 const PRESENCE_INTERVAL = 15_000;
-const presenceKey = (namespace: string) => `localboard:inbox-presence:v1:${namespace}`;
+const presenceKey = (namespace: string) => `lira:inbox-presence:v1:${namespace}`;
 const presenceAt = (namespace: string) =>
   readStored(presenceKey(namespace), (value) => typeof value === "number" ? value : 0, 0);
 
@@ -305,7 +305,7 @@ async function reconcileCatchUp(namespace: string) {
       if (count > 0) {
         const title = `${count} ${count === 1 ? "update" : "updates"} while you were away`;
         if (inbox.pushState().enabled && pushPermission() === "granted") {
-          const tag = `${namespace}:localboard-catch-up:${since}`;
+          const tag = `${namespace}:lira-catch-up:${since}`;
           const registration = await ensureNotificationWorker();
           const existing = registration && await registration.getNotifications({ tag });
           if (!existing?.length) {

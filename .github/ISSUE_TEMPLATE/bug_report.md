@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug or unexpected behavior in LocalBoard
+about: Report a bug or unexpected behavior in Lira
 labels: bug
 ---
 
@@ -17,7 +17,7 @@ What you expected to happen.
 ## Environment
 - OS & architecture (e.g. macOS arm64, Ubuntu x64):
 - Install method (`install.sh` binary / `bun start` from source):
-- `localboard --version` (or commit SHA):
+- `lira --version` (or commit SHA):
 - Browser:
 
 ## Logs / screenshots

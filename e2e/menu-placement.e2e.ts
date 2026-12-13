@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 /**
  * A dropdown's position is decided when it opens, not by how tall it is at the moment. Filtering a
  * picker's search rebuilds its list, and a menu whose top is worked out from its own height slid up or
- * down the window as the list shrank (LocalBoard's labels menu, which its report calls out for every
+ * down the window as the list shrank (Lira's labels menu, which its report calls out for every
  * dropdown). These journeys type into pickers and require the whole menu, its left and its top alike,
  * to stay put.
  */

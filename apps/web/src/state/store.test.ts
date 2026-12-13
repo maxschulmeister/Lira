@@ -1,5 +1,5 @@
-import { defaultPreferences, type FilterGroup } from "@localboard/shared/view-model";
-import { type Board } from "@localboard/shared/issue-model";
+import { defaultPreferences, type FilterGroup } from "@lira/shared/view-model";
+import { type Board } from "@lira/shared/issue-model";
 import { latestNotification, hasConfirmation } from "./app-notifications";
 import { toasts } from "../components/toast-queue";
 import { expect, test } from "bun:test";
@@ -428,7 +428,7 @@ test("I7: local comments can be rich, edited and deleted, each step undoable; ot
   expect(actions.comment(key, doc("  "))).toBe(false);
   expect(actions.comment(key, doc("First"))).toBe(true);
   const id = get().full.get(key)!.fields.comment!.comments![0]!.id;
-  const { visibleComments } = await import("@localboard/shared/comment-thread");
+  const { visibleComments } = await import("@lira/shared/comment-thread");
   const comments = () =>
     visibleComments(
       get().full.get(key)!.fields.comment?.comments ?? [],
@@ -1255,7 +1255,7 @@ test("opening saved views and changing their overlay never writes board preferen
   const { openSavedView, navigate } = await import("../features/navigation/app-navigation");
   const { setRule } = await import("../features/views/view-settings");
   const { viewSettings, effectiveSettings } = await import("../features/views/view-settings");
-  const { defaultPreferences } = await import("@localboard/shared/view-model");
+  const { defaultPreferences } = await import("@lira/shared/view-model");
   const p = defaultPreferences();
   const view = {id:"identity-test",board:1,kind:"custom" as const,name:"Identity",description:"",icon:"filter",color:"gray",filters:{...p.filters,children:[{id:"saved",field:"status" as const,op:"is" as const,values:["todo"]}]},display:{...p.display,openIn:"page" as const},hidden:{},collapsed:{},order:{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   set({preferences:{1:p}, savedViews:[view]});
@@ -1279,7 +1279,7 @@ test("opening saved views and changing their overlay never writes board preferen
 });
 
 const viewFixture = async (patch: Record<string, unknown> = {}) => {
-  const { defaultPreferences } = await import("@localboard/shared/view-model");
+  const { defaultPreferences } = await import("@lira/shared/view-model");
   const p = defaultPreferences();
   const at = new Date().toISOString();
   return {id:"v-source",board:1,kind:"custom" as const,name:"Source",description:"",icon:"filter",color:"gray",filters:{...p.filters,children:[{id:"saved",field:"status" as const,op:"is" as const,values:["todo"]}]},display:p.display,hidden:{},collapsed:{},order:{},createdAt:at,updatedAt:at,...patch};
@@ -1492,7 +1492,7 @@ test("qa-list-5: a filter menu counts among the saved view's own filters too", a
   const { get, set } = await import("./store");
   const { openSavedView } = await import("../features/navigation/app-navigation");
   const { countSettings, setRule, viewSettings } = await import("../features/views/view-settings");
-  const { selectIssues } = await import("@localboard/shared/view-model");
+  const { selectIssues } = await import("@lira/shared/view-model");
   const board: Board = {
     id: 1,
     name: "Counts",
@@ -1548,7 +1548,7 @@ test("view settings: an edit in the view editor goes to the draft", async () => 
 // Characterization of screen navigation: what each step shows, which address it leaves and which history entries exist.
 const navigationFixture = async () => {
   const store = await import("./store");
-  const { defaultPreferences } = await import("@localboard/shared/view-model");
+  const { defaultPreferences } = await import("@lira/shared/view-model");
   const columns = [{ name: "Todo", statuses: [{ id: "todo", name: "Todo", category: "new" }] }];
   const template = [...store.get().issues.values()][0]!;
   const issues = new Map(store.get().issues);
@@ -2564,7 +2564,7 @@ test("navigation: My issues pushes once and Back/Forward restore exact destinati
 
 test("My issues selects assigned issues across boards and keeps their visible order after restoring", async () => {
   const { navigate, get, set, ME } = await navigationFixture();
-  const { visibleOrder } = await import("@localboard/shared/view-model");
+  const { visibleOrder } = await import("@lira/shared/view-model");
   const issues = new Map(get().issues);
   for (const key of ["NAV-1", "NAV-3"]) issues.set(key, { ...issues.get(key)!, assignee: ME });
   issues.set("NAV-2", { ...issues.get("NAV-2")!, assignee: null });
@@ -2584,7 +2584,7 @@ test("My issues selects assigned issues across boards and keeps their visible or
 test("#3: a refused description and Keep mine send the description again, never the status or labels Jira already took", async () => {
   const { get, set } = await import("./store");
   const { actions } = await import("./issue-actions");
-  const { DESCRIPTION_CONFLICT } = await import("@localboard/shared/jira-ops");
+  const { DESCRIPTION_CONFLICT } = await import("@lira/shared/jira-ops");
   const doc = (text: string) => ({
     type: "doc" as const,
     version: 1 as const,
@@ -2658,7 +2658,7 @@ test("hiding, collapsing or ordering groups inside a saved view stays local unti
   const { openSavedView, navigate } = await import("../features/navigation/app-navigation");
   const { hideGroup, setGroupOrder, showGroup, toggleCollapsed } = await import("../features/views/view-settings");
   const { effectiveSettings } = await import("../features/views/view-settings");
-  const { defaultPreferences } = await import("@localboard/shared/view-model");
+  const { defaultPreferences } = await import("@lira/shared/view-model");
   const p = defaultPreferences();
   const at = new Date().toISOString();
   const view = {id:"hidden-test",board:1,kind:"tab" as const,name:"Hidden",description:"",icon:"filter",color:"gray",filters:p.filters,display:p.display,hidden:{},collapsed:{},order:{},createdAt:at,updatedAt:at};
@@ -2756,7 +2756,7 @@ test("deleting a parent locally drops its sub-issue draft and pruneSubIssueDraft
 test("R3-relations-D8: removing a Jira link resource leaves no bare-URL row while Jira deletes it", async () => {
   const { get, set } = await import("./store");
   const { actions } = await import("./issue-actions");
-  const { issueResources } = await import("@localboard/shared/issue-resource");
+  const { issueResources } = await import("@lira/shared/issue-resource");
   const key = actions.create("Linked page")!,
     url = "https://example.test/spec";
   set({
@@ -3551,11 +3551,11 @@ test("every issue is an issue: a drop into a Parent group follows Jira's hierarc
 
 test("saved page filters migrate legacy board filters only while the page key is missing", async () => {
   const { automationsKey, scopePreferences, savedPageFilters } = await import("./browser-preferences");
-  const previousScope = automationsKey().slice("localboard:automations:v1:".length);
+  const previousScope = automationsKey().slice("lira:automations:v1:".length);
   const scope = "storage-compatibility";
-  const viewsKey = `localboard:views:v1:${scope}`;
-  const pageKey = `localboard:page-filters:v1:${scope}`;
-  const ownerKey = "localboard:preferences-owner";
+  const viewsKey = `lira:views:v1:${scope}`;
+  const pageKey = `lira:page-filters:v1:${scope}`;
+  const ownerKey = "lira:preferences-owner";
   const previousOwner = localStorage.getItem(ownerKey);
   const filter: FilterGroup = { id: "group", join: "and", children: [{ id: "rule", field: "priority", op: "is", values: ["High"] }] };
   scopePreferences(scope);
@@ -3605,7 +3605,7 @@ test("a property poll clears omitted Jira fields and keeps browser edits", async
 test("opening a slim issue keeps the issues map stable until boot search text arrives", async () => {
   const { get, set } = await import("./store");
   const { forgetIssue, mergeFull, mergeBootSearchText } = await import("./local-edits");
-  const { textToAdf } = await import("@localboard/shared/document");
+  const { textToAdf } = await import("@lira/shared/document");
   const key = "FULL-SLIM-1";
   const issue = writableIssue(key);
   const { issues, full, searchTextStatus } = get();
@@ -3634,7 +3634,7 @@ test("opening a slim issue keeps the issues map stable until boot search text ar
 test("mergeFull still projects loaded descriptions, comment counts and changed resources", async () => {
   const { get, set } = await import("./store");
   const { forgetIssue, mergeFull } = await import("./local-edits");
-  const { textToAdf } = await import("@localboard/shared/document");
+  const { textToAdf } = await import("@lira/shared/document");
   const key = "FULL-PROJECT-1";
   const { issues, full, searchTextStatus, writable } = get();
   try {
@@ -3661,7 +3661,7 @@ test("mergeFull still projects loaded descriptions, comment counts and changed r
 test("mergeFull preserves null descriptionBase across refreshes and counts comments when total is omitted", async () => {
   const { get, set } = await import("./store");
   const { forgetIssue, mergeFull, patchFields } = await import("./local-edits");
-  const { textToAdf } = await import("@localboard/shared/document");
+  const { textToAdf } = await import("@lira/shared/document");
   const key = "FULL-1";
   const issue = writableIssue(key);
   const { issues: prevIssues, full: prevFull } = get();
@@ -3745,7 +3745,7 @@ test("reopenComposer shelves an existing local draft before opening the refused 
     "../features/issue/composer-local-draft"
   );
   const { readStored } = await import("../lib/browser-storage");
-  const { normalizeDocument } = await import("@localboard/shared/document");
+  const { normalizeDocument } = await import("@lira/shared/document");
   const prevNs = get().namespace;
   const ns = prevNs || "test-ns";
   set({ namespace: ns });
@@ -3776,7 +3776,7 @@ test("space shortcut slots use the sidebar order for the current instance", asyn
   const { spaceAtSlot } = await import("../features/navigation/sidebar-order");
   const boards = Array.from({ length: 9 }, (_, i) => ({ id: i + 1, name: String(i + 1), columns: [] }));
   const namespace = "slot-test";
-  const key = `localboard:sidebar-order:v1:${namespace}:spaces`;
+  const key = `lira:sidebar-order:v1:${namespace}:spaces`;
   localStorage.setItem(key, JSON.stringify(boards.map(b => String(b.id)).reverse()));
   try {
     expect(boards.map((_, i) => spaceAtSlot({ namespace, boards }, i)?.id)).toEqual([9, 8, 7, 6, 5, 4, 3, 2, 1]);
@@ -3791,7 +3791,7 @@ test("saved view Reset clears persisted working settings, and a refused Save ret
   const { openSavedView, saveOverlayToView, setOverlay, navigate } = await import("../features/navigation/app-navigation");
   const { hideGroup, resetSavedView, setDisplay, viewSettings } = await import("../features/views/view-settings");
   const { savedViewWorkingCopies } = await import("./browser-preferences");
-  const { hasSavedViewChanges } = await import("@localboard/shared/saved-view-model");
+  const { hasSavedViewChanges } = await import("@lira/shared/saved-view-model");
   const view = await viewFixture({ id: "explicit-save" });
   set({ savedViews: [view], viewWorkingCopies: {} });
   openSavedView(view);
@@ -3855,7 +3855,7 @@ test("finishing a saved draft shelves the composer's own draft instead of destro
     await import("../features/issue/composer-local-draft");
   const { writeStored } = await import("./stored-state");
   const { readStored } = await import("../lib/browser-storage");
-  const { normalizeDocument } = await import("@localboard/shared/document");
+  const { normalizeDocument } = await import("@lira/shared/document");
   const ns = "qa-finish-draft",
     shelf = () => readStored(savedDraftsKey(ns), parseSavedDrafts, []),
     draft = (title: string, saved?: string) => ({
@@ -3901,7 +3901,7 @@ test("J with nothing selected lands on the issue opened last, as Linear restores
   const { getFocus, resetFocusStore } = await import("../lib/focus-store");
   resetFocusStore();
   navigate({ board: 1, selected: null, panel: false });
-  const recent = `localboard:recent-issues:v1:${get().namespace}`;
+  const recent = `lira:recent-issues:v1:${get().namespace}`;
   localStorage.setItem(recent, JSON.stringify(["NAV-2"]));
   // The Sprints page's rows are stepped first by `move`; with no page on screen it reads an empty document.
   const hadDocument = "document" in globalThis;

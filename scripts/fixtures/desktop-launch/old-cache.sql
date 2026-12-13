@@ -1,4 +1,4 @@
--- A cache.db as an older LocalBoard left it, for `bun run smoke:desktop`: the packaged server must migrate it forward, as it
+-- A cache.db as an older Lira left it, for `bun run smoke:desktop`: the packaged server must migrate it forward, as it
 -- does for every upgrading user. Made-up keys, names and text only.
 -- Older on purpose:
 --   * issues carry one `board`/`seen` pair each (before issue_boards) and keep description/commentText inside `slim`;
@@ -20,8 +20,8 @@ INSERT INTO meta VALUES
 CREATE TABLE issues (key TEXT PRIMARY KEY, slim TEXT NOT NULL, full TEXT NOT NULL, board INTEGER, seen INTEGER);
 INSERT INTO issues VALUES
   ('LCH-1',
-   '{"key":"LCH-1","summary":"Kept from an older LocalBoard","status":"To Do","description":"Written by a build from before issue_boards.","commentText":""}',
-   '{"id":"101","key":"LCH-1","fields":{"summary":"Kept from an older LocalBoard","labels":[],"status":{"id":"1","name":"To Do","statusCategory":{"key":"new","name":"To Do"}},"issuetype":{"id":"1","name":"Task","hierarchyLevel":0},"project":{"id":"1","key":"LCH","name":"Launch fixture"},"created":"2026-01-01T00:00:00.000Z","updated":"2026-01-01T00:00:00.000Z"}}',
+   '{"key":"LCH-1","summary":"Kept from an older Lira","status":"To Do","description":"Written by a build from before issue_boards.","commentText":""}',
+   '{"id":"101","key":"LCH-1","fields":{"summary":"Kept from an older Lira","labels":[],"status":{"id":"1","name":"To Do","statusCategory":{"key":"new","name":"To Do"}},"issuetype":{"id":"1","name":"Task","hierarchyLevel":0},"project":{"id":"1","key":"LCH","name":"Launch fixture"},"created":"2026-01-01T00:00:00.000Z","updated":"2026-01-01T00:00:00.000Z"}}',
    1, 1767225600000),
   ('LCH-2',
    '{"key":"LCH-2","summary":"Finished before the upgrade","status":"Done","description":"","commentText":"A made-up comment."}',

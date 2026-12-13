@@ -3,16 +3,16 @@ import type { DesktopUpdateActionResult, DesktopUpdateState } from "./desktop-up
 import type { ServerReadiness } from "./readiness";
 
 /** Renderer → main operations. Main answers only the app window's main frame on the app origin. */
-export const DESKTOP_SERVER_INFO = "localboard:server-info";
-export const DESKTOP_SET_BADGE = "localboard:set-badge";
-export const DESKTOP_SET_THEME = "localboard:set-theme";
-export const DESKTOP_OPEN_EXTERNAL = "localboard:open-external";
-export const DESKTOP_FOCUS_WINDOW = "localboard:focus-window";
-export const DESKTOP_ROUTES_READY = "localboard:routes-ready";
-export const DESKTOP_FLUSHED = "localboard:flushed";
+export const DESKTOP_SERVER_INFO = "lira:server-info";
+export const DESKTOP_SET_BADGE = "lira:set-badge";
+export const DESKTOP_SET_THEME = "lira:set-theme";
+export const DESKTOP_OPEN_EXTERNAL = "lira:open-external";
+export const DESKTOP_FOCUS_WINDOW = "lira:focus-window";
+export const DESKTOP_ROUTES_READY = "lira:routes-ready";
+export const DESKTOP_FLUSHED = "lira:flushed";
 /** Main → renderer events. */
-export const DESKTOP_OPEN_ROUTE = "localboard:open-route";
-export const DESKTOP_FLUSH = "localboard:flush";
+export const DESKTOP_OPEN_ROUTE = "lira:open-route";
+export const DESKTOP_FLUSH = "lira:flush";
 
 export const MAX_BADGE_COUNT = 99_999;
 
@@ -50,8 +50,8 @@ export function externalWebUrl(value: unknown): string | undefined {
   return url.href;
 }
 
-/** The installed app's OS link scheme: `localboard://open/<app route>` brings its window to that route. */
-export const DESKTOP_LINK_SCHEME = "localboard";
+/** The installed app's OS link scheme: `lira://open/<app route>` brings its window to that route. */
+export const DESKTOP_LINK_SCHEME = "lira";
 
 const PROFILE = /^\/p\/[a-z0-9][a-z0-9-]{0,59}(?=\/|$)/;
 const ROUTE_ROOTS = new Set(["", "board", "team", "view", "my-issues", "profiles", "inbox", "epics", "issue"]);

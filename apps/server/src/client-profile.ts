@@ -1,5 +1,5 @@
-import type { User } from "@localboard/shared/issue-model";
-import { jiraUser } from "@localboard/shared/person-name";
+import type { User } from "@lira/shared/issue-model";
+import { jiraUser } from "@lira/shared/person-name";
 
 export function createClientProfile({
   site,

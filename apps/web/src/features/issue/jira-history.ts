@@ -5,8 +5,8 @@
  * is one Linear history record (`historyEvents`), so every change stays reachable in Activity, and an edit made here is
  * shown once: Jira's echo of it replaces the local event.
  */
-import type { HistoryEntry, HistoryItem } from "@localboard/shared/jira-history";
-import { jiraFieldName } from "@localboard/shared/jira-field-names";
+import type { HistoryEntry, HistoryItem } from "@lira/shared/jira-history";
+import { jiraFieldName } from "@lira/shared/jira-field-names";
 import { absoluteDate } from "./issue-dates";
 import {
   changed,

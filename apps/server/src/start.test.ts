@@ -23,7 +23,7 @@ function tempHome(): string {
 function launch(home: string, options: { port?: number; fallback?: boolean }) {
   const env: Record<string, string | undefined> = {
     ...process.env,
-    LOCALBOARD_HOME: home,
+    LIRA_HOME: home,
     HOME: home,
     NODE_ENV: "production",
     START_OPTIONS: JSON.stringify(options),
@@ -189,7 +189,7 @@ test("stopping a configured server keeps ownership until in-flight mirror work f
     env: {
       PATH: process.env.PATH,
       HOME: home,
-      LOCALBOARD_HOME: home,
+      LIRA_HOME: home,
       NODE_ENV: "production",
       JIRA_URL: "https://fixture.example.test",
       JIRA_EMAIL: "fixture@example.test",

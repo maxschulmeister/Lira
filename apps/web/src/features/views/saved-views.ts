@@ -1,6 +1,6 @@
 import { effectiveSettings, get, set, useStore } from "../../state/store";
 import { rememberViewDetails, savedViewsKey } from "../../state/browser-preferences";
-import { migrateLegacyViews, type SavedView, type ViewDraft } from "@localboard/shared/saved-view-model";
+import { migrateLegacyViews, type SavedView, type ViewDraft } from "@lira/shared/saved-view-model";
 import { fetchApi } from "../../lib/profile";
 export const useActiveView = () =>
   useStore((s) => s.savedViews.find((v) => v.id === s.activeViewId) ?? null);

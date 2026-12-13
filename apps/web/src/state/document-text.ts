@@ -1,5 +1,5 @@
-import { adfToText as text } from "@localboard/shared/document";
-import { smartLink } from "@localboard/shared/smart-link";
+import { adfToText as text } from "@lira/shared/document";
+import { smartLink } from "@lira/shared/smart-link";
 import { get } from "./store";
 import { cachedSmartLinkDetails } from "./smart-link-details";
 

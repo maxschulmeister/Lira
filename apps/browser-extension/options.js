@@ -4,7 +4,7 @@ const $ = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (documen
 const radios = /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[name="open"]'));
 const HINTS = {
   desktop: "Choose Always allow when Chrome first asks.",
-  browser: "Issues open in LocalBoard in the same tab.",
+  browser: "Issues open in Lira in the same tab.",
 };
 
 const settings = readSettings(await chrome.storage.sync.get(null));
@@ -16,7 +16,7 @@ function showOpen(open = settings.open) {
   for (const radio of radios) radio.checked = radio.value === open;
   $("hint").textContent = HINTS[open];
 }
-/** Any answer from the server means LocalBoard is running there; only a failed connection means it isn't. */
+/** Any answer from the server means Lira is running there; only a failed connection means it isn't. */
 async function showStatus(server = settings.server) {
   const status = $("status");
   status.dataset.state = "checking";

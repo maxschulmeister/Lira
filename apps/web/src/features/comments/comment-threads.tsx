@@ -1,17 +1,17 @@
 import { loadable } from "../../lib/loadable";
 import { newSubIssueDraft } from "../issue/sub-issue-draft";
-import { canHaveSubIssues } from "@localboard/shared/issue-properties";
+import { canHaveSubIssues } from "@lira/shared/issue-properties";
 
-import { type Issue } from "@localboard/shared/issue-model";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import { type Issue } from "@lira/shared/issue-model";
+import type { Attachment } from "@lira/shared/attachment-media";
 import { pageURL } from "../navigation/app-navigation";
 /* oxlint-disable react/memo-dependencies -- Memo keys describe semantic invalidation; render-local adapters are intentionally excluded. */
 /* oxlint-disable react/refs -- Imperative editor/menu snapshots use refs and explicitly trigger renders when their visible state changes. */
 import { Debouncer } from "@tanstack/pacer";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Adf } from "../editor/adf";
-import { normalizeDocument, type AdfDocument } from "@localboard/shared/document";
-import { resourceMediaIds } from "@localboard/shared/issue-resource";
+import { normalizeDocument, type AdfDocument } from "@lira/shared/document";
+import { resourceMediaIds } from "@lira/shared/issue-resource";
 import { adfToMarkdown } from "../issue/issue-copy";
 import { COPY_FAILED, showNotification } from "../../state/app-notifications";
 import { Icon } from "../../components/icons";
@@ -28,7 +28,7 @@ import { addLocalFiles } from "../../state/local-database";
 import { commentDraftKey, onRejectedComment, restoreRejectedDraft } from "./rejected-comment";
 import { writeStored } from "../../state/stored-state";
 import { readStored } from "../../lib/browser-storage";
-import { visibleComments, type IssueComment } from "@localboard/shared/comment-thread";
+import { visibleComments, type IssueComment } from "@lira/shared/comment-thread";
 import { mentionDraft } from "./mention-draft";
 import { useAnchorHighlight, useLocationAnchor } from "./anchor-highlight";
 import { copyText } from "../../lib/clipboard";
@@ -301,7 +301,7 @@ function Thread({
       point?: { x: number; y: number };
     } | null>(null),
     [reaction, setReaction] = useState<{ anchor: HTMLElement; id: string } | null>(null);
-  const draftKey = `localboard:reply-draft:${get().namespace}:${issue.key}:${root.id}`,
+  const draftKey = `lira:reply-draft:${get().namespace}:${issue.key}:${root.id}`,
     reply = commentDraft(draftKey);
   const restoreFocus = (id = root.id) =>
     requestAnimationFrame(() => {

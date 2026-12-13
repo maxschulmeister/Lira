@@ -3,10 +3,10 @@
  * useReportLoadingDone, one stack of items per tab) and its issue form (startup-root `bpi` → `Hpi`). Pure: navigation.ts keeps the
  * trail on the screen and in the history entry; the breadcrumb (breadcrumbs.tsx), the counter and ↑/↓ read `issueCrumbs`.
  */
-import type { Board, Issue } from "@localboard/shared/issue-model";
-import { epicName, epicOf, isEpic, listedUnder, type IssueLookup } from "@localboard/shared/epics";
+import type { Board, Issue } from "@lira/shared/issue-model";
+import { epicName, epicOf, isEpic, listedUnder, type IssueLookup } from "@lira/shared/epics";
 import { directSubIssues } from "../issue/sub-issue-model";
-import { onBoard, projectBoard } from "@localboard/shared/board-membership";
+import { onBoard, projectBoard } from "@lira/shared/board-membership";
 
 /**
  * The way an issue page was reached, kept in its history entry like Linear's `itemsLookup_`:

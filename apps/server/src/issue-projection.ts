@@ -1,9 +1,9 @@
-import { issueAttachments } from "@localboard/shared/attachment-media";
-import { pullRequestSummary } from "@localboard/shared/issue-properties";
-import { linkRelation } from "@localboard/shared/relations";
-import { smartLink } from "@localboard/shared/smart-link";
-import { jiraUser } from "@localboard/shared/person-name";
-import type { Issue, SlimField } from "@localboard/shared/issue-model";
+import { issueAttachments } from "@lira/shared/attachment-media";
+import { pullRequestSummary } from "@lira/shared/issue-properties";
+import { linkRelation } from "@lira/shared/relations";
+import { smartLink } from "@lira/shared/smart-link";
+import { jiraUser } from "@lira/shared/person-name";
+import type { Issue, SlimField } from "@lira/shared/issue-model";
 import type { PropertyRow } from "./issue-store";
 import { sprintIds } from "./jira-sprints";
 

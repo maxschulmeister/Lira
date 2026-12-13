@@ -1,5 +1,5 @@
 /**
- * `bun run licenses`: the third-party code LocalBoard distributes and its licenses, from what the bundler actually
+ * `bun run licenses`: the third-party code Lira distributes and its licenses, from what the bundler actually
  * pulls in (Bun.build metafiles), not from package.json ranges: the Electron shell (main.cjs/preload.cjs, which bundles
  * electron-updater though it is a devDependency), and the server sidecar with the web app it embeds. The Electron
  * (Chromium) and Bun runtimes ship inside every desktop package and sidecar too.
@@ -28,7 +28,7 @@ export type DistributedPackage = {
   licenseText?: string;
 };
 
-/** Copyleft licenses that may not be bundled into LocalBoard's MIT code without review. */
+/** Copyleft licenses that may not be bundled into Lira's MIT code without review. */
 const DENIED = /\b(A?GPL|SSPL|EUPL|CC-BY-NC|BUSL)\b/i;
 const LICENSE_FILE = /^(licen[sc]e|copying|notice)(\.(md|txt|markdown))?$/i;
 
@@ -67,7 +67,7 @@ function licenseText(directory: string): string | undefined {
 }
 
 async function bundledPackageDirs(bundle: BundleEntry): Promise<string[]> {
-  const outdir = mkdtempSync(join(realpathSync(tmpdir()), "localboard-licenses-"));
+  const outdir = mkdtempSync(join(realpathSync(tmpdir()), "lira-licenses-"));
   try {
     const result = await Bun.build({
       entrypoints: bundle.entrypoints.map((file) => join(repo, file)),
@@ -109,7 +109,7 @@ export async function distributedPackages(): Promise<DistributedPackage[]> {
     if (bundle.web) dirs.push(dirname(Bun.resolveSync("tailwindcss/package.json", join(repo, "apps/web"))));
     for (const directory of dirs) {
       const manifest = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
-      if (typeof manifest.name !== "string" || manifest.name.startsWith("@localboard/")) continue;
+      if (typeof manifest.name !== "string" || manifest.name.startsWith("@lira/")) continue;
       add({ name: manifest.name, version: manifest.version, license: licenseOf(manifest), repository: repositoryUrl(manifest), licenseText: licenseText(directory) }, bundle.artifact);
     }
   }
@@ -131,7 +131,7 @@ export async function distributedPackages(): Promise<DistributedPackage[]> {
     version: Bun.version,
     license: "MIT",
     repository: "https://github.com/oven-sh/bun",
-    licenseText: "Bun is MIT-licensed. The Bun runtime compiled into the LocalBoard server statically links JavaScriptCore " +
+    licenseText: "Bun is MIT-licensed. The Bun runtime compiled into the Lira server statically links JavaScriptCore " +
       "(WebKit, LGPL-2.1) and other libraries; their licenses are listed at https://bun.com/docs/project/licensing.",
   }, "server sidecar and CLI");
   for (const entry of byKey.values()) entry.shippedIn.sort();
@@ -158,12 +158,12 @@ export function renderNotices(packages: DistributedPackage[]): string {
     entry.licenseText ?? `(No license file in the package; it declares ${entry.license}.)`,
   ].join("\n"));
   return [
-    "LocalBoard third-party notices",
+    "Lira third-party notices",
     "",
     notices,
     "",
     "=".repeat(80),
-    `Third-party packages distributed with LocalBoard (${packages.length})`,
+    `Third-party packages distributed with Lira (${packages.length})`,
     "",
     ...sections,
     "",

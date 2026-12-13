@@ -23,16 +23,16 @@ import {
 import { Suspense } from "react";
 import { inboxShown, type ListPlace, type Place } from "../features/navigation/navigation";
 import type { Trail } from "../features/navigation/issue-trail";
-import { isPersonTab, type PersonTab } from "@localboard/shared/people";
-import { viewPath, type SavedView } from "@localboard/shared/saved-view-model";
-import { isScope, type Scope } from "@localboard/shared/view-model";
+import { isPersonTab, type PersonTab } from "@lira/shared/people";
+import { viewPath, type SavedView } from "@lira/shared/saved-view-model";
+import { isScope, type Scope } from "@lira/shared/view-model";
 import { AppLoading, EmptyState, LoadingState } from "../components/empty-state";
 import { NotFoundMessage } from "../components/not-found";
 import { Button } from "../components/button";
 import { ErrorBoundary, isNetworkError, NetworkError, SurfaceError } from "../components/error-boundary";
 import { resetFailedLazyLoadables } from "../lib/lazy-loadable";
 import { useStore } from "../state/store";
-import { boardFor } from "@localboard/shared/board-membership";
+import { boardFor } from "@lira/shared/board-membership";
 
 declare module "@tanstack/history" {
   interface HistoryState {

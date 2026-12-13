@@ -1,6 +1,6 @@
 /**
  * `bun scripts/package.ts [--dist] [--test] [--version <semver>] [--out <dir>] [--skip-sidecar]`: an unpacked macOS arm64
- * LocalBoard.app from electron-builder.yml, and with `--dist` (`bun run dist:desktop`) its DMG and ZIP as well, plus the
+ * Lira.app from electron-builder.yml, and with `--dist` (`bun run dist:desktop`) its DMG and ZIP as well, plus the
  * update manifest (`latest-mac.yml`) and blockmaps electron-builder writes for the GitHub feed baked into the app
  * (scripts/release-channel.ts; a preview version has none). Nothing is published. The app is signed before either is
  * written (scripts/sign.ts: ad hoc, or a local test identity), and every build checks that the bundle and its sidecar
@@ -28,18 +28,18 @@ export type PackageTarget = "dir" | "dist";
 /** The one version every part of a build carries: desktop (Info.plist, app.getVersion), sidecar and CLI. */
 export const desktopVersion = () => (JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) as { version: string }).version;
 
-/** Fails unless the bundle and its sidecar (also the `localboard` CLI) report `version`. */
+/** Fails unless the bundle and its sidecar (also the `lira` CLI) report `version`. */
 export function verifyVersionStamp(app: string, version: string): { bundle: string; sidecar: string } {
   const plist = (key: string) =>
     Bun.spawnSync(["plutil", "-extract", key, "raw", "-o", "-", join(app, "Contents", "Info.plist")]).stdout.toString().trim();
   const bundle = plist("CFBundleShortVersionString");
-  const isolated = { PATH: "/usr/bin:/bin", HOME: tmpdir(), LOCALBOARD_HOME: join(tmpdir(), "localboard-version-check") };
+  const isolated = { PATH: "/usr/bin:/bin", HOME: tmpdir(), LIRA_HOME: join(tmpdir(), "lira-version-check") };
   const run = Bun.spawnSync([sidecarPath(app), "--version"], { env: isolated, stdout: "pipe", stderr: "pipe" });
   const sidecar = run.stdout.toString().trim();
   const problems = [
     bundle !== version && `Info.plist CFBundleShortVersionString is ${bundle || "missing"}`,
     plist("CFBundleVersion") !== version && `Info.plist CFBundleVersion is ${plist("CFBundleVersion") || "missing"}`,
-    sidecar !== `localboard v${version}` && `the sidecar reports "${sidecar || run.stderr.toString().trim()}"`,
+    sidecar !== `lira v${version}` && `the sidecar reports "${sidecar || run.stderr.toString().trim()}"`,
   ].filter(Boolean);
   if (problems.length) throw new Error(`Version stamp check failed (expected ${version}): ${problems.join("; ")}.`);
   return { bundle, sidecar };
@@ -54,25 +54,25 @@ export async function packageDesktop(options: {
   version?: string;
 }): Promise<string> {
   const dist = join(desktop, "dist");
-  const sidecar = join(dist, "resources", "localboard");
+  const sidecar = join(dist, "resources", "lira");
   const manifest = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) as { version: string; description: string; license: string };
   const version = options.version ?? manifest.version;
   const decision = releaseDecision(version);
   await buildDesktopShell(dist, options.flavor, version);
   const webBuild = Bun.spawn([process.execPath, "build.ts"], { cwd: repo, stdout: "inherit", stderr: "inherit" });
-  if (await webBuild.exited !== 0) throw new Error("The LocalBoard web bundle did not build.");
+  if (await webBuild.exited !== 0) throw new Error("The Lira web bundle did not build.");
   if (options.sidecar) {
     const flavorArgs = options.flavor === "test" ? ["--test"] : [];
     const compile = Bun.spawn([process.execPath, "scripts/build-binary.ts", "--out", sidecar, "--version", version, ...flavorArgs], { cwd: repo, stdout: "inherit", stderr: "inherit" });
-    if (await compile.exited !== 0) throw new Error("The LocalBoard server binary did not build.");
+    if (await compile.exited !== 0) throw new Error("The Lira server binary did not build.");
   }
   const test = options.flavor === "test";
-  const productName = test ? "LocalBoard Test" : "LocalBoard";
+  const productName = test ? "Lira Test" : "Lira";
   const target = options.target ?? "dir";
-  const stage = mkdtempSync(join(realpathSync(tmpdir()), "localboard-package-"));
+  const stage = mkdtempSync(join(realpathSync(tmpdir()), "lira-package-"));
   try {
     mkdirSync(join(stage, "dist", "resources"), { recursive: true });
-    for (const file of ["main.cjs", "preload.cjs", "resources/localboard"]) copyFileSync(join(dist, file), join(stage, "dist", file));
+    for (const file of ["main.cjs", "preload.cjs", "resources/lira"]) copyFileSync(join(dist, file), join(stage, "dist", file));
     // Stage the built web assets (without sourcemaps) inside ASAR so Electron serves HTML/CSS/JS/fonts directly from disk.
     const webDist = join(repo, "apps", "web", "dist");
     const stagedWeb = join(stage, "dist", "web");
@@ -86,8 +86,8 @@ export async function packageDesktop(options: {
     const licenses = await writeLicenseReport(join(stage, "dist", "licenses"));
     if (licenses.problems.length) throw new Error(`License problems in distributed packages: ${licenses.problems.join("; ")}.`);
     writeFileSync(join(stage, "package.json"), JSON.stringify({
-      name: "localboard-desktop", productName, version, description: manifest.description,
-      license: manifest.license, author: "LocalBoard", main: "dist/main.cjs",
+      name: "lira-desktop", productName, version, description: manifest.description,
+      license: manifest.license, author: "Lira", main: "dist/main.cjs",
     }, null, 2));
     const base = Bun.YAML.parse(readFileSync(join(desktop, "electron-builder.yml"), "utf8")) as Configuration;
     const electron = await ensureElectron();

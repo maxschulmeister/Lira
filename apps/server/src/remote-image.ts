@@ -1,4 +1,4 @@
-import { resourceURL } from "@localboard/shared/issue-resource";
+import { resourceURL } from "@lira/shared/issue-resource";
 
 /** At most this many bytes of a pasted web image are fetched (Linear's `uploadFileFromUrl`, server side). */
 const MAX_BYTES = 25 * 1024 * 1024;

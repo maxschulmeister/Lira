@@ -1,4 +1,4 @@
-import { copyIssueField, isIssueField } from "@localboard/shared/issue-model";
+import { copyIssueField, isIssueField } from "@lira/shared/issue-model";
 import { navigate, ui } from "../features/navigation/app-navigation";
 import { dismissNotificationsWithout } from "./app-notifications";
 import { send } from "./jira-sync";
@@ -48,7 +48,7 @@ function restore(edit: LocalEdit, snapshots: Snapshot[]) {
     });
   for (const key of edit.keys)
     try {
-      const prefix = `localboard:resource-draft:${get().namespace}:${key}:`;
+      const prefix = `lira:resource-draft:${get().namespace}:${key}:`;
       for (const name of Object.keys(localStorage))
         if (name.startsWith(prefix)) localStorage.removeItem(name);
     } catch {}

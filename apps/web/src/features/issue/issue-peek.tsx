@@ -1,4 +1,4 @@
-import { type Issue } from "@localboard/shared/issue-model";
+import { type Issue } from "@lira/shared/issue-model";
 import { useState, type ComponentProps } from "react";
 import { Avatar } from "../../components/avatar";
 import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon } from "../../components/icons";
@@ -7,9 +7,9 @@ import { Adf } from "../editor/adf";
 import { childrenByParent } from "./sub-issue-model";
 import { statusOf } from "./sub-issue-model";
 import { Text } from "../../components/text";
-import { statusDuration } from "@localboard/shared/view-model";
-import { priorityLabel } from "@localboard/shared/priority";
-import { epicName, epicOf } from "@localboard/shared/epics";
+import { statusDuration } from "@lira/shared/view-model";
+import { priorityLabel } from "@lira/shared/priority";
+import { epicName, epicOf } from "@lira/shared/epics";
 import { useIssueDescription } from "../../state/server-data";
 
 /** Linear's Quick look (→ in a menu): the highlighted issue's peek body. Where it sits is the caller's. */

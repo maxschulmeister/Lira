@@ -17,8 +17,8 @@ import {
 import { existsSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
-import { appRootIdentity } from "@localboard/contracts/app-root";
-import { DESKTOP_ACTIVATION_PROTOCOL_VERSION, resolveDesktopActivationAddress, type DesktopActivationRequest, type DesktopActivationResponse } from "@localboard/contracts/desktop-activation";
+import { appRootIdentity } from "@lira/contracts/app-root";
+import { DESKTOP_ACTIVATION_PROTOCOL_VERSION, resolveDesktopActivationAddress, type DesktopActivationRequest, type DesktopActivationResponse } from "@lira/contracts/desktop-activation";
 import {
   DESKTOP_FLUSH,
   DESKTOP_FLUSHED,
@@ -31,7 +31,7 @@ import {
   DESKTOP_SET_THEME,
   MAX_BADGE_COUNT,
   externalWebUrl,
-} from "@localboard/contracts/desktop-bridge";
+} from "@lira/contracts/desktop-bridge";
 import {
   DESKTOP_UPDATE_CHANGED,
   DESKTOP_UPDATE_CHECK,
@@ -39,11 +39,11 @@ import {
   DESKTOP_UPDATE_INSTALL,
   DESKTOP_UPDATE_STATE,
   type DesktopUpdateState,
-} from "@localboard/contracts/desktop-update";
-import { defaultCacheRoot } from "@localboard/server/cli/env";
-import { installService, uninstallService } from "@localboard/server/service-install";
-import { defaultAppRoot, readSavedPort } from "@localboard/server/cli/env";
-import { DEFAULT_PORT, PORT_FALLBACKS } from "@localboard/server/config";
+} from "@lira/contracts/desktop-update";
+import { defaultCacheRoot } from "@lira/server/cli/env";
+import { installService, uninstallService } from "@lira/server/service-install";
+import { defaultAppRoot, readSavedPort } from "@lira/server/cli/env";
+import { DEFAULT_PORT, PORT_FALLBACKS } from "@lira/server/config";
 import manifest from "../../../package.json";
 import { startActivationServer, type ActivationServer } from "./activation";
 import { startBackend, type DesktopBackend } from "./backend";
@@ -58,19 +58,19 @@ import { BOUNDS_PERSIST_DEBOUNCE_MS, MIN_WINDOW_SIZE, initialBounds, normalizeBo
 
 // Baked in at build time (scripts/build.ts). A "test" package fails closed without a disposable home, user data and
 // port, and never registers itself as an OS link handler, however it is launched.
-const flavor = process.env.LOCALBOARD_DESKTOP_FLAVOR === "test" ? "test" : "release";
-const development = process.env.LOCALBOARD_DESKTOP_DEV === "1";
+const flavor = process.env.LIRA_DESKTOP_FLAVOR === "test" ? "test" : "release";
+const development = process.env.LIRA_DESKTOP_DEV === "1";
 // Stamped at build time (scripts/build.ts) with the version the package, its sidecar and CLI carry.
-const appVersion = process.env.LOCALBOARD_DESKTOP_VERSION?.trim() || manifest.version;
+const appVersion = process.env.LIRA_DESKTOP_VERSION?.trim() || manifest.version;
 const isolated = !app.isPackaged || flavor === "test";
-const home = process.env.LOCALBOARD_HOME?.trim() || undefined;
-const userDataOverride = process.env.LOCALBOARD_DESKTOP_USER_DATA?.trim() || undefined;
+const home = process.env.LIRA_HOME?.trim() || undefined;
+const userDataOverride = process.env.LIRA_DESKTOP_USER_DATA?.trim() || undefined;
 const root = home ? resolve(home) : defaultAppRoot();
 const scheme = appScheme(app.isPackaged);
 const origin = appOrigin(scheme);
 const FLUSH_TIMEOUT_MS = 3_000;
 const appSignal = new AbortController();
-const traceStartup = process.env.LOCALBOARD_TRACE_STARTUP === "1";
+const traceStartup = process.env.LIRA_TRACE_STARTUP === "1";
 const startupMark = (stage: string) => {
   if (traceStartup) console.error(`[startup] ${stage} ${Math.round(process.uptime() * 1000)}ms`);
 };
@@ -79,21 +79,21 @@ startupMark("main-loaded");
 // Unpacked runs point Electron at main.cjs; packaged apps keep it in dist/.
 const shellDir = () => app.isPackaged ? join(app.getAppPath(), "dist") : app.getAppPath();
 
-app.setName("LocalBoard");
+app.setName("Lira");
 // Keep V8's nursery compact on large workspaces so rapid board switches don't balloon RSS, without slowing startup JIT.
 app.commandLine.appendSwitch("js-flags", "--max-semi-space-size=8");
 if (development) app.commandLine.appendSwitch("remote-debugging-address", "127.0.0.1");
 if (isolated && (!home || !userDataOverride)) {
-  process.stderr.write("This LocalBoard test build requires its disposable app home and Electron user-data directory.\n");
+  process.stderr.write("This Lira test build requires its disposable app home and Electron user-data directory.\n");
   app.exit(1);
 }
 // Keep Chromium cookie encryption local without requesting OS credential storage.
 if (isolated || userDataOverride) app.commandLine.appendSwitch("use-mock-keychain");
-if (userDataOverride && !isAbsolute(userDataOverride)) throw new Error("LOCALBOARD_DESKTOP_USER_DATA must be an absolute path.");
-// Chromium's profile stays out of the LocalBoard app root, which shares the "LocalBoard" Application Support name; T3
+if (userDataOverride && !isAbsolute(userDataOverride)) throw new Error("LIRA_DESKTOP_USER_DATA must be an absolute path.");
+// Chromium's profile stays out of the Lira app root, which shares the "Lira" Application Support name; T3
 // likewise keeps its own user-data directory. The single-instance lock is keyed to this directory, so a disposable run
 // never collides with an installed app.
-app.setPath("userData", userDataOverride ?? join(app.getPath("appData"), "LocalBoard Desktop"));
+app.setPath("userData", userDataOverride ?? join(app.getPath("appData"), "Lira Desktop"));
 // Must run synchronously before Electron emits ready.
 protocol.registerSchemesAsPrivileged([{ scheme, privileges: { ...SCHEME_PRIVILEGES, codeCache: app.isPackaged } }]);
 
@@ -137,38 +137,38 @@ function backendOptions() {
     throw new Error("Desktop development requires an isolated server port.");
   }
   if (flavor === "test") {
-    // The default port and its fallbacks belong to the installed LocalBoard.
+    // The default port and its fallbacks belong to the installed Lira.
     const preferred = port ?? readSavedPort(root);
     const range = port === undefined && preferred !== undefined
       ? Array.from({ length: PORT_FALLBACKS + 1 }, (_, i) => preferred + i)
       : [preferred];
     if (preferred === undefined || range.some((candidate) => candidate === undefined || forbiddenPort(candidate))) {
-      throw new Error("A LocalBoard test build needs PORT or a saved port away from 4747–4756 and 6000.");
+      throw new Error("A Lira test build needs PORT or a saved port away from 4747–4756 and 6000.");
     }
   }
   const bootstrap = { home, port, development };
   const common = { bootstrap, appRoot: root, version: appVersion, signal: appSignal.signal };
   if (development) {
-    const bun = process.env.LOCALBOARD_DESKTOP_BUN;
-    const entry = process.env.LOCALBOARD_DESKTOP_SERVER_ENTRY;
+    const bun = process.env.LIRA_DESKTOP_BUN;
+    const entry = process.env.LIRA_DESKTOP_SERVER_ENTRY;
     if (!bun || !entry || !isAbsolute(entry)) throw new Error("The desktop dev runner did not provide the Bun server entry.");
     return { ...common, executable: bun, args: [...devBunFlags(), "--no-env-file", entry] };
   }
   const resources = app.isPackaged ? process.resourcesPath : join(shellDir(), "resources");
-  const sidecar = process.platform === "win32" ? "localboard.exe" : "localboard";
+  const sidecar = process.platform === "win32" ? "lira.exe" : "lira";
   const bundled = { ...common, executable: join(resources, sidecar), args: [] };
   // The launch smoke test owns the sidecar and verifies it exits with the windowed app.
-  if (flavor === "test" && process.env.LOCALBOARD_TEST_OWN_SIDECAR === "1") return bundled;
-  return { ...bundled, packaged: { bundle: app.isPackaged ? resolve(process.resourcesPath, "../..") : shellDir(), explicitHome: home ? root : undefined, preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "LocalBoard Desktop"), join(homedir(), "Library", "Preferences", `com.localboard.app${flavor === "test" ? ".test" : ""}.plist`), join(homedir(), "Library", "Saved Application State", `com.localboard.app${flavor === "test" ? ".test" : ""}.savedState`)] } };
+  if (flavor === "test" && process.env.LIRA_TEST_OWN_SIDECAR === "1") return bundled;
+  return { ...bundled, packaged: { bundle: app.isPackaged ? resolve(process.resourcesPath, "../..") : shellDir(), explicitHome: home ? root : undefined, preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "Lira Desktop"), join(homedir(), "Library", "Preferences", `com.lira.app${flavor === "test" ? ".test" : ""}.plist`), join(homedir(), "Library", "Saved Application State", `com.lira.app${flavor === "test" ? ".test" : ""}.savedState`)] } };
 }
 
 /** Extra Bun flags the dev runner passes to the source sidecar (`bun run profile:startup` adds `--cpu-prof`). Dev only. */
 function devBunFlags(): string[] {
-  const raw = process.env.LOCALBOARD_DESKTOP_BUN_FLAGS;
+  const raw = process.env.LIRA_DESKTOP_BUN_FLAGS;
   if (!raw) return [];
   const flags: unknown = JSON.parse(raw);
   if (!Array.isArray(flags) || !flags.every((flag) => typeof flag === "string" && flag.startsWith("--"))) {
-    throw new Error("LOCALBOARD_DESKTOP_BUN_FLAGS must be a JSON array of Bun flags.");
+    throw new Error("LIRA_DESKTOP_BUN_FLAGS must be a JSON array of Bun flags.");
   }
   return flags;
 }
@@ -193,7 +193,7 @@ async function launchBackend(): Promise<void> {
 function backendExited(dead: DesktopBackend) {
   if (backend !== dead || quitting || updateInstalling) return;
   listener = undefined;
-  console.error("The LocalBoard server exited unexpectedly; restarting it.");
+  console.error("The Lira server exited unexpectedly; restarting it.");
   scheduleBackendRestart();
 }
 
@@ -203,12 +203,12 @@ function scheduleBackendRestart() {
     restartTimer = undefined;
     if (quitting) return;
     void launchBackend().then(() => {
-      console.error(`The LocalBoard server is back on ${listener}.`);
+      console.error(`The Lira server is back on ${listener}.`);
       // The renderer reconnects by itself (T3); only a page that failed to load while the server was down reloads.
       retryFailedLoad?.();
     }, (error) => {
       if (quitting) return;
-      console.error("The LocalBoard server could not restart:", error instanceof Error ? error.message : error);
+      console.error("The Lira server could not restart:", error instanceof Error ? error.message : error);
       scheduleBackendRestart();
     });
   }, delay);
@@ -287,7 +287,7 @@ function createWindow(): BrowserWindow {
     minHeight: MIN_WINDOW_SIZE.height,
     show: true,
     backgroundColor: windowBg(savedTheme),
-    title: "LocalBoard",
+    title: "Lira",
     // Linear's macOS window: no title bar; the traffic lights sit in the sidebar's first row, 8px down and 44px tall
     // (apps/web/src/features/navigation/title-bar.css).
     ...(process.platform === "darwin" ? { titleBarStyle: "hidden" as const, trafficLightPosition: TRAFFIC_LIGHTS } : {}),
@@ -296,7 +296,7 @@ function createWindow(): BrowserWindow {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
-      ...(traceStartup ? { additionalArguments: ["--localboard-trace-startup"] } : {}),
+      ...(traceStartup ? { additionalArguments: ["--lira-trace-startup"] } : {}),
     },
   });
   window = next;
@@ -390,8 +390,8 @@ function createWindow(): BrowserWindow {
       buttons: ["Leave", "Stay"],
       defaultId: 1,
       cancelId: 1,
-      message: "Leave LocalBoard?",
-      detail: "Some changes have not reached Jira yet. They are kept on this computer and sent the next time LocalBoard opens.",
+      message: "Leave Lira?",
+      detail: "Some changes have not reached Jira yet. They are kept on this computer and sent the next time Lira opens.",
     });
     if (choice === 0) event.preventDefault();
   });
@@ -417,7 +417,7 @@ function createWindow(): BrowserWindow {
     routesReady = false;
     retryFailedLoad = undefined;
     if (!RECOVERABLE_RENDER_EXITS.has(details.reason) || next.isDestroyed() || quitting) return;
-    console.error(`The LocalBoard window's renderer ${details.reason}; reloading in ${recovery.crashed()} ms.`);
+    console.error(`The Lira window's renderer ${details.reason}; reloading in ${recovery.crashed()} ms.`);
   });
 
   if (saved.maximized) next.maximize();
@@ -425,7 +425,7 @@ function createWindow(): BrowserWindow {
     startupMark("window-ready-to-show");
     if (!next.isVisible()) next.show();
     readState();
-    if (development && !process.env.LOCALBOARD_STARTUP_PROFILE_DIR) contents.openDevTools({ mode: "detach" });
+    if (development && !process.env.LIRA_STARTUP_PROFILE_DIR) contents.openDevTools({ mode: "detach" });
   });
   next.on("closed", () => {
     recovery.cancel();
@@ -440,14 +440,14 @@ function createWindow(): BrowserWindow {
   return next;
 }
 
-// --- `localboard app` activation (T3 DesktopAppActivation: a user-private socket per app root) ---
+// --- `lira app` activation (T3 DesktopAppActivation: a user-private socket per app root) ---
 
 function activationRequest(request: DesktopActivationRequest): DesktopActivationResponse {
   const reply = { version: DESKTOP_ACTIVATION_PROTOCOL_VERSION, requestId: request.requestId } as const;
   if (request.appRootId !== appRootIdentity(root)) {
-    return { ...reply, ok: false, code: "wrong-root", message: "This LocalBoard app serves another app home." };
+    return { ...reply, ok: false, code: "wrong-root", message: "This Lira app serves another app home." };
   }
-  if (quitting || !backend) return { ...reply, ok: false, code: "unavailable", message: "LocalBoard is starting or quitting." };
+  if (quitting || !backend) return { ...reply, ok: false, code: "unavailable", message: "Lira is starting or quitting." };
   if (request.type === "quit") {
     setTimeout(() => app.quit(), 25);
     return { ...reply, ok: true };
@@ -466,22 +466,22 @@ async function startActivation() {
       address,
       userId,
       handle: activationRequest,
-      onError: (error) => console.error("The localboard app socket could not be restored:", error),
+      onError: (error) => console.error("The lira app socket could not be restored:", error),
     });
     if (quitting) await activation.close();
   } catch (error) {
-    console.error(`Could not listen for \`localboard app\` at ${address.address}:`, error);
+    console.error(`Could not listen for \`lira app\` at ${address.address}:`, error);
   }
 }
 
-// --- First-launch `localboard` command (T3 DesktopCliCommand) ---
+// --- First-launch `lira` command (T3 DesktopCliCommand) ---
 
 /**
  * Only an installed release on its own home puts the command on PATH by default; a test package, or a release run on a
- * disposable home or user data, needs LOCALBOARD_DESKTOP_CLI_INSTALL=1.
+ * disposable home or user data, needs LIRA_DESKTOP_CLI_INSTALL=1.
  */
 function cliInstallEnabled() {
-  const setting = process.env.LOCALBOARD_DESKTOP_CLI_INSTALL?.trim();
+  const setting = process.env.LIRA_DESKTOP_CLI_INSTALL?.trim();
   if (!app.isPackaged || development || process.platform === "win32") return false;
   return flavor === "test" || home || userDataOverride ? setting === "1" : setting !== "0";
 }
@@ -492,9 +492,9 @@ async function setUpCliCommand() {
   try {
     await installService({ appRoot: root, explicitHome: home ? root : undefined,
       source: options.executable, version: appVersion, runningPid: backend?.readiness.owner.pid, runningVersion: backend?.readiness.version,
-      installer: { kind: "cli", path: join(homedir(), ".local", "bin", "localboard") } });
+      installer: { kind: "cli", path: join(homedir(), ".local", "bin", "lira") } });
   } catch (error) {
-    console.error("Could not install the localboard command:", error instanceof Error ? error.message : error);
+    console.error("Could not install the lira command:", error instanceof Error ? error.message : error);
   }
 }
 
@@ -502,8 +502,8 @@ async function setUpCliCommand() {
 
 /** The updater this launch may use, or why it has none. */
 function updateSource(): { updater?: Updater; disabledReason: string | null; feedUrl?: string } {
-  if (process.env.LOCALBOARD_DISABLE_AUTO_UPDATE?.trim() === "1") {
-    return { disabledReason: "Updates are turned off by LOCALBOARD_DISABLE_AUTO_UPDATE." };
+  if (process.env.LIRA_DISABLE_AUTO_UPDATE?.trim() === "1") {
+    return { disabledReason: "Updates are turned off by LIRA_DISABLE_AUTO_UPDATE." };
   }
   if (process.platform !== "darwin") return { disabledReason: "Automatic updates come to this platform later." };
   if (development || !app.isPackaged) return { disabledReason: "Automatic updates are only available in packaged builds." };
@@ -514,14 +514,14 @@ function updateSource(): { updater?: Updater; disabledReason: string | null; fee
   }
   let feedUrl: string | undefined;
   // T3's opt-in local feed (scripts/mock-update-server.ts), replacing the packaged GitHub feed.
-  if (process.env.LOCALBOARD_DESKTOP_MOCK_UPDATES?.trim() === "1") {
-    const port = Number(process.env.LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_PORT);
+  if (process.env.LIRA_DESKTOP_MOCK_UPDATES?.trim() === "1") {
+    const port = Number(process.env.LIRA_DESKTOP_MOCK_UPDATE_SERVER_PORT);
     if (!Number.isInteger(port) || port < 1 || port > 65535 || forbiddenPort(port)) {
-      return { disabledReason: "LOCALBOARD_DESKTOP_MOCK_UPDATE_SERVER_PORT must be a port outside 4747–4756 and 6000." };
+      return { disabledReason: "LIRA_DESKTOP_MOCK_UPDATE_SERVER_PORT must be a port outside 4747–4756 and 6000." };
     }
     feedUrl = `http://127.0.0.1:${port}`;
   } else if (flavor === "test") {
-    return { disabledReason: "A LocalBoard test build updates only from the local mock feed." };
+    return { disabledReason: "A Lira test build updates only from the local mock feed." };
   }
   // Loaded only here: electron-updater's macOS updater wires itself to Squirrel.Mac when first touched.
   const { autoUpdater } = require("electron-updater") as typeof import("electron-updater");
@@ -577,14 +577,14 @@ function handle(channel: string, operation: (event: IpcMainInvokeEvent, payload:
   ipcMain.removeHandler(channel);
   ipcMain.handle(channel, (event, payload) => {
     if (!isTrustedSender(event, window, rendererBase)) {
-      throw new Error(`Rejected ${channel} from a sender that is not the LocalBoard window.`);
+      throw new Error(`Rejected ${channel} from a sender that is not the Lira window.`);
     }
     return operation(event, payload);
   });
 }
 
 function registerIpc() {
-  if (traceStartup) handle("localboard:startup-trace", (_event, payload) => {
+  if (traceStartup) handle("lira:startup-trace", (_event, payload) => {
     if (typeof payload !== "object" || payload === null) return;
     const report = payload as { elapsed?: unknown; resources?: unknown };
     if (typeof report.elapsed !== "number" || !Number.isFinite(report.elapsed) || !Array.isArray(report.resources)) return;
@@ -594,7 +594,7 @@ function registerIpc() {
     startupMark(`first-ticket renderer=${Math.round(report.elapsed)}ms resources=${JSON.stringify(resources)}`);
   });
   handle(DESKTOP_SERVER_INFO, () => {
-    if (!backend || !listener) throw new Error("The LocalBoard server is restarting.");
+    if (!backend || !listener) throw new Error("The Lira server is restarting.");
     return backend.readiness;
   });
   handle(DESKTOP_SET_BADGE, (_event, count) => {
@@ -655,8 +655,8 @@ async function flushRenderer() {
 
 function fail(error: unknown) {
   if (appSignal.signal.aborted) return;
-  console.error("LocalBoard could not start:", error);
-  dialog.showErrorBox("LocalBoard could not start", error instanceof Error ? error.message : String(error));
+  console.error("Lira could not start:", error);
+  dialog.showErrorBox("Lira could not start", error instanceof Error ? error.message : String(error));
   app.quit();
 }
 
@@ -748,7 +748,7 @@ if (primary) {
     setImmediate(() => {
       if (appSignal.signal.aborted) return;
       Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenu({
-        appName: "LocalBoard",
+        appName: "Lira",
         platform: process.platform,
         development,
         contents: (command) => {
@@ -767,12 +767,12 @@ if (primary) {
         uninstall: () => {
           void (async () => {
             const result = await dialog.showMessageBox({ type: "warning", buttons: ["Cancel", "Uninstall"], defaultId: 0, cancelId: 0,
-              message: "Uninstall LocalBoard?", detail: "Your Jira connections and local data will be kept.", checkboxLabel: "Also delete my data", checkboxChecked: false });
+              message: "Uninstall Lira?", detail: "Your Jira connections and local data will be kept.", checkboxLabel: "Also delete my data", checkboxChecked: false });
             if (result.response !== 1) return;
             await flushRenderer();
             for (const open of BrowserWindow.getAllWindows()) open.destroy();
             await uninstallService({ appRoot: root, explicitHome: home ? root : undefined, deleteData: result.checkboxChecked,
-              cacheRoot: home ? root : defaultCacheRoot(), preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "LocalBoard Desktop")] });
+              cacheRoot: home ? root : defaultCacheRoot(), preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "Lira Desktop")] });
             app.exit(0);
           })().catch(fail);
         },

@@ -8,7 +8,7 @@ type Environment = Record<string, string | undefined>;
 /** Runs a command; exit code 127 when it isn't found. */
 export type Run = (command: string[], env?: Environment) => Promise<{ exitCode: number; stdout: string }>;
 
-const MARK = "__LOCALBOARD_PATH__";
+const MARK = "__LIRA_PATH__";
 const TIMEOUT_MS = 5_000;
 /** A re-read within this window reuses the last one: Settings' "Check again" can be pressed repeatedly. */
 const FRESH_MS = 10_000;

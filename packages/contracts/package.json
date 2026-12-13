@@ -1,5 +1,5 @@
 {
-  "name": "@localboard/contracts",
+  "name": "@lira/contracts",
   "private": true,
   "type": "module",
   "exports": {

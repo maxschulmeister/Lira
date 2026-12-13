@@ -1,7 +1,7 @@
 import { createInterface } from "node:readline/promises";
-import type { LocalSettings } from "@localboard/server/config";
-import { instanceHome, localSettings } from "@localboard/server/server-config";
-import { saveInstanceSetup } from "@localboard/server/setup-service";
+import type { LocalSettings } from "@lira/server/config";
+import { instanceHome, localSettings } from "@lira/server/server-config";
+import { saveInstanceSetup } from "@lira/server/setup-service";
 import { runSetup } from "./setup-flow";
 
 if (process.argv.includes("--help")) {

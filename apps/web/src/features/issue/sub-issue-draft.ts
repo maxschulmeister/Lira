@@ -1,18 +1,18 @@
-import { type Board, type Issue, type IssueDraft } from "@localboard/shared/issue-model";
-import { subIssueParent } from "@localboard/shared/epics";
+import { type Board, type Issue, type IssueDraft } from "@lira/shared/issue-model";
+import { subIssueParent } from "@lira/shared/epics";
 import { get, ME, issueBoard } from "../../state/store";
 import { childrenByParent } from "./sub-issue-model";
-import { discardLateMedia, documentHasMedia, normalizeDocument, type AdfDocument } from "@localboard/shared/document";
+import { discardLateMedia, documentHasMedia, normalizeDocument, type AdfDocument } from "@lira/shared/document";
 import { adfToText } from "../../state/document-text";
-import { statusType } from "@localboard/shared/inbox-model";
-import { createAssignee, type AutoAssignPreferences } from "@localboard/shared/auto-assign";
+import { statusType } from "@lira/shared/inbox-model";
+import { createAssignee, type AutoAssignPreferences } from "@lira/shared/auto-assign";
 import { readStored } from "../../lib/browser-storage";
 import { savedAutomations } from "../../state/browser-preferences";
-import { defaultChildType, defaultIssueType } from "@localboard/shared/issue-properties";
+import { defaultChildType, defaultIssueType } from "@lira/shared/issue-properties";
 
 
 /** Where one issue's inline sub-issue draft is kept across reloads. */
-const subIssueDraftPrefix = (namespace: string) => `localboard:sub-issue-draft:v1:${namespace}:`;
+const subIssueDraftPrefix = (namespace: string) => `lira:sub-issue-draft:v1:${namespace}:`;
 export const subIssueDraftKey = (namespace: string, parent: string) => `${subIssueDraftPrefix(namespace)}${parent}`;
 
 /** Drops a deleted parent's inline sub-issue draft and cancels any late media still resolving for it. Returns whether a draft existed. */

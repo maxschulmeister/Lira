@@ -6,8 +6,8 @@
  * Stages a release in a local folder (default dist/release-staging/v<version>) and publishes nothing. It decides the
  * channel from the version (stable, nightly or preview; `--decide` prints only that), builds the signed DMG and ZIP with
  * the update manifest electron-builder writes for that channel (`latest-mac.yml` for stable) and their blockmaps (or
- * takes them from `--from`), archives the app's own sidecar as the CLI (`localboard-darwin-arm64.tar.gz`, the name
- * install.sh and `localboard update` read), and writes SHA256SUMS (and checksums.txt for older installers) over the DMG,
+ * takes them from `--from`), archives the app's own sidecar as the CLI (`lira-darwin-arm64.tar.gz`, the name
+ * install.sh and `lira update` read), and writes SHA256SUMS (and checksums.txt for older installers) over the DMG,
  * ZIP and CLI archives. Then it verifies what it staged: every manifest file's sha512 and size, the blockmaps, the
  * checksums, and that the archived CLI reports the release version. `--verify <dir>` re-runs only the verification.
  */
@@ -21,7 +21,7 @@ import { releaseDecision, type ReleaseDecision } from "../apps/desktop/scripts/r
 import { sidecarPath } from "../apps/desktop/scripts/sign";
 
 const repo = resolve(import.meta.dir, "..");
-const CLI_ARCHIVE = "localboard-darwin-arm64.tar.gz";
+const CLI_ARCHIVE = "lira-darwin-arm64.tar.gz";
 const RELEASE_FILE = "release.json";
 
 type FeedFile = { url: string; sha512: string; size: number };
@@ -39,7 +39,7 @@ function run(command: string[], label: string, env?: Record<string, string>) {
 /** Copies one build's release files into `outDir`, archives the CLI and writes the checksums. */
 export function stageRelease(options: { buildDir: string; outDir: string; decision: ReleaseDecision; productName?: string }): string[] {
   const { buildDir, outDir, decision } = options;
-  const productName = options.productName ?? "LocalBoard";
+  const productName = options.productName ?? "Lira";
   const stem = `${productName.replace(/ /g, "-")}-${decision.version}-arm64`;
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
@@ -57,11 +57,11 @@ export function stageRelease(options: { buildDir: string; outDir: string; decisi
 
   // The CLI archive is the app's own signed sidecar, so the CLI, desktop and sidecar cannot drift apart.
   const app = join(buildDir, "mac-arm64", `${productName}.app`);
-  const scratch = mkdtempSync(join(realpathSync(tmpdir()), "localboard-cli-archive-"));
+  const scratch = mkdtempSync(join(realpathSync(tmpdir()), "lira-cli-archive-"));
   try {
-    copyFileSync(sidecarPath(app), join(scratch, "localboard"));
-    run(["chmod", "755", join(scratch, "localboard")], "chmod");
-    run(["tar", "-czf", join(outDir, CLI_ARCHIVE), "-C", scratch, "localboard"], "Archiving the CLI");
+    copyFileSync(sidecarPath(app), join(scratch, "lira"));
+    run(["chmod", "755", join(scratch, "lira")], "chmod");
+    run(["tar", "-czf", join(outDir, CLI_ARCHIVE), "-C", scratch, "lira"], "Archiving the CLI");
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -69,7 +69,7 @@ export function stageRelease(options: { buildDir: string; outDir: string; decisi
   const summed = [...installers, CLI_ARCHIVE].sort();
   const sums = summed.map((name) => `${sha("sha256", join(outDir, name), "hex")}  ${name}`).join("\n") + "\n";
   writeFileSync(join(outDir, "SHA256SUMS"), sums);
-  // install.sh and `localboard update` read SHA256SUMS; older installers read checksums.txt.
+  // install.sh and `lira update` read SHA256SUMS; older installers read checksums.txt.
   writeFileSync(join(outDir, "checksums.txt"), sums);
   writeFileSync(join(outDir, RELEASE_FILE), `${JSON.stringify({ ...decision, files: readdirSync(outDir).sort() }, null, 2)}\n`);
   return readdirSync(outDir).sort();
@@ -117,14 +117,14 @@ export function verifyStaging(dir: string): string[] {
   if (check.exitCode !== 0) throw new Error(`shasum -c SHA256SUMS: ${check.stdout}${check.stderr}`);
   lines.push(`shasum -a 256 -c SHA256SUMS: ${check.stdout.toString().trim().split("\n").join("; ")}`);
 
-  const scratch = mkdtempSync(join(realpathSync(tmpdir()), "localboard-cli-verify-"));
+  const scratch = mkdtempSync(join(realpathSync(tmpdir()), "lira-cli-verify-"));
   try {
     run(["tar", "-xzf", join(dir, CLI_ARCHIVE), "-C", scratch], `Unpacking ${CLI_ARCHIVE}`);
-    if (JSON.stringify(readdirSync(scratch)) !== JSON.stringify(["localboard"])) throw new Error(`${CLI_ARCHIVE} holds ${readdirSync(scratch).join(", ")}.`);
-    const env = { PATH: "/usr/bin:/bin", HOME: scratch, LOCALBOARD_HOME: join(scratch, "home") };
-    const version = run([join(scratch, "localboard"), "--version"], "localboard --version", env).trim();
-    if (version !== `localboard v${decision.version}`) throw new Error(`The archived CLI reports "${version}".`);
-    lines.push(`${CLI_ARCHIVE}: one executable, \`localboard --version\` → ${version}`);
+    if (JSON.stringify(readdirSync(scratch)) !== JSON.stringify(["lira"])) throw new Error(`${CLI_ARCHIVE} holds ${readdirSync(scratch).join(", ")}.`);
+    const env = { PATH: "/usr/bin:/bin", HOME: scratch, LIRA_HOME: join(scratch, "home") };
+    const version = run([join(scratch, "lira"), "--version"], "lira --version", env).trim();
+    if (version !== `lira v${decision.version}`) throw new Error(`The archived CLI reports "${version}".`);
+    lines.push(`${CLI_ARCHIVE}: one executable, \`lira --version\` → ${version}`);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -152,9 +152,9 @@ if (import.meta.main) {
     process.exit(0);
   }
   const outDir = resolve(values.out ?? join(repo, "dist", "release-staging", decision.tag));
-  const productName = values.test ? "LocalBoard Test" : "LocalBoard";
+  const productName = values.test ? "Lira Test" : "Lira";
   let buildDir = values.from ? resolve(values.from) : undefined;
-  const scratch = buildDir ? undefined : mkdtempSync(join(realpathSync(tmpdir()), "localboard-release-build-"));
+  const scratch = buildDir ? undefined : mkdtempSync(join(realpathSync(tmpdir()), "lira-release-build-"));
   try {
     if (!buildDir) {
       buildDir = scratch!;

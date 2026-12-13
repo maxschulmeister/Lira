@@ -1,6 +1,6 @@
 import { apiURL, fetchApi } from "../../lib/profile";
-import { normalizeDocument, type AdfDocument, type AdfNode } from "@localboard/shared/document";
-import type { Attachment } from "@localboard/shared/attachment-media";
+import { normalizeDocument, type AdfDocument, type AdfNode } from "@lira/shared/document";
+import type { Attachment } from "@lira/shared/attachment-media";
 
 /** Copy remote bytes once into local storage; copied descriptions never depend on the new Jira issue existing. */
 export async function copyCommentDocument(

@@ -1,5 +1,5 @@
 import { casual } from "chrono-node/en";
-import { typedDetail, typedLabel, type TimeOption, type TypedDuration } from "@localboard/shared/time-options";
+import { typedDetail, typedLabel, type TimeOption, type TypedDuration } from "@lira/shared/time-options";
 
 /** Linear's number words (`ZSt`), read as digits before a typed time is parsed: "two days" is "2 days". */
 const NUMBERS: Record<string, number> = {

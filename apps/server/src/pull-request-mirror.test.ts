@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from "bun:test";
 import { Database } from "bun:sqlite";
-import type { PullRequest } from "@localboard/shared/pull-requests";
+import type { PullRequest } from "@lira/shared/pull-requests";
 import { issueProjection } from "./issue-projection";
 import { issueStore } from "./issue-store";
 import { createPullRequestMirror } from "./pull-request-mirror";

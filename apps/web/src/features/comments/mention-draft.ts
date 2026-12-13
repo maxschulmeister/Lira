@@ -1,5 +1,5 @@
-import type { IssueComment } from "@localboard/shared/comment-thread";
-import type { AdfDocument, AdfNode } from "@localboard/shared/document";
+import type { IssueComment } from "@lira/shared/comment-thread";
+import type { AdfDocument, AdfNode } from "@lira/shared/document";
 
 /** Starts a reply to someone's reply with an @mention of them, as Jira's Reply button does. The mention goes where the
  *  caret will be: Linear's Reply to comment focuses the reply box at its end (`focusAtEnd`), so with a saved draft the

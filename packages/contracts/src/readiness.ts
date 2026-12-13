@@ -1,4 +1,4 @@
-export const READINESS_PATH = "/.well-known/localboard/readiness";
+export const READINESS_PATH = "/.well-known/lira/readiness";
 export const READINESS_PROTOCOL = 1;
 
 export type ServerOwnerKind = "cli" | "desktop";

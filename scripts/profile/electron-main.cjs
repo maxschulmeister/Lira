@@ -1,6 +1,6 @@
 // Adapted from pingdotgg/t3code@2306a1f2 scripts/profile-startup.mjs
 // Electron main-process CPU profile for `bun run profile:startup`. scripts/dev-desktop.ts loads it with
-// NODE_OPTIONS="--require <this file>" only while LOCALBOARD_STARTUP_PROFILE_DIR is set. Electron's renderers and the Bun
+// NODE_OPTIONS="--require <this file>" only while LIRA_STARTUP_PROFILE_DIR is set. Electron's renderers and the Bun
 // sidecar inherit the variable too, so it profiles only Electron's main ("browser") process.
 "use strict";
 const fs = require("node:fs");
@@ -8,11 +8,11 @@ const inspector = require("node:inspector");
 const path = require("node:path");
 const { performance } = require("node:perf_hooks");
 
-const directory = process.env.LOCALBOARD_STARTUP_PROFILE_DIR;
+const directory = process.env.LIRA_STARTUP_PROFILE_DIR;
 if (directory && process.versions.electron && process.type === "browser") {
   const out = path.join(directory, "electron");
   fs.mkdirSync(out, { recursive: true });
-  const seconds = Number(process.env.LOCALBOARD_STARTUP_PROFILE_SECONDS) || 20;
+  const seconds = Number(process.env.LIRA_STARTUP_PROFILE_SECONDS) || 20;
   const session = new inspector.Session();
   session.connect();
   session.post("Profiler.setSamplingInterval", { interval: 1000 });
