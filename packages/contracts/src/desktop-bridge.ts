@@ -5,6 +5,7 @@ import type { ServerReadiness } from "./readiness";
 /** Renderer → main operations. Main answers only the app window's main frame on the app origin. */
 export const DESKTOP_SERVER_INFO = "localboard:server-info";
 export const DESKTOP_SET_BADGE = "localboard:set-badge";
+export const DESKTOP_SET_THEME = "localboard:set-theme";
 export const DESKTOP_OPEN_EXTERNAL = "localboard:open-external";
 export const DESKTOP_FOCUS_WINDOW = "localboard:focus-window";
 export const DESKTOP_ROUTES_READY = "localboard:routes-ready";
@@ -19,6 +20,8 @@ export type DesktopBridge = {
   serverInfo(): Promise<ServerReadiness>;
   /** The dock badge: unread Inbox rows. */
   setBadgeCount(count: number): Promise<void>;
+  /** Syncs the resolved app theme ("light" | "dark") so the native window opens with zero theme flash. */
+  setTheme?(theme: "light" | "dark"): Promise<void>;
   /** Opens an http(s) link in the default browser. */
   openExternal(url: string): Promise<boolean>;
   /** Raises and focuses the app window, e.g. after a notification click. */

@@ -10,6 +10,7 @@
   /* While a drag is under way the passed rows slide aside (dnd-kit's 250ms ease); the dragged one follows the pointer. */
   .ui-sortable[data-dragging] .ui-sortable-item {
     transition: transform 250ms ease;
+    will-change: transform;
   }
   .ui-sortable .ui-sortable-item[data-dragged] {
     z-index: 1;

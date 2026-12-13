@@ -31,7 +31,7 @@ import {
 } from "react";
 import { finishKeyboardAction, startKeyboardAction } from "../lib/keyboard-timing";
 import { Badge, IconMenuButton } from "../components/badge";
-import { PropertyPicker, type IssueField } from "../features/issue/personal-controls";
+import { PropertyPicker, type IssueField } from "../features/issue/board-controls";
 import { hasPullRequests, LinkBadges, PullRequestBadge, SubIssueBadge } from "../features/issue/card-badges";
 import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, TypeDot } from "../components/icons";
 import { ME, get, set, subscribe, timed, useStore, statusOf, issueBoardId } from "../state/store";
@@ -69,7 +69,7 @@ import {
   type Preferences,
   type Property,
 } from "@localboard/shared/view-model";
-import { BoardDetails, GroupMenu, groupMenuEntries } from "../features/issue/personal-controls";
+import { BoardDetails, GroupMenu, groupMenuEntries } from "../features/issue/board-controls";
 import { ContextMenu } from "../components/action-menu";
 import { Avatar } from "../components/avatar";
 import { shortDate } from "../lib/due-date";
@@ -83,7 +83,7 @@ import { SprintActions, StartSprint } from "../features/sprints/sprint-controls"
 import { onBoard } from "@localboard/shared/board-membership";
 import { issueKeyURL } from "../features/issue/issue-urls";
 /** How long the j/k selection rests before its details and its neighbours' load: stepping through cards fires no reads. */
-const PREFETCH_DELAY = 150;
+const PREFETCH_DELAY = 90;
 const NO_ISSUES: ReadonlyMap<string, Issue> = new Map();
 const EMPTY_SELECTION: ReadonlySet<string> = new Set();
 type GroupMeta = Pick<Bucket, "id" | "name" | "status">;

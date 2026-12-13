@@ -5,16 +5,33 @@ import { apiURL } from "../lib/profile";
 import { initialOf } from "@localboard/shared/person-name";
 
 
+const MAX_LOADED_CACHE = 512;
+const loadedAvatars = new Set<string>();
+
+function markAvatarLoaded(src: string) {
+  if (loadedAvatars.has(src)) return;
+  if (loadedAvatars.size >= MAX_LOADED_CACHE) {
+    const oldest = loadedAvatars.values().next().value;
+    if (oldest) loadedAvatars.delete(oldest);
+  }
+  loadedAvatars.add(src);
+}
+
 /** The person's Jira photo through the same-origin proxy; their initial while it loads or if it fails; a dashed ring for nobody. */
 /** `title` is the native tooltip, the person's name by default; null when a hover card names them instead. */
 export function Avatar({ user, size = 20, title }: { user: User | null; size?: number; title?: null }) {
+  const src = user?.avatar ? apiURL(avatarSrc(user.avatar) ?? user.avatar) : undefined;
+  const alreadyLoaded = Boolean(src && loadedAvatars.has(src));
   // A new photo URL starts loading again: the state belongs to the URL it was reached for.
   const [loading, setLoading] = useState<{
-    avatar?: string;
+    src?: string;
     state: "loading" | "loaded" | "broken";
-  }>({ avatar: user?.avatar, state: "loading" });
-  const state = loading.avatar === user?.avatar ? loading.state : "loading";
-  const setState = (next: "loaded" | "broken") => setLoading({ avatar: user?.avatar, state: next });
+  }>(() => ({ src, state: alreadyLoaded ? "loaded" : "loading" }));
+  const state = alreadyLoaded ? "loaded" : loading.src === src ? loading.state : "loading";
+  const setState = (next: "loaded" | "broken") => {
+    if (next === "loaded" && src) markAvatarLoaded(src);
+    setLoading({ src, state: next });
+  };
   const box = { width: size, height: size };
   if (!user)
     return (
@@ -36,11 +53,15 @@ export function Avatar({ user, size = 20, title }: { user: User | null; size?: n
   return (
     <span className="relative inline-block shrink-0" style={box} title={title === null ? undefined : user.name}>
       {state !== "loaded" && initial}
-      {user.avatar && state !== "broken" && (
+      {src && state !== "broken" && (
         <img
-          src={apiURL(avatarSrc(user.avatar) ?? user.avatar)}
-          onLoad={() => setState("loaded")}
-          onError={() => setState("broken")}
+          src={src}
+          decoding="async"
+          onLoad={alreadyLoaded ? undefined : () => setState("loaded")}
+          onError={() => {
+            loadedAvatars.delete(src);
+            setState("broken");
+          }}
           alt=""
           width={size}
           height={size}

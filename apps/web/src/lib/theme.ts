@@ -9,6 +9,7 @@ import {
   type ThemePreference,
 } from "@localboard/shared/theme";
 import { readStorage } from "./browser-storage";
+import { desktopBridge } from "./desktop";
 import { set } from "../state/store";
 
 const DARK_MEDIA = "(prefers-color-scheme: dark)";
@@ -35,6 +36,7 @@ export function applyTheme(
     doc.documentElement.dataset.theme = resolved;
     for (const meta of doc.head?.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]') ?? [])
       meta.content = THEME_COLORS[resolved];
+    if (doc === globalThis.document) void desktopBridge?.setTheme?.(resolved).catch(() => {});
   }
   return resolved;
 }

@@ -28,6 +28,7 @@ import {
   DESKTOP_ROUTES_READY,
   DESKTOP_SERVER_INFO,
   DESKTOP_SET_BADGE,
+  DESKTOP_SET_THEME,
   MAX_BADGE_COUNT,
   externalWebUrl,
 } from "@localboard/contracts/desktop-bridge";
@@ -260,17 +261,21 @@ function activate() {
 }
 
 const TRAFFIC_LIGHTS = { x: 18, y: 23 };
+const windowBg = (theme?: "light" | "dark") =>
+  (theme ? theme === "dark" : nativeTheme.shouldUseDarkColors) ? "#09090a" : "#efeff0";
+let savedTheme: "light" | "dark" | undefined;
 
 function createWindow(): BrowserWindow {
   startupMark("window-create");
   const saved = windowState.read();
+  if (saved.theme) savedTheme = saved.theme;
   const bounds = initialBounds(saved.bounds, displays());
   const next = new BrowserWindow({
     ...bounds,
     minWidth: MIN_WINDOW_SIZE.width,
     minHeight: MIN_WINDOW_SIZE.height,
     show: false,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#09090a" : "#efeff0",
+    backgroundColor: windowBg(savedTheme),
     title: "LocalBoard",
     // Linear's macOS window: no title bar; the traffic lights sit in the sidebar's first row, 8px down and 44px tall
     // (apps/web/src/features/navigation/title-bar.css).
@@ -305,7 +310,7 @@ function createWindow(): BrowserWindow {
     const state = readState();
     if (!state) return;
     try {
-      windowState.write(state);
+      windowState.write(savedTheme ? { ...state, theme: savedTheme } : state);
     } catch (error) {
       console.error("Could not save the window bounds:", error);
     }
@@ -316,9 +321,22 @@ function createWindow(): BrowserWindow {
     persistTimer = setTimeout(persist, BOUNDS_PERSIST_DEBOUNCE_MS);
   };
   for (const name of ["resize", "move", "maximize", "unmaximize"] as const) next.on(name as "resize", schedulePersist);
-  // Quitting destroys the window and a page's window.close() skips "close"; both still emit "closed", where the bounds
-  // last seen are written.
-  next.on("close", persist);
+  // On macOS, closing the window (⌘W / red button) hides it so reopening from the Dock is 1 frame (~16ms) instead of
+  // spinning up a new renderer. Quitting (⌘Q) or installing an update destroys it normally.
+  next.on("close", (event) => {
+    persist();
+    if (process.platform === "darwin" && !quitting && !updateInstalling) {
+      event.preventDefault();
+      if (next.isFullScreen()) {
+        next.once("leave-full-screen", () => {
+          if (!next.isDestroyed() && !quitting) next.hide();
+        });
+        next.setFullScreen(false);
+      } else {
+        next.hide();
+      }
+    }
+  });
 
   // Navigation: the app origin stays in the window; web links open in the browser; everything else is refused.
   contents.setWindowOpenHandler(({ url }) => {
@@ -562,6 +580,18 @@ function registerIpc() {
       throw new Error("Invalid badge count.");
     }
     if (process.platform === "darwin" || process.platform === "linux") app.setBadgeCount(count);
+  });
+  handle(DESKTOP_SET_THEME, (_event, theme) => {
+    if (theme !== "light" && theme !== "dark") throw new Error("Invalid theme.");
+    if (savedTheme === theme) return;
+    savedTheme = theme;
+    if (window && !window.isDestroyed()) window.setBackgroundColor(windowBg(theme));
+    try {
+      const current = windowState.read();
+      windowState.write({ ...current, theme });
+    } catch (error) {
+      console.error("Could not save the window theme:", error);
+    }
   });
   handle(DESKTOP_OPEN_EXTERNAL, async (_event, value) => {
     const url = externalWebUrl(value);

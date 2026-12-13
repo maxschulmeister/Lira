@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 export type Bounds = { x: number; y: number; width: number; height: number };
-export type WindowState = { bounds?: Bounds; maximized: boolean };
+export type WindowState = { bounds?: Bounds; maximized: boolean; theme?: "light" | "dark" };
 
 export const DEFAULT_WINDOW_SIZE = { width: 1280, height: 850 } as const;
 export const MIN_WINDOW_SIZE = { width: 640, height: 420 } as const;
@@ -44,7 +44,8 @@ export function normalizeBounds(value: unknown): Bounds | undefined {
 export function parseWindowState(text: string): WindowState {
   try {
     const value = JSON.parse(text) as Record<string, unknown>;
-    return { bounds: normalizeBounds(value.bounds), maximized: value.maximized === true };
+    const theme = value.theme === "light" || value.theme === "dark" ? value.theme : undefined;
+    return { bounds: normalizeBounds(value.bounds), maximized: value.maximized === true, ...(theme ? { theme } : {}) };
   } catch {
     return { maximized: false };
   }

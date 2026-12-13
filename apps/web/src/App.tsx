@@ -14,14 +14,7 @@ import { chunkReload } from "./lib/chunk-reload";
 import { loadable, preloadAtIdle } from "./lib/loadable";
 import { lazyLoadable } from "./lib/lazy-loadable";
 import { load, reloadAfterSetup } from "./state/app-load";
-import {
-  AddBoard,
-  CreateIssue,
-  IssueOptions,
-  PropertyPicker,
-  Relations,
-  Subscribers,
-} from "./features/issue/personal-controls";
+import { PropertyPicker } from "./features/issue/board-controls";
 import { TitleTooltips } from "./components/tooltip";
 import { ToastViewport } from "./components/toast";
 import { AppLoading } from "./components/empty-state";
@@ -61,6 +54,12 @@ const ViewPeek = lazyLoadable(viewPeekChunk, (m) => m.ViewPeek);
 const remindersChunk = loadable("reminders", () => import("./features/reminders/reminders"));
 const ReminderPicker = lazyLoadable(remindersChunk, (m) => m.ReminderPicker);
 const ReminderDelivery = lazyLoadable(remindersChunk, (m) => m.ReminderDelivery);
+const personalControlsChunk = loadable("personal-controls", () => import("./features/issue/personal-controls"));
+const AddBoard = lazyLoadable(personalControlsChunk, (m) => m.AddBoard);
+const CreateIssue = lazyLoadable(personalControlsChunk, (m) => m.CreateIssue);
+const IssueOptions = lazyLoadable(personalControlsChunk, (m) => m.IssueOptions);
+const Relations = lazyLoadable(personalControlsChunk, (m) => m.Relations);
+const Subscribers = lazyLoadable(personalControlsChunk, (m) => m.Subscribers);
 
 const PALETTE_PAGES = new Set([
   "favorites", "boards", "views", "issues", "documents", "users", "help", "grouping", "ordering",

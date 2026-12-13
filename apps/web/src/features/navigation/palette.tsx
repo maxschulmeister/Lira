@@ -8,7 +8,7 @@ import { openSettings } from "./settings-nav";
 import { openViewEditor, ViewDeleteDialog } from "../views/view-editor";
 import { canMergeOverlay } from "@localboard/shared/saved-view-model";
 import { createToolbarView } from "../views/view-toolbar-actions";
-import { useCallback, useMemo, useRef, useState, useInsertionEffect, useLayoutEffect, type ReactNode } from "react";
+import { useCallback, useDeferredValue, useMemo, useRef, useState, useInsertionEffect, useLayoutEffect, type ReactNode } from "react";
 import { Collection } from "react-aria-components";
 import { finishKeyboardAction } from "../../lib/keyboard-timing";
 import { navigationChoices, type NavigationChoice } from "./quick-navigation";
@@ -73,6 +73,7 @@ import type { SmartLinkDetails } from "@localboard/shared/smart-link";
 import { IssuePeek } from "../issue/issue-peek";
 import { copyIssue, copyNames } from "../issue/issue-copy";
 import { useJiraSearch } from "./jira-search";
+import { useFtsSearch } from "./fts-search";
 import { useSearchText } from "../../state/server-data";
 import { SearchFilterBar } from "./search-filter-bar";
 import {
@@ -742,7 +743,8 @@ function IssueResults({ results, q, quick = false }: { results: readonly Issue[]
 /** The "Documents" group: documents whose title or body matches (every document on the Open document page). */
 function DocumentResults({ q, issueSource, filters = [] }: { q: string; issueSource?: Map<string, Issue>; filters?: SearchFilter[] }) {
   const issues = useStore((s) => issueSource ?? s.issues);
-  const results = useMemo(() => matchDocuments(issues, q, (issue) => matchesSearchFilters(issue, filters, (x) => statusOf(x)?.name, (key) => issues.get(key))), [q, issues, filters]);
+  const deferredQ = useDeferredValue(q);
+  const results = useMemo(() => matchDocuments(issues, deferredQ, (issue) => matchesSearchFilters(issue, filters, (x) => statusOf(x)?.name, (key) => issues.get(key))), [deferredQ, issues, filters]);
   if (!results.length) return null;
   return (
     <Menu.Group heading="Documents">
@@ -788,7 +790,8 @@ function IssueRows({
 }) {
   const all = useStore((s) => s.issues);
   const site = useStore((s) => s.site);
-  const searching = !!q.trim() || filters.length > 0;
+  const deferredQ = useDeferredValue(q);
+  const searching = !!deferredQ.trim() || filters.length > 0;
   const issues = useMemo(
     () =>
       filters.length
@@ -801,8 +804,24 @@ function IssueRows({
     return resolveRecents(recentIssues(), (key) => issues.get(currentKey(key)), open, 10);
   });
   const [searches] = useState(recentSearches);
-  const localText = useSearchText(!!q.trim());
-  const results = useMemo(() => (searching ? matchIssues(issues, q, ordering) : []), [searching, q, issues, ordering]);
+  const localText = useSearchText(!!deferredQ.trim());
+  const ftsKeys = useFtsSearch(deferredQ, !!deferredQ.trim());
+  const results = useMemo(() => {
+    if (!searching) return [];
+    const local = matchIssues(issues, deferredQ, ordering);
+    if (!ftsKeys.length) return local;
+    const seen = new Set(local.map((i) => i.key));
+    const extra: Issue[] = [];
+    for (const key of ftsKeys) {
+      if (seen.has(key)) continue;
+      const issue = issues.get(key);
+      if (issue) {
+        seen.add(key);
+        extra.push(issue);
+      }
+    }
+    return extra.length ? [...local, ...extra] : local;
+  }, [searching, deferredQ, issues, ordering, ftsKeys]);
   const named = pastedIn(q, site);
   const namedKey = pastedKey(named);
   const useJira = jira && named?.kind !== "elsewhere";
@@ -1040,12 +1059,24 @@ function RootPalette({ initialPage }: { initialPage?: PalettePage }) {
   const site = useStore((s) => s.site);
   const pasted = pastedIn(q, site);
   const lifted = pastedKey(pasted);
-  useSearchText(!!q.trim());
+  const deferredQ = useDeferredValue(q);
+  useSearchText(!!deferredQ.trim());
+  const ftsKeys = useFtsSearch(deferredQ, !!deferredQ.trim());
   const results = useMemo(() => {
-    if (!q.trim()) return [];
-    const matches = matchIssues(issues, q);
-    return lifted ? matches.filter((i) => i.key !== lifted) : matches;
-  }, [q, issues, lifted]);
+    if (!deferredQ.trim()) return [];
+    const matches = matchIssues(issues, deferredQ);
+    const seen = new Set(matches.map((i) => i.key));
+    const merged = [...matches];
+    for (const key of ftsKeys) {
+      if (seen.has(key)) continue;
+      const issue = issues.get(key);
+      if (issue) {
+        seen.add(key);
+        merged.push(issue);
+      }
+    }
+    return lifted ? merged.filter((i) => i.key !== lifted) : merged;
+  }, [deferredQ, issues, lifted, ftsKeys]);
 
   const command = (entry: (typeof shortcuts)[number]): Cmd => {
     const cmd: Cmd = {

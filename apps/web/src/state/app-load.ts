@@ -163,17 +163,21 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     if (keys.includes("board-defaults")) commit({ defaults: savedDefaults() }, false);
   });
   if (bootResponse) hydrateSharedPreferences(bootResponse.userState);
-  const [boards, savedViews, { local, start: startSaving }] = await Promise.all([
+  const list = async () => ({ kind: "list" as const, ...(await fetchIssueList(bootSignal())) });
+  const localDataPromise = openLocalData(localDataName(namespace, client.writable === true), {
+    snapshot: () => ({ changes: savedChanges(), ...savedHistory(), keys: keyMoves() }),
+    moved: learnKeys,
+  });
+  // When /api/boot succeeded, boards & preferences are already in memory, so kick off the issue fetch
+  // immediately in parallel with IndexedDB open instead of waiting for IDB before touching /api/issues.
+  const [boards, savedViews] = await Promise.all([
     bootResponse ? Promise.resolve(bootResponse.boards) : fetchJson<Board[]>("/api/boards", bootSignal()),
     bootResponse ? savedViewData.loadFromBoot(bootResponse.views, bootSignal()) : savedViewData.load(true, bootSignal()),
-    openLocalData(localDataName(namespace, client.writable === true), {
-      snapshot: () => ({ changes: savedChanges(), ...savedHistory(), keys: keyMoves() }),
-      moved: learnKeys,
-    }),
     bootResponse ? Promise.resolve() : refreshSharedPreferences(),
   ]);
   // A board shows once its first sync has read its first page (BJ-338); until then say how far it has got, or why it can't.
   if (!boards.length) {
+    await localDataPromise.catch(() => {});
     const health = await fetchJson<SyncHealth>("/api/sync", bootSignal());
     if (health.errors.length) throw new Error(health.errors.join(" "));
     throw new StillSyncing(syncProgress(health));
@@ -201,14 +205,21 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     lastVisited,
   });
   const board = home.to === "board" && boards.some((b) => b.id === home.board) ? home.board : fallbackBoard;
-  const path = get().boards.length ? undefined
-    : issueBootPath(new URL(location.href), home, boards, preferences, local.changes.map((change) => change.key));
-  const list = async () => ({ kind: "list" as const, ...(await fetchIssueList(bootSignal())) });
-  const first = path ? await fetchBoardIssueBoot(path, bootSignal()).catch(list) : await list();
+  const speculativePath = get().boards.length
+    ? undefined
+    : issueBootPath(new URL(location.href), home, boards, preferences, []);
+  const issueBootPromise = speculativePath
+    ? fetchBoardIssueBoot(speculativePath, bootSignal()).catch(list)
+    : list();
+  const [{ local, start: startSaving }, first] = await Promise.all([localDataPromise, issueBootPromise]);
+  // If offline edits exist for keys outside the speculative board slice, widen to the full list.
+  const firstKeys = local.changes.length ? new Set(first.issues.map((i) => i.key)) : null;
+  const missingLocalChange = firstKeys ? local.changes.some((change) => !firstKeys.has(change.key)) : false;
   // A direct read can have the mirror keep an issue that no board holds.
-  const boot = opened && !first.issues.some((i) => i.key === opened) && (await preloadFound(opened))
-    ? await list()
-    : first;
+  const boot =
+    missingLocalChange || (opened && !first.issues.some((i) => i.key === opened) && (await preloadFound(opened)))
+      ? await list()
+      : first;
   const issues = new Map<string, Issue>();
   for (const issue of boot.issues) issues.set(issue.key, issue);
   // Only saved changes need a separate Jira baseline during restoration and replay.

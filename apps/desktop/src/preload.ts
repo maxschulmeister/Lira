@@ -9,6 +9,7 @@ import {
   DESKTOP_ROUTES_READY,
   DESKTOP_SERVER_INFO,
   DESKTOP_SET_BADGE,
+  DESKTOP_SET_THEME,
   type DesktopBridge,
 } from "@localboard/contracts/desktop-bridge";
 import {
@@ -23,6 +24,7 @@ import {
 const desktopBridge: DesktopBridge = {
   serverInfo: () => ipcRenderer.invoke(DESKTOP_SERVER_INFO),
   setBadgeCount: (count) => ipcRenderer.invoke(DESKTOP_SET_BADGE, count),
+  setTheme: (theme) => ipcRenderer.invoke(DESKTOP_SET_THEME, theme),
   openExternal: (url) => ipcRenderer.invoke(DESKTOP_OPEN_EXTERNAL, url),
   focusWindow: () => ipcRenderer.invoke(DESKTOP_FOCUS_WINDOW),
   onOpenRoute(listener) {
