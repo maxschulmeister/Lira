@@ -59,6 +59,8 @@ export async function packageDesktop(options: {
   const version = options.version ?? manifest.version;
   const decision = releaseDecision(version);
   await buildDesktopShell(dist, options.flavor, version);
+  const webBuild = Bun.spawn([process.execPath, "build.ts"], { cwd: repo, stdout: "inherit", stderr: "inherit" });
+  if (await webBuild.exited !== 0) throw new Error("The LocalBoard web bundle did not build.");
   if (options.sidecar) {
     const flavorArgs = options.flavor === "test" ? ["--test"] : [];
     const compile = Bun.spawn([process.execPath, "scripts/build-binary.ts", "--out", sidecar, "--version", version, ...flavorArgs], { cwd: repo, stdout: "inherit", stderr: "inherit" });
