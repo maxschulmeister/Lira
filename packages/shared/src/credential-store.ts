@@ -7,6 +7,8 @@ export type CredentialStoreInfo = {
   keychainAvailable: boolean;
   keychainPromptsOnUpdate: boolean;
   tokenFromEnvironment: boolean;
+  /** The token is in the keychain, but a plain-text record from before is still on disk (its removal failed). */
+  plaintextCopy?: string;
 };
 
 export const CREDENTIAL_STORE_LABEL: Record<CredentialStoreKind, string> = {
@@ -28,6 +30,7 @@ export function credentialStoreInfoOf(value: Partial<CredentialStoreInfo> | null
     keychainAvailable,
     keychainPromptsOnUpdate: value?.keychainPromptsOnUpdate === true,
     tokenFromEnvironment: value?.tokenFromEnvironment === true,
+    ...(typeof value?.plaintextCopy === "string" && value.plaintextCopy ? { plaintextCopy: value.plaintextCopy } : {}),
   };
 }
 

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { CredentialStoreInfo, CredentialStoreKind } from "@lira/shared/credential-store";
 import { createSecretStore, type SecretStoreHooks } from "./secret-store";
@@ -97,8 +97,14 @@ export function recommendedCredentialStore(): CredentialStoreKind {
 }
 
 /** What setup and Preferences show about token storage; never the secret. */
-export function credentialStoreInfo(current: CredentialStoreKind, tokenFromEnvironment = false): CredentialStoreInfo {
+export function credentialStoreInfo(
+  current: CredentialStoreKind,
+  tokenFromEnvironment = false,
+  profileKey?: string,
+): CredentialStoreInfo {
+  const file = profileKey ? credentialsLocation(profileKey, "file") : "";
   return {
+    ...(current === "keychain" && file && existsSync(file) ? { plaintextCopy: file } : {}),
     credentialStore: current,
     recommendedStore: recommendedCredentialStore(),
     keychainAvailable: keychainAvailable(),
@@ -258,8 +264,11 @@ export function moveCredentials(
       await removeFrom(profileKey, to).catch(() => {});
       throw cause;
     }
-    // The choice already points at the new store; a stale old copy is harmless, so its removal never fails the move.
-    await removeFrom(profileKey, from).catch(() => {});
+    // The choice already points at the new store, so a failed removal does not undo the move; Preferences reports the
+    // plain-text copy left behind (`credentialStoreInfo`) so it is never silent.
+    await removeFrom(profileKey, from).catch((error: unknown) => {
+      console.error(`[credentials] ${error instanceof Error ? error.message : "Could not remove the old Jira token copy."}`);
+    });
   });
 }
 

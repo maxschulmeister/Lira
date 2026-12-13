@@ -116,6 +116,7 @@ try {
     HOME: userHome,
     TMPDIR: process.env.TMPDIR ?? "/tmp",
     LIRA_HOME: home,
+    LIRA_KEYCHAIN: "off",
     LIRA_DESKTOP_USER_DATA: userData,
     PORT: String(port),
     LIRA_DESKTOP_CLI_INSTALL: "0",

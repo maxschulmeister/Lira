@@ -255,6 +255,8 @@ async function main(): Promise<void> {
     LIRA_DESKTOP_SERVER_ENTRY: join(repo, "apps/server/src/cli/index.ts"),
     LIRA_DESKTOP_USER_DATA: userData,
     LIRA_HOME: home,
+    // A disposable home never writes the developer's login keychain.
+    LIRA_KEYCHAIN: "off",
     PORT: String(port),
     JIRA_EMAIL: jira.email,
     JIRA_TOKEN: jira.token,

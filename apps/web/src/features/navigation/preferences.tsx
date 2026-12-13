@@ -311,8 +311,13 @@ function TokenStorageCard({ info, onChanged }: { info: AuthTokenInfo; onChanged:
           ))}
         </Select>
       </div>
-      {(stores.tokenFromEnvironment || error) && (
+      {(stores.tokenFromEnvironment || stores.plaintextCopy || error) && (
         <div className="px-4 pb-3">
+          {stores.plaintextCopy && (
+            <Text as="p" role="alert" variant="mini" className="text-amber-500">
+              A plain-text copy of the token is still at {stores.plaintextCopy}. Delete that file.
+            </Text>
+          )}
           {stores.tokenFromEnvironment && (
             <Text as="p" variant="mini" color="muted">
               JIRA_EMAIL and JIRA_TOKEN in this server's environment override the saved token.

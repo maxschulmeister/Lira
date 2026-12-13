@@ -87,6 +87,7 @@ export async function openServerProfile(
       credentials.JIRA_TOKEN = token;
       return { tokenUpdatedAt };
     },
+    credentialProfileKey: profileKey,
     credentialStore: () => profileCredentialStore(profileKey),
     /** True when the running token comes from the injected environment, which wins over any store. */
     tokenFromEnvironment: () => Boolean(env.JIRA_EMAIL?.trim() && env.JIRA_TOKEN?.trim()),

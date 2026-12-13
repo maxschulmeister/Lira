@@ -35,7 +35,7 @@ test("unconfigured server opens Setup Wizard, validates Jira credentials, picks 
   await list.getByRole("option", { name: /Second board/i }).click();
   await expect(page.getByText("1 board selected")).toBeVisible();
 
-  // A disposable server has no keychain (LIRA_KEYCHAIN=off): the token can only go to the private file.
+  // The fixture reports no keychain: the token can only go to the private file.
   const storage = page.getByRole("button", { name: /^Keep API token in: / });
   await expect(storage).toHaveAccessibleName("Keep API token in: Private file");
   await expect(storage).toBeDisabled();
@@ -100,4 +100,47 @@ test("an idle setup screen in another tab leaves setup by itself when setup fini
   await expect(second.getByRole("grid", { name: "Todo" }).getByRole("row").first()).toBeVisible({ timeout: 10_000 });
   await expect(second.getByText("Connect your Jira Cloud account to get started.")).toHaveCount(0);
   await second.close();
+});
+
+test("setup offers the system keychain where the server has one, and sends the chosen store", async ({ page, app }) => {
+  await app.seed({ needsSetup: true });
+  // The fixture has no keychain; report one the way a server run by bun does (silent, so it is the default).
+  const stores = { credentialStore: "keychain", recommendedStore: "keychain", keychainAvailable: true, keychainPromptsOnUpdate: false };
+  for (const path of ["**/api/client", "**/api/setup/status"]) {
+    await page.route(path, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({ response, json: body.needsSetup ? { ...body, ...stores } : body });
+    });
+  }
+  await page.route("**/api/boot", (route) => route.fulfill({ status: 404, body: "" }));
+  let sentStore: unknown;
+  await page.route("**/api/setup/complete", async (route) => {
+    sentStore = (route.request().postDataJSON() as { credentialStore?: unknown }).credentialStore;
+    await route.continue();
+  });
+  await page.reload();
+
+  await page.getByLabel("Jira site").fill("example.atlassian.net");
+  await page.getByLabel("Atlassian email").fill("dev@example.com");
+  await page.getByLabel("Jira API token").fill("good-token");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("listbox", { name: "Jira boards" }).getByRole("option", { name: /Second board/i }).click();
+
+  const storage = page.getByRole("button", { name: /^Keep API token in: / });
+  await expect(storage).toHaveAccessibleName("Keep API token in: System keychain");
+  await expect(page.getByText("Encrypted by your system keychain.")).toBeVisible();
+  await storage.click();
+  const choices = page.getByRole("listbox", { name: "Keep API token in" });
+  await expect(choices.getByRole("option")).toHaveText(["System keychain", "Private file"]);
+  await choices.getByRole("option", { name: "Private file" }).click();
+  await expect(storage).toHaveAccessibleName("Keep API token in: Private file");
+  await expect(storage).toBeFocused();
+  await expect(page.getByText("Plain text in a file only your user account can read.")).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("setup-token-storage.png") });
+
+  // One step past: Launch sends the chosen store and lands on the board.
+  await page.getByRole("button", { name: "Launch Lira" }).click();
+  await expect(page.getByRole("grid", { name: "Todo" }).getByRole("row").first()).toBeVisible();
+  expect(sentStore).toBe("file");
 });

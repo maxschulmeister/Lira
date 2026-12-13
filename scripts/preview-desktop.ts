@@ -130,6 +130,8 @@ const child = Bun.spawn([appExecutable], {
     ...process.env,
     ELECTRON_RUN_AS_NODE: undefined,
     LIRA_HOME: previewHome,
+    // The preview's profile folder differs from prod's, so prod's keychain item is not its own; never touch it.
+    LIRA_KEYCHAIN: "off",
     LIRA_DESKTOP_USER_DATA: previewUserData,
     LIRA_TEST_OWN_SIDECAR: "1",
     LIRA_DISABLE_AUTO_UPDATE: "1",

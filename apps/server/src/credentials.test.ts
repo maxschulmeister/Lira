@@ -230,3 +230,26 @@ describe("credential store choice", () => {
     await expect(moveCredentials(key, "file", "keychain", async () => {})).rejects.toThrow("no saved Jira token");
   });
 });
+
+describe("plain-text copy left behind", () => {
+  afterEach(() => setKeychainForTests(fakeKeychain().keychain));
+
+  test("a failed record removal after a move is reported, not silent", async () => {
+    setKeychainForTests(fakeKeychain().keychain);
+    const key = profile();
+    await saveCredentials(key, { email: "alex@team.example", token: "left-secret" }, "file");
+    const { chmodSync } = await import("node:fs");
+    chmodSync(join(key, "secrets"), 0o500);
+    try {
+      await moveCredentials(key, "file", "keychain", async () => chooseStore(key, "keychain"));
+      expect(await readCredentials(key, {})).toEqual({ email: "alex@team.example", token: "left-secret" });
+      const { credentialStoreInfo } = await import("./credentials");
+      expect(credentialStoreInfo("keychain", false, key).plaintextCopy).toBe(credentialsLocation(key, "file"));
+    } finally {
+      chmodSync(join(key, "secrets"), 0o700);
+    }
+    await deleteCredentials(key, "file");
+    const { credentialStoreInfo } = await import("./credentials");
+    expect(credentialStoreInfo("keychain", false, key).plaintextCopy).toBeUndefined();
+  });
+});

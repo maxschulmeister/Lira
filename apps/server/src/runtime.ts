@@ -117,7 +117,7 @@ export async function startRuntime(
           email: current.email,
           tokenUpdatedAt: profile.currentSettings().tokenUpdatedAt,
           tokenPage: TOKEN_PAGE,
-          ...credentialStoreInfo(profile.credentialStore(), profile.tokenFromEnvironment()),
+          ...credentialStoreInfo(profile.credentialStore(), profile.tokenFromEnvironment(), profile.credentialProfileKey),
         };
       },
       rotate: async (token: string) => {

@@ -134,7 +134,11 @@ export async function saveInstanceSetup(
   const chosen: LocalSettings = { ...settings, credentialStore: store };
   const next = storedPort === undefined ? chosen : { ...chosen, port: storedPort };
   await Bun.write(settingsFile, JSON.stringify(next, null, 2) + "\n");
-  if (previousStore !== store) await deleteCredentials(profileKey, previousStore).catch(() => {});
+  if (previousStore !== store) {
+    await deleteCredentials(profileKey, previousStore).catch((error: unknown) => {
+      console.error(`[setup] ${error instanceof Error ? error.message : "Could not remove the old Jira token copy."}`);
+    });
+  }
 
   if (!home || targetHome === process.env.LIRA_HOME) {
     process.env.JIRA_EMAIL = credentials.email;
