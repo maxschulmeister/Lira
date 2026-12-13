@@ -1,6 +1,6 @@
 {
   "name": "localboard",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "private": true,
   "description": "A fast, Linear-inspired local UI for Jira Cloud Kanban boards.",
   "license": "MIT",
@@ -25,6 +25,7 @@
   "scripts": {
     "dev": "bun scripts/instance.ts dev",
     "dev:desktop": "bun scripts/dev-desktop.ts",
+    "preview:desktop": "bun --no-env-file scripts/preview-desktop.ts",
     "perf:audit": "bun --no-env-file perf/audit.ts",
     "perf:desktop": "bun --no-env-file perf/desktop.ts",
     "perf:startup": "bun --no-env-file perf/startup.ts",
