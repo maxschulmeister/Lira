@@ -1,6 +1,7 @@
 // Adapted from pingdotgg/t3code@2306a1f2 apps/desktop/src/preload.ts
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import {
+  DESKTOP_BACKGROUND_SERVICE,
   DESKTOP_FLUSH,
   DESKTOP_FLUSHED,
   DESKTOP_FOCUS_WINDOW,
@@ -8,6 +9,7 @@ import {
   DESKTOP_OPEN_ROUTE,
   DESKTOP_ROUTES_READY,
   DESKTOP_SERVER_INFO,
+  DESKTOP_SET_BACKGROUND_SERVICE,
   DESKTOP_SET_BADGE,
   DESKTOP_SET_THEME,
   type DesktopBridge,
@@ -53,6 +55,8 @@ const desktopBridge: DesktopBridge = {
   checkForUpdate: () => ipcRenderer.invoke(DESKTOP_UPDATE_CHECK),
   downloadUpdate: () => ipcRenderer.invoke(DESKTOP_UPDATE_DOWNLOAD),
   installUpdate: () => ipcRenderer.invoke(DESKTOP_UPDATE_INSTALL),
+  backgroundService: () => ipcRenderer.invoke(DESKTOP_BACKGROUND_SERVICE),
+  setBackgroundService: (enabled) => ipcRenderer.invoke(DESKTOP_SET_BACKGROUND_SERVICE, enabled),
 };
 contextBridge.exposeInMainWorld("desktopBridge", desktopBridge);
 

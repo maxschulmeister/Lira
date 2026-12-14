@@ -12,6 +12,7 @@ export async function fakeMacShell(page: Page) {
       enabled: true, status: "available", currentVersion: "1.0.0", availableVersion: "1.1.0", downloadedVersion: null,
       downloadPercent: null, checkedAt: null, message: null, errorContext: null, canRetry: false, notAppliedVersion: null, userCheck: 0,
     };
+    let background = { available: true, enabled: false };
     let listener = (_state: object) => {};
     shell.calls = [];
     shell.pushUpdate = (change) => listener((state = { ...state, ...change }));
@@ -22,6 +23,11 @@ export async function fakeMacShell(page: Page) {
       updateState: async () => state,
       onUpdateState: (next: (state: object) => void) => ((listener = next), () => {}),
       checkForUpdate: act("check"), downloadUpdate: act("download"), installUpdate: act("install"),
+      backgroundService: async () => background,
+      setBackgroundService: async (enabled: boolean) => {
+        shell.calls.push(`background:${enabled ? "on" : "off"}`);
+        return (background = { ...background, enabled });
+      },
     };
   });
   return {

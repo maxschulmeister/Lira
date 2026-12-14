@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { installService, removeOrphanService, uninstallService } from "./service-install";
+import { installAppLauncher, installService, removeOrphanService, removeService, uninstallService } from "./service-install";
 import { currentRuntimeVersion, installRuntime, runtimePaths } from "./service-runtime";
 import { launchdController, serviceLabel, type ServiceController, type ServiceDefinition } from "./cli/service";
 
@@ -50,6 +50,53 @@ test("both installers share an idempotent runtime, repairs preserve data, and un
     expect(existsSync(appRoot)).toBe(false);
     await uninstallService({ ...removal, cacheRoot: join(root, "missing-cache"), deleteData: true });
     expect(existsSync(appRoot)).toBe(false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("turning the background service off removes it and its runtime, keeps the data, and repeats safely", async () => {
+  const root = mkdtempSync(join(tmpdir(), "lira-service-"));
+  try {
+    const appRoot = join(root, "data");
+    const source = join(root, "bundled");
+    writeFileSync(source, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const bundle = join(root, "Lira.app");
+    mkdirSync(bundle);
+    let installed = false;
+    const controller: ServiceController = {
+      status: () => ({ installed, running: installed }),
+      install: () => { installed = true; },
+      restart: () => {},
+      uninstall: () => { installed = false; },
+    };
+    await installService({ appRoot, source, version: "0.0.1", explicitHome: appRoot, controller, installer: { kind: "app", path: bundle } });
+    writeFileSync(join(appRoot, "user.db"), "fake user data");
+    await removeService({ appRoot, explicitHome: appRoot, controller });
+    expect(installed).toBe(false);
+    expect(existsSync(runtimePaths(appRoot).runtime)).toBe(false);
+    expect(readFileSync(join(appRoot, "user.db"), "utf8")).toBe("fake user data");
+    await removeService({ appRoot, explicitHome: appRoot, controller });
+    expect(readFileSync(join(appRoot, "user.db"), "utf8")).toBe("fake user data");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the app's lira command follows the bundle, never replaces a user's own command, and uninstall removes it", async () => {
+  const root = mkdtempSync(join(tmpdir(), "lira-launcher-"));
+  try {
+    const appRoot = join(root, "data");
+    mkdirSync(appRoot);
+    const launcher = join(root, "bin", "lira");
+    installAppLauncher(launcher, "/Applications/Lira.app/Contents/Resources/lira");
+    expect(readFileSync(launcher, "utf8")).toContain("/Applications/Lira.app/Contents/Resources/lira");
+    installAppLauncher(launcher, "/Users/me/Applications/Lira.app/Contents/Resources/lira");
+    expect(readFileSync(launcher, "utf8")).toContain("/Users/me/Applications/Lira.app/Contents/Resources/lira");
+    const removal = { appRoot, cacheRoot: appRoot, preferences: [], deleteData: false,
+      controller: { status: () => ({ installed: false, running: false }), install: () => {}, restart: () => {}, uninstall: () => {} } };
+    await uninstallService({ ...removal, launcher });
+    expect(existsSync(launcher)).toBe(false);
+    writeFileSync(launcher, "#!/bin/sh\necho mine\n", { mode: 0o755 });
+    expect(() => installAppLauncher(launcher, "/Applications/Lira.app/Contents/Resources/lira")).toThrow();
+    await uninstallService({ ...removal, launcher });
+    expect(readFileSync(launcher, "utf8")).toContain("echo mine");
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

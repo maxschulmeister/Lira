@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, IconButton } from "../../components/button";
+import { ConfirmDialog } from "../../components/dialog";
 import { Icon } from "../../components/icons";
 import { Select } from "../../components/select";
 import { Switch } from "../../components/switch";
@@ -11,6 +12,7 @@ import { automationsKey, homeViewKey, sendCommentKey } from "../../state/browser
 import { useDesktopUpdate } from "../../state/desktop-updates";
 import { refetchProperties } from "../../state/server-data";
 import { useStoredState } from "../../state/stored-state";
+import type { BackgroundServiceState } from "@lira/contracts/desktop-bridge";
 import { GITHUB_STATUS_PATH, type GitHubStatus } from "@lira/contracts/github-status";
 import {
   AUTO_ASSIGN_DEFAULTS,
@@ -254,6 +256,75 @@ type AuthTokenInfo = {
 } & Partial<CredentialStoreInfo>;
 
 /** Where the token lives; a change moves it, and the old copy is removed only once the new one is saved. */
+/** Lira's server outliving the app: off by default, so quitting Lira stops it; the desktop app alone can turn it on. */
+function DesktopApplicationCard() {
+  const [state, setState] = useState<BackgroundServiceState>();
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    void desktopBridge?.backgroundService?.().then((next) => live && setState(next), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!state?.available || !desktopBridge?.setBackgroundService) return null;
+  const set = desktopBridge.setBackgroundService;
+
+  const apply = async (enabled: boolean) => {
+    setSaving(true);
+    setError("");
+    setState({ ...state, enabled });
+    try {
+      setState(await set(enabled));
+    } catch (failure) {
+      setState({ ...state, enabled: !enabled });
+      setError(failure instanceof Error && failure.message ? failure.message : "Could not change the background setting.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <SettingsCard title="Desktop application">
+      <PreferenceSwitch
+        name="Keep Lira running in the background"
+        description={saving ? "Restarting Lira's server…" : "Start Lira at login and keep it syncing after you quit the app."}
+        checked={state.enabled}
+        onChange={() => {
+          // Not disabled while saving: a disabled switch drops focus to <body>.
+          if (saving) return;
+          if (state.enabled) void apply(false);
+          else setConfirming(true);
+        }}
+      />
+      {error && (
+        <div className="px-4 pb-3">
+          <Text as="p" role="alert" variant="mini" className="text-red-500">
+            {error}
+          </Text>
+        </div>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title="Keep Lira running in the background?"
+          description="Lira will start when you log in and keep syncing with Jira after you quit the app. Turn this off here at any time, or remove everything with Lira › Uninstall Lira…"
+          confirmLabel="Keep running"
+          tone="primary"
+          onConfirm={() => {
+            setConfirming(false);
+            void apply(true);
+          }}
+          close={() => setConfirming(false)}
+        />
+      )}
+    </SettingsCard>
+  );
+}
+
 function TokenStorageCard({ info, onChanged }: { info: AuthTokenInfo; onChanged: (next: AuthTokenInfo) => void }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -762,6 +833,7 @@ export function Preferences() {
                 ))}
               </SettingsCard>
 
+              <DesktopApplicationCard />
             </div>
           ) : section === "github" ? (
             <GitHubPage />

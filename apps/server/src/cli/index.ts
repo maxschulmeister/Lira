@@ -1,4 +1,5 @@
 import { DESKTOP_BOOTSTRAP_FD } from "@lira/contracts/desktop-bootstrap";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { readSavedPort, resolveInstancePaths } from "./env";
 import { DEFAULT_PORT, portNumber } from "../config";
@@ -32,8 +33,10 @@ async function main() {
   const paths = resolveInstancePaths();
   const explicitHome = process.env.LIRA_HOME?.trim() ? paths.appRoot : undefined;
   const port = portNumber(Number(process.env.PORT)) ?? readSavedPort(paths.appRoot) ?? DEFAULT_PORT;
+  // The copy inside Lira.app, which the app's `lira` command runs: it opens the app instead of installing a service.
+  const appBundle = process.platform === "darwin" ? /^(.+\.app)\/Contents\/Resources\/lira$/.exec(process.execPath)?.[1] : undefined;
   const removal = { appRoot: paths.appRoot, explicitHome, cacheRoot: paths.cacheRoot,
-    preferences: [] };
+    preferences: [], ...(appBundle ? { launcher: join(homedir(), ".local", "bin", "lira") } : {}) };
   if (args.length === 1 && args[0] === "--install-entry") {
     const source = process.env.LIRA_INSTALL_SOURCE;
     const installer = process.env.LIRA_INSTALL_CLI;
@@ -87,6 +90,10 @@ async function main() {
     return console.log("Lira uninstalled.");
   }
   let existing = await discoverServer(paths.appRoot, port);
+  if (existing.status !== "running" && appBundle) {
+    Bun.spawn(["open", appBundle], { stdout: "ignore", stderr: "ignore" }).unref();
+    return;
+  }
   if (existing.status !== "running") {
     const { installRuntime } = await import("../service-runtime");
     await installRuntime({ appRoot: paths.appRoot, source: process.execPath, version: SERVER_VERSION });

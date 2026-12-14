@@ -123,7 +123,6 @@ try {
     LIRA_DESKTOP_USER_DATA: userData,
     PORT: String(port),
     LIRA_DESKTOP_CLI_INSTALL: "0",
-    LIRA_TEST_OWN_SIDECAR: "1",
     GITHUB_PR_SOURCES: "off",
     GH_CONFIG_DIR: join(scratch, "gh"),
     // A release build would otherwise ask GitHub Releases for updates 15 s after launch.
@@ -224,12 +223,12 @@ try {
     console.log(`PASS codesign --verify --deep --strict: app ${signatures.app}; sidecar ${signatures.sidecar}`);
   }
 
-  if (bundleId === "com.lira.app" && process.platform === "darwin") {
-    step = "checking the background service app association";
+  if (process.platform === "darwin") {
+    step = "checking that no login service was installed";
     const plist = join(userHome, "Library", "LaunchAgents", `${serviceLabel(home)}.plist`);
-    const association = run(["plutil", "-extract", "AssociatedBundleIdentifiers.0", "raw", "-o", "-", plist], "Reading the isolated service association").trim();
-    if (association !== bundleId) throw new Error(`The background service names ${association}, not ${bundleId}.`);
-    console.log(`PASS background service is associated with ${association}`);
+    if (existsSync(plist)) throw new Error(`The app installed a login service (${plist}) without being asked.`);
+    if (served?.owner.kind !== "desktop" || served.owner.pid !== bridge.owner.pid) throw new Error("The window talks to a server the app did not start.");
+    console.log("PASS no login service by default; the app runs its own server");
   }
 
   if (process.platform === "darwin") {
@@ -262,12 +261,8 @@ try {
   child.kill("SIGTERM");
   const code = await Promise.race([child.exited, Bun.sleep(15_000).then(() => "timeout" as const)]);
   if (code !== 0) throw new Error(`The app quit with ${code}.`);
-  if (bundleId === "com.lira.app" && process.platform === "darwin") {
-    if (!(await readiness())) throw new Error("The background service stopped when the app quit.");
-    const stopped = Bun.spawnSync(["/bin/launchctl", "bootout", `gui/${process.getuid!()}/${serviceLabel(home)}`]);
-    if (stopped.exitCode !== 0) throw new Error("Could not stop the isolated smoke-test service.");
-  }
   if (sidecarPid !== undefined) await until(() => !alive(sidecarPid!), 10_000, `sidecar ${sidecarPid} to exit`);
+  if (await readiness()) throw new Error("A server still answers after the app quit.");
   console.log(`PASS quit cleanly; isolated sidecar ${sidecarPid} stopped`);
 
   step = "checking the migrated databases";

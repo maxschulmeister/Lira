@@ -10,11 +10,19 @@ export const DESKTOP_OPEN_EXTERNAL = "lira:open-external";
 export const DESKTOP_FOCUS_WINDOW = "lira:focus-window";
 export const DESKTOP_ROUTES_READY = "lira:routes-ready";
 export const DESKTOP_FLUSHED = "lira:flushed";
+export const DESKTOP_BACKGROUND_SERVICE = "lira:background-service";
+export const DESKTOP_SET_BACKGROUND_SERVICE = "lira:set-background-service";
 /** Main → renderer events. */
 export const DESKTOP_OPEN_ROUTE = "lira:open-route";
 export const DESKTOP_FLUSH = "lira:flush";
 
 export const MAX_BADGE_COUNT = 99_999;
+
+/**
+ * Whether Lira's server outlives the app. Off (the default), the app runs the server itself and quitting stops it. On,
+ * a login service runs it, so Lira keeps syncing after it quits. `available` is false where the app cannot install one.
+ */
+export type BackgroundServiceState = { available: boolean; enabled: boolean };
 
 export type DesktopBridge = {
   serverInfo(): Promise<ServerReadiness>;
@@ -40,6 +48,9 @@ export type DesktopBridge = {
   downloadUpdate(): Promise<DesktopUpdateActionResult>;
   /** The user confirmed: quit, install the downloaded version and (on an installed app) open it again. */
   installUpdate(): Promise<DesktopUpdateActionResult>;
+  backgroundService?(): Promise<BackgroundServiceState>;
+  /** Installs or removes the login service and moves the server to it; resolves once the server answers again. */
+  setBackgroundService?(enabled: boolean): Promise<BackgroundServiceState>;
 };
 
 /** An http(s) URL without credentials: the only kind openExternal hands to the OS. */

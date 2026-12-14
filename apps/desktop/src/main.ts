@@ -14,12 +14,13 @@ import {
   shell,
   type IpcMainInvokeEvent,
 } from "electron";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { appRootIdentity } from "@lira/contracts/app-root";
 import { DESKTOP_ACTIVATION_PROTOCOL_VERSION, resolveDesktopActivationAddress, type DesktopActivationRequest, type DesktopActivationResponse } from "@lira/contracts/desktop-activation";
 import {
+  DESKTOP_BACKGROUND_SERVICE,
   DESKTOP_FLUSH,
   DESKTOP_FLUSHED,
   DESKTOP_FOCUS_WINDOW,
@@ -27,6 +28,7 @@ import {
   DESKTOP_OPEN_ROUTE,
   DESKTOP_ROUTES_READY,
   DESKTOP_SERVER_INFO,
+  DESKTOP_SET_BACKGROUND_SERVICE,
   DESKTOP_SET_BADGE,
   DESKTOP_SET_THEME,
   MAX_BADGE_COUNT,
@@ -41,7 +43,7 @@ import {
   type DesktopUpdateState,
 } from "@lira/contracts/desktop-update";
 import { defaultCacheRoot } from "@lira/server/cli/env";
-import { installService, uninstallService } from "@lira/server/service-install";
+import { installAppLauncher, removeService, uninstallService } from "@lira/server/service-install";
 import { defaultAppRoot, readSavedPort } from "@lira/server/cli/env";
 import { DEFAULT_PORT, PORT_FALLBACKS } from "@lira/server/config";
 import manifest from "../../../package.json";
@@ -159,8 +161,7 @@ function backendOptions() {
   const resources = app.isPackaged ? process.resourcesPath : join(shellDir(), "resources");
   const sidecar = process.platform === "win32" ? "lira.exe" : "lira";
   const bundled = { ...common, executable: join(resources, sidecar), args: [] };
-  // The launch smoke test owns the sidecar and verifies it exits with the windowed app.
-  if (flavor === "test" && process.env.LIRA_TEST_OWN_SIDECAR === "1") return bundled;
+  if (!backgroundServiceEnabled()) return bundled;
   return { ...bundled, packaged: { bundle: app.isPackaged ? resolve(process.resourcesPath, "../..") : shellDir(), explicitHome: home ? root : undefined, preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "Lira Desktop"), join(homedir(), "Library", "Preferences", `com.lira.app${flavor === "test" ? ".test" : ""}.plist`), join(homedir(), "Library", "Saved Application State", `com.lira.app${flavor === "test" ? ".test" : ""}.savedState`)] } };
 }
 
@@ -173,6 +174,64 @@ function devBunFlags(): string[] {
     throw new Error("LIRA_DESKTOP_BUN_FLAGS must be a JSON array of Bun flags.");
   }
   return flags;
+}
+
+// --- Background service (opt-in, Preferences › Desktop application) ---
+
+/**
+ * By default the app runs its own server, like T3 Code's desktop app, so quitting or trashing Lira leaves nothing
+ * running. A release on macOS can instead hand the server to a login service that outlives the app; a test build only
+ * against the fake launchctl.
+ */
+const backgroundServiceAvailable = app.isPackaged && !development && process.platform === "darwin" &&
+  (flavor === "release" || Boolean(process.env.LIRA_TEST_LAUNCHCTL?.trim()));
+const backgroundServiceFile = () => join(app.getPath("userData"), "background-service.json");
+let backgroundServiceQueue: Promise<unknown> = Promise.resolve();
+
+function backgroundServiceEnabled(): boolean {
+  if (!backgroundServiceAvailable) return false;
+  try {
+    const saved: unknown = JSON.parse(readFileSync(backgroundServiceFile(), "utf8"));
+    return typeof saved === "object" && saved !== null && "enabled" in saved && saved.enabled === true;
+  } catch {
+    return false;
+  }
+}
+
+const backgroundServiceState = () => ({ available: backgroundServiceAvailable, enabled: backgroundServiceEnabled() });
+
+/** With the service off, any login service on this home (an older Lira installed one for everyone) is removed. */
+async function removeUnwantedService() {
+  if (!backgroundServiceAvailable || backgroundServiceEnabled()) return;
+  await removeService({ appRoot: root, explicitHome: home ? root : undefined });
+}
+
+/** Stops the current server, installs or removes the service, and starts the server the new setting asks for. */
+async function setBackgroundService(enabled: boolean) {
+  if (!backgroundServiceAvailable) throw new Error("This build cannot run Lira in the background.");
+  if (enabled === backgroundServiceEnabled()) return;
+  await flushRenderer();
+  if (restartTimer) clearTimeout(restartTimer);
+  restartTimer = undefined;
+  const previous = backend;
+  backend = undefined;
+  listener = undefined;
+  await previous?.close();
+  try {
+    await switchBackend(enabled);
+  } catch (error) {
+    // Back to the setting that worked, so the app keeps a server either way.
+    await switchBackend(!enabled).catch(() => scheduleBackendRestart());
+    throw error;
+  } finally {
+    retryFailedLoad?.();
+  }
+}
+
+async function switchBackend(enabled: boolean) {
+  writeFileSync(backgroundServiceFile(), JSON.stringify({ enabled }));
+  await removeUnwantedService();
+  await launchBackend();
 }
 
 // --- Backend supervision (T3 DesktopBackendManager: restart 500 ms → 10 s) ---
@@ -488,13 +547,13 @@ function cliInstallEnabled() {
   return flavor === "test" || home || userDataOverride ? setting === "1" : setting !== "0";
 }
 
-async function setUpCliCommand() {
+const cliLauncher = () => join(homedir(), ".local", "bin", "lira");
+
+/** `lira` runs the server inside this bundle: it opens the app, or the page when Lira already runs. */
+function setUpCliCommand() {
   if (!cliInstallEnabled()) return;
-  const options = backendOptions();
   try {
-    await installService({ appRoot: root, explicitHome: home ? root : undefined,
-      source: options.executable, version: appVersion, runningPid: backend?.readiness.owner.pid, runningVersion: backend?.readiness.version,
-      installer: { kind: "cli", path: join(homedir(), ".local", "bin", "lira") } });
+    installAppLauncher(cliLauncher(), backendOptions().executable);
   } catch (error) {
     console.error("Could not install the lira command:", error instanceof Error ? error.message : error);
   }
@@ -598,6 +657,16 @@ function registerIpc() {
   handle(DESKTOP_SERVER_INFO, () => {
     if (!backend || !listener) throw new Error("The Lira server is restarting.");
     return backend.readiness;
+  });
+  handle(DESKTOP_BACKGROUND_SERVICE, () => backgroundServiceState());
+  handle(DESKTOP_SET_BACKGROUND_SERVICE, async (_event, enabled) => {
+    if (typeof enabled !== "boolean") throw new Error("Invalid background service setting.");
+    if (quitting) throw new Error("Lira is quitting.");
+    // One switch at a time: each stops the server the previous one started.
+    const run = backgroundServiceQueue.then(() => setBackgroundService(enabled));
+    backgroundServiceQueue = run.catch(() => {});
+    await run;
+    return backgroundServiceState();
   });
   handle(DESKTOP_SET_BADGE, (_event, count) => {
     if (typeof count !== "number" || !Number.isInteger(count) || count < 0 || count > MAX_BADGE_COUNT) {
@@ -735,7 +804,7 @@ if (primary) {
       });
     });
     registerIpc();
-    const backendPromise = launchBackend().then(() => listener);
+    const backendPromise = removeUnwantedService().then(launchBackend).then(() => listener);
     initialBackendReady = backendPromise;
     if (staticWebDir) {
       // Packaged app: static web assets live on disk, so spawn the renderer and parse JS in parallel with backend startup.
@@ -773,8 +842,12 @@ if (primary) {
             if (result.response !== 1) return;
             await flushRenderer();
             for (const open of BrowserWindow.getAllWindows()) open.destroy();
+            quitting = true;
+            if (restartTimer) clearTimeout(restartTimer);
+            await backend?.close();
             await uninstallService({ appRoot: root, explicitHome: home ? root : undefined, deleteData: result.checkboxChecked,
-              cacheRoot: home ? root : defaultCacheRoot(), preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "Lira Desktop")] });
+              cacheRoot: home ? root : defaultCacheRoot(), preferences: [app.getPath("userData"), join(homedir(), "Library", "Caches", "Lira Desktop")],
+              launcher: cliInstallEnabled() ? cliLauncher() : undefined });
             app.exit(0);
           })().catch(fail);
         },
@@ -789,6 +862,6 @@ if (primary) {
     void backend?.deferredSetup?.().catch((error) => {
       console.error("Could not update the background service:", error instanceof Error ? error.message : error);
     });
-    void setUpCliCommand();
+    setUpCliCommand();
   }).catch(fail);
 }

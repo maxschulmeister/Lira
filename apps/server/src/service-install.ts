@@ -1,7 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { launchdController, serviceLabel, type ServiceController } from "./cli/service";
-import { launcherScript, readLauncherTarget } from "./cli/runtime";
+import { launcherScript, readLauncherTarget, writeLauncher } from "./cli/runtime";
 import { desktopPreferences, hasInstaller, installerPaths, installRuntime, recordInstaller, runtimePaths, withRuntimeLock, currentRuntimeVersion } from "./service-runtime";
 
 export function ensureService(input: { appRoot: string; explicitHome?: string; controller?: ServiceController; start?: boolean; alreadyRunning?: boolean }) {
@@ -41,14 +41,35 @@ export async function installService(input: {
   });
 }
 
+/** Stops and removes the login service and its runtime copy; the user's data stays. Idempotent. */
+export async function removeService(input: { appRoot: string; explicitHome?: string; controller?: ServiceController }) {
+  return withRuntimeLock(input.appRoot, () => {
+    (input.controller ?? launchdController()).uninstall(serviceLabel(input.explicitHome));
+    rmSync(runtimePaths(input.appRoot).runtime, { recursive: true, force: true });
+  });
+}
+
+/** Points the `lira` command at the server inside the app bundle, so it follows app updates; only a launcher Lira wrote is replaced. */
+export function installAppLauncher(launcher: string, executable: string) {
+  if (existsSync(launcher)) {
+    if (readLauncherTarget(launcher) === undefined) throw new Error("Another command occupies the Lira launcher path.");
+    if (readFileSync(launcher, "utf8") === launcherScript(executable)) return;
+  }
+  mkdirSync(dirname(launcher), { recursive: true });
+  writeLauncher(launcher, executable);
+}
+
 export async function uninstallService(input: {
   appRoot: string; explicitHome?: string; deleteData: boolean;
   preferences: string[]; cacheRoot: string; controller?: ServiceController;
+  /** The app's `lira` command, removed when it is a launcher Lira wrote. */
+  launcher?: string;
 }) {
   return withRuntimeLock(input.appRoot, () => {
   (input.controller ?? launchdController()).uninstall(serviceLabel(input.explicitHome));
   const installers = installerPaths(input.appRoot);
   if (installers.cli && readLauncherTarget(installers.cli) === runtimePaths(input.appRoot).executable) rmSync(installers.cli, { force: true });
+  if (input.launcher && readLauncherTarget(input.launcher) !== undefined) rmSync(input.launcher, { force: true });
   const preferences = [...new Set([...desktopPreferences(input.appRoot), ...input.preferences])];
   rmSync(runtimePaths(input.appRoot).runtime, { recursive: true, force: true });
   for (const folder of preferences) rmSync(folder, { recursive: true, force: true });
