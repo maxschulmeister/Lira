@@ -66,7 +66,8 @@ async function main() {
       child.unref();
       return;
     }
-    const result = await startOrDiscover({ paths, port, fallback: false, profileId: "default" });
+    // Like the app and the CLI, the service moves past a port another program holds instead of failing at every restart.
+    const result = await startOrDiscover({ paths, port, fallback: !process.env.PORT?.trim(), profileId: "default" });
     if (result.kind === "owned") {
       const { createServerUpdates } = await import("../server-updates");
       createServerUpdates({ appRoot: paths.appRoot, version: SERVER_VERSION, exit: () => { void result.stop().then(() => process.exit(75)); } }).start();

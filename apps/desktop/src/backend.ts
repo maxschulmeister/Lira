@@ -1,9 +1,10 @@
 // Adapted from pingdotgg/t3code@2306a1f2 apps/desktop/src/backend/DesktopBackendManager.ts
 import { spawn } from "node:child_process";
-import { recordDesktopPreferences } from "@lira/server/service-runtime";
+import { recordDesktopPreferences, runtimePaths } from "@lira/server/service-runtime";
 import { readSavedPort } from "@lira/server/cli/env";
 import { ensureService, installService } from "@lira/server/service-install";
-import { isAbsolute } from "node:path";
+import { readFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import { Duplex } from "node:stream";
 import { appRootIdentity } from "@lira/contracts/app-root";
 import {
@@ -39,8 +40,9 @@ export async function startBackend(options: {
   if (!isAbsolute(executable)) throw new Error("The Lira server executable must have an absolute path.");
 
   if (options.packaged) {
-    const port = bootstrap.port ?? readSavedPort(appRoot) ?? 4747;
     const probe = async () => {
+      // The service moves to the next free port when another program holds the saved one, and saves its choice.
+      const port = bootstrap.port ?? readSavedPort(appRoot) ?? 4747;
       const response = await fetch(`http://127.0.0.1:${port}${READINESS_PATH}`, { redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(1500)]) }).catch(() => undefined);
       if (!response?.ok) return undefined;
       const ready = parseServerReadiness(await response.json());
@@ -80,7 +82,7 @@ export async function startBackend(options: {
       if (ready) return { readiness: ready, owned: false, exited: new Promise<void>(() => {}), close: async () => {} };
       await new Promise((done) => setTimeout(done, 100));
     }
-    throw new Error("Lira could not open. Reopen the app to repair the installation.");
+    throw new Error(`Lira's background service did not start within 30 seconds.${serviceLogTail(appRoot)}`);
   }
 
   const child = spawn(executable, [...args, "--bootstrap-fd", String(DESKTOP_BOOTSTRAP_FD)], {
@@ -140,5 +142,15 @@ export async function startBackend(options: {
   } catch (error) {
     await close();
     throw error;
+  }
+}
+
+/** The service's own last words, from the log launchd writes for it; the app has no other view of its failure. */
+function serviceLogTail(appRoot: string): string {
+  try {
+    const lines = readFileSync(join(runtimePaths(appRoot).runtime, "service.log"), "utf8").trim().split("\n").slice(-5).join("\n");
+    return lines ? `\n\n${lines}` : "";
+  } catch {
+    return "";
   }
 }
