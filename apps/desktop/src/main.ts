@@ -804,7 +804,11 @@ if (primary) {
       });
     });
     registerIpc();
-    const backendPromise = removeUnwantedService().then(launchBackend).then(() => listener);
+    // Best effort: a service that will not go away must not keep the app from opening; its server is reused instead.
+    const leftover = removeUnwantedService().catch((error) => {
+      console.error("Could not remove the background service:", error instanceof Error ? error.message : error);
+    });
+    const backendPromise = leftover.then(launchBackend).then(() => listener);
     initialBackendReady = backendPromise;
     if (staticWebDir) {
       // Packaged app: static web assets live on disk, so spawn the renderer and parse JS in parallel with backend startup.

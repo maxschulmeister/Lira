@@ -21,6 +21,16 @@ test("the desktop app keeps Lira in the background only after the user confirms,
   await expect(toggle).not.toBeChecked();
   expect(await shell.calls()).toEqual([]);
 
+  // Escape closes only the confirmation: Preferences stays open, the switch keeps focus, and it is still off.
+  await row.click();
+  await expect(confirm).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(confirm).toHaveCount(0);
+  await expect(settings).toBeVisible();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).not.toBeChecked();
+  expect(await shell.calls()).toEqual([]);
+
   // Confirming installs the service once.
   await row.click();
   await page.getByRole("dialog", { name: "Keep Lira running in the background?" }).getByRole("button", { name: "Keep running" }).click();
