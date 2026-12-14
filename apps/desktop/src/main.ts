@@ -14,7 +14,7 @@ import {
   shell,
   type IpcMainInvokeEvent,
 } from "electron";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { appRootIdentity } from "@lira/contracts/app-root";
@@ -66,6 +66,8 @@ const isolated = !app.isPackaged || flavor === "test";
 const home = process.env.LIRA_HOME?.trim() || undefined;
 const userDataOverride = process.env.LIRA_DESKTOP_USER_DATA?.trim() || undefined;
 const root = home ? resolve(home) : defaultAppRoot();
+// A first launch after install (or after "delete data") has no app root yet; everything below identifies it by path.
+mkdirSync(root, { recursive: true, mode: 0o700 });
 const scheme = appScheme(app.isPackaged);
 const origin = appOrigin(scheme);
 const FLUSH_TIMEOUT_MS = 3_000;

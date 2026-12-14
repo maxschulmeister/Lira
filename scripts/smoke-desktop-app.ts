@@ -9,6 +9,8 @@
  * OS-assigned port) it waits for the fixture issue, checks the desktop, sidecar and CLI versions agree, closes and reopens
  * the window on macOS, quits, and checks what the server migrated. On failure it saves a screenshot and the app's output.
  * It stops what it started and removes the temporary home.
+ *
+ * `--fresh` launches on an app home that does not exist yet, as a first install does, and checks setup opens.
  */
 import { Database } from "bun:sqlite";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -31,6 +33,7 @@ const { values } = parseArgs({
     dmg: { type: "string" },
     executable: { type: "string" },
     "artifacts-dir": { type: "string" },
+    fresh: { type: "boolean" },
   },
 });
 const artifactsDir = resolve(values["artifacts-dir"] ?? join(repo, "apps", "desktop", "release", "launch-check"));
@@ -108,9 +111,9 @@ try {
   }
   const bundle = process.platform === "darwin" ? resolve(executable, "../../..") : undefined;
 
-  step = "seeding the old app home";
+  step = values.fresh ? "leaving the app home absent (first install)" : "seeding the old app home";
   const port = isolatedPort(10);
-  await seedOldHome(home, { site: `https://127.0.0.1:${deadSite.port}`, port });
+  if (!values.fresh) await seedOldHome(home, { site: `https://127.0.0.1:${deadSite.port}`, port });
   const env: Record<string, string> = {
     PATH: APP_PATH,
     HOME: userHome,
@@ -177,6 +180,22 @@ try {
     }
   };
 
+  if (values.fresh) {
+    step = "waiting for the setup screen on a first install";
+    cdp = await Cdp.attach(await page());
+    await until(() => cdp!.evaluate<boolean>(`document.body.innerText.includes("Connect your Jira Cloud account to get started.")`),
+      STEP_TIMEOUT_MS, "the setup screen");
+    if (!existsSync(home)) throw new Error(`The app did not create its home ${home}.`);
+    sidecarPid = (await readiness())?.owner.pid;
+    console.log("PASS a first install created its app home and opened setup");
+    step = "quitting";
+    cdp.close();
+    cdp = undefined;
+    child.kill("SIGTERM");
+    const code = await Promise.race([child.exited, Bun.sleep(15_000).then(() => "timeout" as const)]);
+    if (code !== 0) throw new Error(`The app quit with ${code}.`);
+    console.log("Desktop first-install check passed.");
+  } else {
   step = `waiting for "${LAUNCH_ISSUE_TITLE}" on the board`;
   cdp = await Cdp.attach(await page());
   const route = await boardShown(cdp);
@@ -276,6 +295,7 @@ try {
   if (done !== 1) throw new Error("The fixture's second issue was lost.");
   console.log(`PASS the old cache migrated: ${JSON.stringify({ ...migrated, receipts: migrated.receipts.length })}`);
   console.log("Desktop launch check passed: the installed app opened the old home and showed its board.");
+  }
 } catch (error) {
   console.error(`Desktop launch check failed while ${step}.`);
   console.error(error instanceof Error ? error.message : error);
@@ -286,6 +306,8 @@ try {
   }
   writeFileSync(join(artifactsDir, "app-output.log"), output);
   if (existsSync(join(home, "trips.jsonl"))) cpSync(join(home, "trips.jsonl"), join(artifactsDir, "trips.jsonl"));
+  // The background service writes here, not to the app's output.
+  if (existsSync(join(home, "runtime", "service.log"))) cpSync(join(home, "runtime", "service.log"), join(artifactsDir, "service.log"));
   console.error(`\nLast app output (saved in ${artifactsDir}):\n${output.split("\n").slice(-20).join("\n")}`);
   process.exitCode = 1;
 } finally {
