@@ -51,7 +51,7 @@ Read-only: GETs only, no clicks, no writes. It reads `/api/client` and passes on
 
 Read-only GETs on the sandbox Jira, authenticated from the dev profile's own credential store into the request process only: nothing is printed but the JSON. `/rest/…` paths are refused unless `:4800` and the credential both report the sandbox site, so the work Jira is unreachable from here.
 
-Fake Jira: `bun run test:e2e` runs everything. `bunx playwright test <file> -g "<name>"` runs one flow, and `--repeat-each 30` runs an intermittent one. Traces are off locally; `E2E_TRACE=1` keeps one per failed test. Write a new flow in `e2e/*.e2e.ts` with `test` and `app` from `e2e/app.ts`. `bun run e2e:webkit` runs the targeted WebKit set the desktop shell renders with.
+Fake Jira: `bun run test:e2e` runs everything. `bunx playwright test <file> -g "<name>"` runs one flow, and `--repeat-each 30` runs an intermittent one. Traces are off locally; `E2E_TRACE=1` keeps one per failed test. Write a new flow in `e2e/*.e2e.ts` with `test` and `app` from `e2e/app.ts`. `bun run test:e2e --project=webkit` runs the WebKit set the desktop shell renders with.
 
 `bun run test:real` (`e2e/journeys.real.ts`) runs real-Jira journeys on a dedicated build at `:3052`, reads each result back from Jira, and puts issues back after every test.
 

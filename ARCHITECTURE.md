@@ -100,7 +100,7 @@ Every `Op` in `packages/shared/src/jira-ops.ts` (plus binary uploads via `/api/i
 1. Add the variant to `Op` in `packages/shared/src/jira-ops.ts` (with `opsFor`, `mergeOps`, `renameIds`/`renameCommentIds`, and `namesKey` support).
 2. Implement execution and replay-safety in `apps/server/src/jira-writes.ts` (and assign a `client` dedupe key in `write-journal.ts` if non-idempotent).
 3. Add it to the exhaustive `ALL_OP_KINDS` inventory in `apps/server/src/write-lifecycle-harness.ts` (TypeScript fails to compile if any `Op["op"]` is omitted).
-4. Run `bun test apps/server/src/write-recovery.test.ts`, `bun run test:writes:explore`, and `bun run verify:models --prove-bugs`.
+4. Run `bun test apps/server/src/write-recovery.test.ts`, `bun run test:explore`, and `bun run verify:models --prove-bugs`.
 
 ## Rich-text document integrity contract
 
@@ -130,7 +130,7 @@ Every Jira description and comment passes through `normalizeDocument` (`packages
 
 1. Add its schema spec and conversion in `apps/web/src/features/editor/rich-document.ts` (preserving `original` for extra attributes).
 2. Add a representative fixture to the synthetic ADF corpus in `apps/web/src/features/editor/rich-document.test.ts` with independent preservation expectations.
-3. Run `bun test apps/web/src/features/editor/rich-document.test.ts` and `bun run test:docs:explore` (`DOC_EXPLORE_SEED`, `DOC_EXPLORE_STEPS`).
+3. Run `bun test apps/web/src/features/editor/rich-document.test.ts` and `bun run test:explore` (`DOC_EXPLORE_SEED`, `DOC_EXPLORE_STEPS`).
 
 ## Proving changes
 
@@ -164,4 +164,4 @@ Lira follows a **single-owner focus and selection architecture** verified agains
 
 1. **Shortcuts:** Register in `apps/web/src/features/navigation/shortcuts.tsx` with accurate `when` guards and `ignoreInputs` semantics; never bind ad-hoc global `keydown` listeners that bypass `overlay` / `toolbar` / `actionMenuOpen()`.
 2. **Overlays / Dialogs / Menus:** Use `Dialog` (`apps/web/src/components/dialog.tsx`) or `ActionMenu` (`apps/web/src/components/action-menu.tsx`) so `useReturnFocus` and foreground focus trapping apply automatically.
-3. **Verification:** Run `bun run test:keyboard` (Chromium + WebKit via `playwright.config.ts`, also enforced in CI) and `bun run test:keyboard:explore` for broader seeded state-machine runs (`KEYBOARD_EXPLORE_SEED`, `KEYBOARD_EXPLORE_STEPS`).
+3. **Verification:** Run `bun run test:keyboard` (Chromium + WebKit via `playwright.config.ts`, also enforced in CI) and `bun run test:explore` for broader seeded state-machine runs (`KEYBOARD_EXPLORE_SEED`, `KEYBOARD_EXPLORE_STEPS`).

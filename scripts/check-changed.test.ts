@@ -15,8 +15,8 @@ describe("check:changed workspace graph", () => {
   });
 
   test("root scripts belong to the root, and build inputs to the package that builds from them", () => {
-    const decision = decide(["scripts/import.ts", "build.ts"], packages);
-    expect(decision.rootFiles).toEqual(["scripts/import.ts", "build.ts"]);
+    const decision = decide(["scripts/trips.ts", "build.ts"], packages);
+    expect(decision.rootFiles).toEqual(["scripts/trips.ts", "build.ts"]);
     expect(decision.affected).toEqual(["@lira/desktop", "@lira/server", "@lira/web"]);
   });
 
