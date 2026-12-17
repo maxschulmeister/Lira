@@ -37,12 +37,9 @@ export function argvRoute(argv: readonly string[], scheme: string): string | und
   return undefined;
 }
 
-/** Resolve through the ready server before sending a screen route to the SPA, including on warm launches. */
-export async function resolveJiraLink(
-  route: string,
-  listener: string,
-  fetch: (url: string, init: RequestInit) => Promise<Response>,
-): Promise<{ route?: string; external?: string }> {
+/** Resolve through the ready server before sending a screen route to the SPA, including on warm launches. This must be
+ *  Node's fetch: Electron's net.fetch refuses a manual redirect ("Redirect was cancelled") instead of answering the 302. */
+export async function resolveJiraLink(route: string, listener: string): Promise<{ route?: string; external?: string }> {
   const response = await fetch(`${listener}${route}`, { redirect: "manual" });
   const location = response.headers.get("location");
   if (response.status !== 302 || !location) throw new Error("Jira link could not be resolved.");

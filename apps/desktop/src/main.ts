@@ -313,7 +313,7 @@ async function deliverJiraRoutes() {
   if (!listener) return;
   for (const route of pendingJiraRoutes.splice(0)) {
     try {
-      const target = await resolveJiraLink(route, listener, (url, init) => net.fetch(url, init));
+      const target = await resolveJiraLink(route, listener);
       if (target.route) openRoute(target.route);
       else if (target.external) await shell.openExternal(target.external);
     } catch (error) {

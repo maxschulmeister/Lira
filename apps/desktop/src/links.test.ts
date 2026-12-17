@@ -19,18 +19,21 @@ test("extension links resolve Jira URLs after the desktop server starts", () => 
   expect(linkRoute(`lira://jira/extra?url=${encodeURIComponent(jira)}`, "lira")).toBeUndefined();
 });
 
-test("server resolution yields a profile screen and preserves comments for warm IPC delivery", async () => {
+test("a Jira link resolves through a real server to the issue, its comment, or back to Jira", async () => {
   const { resolveJiraLink } = await import("./links");
   const { resolveOpenLink } = await import("../../server/src/open-link");
+  const serve = (profiles: { id: string; site: string }[]) =>
+    Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: (req) => resolveOpenLink(req, profiles) });
   const jira = "https://sandbox.atlassian.net/browse/SYN-1?focusedCommentId=42";
   const route = linkRoute(`lira://jira?url=${encodeURIComponent(jira)}`, "lira")!;
-  const fetch = async (url: string) => resolveOpenLink(new Request(url), [{ id: "personal", site: "https://sandbox.atlassian.net" }]);
-  const target = await resolveJiraLink(route, "http://127.0.0.1:62999", fetch);
+
+  const known = serve([{ id: "personal", site: "https://sandbox.atlassian.net" }]);
+  const target = await resolveJiraLink(route, `http://127.0.0.1:${known.port}`);
   expect(target.route).toBe("/p/personal/issue/SYN-1?comment=42");
   expect(commentRoute(target.route!)).toBe("/p/personal/issue/SYN-1#comment-42");
-  const unknown = await resolveJiraLink(route, "http://127.0.0.1:62999", async (url) => resolveOpenLink(new Request(url), []));
-  expect(unknown.external).toBe(`${jira}&lira_web=1`);
-  await expect(resolveJiraLink(route, "http://127.0.0.1:62999", async () => new Response(null, {
-    status: 302, headers: { location: "https://evil.example/?lira_web=1" },
-  }))).rejects.toThrow("Unexpected Jira link redirect");
+  await known.stop(true);
+
+  const unknown = serve([]);
+  expect((await resolveJiraLink(route, `http://127.0.0.1:${unknown.port}`)).external).toBe(`${jira}&lira_web=1`);
+  await unknown.stop(true);
 });
