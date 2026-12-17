@@ -133,3 +133,25 @@ export const issueTitle = (page: Page) => page.getByRole("textbox", { name: "Iss
 /** A card on the board, in the column named for its status. */
 export const card = (page: Page, key: string, title: string, column: string) =>
   page.getByRole("grid", { name: column }).getByRole("row", { name: `${key} ${title}`, exact: true });
+
+/** Opens the board's All issues view and answers the card for `key`. */
+export async function openBoard(page: Page, key: string, title: string, column: string) {
+  await page.goto("/board/1/all");
+  const row = card(page, key, title, column);
+  await expect(row).toBeVisible();
+  return row;
+}
+
+export async function openIssue(page: Page, key: string, title: string, column: string) {
+  await (await openBoard(page, key, title, column)).getByText(title, { exact: true }).click();
+  await expect(issueTitle(page)).toHaveValue(title);
+}
+
+/** Types a new title in the open issue and leaves the field, which saves it. */
+export async function retitle(page: Page, title: string) {
+  await issueTitle(page).fill(title);
+  await issueTitle(page).press("Tab");
+}
+
+/** The app resends a failed write after 5 s (apps/web/src/state/outbox.ts), and a comment delete waits out a 10 s undo. */
+export const RESEND = { timeout: 20_000 };

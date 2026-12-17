@@ -208,9 +208,11 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
         items.push({ field: "summary", fieldtype: "jira", from: null, fromString: issue.summary, to: null, toString: changed.summary });
         issue.summary = changed.summary;
       }
-      if (changed.priority?.id && changed.priority.id !== issue.priority) {
-        items.push({ field: "priority", fieldtype: "jira", from: issue.priority, fromString: priority(issue.priority).name, to: changed.priority.id, toString: priority(changed.priority.id).name });
-        issue.priority = changed.priority.id;
+      // Jira takes a priority by id or by name.
+      const to = PRIORITIES.find((p) => p.id === changed.priority?.id || p.name === changed.priority?.name);
+      if (to && to.id !== issue.priority) {
+        items.push({ field: "priority", fieldtype: "jira", from: issue.priority, fromString: priority(issue.priority).name, to: to.id, toString: to.name });
+        issue.priority = to.id;
       }
       if ("description" in changed) {
         items.push({ field: "description", fieldtype: "jira", from: null, fromString: null, to: null, toString: null });
@@ -274,7 +276,8 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
       const { fields: given = {} } = await req.json() as { fields?: Record<string, any> };
       if (typeof given.summary !== "string" || !given.summary.trim()) return Response.json({ errors: { summary: "You must specify a summary of the issue." } }, { status: 400 });
       const issue = make(given.summary);
-      if (given.priority?.id) issue.priority = given.priority.id;
+      const chosen = PRIORITIES.find((p) => p.id === given.priority?.id || p.name === given.priority?.name);
+      if (chosen) issue.priority = chosen.id;
       if (given.description) issue.description = given.description;
       if (Array.isArray(given.labels)) issue.labels = given.labels;
       order.unshift(issue);
