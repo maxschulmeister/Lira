@@ -54,6 +54,8 @@ export type Lira = {
 type Options = {
   /** Start on an empty app home with no Jira account, as a first install does. */
   firstRun: boolean;
+  /** The fake's boards the app keeps: 1 is Kanban, 2 is Scrum with an active and a future sprint. */
+  boards: number[];
 };
 
 /** The Jira site a test's server talks to, and the same site as the test reads it back. */
@@ -64,6 +66,7 @@ export type Site = Pick<FakeJiraInfo, "site" | "email" | "token"> & { caFile?: s
  *  for, so a gap in the fake shows up next to the journey that hit it. */
 export const test = base.extend<Options & { lira: Lira; jira: Jira; site: Site }>({
   firstRun: [false, { option: true }],
+  boards: [[1], { option: true }],
 
   // oxlint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from this pattern; this one has none.
   site: async ({}, use, testInfo) => {
@@ -88,13 +91,13 @@ export const test = base.extend<Options & { lira: Lira; jira: Jira; site: Site }
     await use(site.jira);
   },
 
-  lira: async ({ site, firstRun }, use, testInfo) => {
+  lira: async ({ site, firstRun, boards }, use, testInfo) => {
     const root = mkdtempSync(join(realpathSync(tmpdir()), "lira-e2e-"));
     const home = join(root, "home");
     mkdirSync(join(root, "gh"), { recursive: true });
     if (!firstRun) {
       mkdirSync(home, { recursive: true });
-      writeFileSync(join(home, "settings.json"), JSON.stringify({ site: site.site, boards: [SANDBOX ? SANDBOX_BOARD : 1], writes: true }));
+      writeFileSync(join(home, "settings.json"), JSON.stringify({ site: site.site, boards: SANDBOX ? [SANDBOX_BOARD] : boards, writes: true }));
     }
     const port = await freePort();
     const env: Record<string, string> = {

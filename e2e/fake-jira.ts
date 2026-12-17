@@ -33,11 +33,19 @@ const STATUSES = [
 ];
 const PRIORITIES = ["Highest", "High", "Medium", "Low", "Lowest"].map((name, index) => ({ id: String(index + 1), name, iconUrl: "", statusColor: "#888" }));
 const RANK = "customfield_10019";
+const DAY = 86_400_000;
+const SPRINT_FIELD = "customfield_10020";
 const FIELDS = [
   { id: "summary", name: "Summary", custom: false, schema: { type: "string", system: "summary" } },
   { id: RANK, name: "Rank", custom: true, schema: { type: "any", custom: "com.pyxis.greenhopper.jira:gh-lexo-rank", customId: 10019 } },
+  { id: SPRINT_FIELD, name: "Sprint", custom: true, schema: { type: "array", items: "json", custom: "com.pyxis.greenhopper.jira:gh-sprint", customId: 10020 } },
 ];
-const BOARD = { id: 1, name: "Example board", type: "kanban", location: { projectId: 10000, projectKey: PROJECT.key, projectName: PROJECT.name, displayName: PROJECT.name, name: PROJECT.name } };
+const LOCATION = { projectId: 10000, projectKey: PROJECT.key, projectName: PROJECT.name, displayName: PROJECT.name, name: PROJECT.name };
+/** Two boards over the same space: Kanban, and Scrum with sprints. */
+const BOARDS = [
+  { id: 1, name: "Example board", type: "kanban", location: LOCATION },
+  { id: 2, name: "Example scrum board", type: "scrum", location: LOCATION },
+];
 
 type Comment = { id: string; author: typeof ME; body: unknown; created: string; updated: string };
 type Item = { field: string; fieldtype: string; from: string | null; fromString: string | null; to: string | null; toString: string | null };
@@ -47,7 +55,9 @@ type Issue = {
   description: unknown; labels: string[]; comments: Comment[]; history: History[];
   /** Position on the board, first is ranked highest. */
   rank: number;
+  sprint: number | null;
 };
+type Sprint = { id: number; self: string; name: string; state: "future" | "active" | "closed"; originBoardId: number; goal: string; startDate?: string; endDate?: string; completeDate?: string };
 
 async function selfSignedCertificate(directory: string): Promise<{ cert: string; key: string }> {
   const cert = join(directory, "cert.pem");
@@ -82,7 +92,7 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
     const at = now();
     const issue: Issue = {
       id: nextId(), key: `${PROJECT.key}-${index.size / 2 + 1}`, summary, status: "1", priority: "3", created: at, updated: at,
-      description: null, labels: [], comments: [], history: [], rank: order.length,
+      description: null, labels: [], comments: [], history: [], rank: order.length, sprint: null,
     };
     index.set(issue.key, issue).set(issue.id, issue);
     return issue;
@@ -91,6 +101,20 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
   // The fifth is under way and the sixth finished, so every column of the default seed holds a card.
   if (order[4]) order[4].status = "3";
   if (order[5]) order[5].status = "4";
+  const sprints: Sprint[] = [
+    { id: 1, self: "", name: "Sprint 1", state: "active", originBoardId: 2, goal: "", startDate: new Date(Date.now() - 3 * DAY).toISOString(), endDate: new Date(Date.now() + 11 * DAY).toISOString() },
+    { id: 2, self: "", name: "Sprint 2", state: "future", originBoardId: 2, goal: "" },
+  ];
+  // The first two are in the active sprint; the rest wait in the backlog.
+  for (const issue of order.slice(0, 2)) issue.sprint = 1;
+  const sprintJson = (id: number | null) => { const found = sprints.find((s) => s.id === id); return found ? [{ ...found, boardId: found.originBoardId }] : null; };
+  const moveToSprint = (keys: string[], to: number | null) => {
+    for (const issue of keys.map(byKey)) {
+      if (!issue || issue.sprint === to) continue;
+      record(issue, [{ field: "Sprint", fieldtype: "custom", from: String(issue.sprint ?? ""), fromString: sprints.find((s) => s.id === issue.sprint)?.name ?? null, to: String(to ?? ""), toString: sprints.find((s) => s.id === to)?.name ?? null }]);
+      issue.sprint = to;
+    }
+  };
   const byKey = (k: string) => index.get(k);
 
   const record = (issue: Issue, items: Item[]) => {
@@ -123,6 +147,7 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
     watches: { watchCount: 0, isWatching: false },
     attachment: [],
     [RANK]: rankOf(issue),
+    [SPRINT_FIELD]: sprintJson(issue.sprint),
   });
   const json = (issue: Issue) => ({ id: issue.id, key: issue.key, self: `/rest/api/3/issue/${issue.id}`, fields: fields(issue) });
   const page = <T>(all: T[], params: URLSearchParams, name: string) => {
@@ -152,17 +177,24 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
     ["GET", /^\/rest\/api\/3\/user$/, (_, __, params) => Response.json([ME, TEAMMATE].find((u) => u.accountId === params.get("accountId")) ?? ME)],
     ["GET", /^\/rest\/api\/3\/project\/[^/]+\/versions$/, () => Response.json([])],
     ["GET", /^\/rest\/api\/3\/issue\/createmeta\/[^/]+\/issuetypes$/, () => Response.json({ issueTypes: [ISSUE_TYPE, EPIC_TYPE], values: [ISSUE_TYPE, EPIC_TYPE], total: 2, startAt: 0, maxResults: 50 })],
-    ["GET", /^\/rest\/agile\/1\.0\/board$/, () => Response.json({ values: [BOARD], isLast: true, startAt: 0, maxResults: 50, total: 1 })],
-    ["GET", /^\/rest\/agile\/1\.0\/board\/1$/, () => Response.json(BOARD)],
-    ["GET", /^\/rest\/agile\/1\.0\/board\/1\/configuration$/, () => Response.json({
-      ...BOARD, filter: { id: "10000" },
+    ["GET", /^\/rest\/agile\/1\.0\/board$/, () => Response.json({ values: BOARDS, isLast: true, startAt: 0, maxResults: 50, total: BOARDS.length })],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/([12])$/, ([, id]) => Response.json(BOARDS[Number(id) - 1])],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/([12])\/configuration$/, ([, id]) => Response.json({
+      ...BOARDS[Number(id) - 1], filter: { id: "10000" },
       columnConfig: { columns: STATUSES.map((s) => ({ name: s.name, statuses: [{ id: s.id }] })) },
       estimation: { type: "none" },
     })],
-    ["GET", /^\/rest\/agile\/1\.0\/board\/1\/(issue|backlog)$/, (_, __, params) => Response.json(page(matching(params.get("jql") ?? "").map(json), params, "issues"))],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/issue$/, (_, __, params) => Response.json(page(matching(params.get("jql") ?? "").map(json), params, "issues"))],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/backlog$/, (_, __, params) => Response.json(page(matching(params.get("jql") ?? "").filter((i) => i.sprint === null).map(json), params, "issues"))],
     // A Kanban board has no sprints, and Jira says so with a 400.
     ["GET", /^\/rest\/agile\/1\.0\/board\/1\/sprint$/, () => Response.json({ errorMessages: ["The board does not support sprints"] }, { status: 400 })],
-    ["GET", /^\/rest\/agile\/1\.0\/board\/1\/(epic|version)$/, () => Response.json({ values: [], isLast: true, startAt: 0, maxResults: 50 })],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/2\/sprint$/, (_, __, params) => {
+      const states = params.get("state")?.split(",");
+      return Response.json(page(sprints.filter((s) => !states || states.includes(s.state)), params, "values"));
+    }],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/(epic|version)$/, () => Response.json({ values: [], isLast: true, startAt: 0, maxResults: 50 })],
+    ["GET", /^\/rest\/agile\/1\.0\/sprint\/(\d+)$/, ([, id]) => { const found = sprints.find((s) => s.id === Number(id)); return found ? Response.json(found) : new Response(null, { status: 404 }); }],
+    ["GET", /^\/rest\/agile\/1\.0\/sprint\/(\d+)\/issue$/, ([, id], _, params) => Response.json(page(matching(params.get("jql") ?? "").filter((i) => i.sprint === Number(id)).map(json), params, "issues"))],
     // Atlassian's notification feed: always empty here. The inbox is proven by its own tests, not by this fake.
     ["POST", /^\/gateway\/api\/graphql$/, () => Response.json({ data: { notifications: {
       notificationFeed: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } },
@@ -271,6 +303,23 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
       renumber();
       for (const issue of moving) record(issue, [{ field: "Rank", fieldtype: "custom", from: null, fromString: null, to: null, toString: "Ranked higher" }]);
       return new Response(null, { status: 204 });
+    }],
+    ["POST", /^\/rest\/agile\/1\.0\/sprint\/(\d+)\/issue$/, async ([, id], req) => {
+      if (!sprints.some((s) => s.id === Number(id))) return new Response(null, { status: 404 });
+      moveToSprint((await req.json() as { issues: string[] }).issues, Number(id));
+      return new Response(null, { status: 204 });
+    }],
+    ["POST", /^\/rest\/agile\/1\.0\/backlog\/issue$/, async (_, req) => {
+      moveToSprint((await req.json() as { issues: string[] }).issues, null);
+      return new Response(null, { status: 204 });
+    }],
+    ["POST", /^\/rest\/agile\/1\.0\/sprint\/(\d+)$/, async ([, id], req) => {
+      const found = sprints.find((s) => s.id === Number(id));
+      if (!found) return new Response(null, { status: 404 });
+      const change = await req.json() as Partial<Sprint>;
+      if (change.state === "closed") found.completeDate = now();
+      Object.assign(found, change);
+      return Response.json(found);
     }],
     ["POST", /^\/rest\/api\/3\/issue$/, async (_, req) => {
       const { fields: given = {} } = await req.json() as { fields?: Record<string, any> };

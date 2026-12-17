@@ -14,8 +14,10 @@ test("a first install connects to Jira, opens the board, and is still connected 
 
   await page.getByLabel("Jira API token").fill(site.token);
   await page.getByRole("button", { name: "Continue" }).click();
-  // The site's only board comes already chosen.
-  await expect(page.getByRole("listbox", { name: "Jira boards" }).getByRole("option", { name: /Example board/ })).toHaveAttribute("aria-selected", "true");
+  const kanban = page.getByRole("listbox", { name: "Jira boards" }).getByRole("option", { name: /^Example board / });
+  await expect(page.getByRole("button", { name: "Launch Lira" })).toBeDisabled();
+  await kanban.click();
+  await expect(kanban).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: /^Keep API token in: / })).toHaveAccessibleName("Keep API token in: Private file");
   await page.getByRole("button", { name: "Launch Lira" }).click();
 
