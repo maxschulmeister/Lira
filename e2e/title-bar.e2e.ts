@@ -43,7 +43,9 @@ test("the macOS window's title bar: the sidebar row and page header drag it, and
   expect((await toggle.boundingBox())!.x).toBeGreaterThanOrEqual(72);
 });
 
-test("the macOS window's Settings: Back to app starts below the traffic lights, whose strip drags the window", async ({ page, app }) => {
+test("the macOS window's Settings page: Back to app starts below the traffic lights, whose strip drags the window", async ({ page, app }) => {
+  // Settings is a full page only in a narrow window (Linear's modal above 880px); the rail shows beside it below 768px.
+  await page.setViewportSize({ width: 740, height: 800 });
   await fakeMacShell(page);
   await app.seed();
   await expect(page.getByRole("grid", { name: "Todo" })).toBeVisible();

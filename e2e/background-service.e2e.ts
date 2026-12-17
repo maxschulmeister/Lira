@@ -50,6 +50,6 @@ test("in a browser, Preferences has no background setting", async ({ page, app }
   await page.keyboard.press("g");
   await page.keyboard.press("s");
   const settings = page.getByRole("dialog", { name: "Preferences" });
-  await expect(settings.getByRole("heading", { name: "Automations and workflows" })).toBeVisible();
+  await expect(settings.getByRole("heading", { name: "Workflows" })).toBeVisible();
   await expect(settings.getByText("Desktop application")).toHaveCount(0);
 });

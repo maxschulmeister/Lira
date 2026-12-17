@@ -44,8 +44,9 @@ const DialogContext = createContext<{ close: () => void } | null>(null);
 
 type Placement = {
   /** `top`: 12vh down (the default). `third`: Linear's DialogPresenter, a third of the free height down. `side`: Linear's
-   *  keyboard-shortcuts panel along the window's right edge. dialog.css places each. */
-  placement?: "top" | "third" | "side";
+   *  keyboard-shortcuts panel along the window's right edge. `settings`: Linear's Preferences modal, 10vh down and 70vh tall,
+   *  its content scrolling inside. dialog.css places each. */
+  placement?: "top" | "third" | "side" | "settings";
 };
 
 /** A press on the backdrop (the overlay, its layout box or a spacer, all `data-backdrop`) dismisses; nothing below is pressed and
@@ -88,7 +89,7 @@ function DialogRoot({
     "aria-label": label,
     ...elevation.props,
     "data-surface": "dialog",
-    className: `${placement === "side" ? SIDE_PANEL_SURFACE : `${DIALOG_SURFACE} overflow-y-auto`} ui-modal-box`,
+    className: `${placement === "side" ? SIDE_PANEL_SURFACE : placement === "settings" ? DIALOG_SURFACE : `${DIALOG_SURFACE} overflow-y-auto`} ui-modal-box`,
     style: placement === "side" ? undefined : { width: `min(${width}px, 100%)` },
   };
   // No overlay layer and no focus on the server: the box renders in place, so its content can be rendered statically.

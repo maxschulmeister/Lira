@@ -21,13 +21,15 @@ test("Preferences: theme override, default home view, and branch copy starts wor
   const dialog = page.getByRole("dialog", { name: "Preferences" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "General" })).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: "Interface and theme" })).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: "Automations and workflows" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Workflows" })).toBeVisible();
 
-  // 1. Interface theme override: Light OS overridden to Dark, persists across reload without flash.
+  // 1. Interface theme override (Appearance, as in Linear): Light OS overridden to Dark, persists across reload without flash.
+  await dialog.getByRole("button", { name: "Appearance", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "Interface and theme" })).toBeVisible();
   await dialog.getByRole("button", { name: /^Interface theme:/ }).click();
   await page.getByRole("option", { name: "Dark", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await dialog.getByRole("button", { name: "General", exact: true }).click();
 
   // 2. Default home view: Inbox.
   await dialog.getByRole("button", { name: /^Default home view:/ }).click();
@@ -76,6 +78,7 @@ test("Preferences: theme override, default home view, and branch copy starts wor
   await page.keyboard.press("g");
   await page.keyboard.press("s");
   await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Appearance", exact: true }).click();
   await dialog.getByRole("button", { name: /^Interface theme:/ }).click();
   await page.getByRole("option", { name: "System preference", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -83,7 +86,7 @@ test("Preferences: theme override, default home view, and branch copy starts wor
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("Settings: opaque full-page surface, entry points, and Jira token update", async ({ page, app }) => {
+test("Settings: Linear's Preferences modal over the app, entry points, and Jira token update", async ({ page, app }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   let updatedToken = "";
   await page.route("**/api/auth/token", async (route) => {
@@ -103,10 +106,11 @@ test("Settings: opaque full-page surface, entry points, and Jira token update", 
   await page.getByRole("button", { name: "Workspace menu", exact: true }).click();
   await page.getByRole("menuitem", { name: /^Settings/ }).click();
   const settings = page.getByRole("dialog", { name: "Preferences", exact: true });
-  await expect(settings.getByRole("heading", { name: "Preferences", exact: true })).toBeVisible();
-  const main = settings.locator("main");
-  await expect(main).toHaveCSS("background-color", "lch(5.52 0.4 272)");
-  await expect(settings).toHaveCSS("background-color", "lch(2.595 0.4 272)");
+  await expect(settings.getByRole("heading", { name: "General", exact: true })).toBeVisible();
+  // Linear's modal at 1440 × 900: 1020 wide, centred, 10vh down and 70vh tall, the dialog surface over the board.
+  expect(await settings.boundingBox()).toEqual({ x: 210, y: 90, width: 1020, height: 630 });
+  await expect(settings.locator("main")).toHaveCSS("background-color", "lch(9.232 0.85 272)");
+  await expect(page.getByRole("grid", { name: "Todo" })).toBeAttached();
   await page.screenshot({ path: ".raj/tmp/settings-parity/lira-after.png", scale: "css" });
   await settings.getByRole("button", { name: "Jira connection", exact: true }).click();
   await expect(settings.getByRole("link", { name: "Open Jira" })).toHaveAttribute("href", "https://fixture.atlassian.net");
@@ -115,13 +119,13 @@ test("Settings: opaque full-page surface, entry points, and Jira token update", 
   await settings.getByRole("button", { name: "Update token", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("API token updated. Sync resumed.");
   expect(updatedToken).toBe("fixture-replacement-token");
-  await settings.getByRole("button", { name: "Back to app", exact: true }).click();
+  await settings.getByRole("button", { name: "Close", exact: true }).click();
   await expect(settings).toHaveCount(0);
   for (const query of ["Settings", "Preferences"]) {
     await page.keyboard.press(`${mod}+k`);
     await page.getByRole("textbox", { name: "Search issues and commands", exact: true }).fill(query);
     await page.getByRole("menuitem", { name: /^Preferences/ }).click();
-    await expect(settings.getByRole("heading", { name: "Preferences", exact: true })).toBeVisible();
+    await expect(settings.getByRole("heading", { name: "General", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(settings).toHaveCount(0);
   }
@@ -157,7 +161,28 @@ test("Settings › GitHub says whether pull requests can be read from GitHub, an
   await expect(settings.getByText("Not connected", { exact: true })).toHaveCount(0);
   expect(checks).toBe(2);
 
-  // The next step: back to the app leaves Settings.
-  await settings.getByRole("button", { name: "Back to app", exact: true }).click();
+  // The next step: Close leaves Settings.
+  await settings.getByRole("button", { name: "Close", exact: true }).click();
   await expect(settings).toHaveCount(0);
+});
+
+test("at Linear's compact width Settings is a full page, and turns into the modal once the window is wider", async ({ page, app }) => {
+  await page.setViewportSize({ width: 860, height: 800 });
+  await app.seed({});
+  await expect(page.getByRole("grid", { name: "Todo" })).toBeVisible();
+  await page.keyboard.press("g");
+  await page.keyboard.press("s");
+  const settings = page.getByRole("dialog", { name: "Preferences", exact: true });
+  expect(await settings.boundingBox()).toEqual({ x: 0, y: 0, width: 860, height: 800 });
+  await expect(settings.getByRole("button", { name: "Settings menu" })).toBeVisible();
+
+  // One step on: widening the window keeps Settings open as Linear's modal, and Escape closes it to the board.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(settings.getByRole("button", { name: "Close", exact: true })).toBeVisible();
+  expect((await settings.boundingBox())!.width).toBe(1020);
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  await page.keyboard.press("j");
+  await expect(page.locator("[data-selected='true']")).toHaveCount(1);
+  await expect(page.locator("[data-focus-visible='true']")).toHaveCount(1);
 });

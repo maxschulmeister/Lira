@@ -54,6 +54,16 @@
   .ui-modal-spacer-below {
     flex-grow: 2;
   }
+  /* `settings`: Linear's Preferences modal (live at 1680 × 947: 1020 × 664 at y95; at 1100 × 700: 40px in from each side, y70):
+     10vh down, 70vh tall, 40px inside the window's sides; the panes inside scroll on their own. */
+  [data-placement="settings"] > .ui-modal {
+    padding: 10vh 40px 0;
+  }
+  [data-placement="settings"] .ui-modal-box {
+    flex: none;
+    height: 70vh;
+    overflow: hidden;
+  }
   /* `side`: Linear's keyboard-shortcuts panel (HelpCenter): 360px wide, 12px inside the window's top, right and bottom. */
   [data-placement="side"] .ui-modal-box {
     position: absolute;

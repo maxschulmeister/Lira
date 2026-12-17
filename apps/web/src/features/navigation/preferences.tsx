@@ -1,7 +1,7 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Button, IconButton } from "../../components/button";
-import { ConfirmDialog } from "../../components/dialog";
-import { Icon } from "../../components/icons";
+import { ConfirmDialog, Dialog } from "../../components/dialog";
+import { Icon, type IconName } from "../../components/icons";
 import { Select } from "../../components/select";
 import { Switch } from "../../components/switch";
 import { Text } from "../../components/text";
@@ -51,20 +51,33 @@ import {
 } from "./settings-nav";
 export { openSettings, type SettingsSection };
 
-/** The rail's entries, in Linear's order: the section's id, its label and its icon. */
-const SECTIONS: [SettingsSection, string, "display" | "link" | "branch" | "help"][] = [
-  ["preferences", "Preferences", "display"],
-  ["connection", "Jira connection", "link"],
-  ["github", "GitHub", "branch"],
-  ["about", "About", "help"],
+/** The rail's groups, in the order of Linear's Preferences modal (Preferences, Code, Account); About is ours. */
+const GROUPS: { heading: string; items: [SettingsSection, string, IconName][] }[] = [
+  { heading: "Preferences", items: [["preferences", "General", "display"], ["appearance", "Appearance", "appearance"]] },
+  { heading: "Code", items: [["github", "GitHub", "branch"]] },
+  { heading: "Account", items: [["connection", "Jira connection", "link"]] },
+  { heading: "Lira", items: [["about", "About", "help"]] },
 ];
+const sectionLabel = (id: SettingsSection) => GROUPS.flatMap((group) => group.items).find(([item]) => item === id)?.[1];
 
-function SettingsCard({ title, children }: { title: string; children: ReactNode }) {
+/** Linear shows Preferences as a modal over the app above its compact width (880px), and as a full page at or below it. */
+const MODAL_MEDIA = "(min-width: 881px)";
+const subscribeModalMedia = (onChange: () => void) => {
+  const media = matchMedia(MODAL_MEDIA);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+};
+const useModalWidth = () => useSyncExternalStore(subscribeModalMedia, () => matchMedia(MODAL_MEDIA).matches, () => true);
+
+/** `title` is the section's heading; Linear's first card on a page (General's) has none, the page's title naming it. */
+function SettingsCard({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="settings-section">
-      <Text as="h3" variant="regularPlus" className="settings-section-title">
-        {title}
-      </Text>
+      {title && (
+        <Text as="h3" variant="regularPlus" className="settings-section-title">
+          {title}
+        </Text>
+      )}
       <div className="settings-card">{children}</div>
     </section>
   );
@@ -656,10 +669,11 @@ function GitHubPage() {
 }
 
 /**
- * Full-page Linear-style Settings shell (⌘K "Preferences", G then S), with left navigation rail,
- * "Back to app" escape hatch, and grouped Settings cards for Preferences and Jira connection.
+ * Settings (⌘K "Preferences", G then S, ⌘,): Linear's Preferences modal over the app, with its grouped rail and a Close; at
+ * Linear's compact width and below, its full page with "Back to app" instead.
  */
 export function Preferences() {
+  const modal = useModalWidth();
   const [section, setSection] = useState<SettingsSection>(() => readPendingSettingsSection());
   // Linear's compact width (768–880px) keeps the navigation rail off-canvas behind the header's Menu button.
   const [navOpen, setNavOpen] = useState(false);
@@ -704,6 +718,8 @@ export function Preferences() {
   }, []);
 
   useEffect(() => {
+    // The modal is a Dialog, which closes on Escape itself.
+    if (modal) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       // Let open popovers/selects consume Escape first.
@@ -719,12 +735,13 @@ export function Preferences() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navOpen]);
+  }, [modal, navOpen]);
 
-  const navItem = (id: SettingsSection, label: string, icon: "display" | "link" | "branch" | "help") => {
+  const navItem = (id: SettingsSection, label: string, icon: IconName) => {
     const active = section === id;
     return (
       <button
+        key={id}
         type="button"
         onClick={() => {
           setSection(id);
@@ -741,12 +758,108 @@ export function Preferences() {
     );
   };
 
+  const nav = (
+    <nav aria-label="Settings navigation" className="settings-nav">
+      {GROUPS.map(({ heading, items }) => (
+        <div key={heading} className="settings-nav-group">
+          <div className="settings-nav-heading">{heading}</div>
+          {items.map(([id, label, icon]) => navItem(id, label, icon))}
+        </div>
+      ))}
+    </nav>
+  );
+  const content = (
+    <div className="settings-content">
+      {section === "preferences" ? (
+        <div className="settings-sections">
+          <div>
+            <h1 className="settings-title">General</h1>
+          </div>
+
+          <SettingsCard>
+            <PreferenceSelect
+              {...HOME_VIEW_LABEL}
+              value={homeView}
+              options={HOME_VIEW_OPTIONS}
+              onChange={setHomeView}
+            />
+            <PreferenceSelect
+              {...SEND_COMMENT_ON_LABEL}
+              value={sendCommentOn}
+              options={SEND_COMMENT_ON_OPTIONS}
+              onChange={setSendCommentOn}
+            />
+          </SettingsCard>
+
+          <DesktopApplicationCard />
+
+          <SettingsCard title="Workflows">
+            {PREFERENCE_IDS.map((id) => (
+              <PreferenceSwitch
+                key={id}
+                {...AUTO_ASSIGN_LABELS[id]}
+                checked={prefs[id]}
+                onChange={() => setPrefs({ ...prefs, [id]: !prefs[id] })}
+              />
+            ))}
+          </SettingsCard>
+        </div>
+      ) : section === "appearance" ? (
+        <div className="settings-sections">
+          <div>
+            <h1 className="settings-title">Appearance</h1>
+          </div>
+          <SettingsCard title="Interface and theme">
+            <PreferenceSelect<ThemePreference>
+              {...THEME_LABEL}
+              value={theme}
+              options={THEME_OPTIONS}
+              onChange={setTheme}
+            />
+          </SettingsCard>
+        </div>
+      ) : section === "github" ? (
+        <GitHubPage />
+      ) : section === "about" ? (
+        <div className="settings-sections">
+          <div>
+            <h1 className="settings-title">About</h1>
+          </div>
+          <SettingsCard title="Updates">
+            <UpdatesRow />
+          </SettingsCard>
+        </div>
+      ) : (
+        <JiraConnectionPage
+          info={authInfo}
+          onUpdated={(at) =>
+            setAuthInfo((prev) => (prev ? { ...prev, tokenUpdatedAt: at ?? prev.tokenUpdatedAt } : prev))
+          }
+          onStoreChanged={setAuthInfo}
+        />
+      )}
+    </div>
+  );
+
+  if (modal)
+    return (
+      <Dialog label="Preferences" close={close} width={1020} placement="settings">
+        <div className="settings-shell settings-modal">
+          <aside className="settings-sidebar">{nav}</aside>
+          {/* Linear focuses the content pane, so opening shows no ring and the arrow keys scroll it. */}
+          <main className="settings-main" data-autofocus>
+            {content}
+          </main>
+          <Dialog.Close className="settings-modal-close" />
+        </div>
+      </Dialog>
+    );
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Preferences"
-      className="settings-shell fixed inset-0 z-40 flex bg-app text-fg"
+      className="settings-shell settings-page fixed inset-0 z-40 flex bg-app text-fg"
     >
       {navOpen && (
         <button
@@ -772,13 +885,7 @@ export function Preferences() {
             <span>Back to app</span>
           </button>
         </div>
-
-        <nav aria-label="Settings navigation" className="settings-nav">
-          <div className="settings-nav-heading">Personal</div>
-          {SECTIONS.map(([id, label, icon]) => (
-            <Fragment key={id}>{navItem(id, label, icon)}</Fragment>
-          ))}
-        </nav>
+        {nav}
       </aside>
 
       <main className="settings-main min-w-0 flex-1 overflow-y-auto bg-panel">
@@ -787,75 +894,9 @@ export function Preferences() {
           <IconButton ref={menuButton} label="Settings menu" aria-expanded={navOpen} onClick={() => setNavOpen(true)}>
             <Icon name="side" />
           </IconButton>
-          <span className="settings-compact-title">
-            {SECTIONS.find(([id]) => id === section)?.[1]}
-          </span>
+          <span className="settings-compact-title">{sectionLabel(section)}</span>
         </div>
-        <div className="settings-content">
-          {section === "preferences" ? (
-            <div className="settings-sections">
-              <div>
-                <h1 className="settings-title">Preferences</h1>
-              </div>
-
-              <SettingsCard title="General">
-                <PreferenceSelect
-                  {...HOME_VIEW_LABEL}
-                  value={homeView}
-                  options={HOME_VIEW_OPTIONS}
-                  onChange={setHomeView}
-                />
-                <PreferenceSelect
-                  {...SEND_COMMENT_ON_LABEL}
-                  value={sendCommentOn}
-                  options={SEND_COMMENT_ON_OPTIONS}
-                  onChange={setSendCommentOn}
-                />
-              </SettingsCard>
-
-              <SettingsCard title="Interface and theme">
-                <PreferenceSelect<ThemePreference>
-                  {...THEME_LABEL}
-                  value={theme}
-                  options={THEME_OPTIONS}
-                  onChange={setTheme}
-                />
-              </SettingsCard>
-
-              <SettingsCard title="Automations and workflows">
-                {PREFERENCE_IDS.map((id) => (
-                  <PreferenceSwitch
-                    key={id}
-                    {...AUTO_ASSIGN_LABELS[id]}
-                    checked={prefs[id]}
-                    onChange={() => setPrefs({ ...prefs, [id]: !prefs[id] })}
-                  />
-                ))}
-              </SettingsCard>
-
-              <DesktopApplicationCard />
-            </div>
-          ) : section === "github" ? (
-            <GitHubPage />
-          ) : section === "about" ? (
-            <div className="settings-sections">
-              <div>
-                <h1 className="settings-title">About</h1>
-              </div>
-              <SettingsCard title="Updates">
-                <UpdatesRow />
-              </SettingsCard>
-            </div>
-          ) : (
-            <JiraConnectionPage
-              info={authInfo}
-              onUpdated={(at) =>
-                setAuthInfo((prev) => (prev ? { ...prev, tokenUpdatedAt: at ?? prev.tokenUpdatedAt } : prev))
-              }
-              onStoreChanged={setAuthInfo}
-            />
-          )}
-        </div>
+        {content}
       </main>
     </div>
   );
