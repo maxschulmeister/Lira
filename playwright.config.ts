@@ -20,8 +20,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: {
     viewport: { width: 1440, height: 900 },
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
+    // A sandbox run keeps no traces or screenshots: they would hold the sandbox account's pages.
+    trace: sandbox ? "off" : "retain-on-failure",
+    screenshot: sandbox ? "off" : "only-on-failure",
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
 });

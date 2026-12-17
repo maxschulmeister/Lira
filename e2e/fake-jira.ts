@@ -150,13 +150,14 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
     [SPRINT_FIELD]: sprintJson(issue.sprint),
   });
   const json = (issue: Issue) => ({ id: issue.id, key: issue.key, self: `/rest/api/3/issue/${issue.id}`, fields: fields(issue) });
-  const page = <T>(all: T[], params: URLSearchParams, name: string) => {
+  /** One page of `all`, each value rendered by `render` only once it is on the page (a 100,000-issue board stays cheap). */
+  const page = <T>(all: T[], params: URLSearchParams, name: string, render: (value: T) => unknown = (value) => value) => {
     const startAt = Number(params.get("startAt") ?? 0);
     const maxResults = Number(params.get("maxResults") ?? 50);
     const values = all.slice(startAt, startAt + maxResults);
-    return { startAt, maxResults, total: all.length, isLast: startAt + values.length >= all.length, [name]: values };
+    return { startAt, maxResults, total: all.length, isLast: startAt + values.length >= all.length, [name]: values.map(render) };
   };
-  /** The JQL this fake understands: `key in (…)`/`issuekey = …`, `updated >= …`; anything else matches every issue. */
+  /** The JQL this fake understands: `key in (…)` and `issuekey = …`. Any other clause matches every issue. */
   const matching = (jql: string) => {
     const keys = /(?:key|issuekey)\s*(?:in\s*\(([^)]*)\)|=\s*"?([A-Z0-9-]+)"?)/i.exec(jql);
     const wanted = keys && (keys[1] ?? keys[2]!).split(",").map((k) => k.trim().replace(/"/g, ""));
@@ -184,8 +185,8 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
       columnConfig: { columns: STATUSES.map((s) => ({ name: s.name, statuses: [{ id: s.id }] })) },
       estimation: { type: "none" },
     })],
-    ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/issue$/, (_, __, params) => Response.json(page(matching(params.get("jql") ?? "").map(json), params, "issues"))],
-    ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/backlog$/, (_, __, params) => Response.json(page(matching(params.get("jql") ?? "").filter((i) => i.sprint === null).map(json), params, "issues"))],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/issue$/, (_, __, params) => Response.json(page(matching(params.get("jql") ?? ""), params, "issues", json))],
+    ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/backlog$/, (_, __, params) => Response.json(page(matching(params.get("jql") ?? "").filter((i) => i.sprint === null), params, "issues", json))],
     // A Kanban board has no sprints, and Jira says so with a 400.
     ["GET", /^\/rest\/agile\/1\.0\/board\/1\/sprint$/, () => Response.json({ errorMessages: ["The board does not support sprints"] }, { status: 400 })],
     ["GET", /^\/rest\/agile\/1\.0\/board\/2\/sprint$/, (_, __, params) => {
@@ -194,7 +195,7 @@ export async function startFakeJira(directory: string, options: { issues?: numbe
     }],
     ["GET", /^\/rest\/agile\/1\.0\/board\/[12]\/(epic|version)$/, () => Response.json({ values: [], isLast: true, startAt: 0, maxResults: 50 })],
     ["GET", /^\/rest\/agile\/1\.0\/sprint\/(\d+)$/, ([, id]) => { const found = sprints.find((s) => s.id === Number(id)); return found ? Response.json(found) : new Response(null, { status: 404 }); }],
-    ["GET", /^\/rest\/agile\/1\.0\/sprint\/(\d+)\/issue$/, ([, id], _, params) => Response.json(page(matching(params.get("jql") ?? "").filter((i) => i.sprint === Number(id)).map(json), params, "issues"))],
+    ["GET", /^\/rest\/agile\/1\.0\/sprint\/(\d+)\/issue$/, ([, id], _, params) => Response.json(page(matching(params.get("jql") ?? "").filter((i) => i.sprint === Number(id)), params, "issues", json))],
     // Atlassian's notification feed: always empty here. The inbox is proven by its own tests, not by this fake.
     ["POST", /^\/gateway\/api\/graphql$/, () => Response.json({ data: { notifications: {
       notificationFeed: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } },

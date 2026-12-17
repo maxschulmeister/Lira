@@ -136,7 +136,7 @@ export const test = base.extend<Options & { lira: Lira; jira: Jira; site: Site }
       },
     });
     await stop(server);
-    if (testInfo.status !== testInfo.expectedStatus) await testInfo.attach("server log", { body: log.join("") });
+    if (!SANDBOX && testInfo.status !== testInfo.expectedStatus) await testInfo.attach("server log", { body: log.join("") });
     rmSync(root, { recursive: true, force: true });
   },
 

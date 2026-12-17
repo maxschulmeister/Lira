@@ -130,13 +130,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bunx playwright install --with-deps chromium
+      # No traces or screenshots: this repository is public, and they would show the sandbox account's pages.
       - run: bun run test:e2e
-      - if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: sandbox-journeys
-          path: dist/e2e-results
-          if-no-files-found: ignore
 
   publish:
     name: Publish release & checksums
