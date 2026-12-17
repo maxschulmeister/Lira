@@ -1,10 +1,11 @@
 # How Lira runs
 
-Lira runs in your browser with one local Bun server. The CLI starts or discovers that server, which owns profiles, SQLite data and Jira sync.
+Lira runs with one local Bun server per app root. The desktop app or the CLI starts or discovers that server, which owns profiles, SQLite data and Jira sync. The UI runs in the desktop app's window or in your browser.
 
 ```mermaid
 flowchart LR
-  CLI[CLI launcher] --> Server[Bun server]
+  Desktop[Desktop app] --> Server[Bun server]
+  CLI[CLI launcher] --> Server
   Browser[Browser] --> Server
   Server --> Profiles[Profile runtimes]
   Profiles --> Durable[user.db: views, preferences, write journal, receipts]
@@ -17,6 +18,14 @@ flowchart LR
 Source development and the installed CLI use the same `startOrDiscover` function. A SQLite startup transaction serializes discovery and binding, so concurrent launches attach to one owner instead of starting another journal executor. The preferred address is `http://127.0.0.1:4747`; the launcher remembers its selected port if that port is occupied. Use the printed address rather than inventing another profile server. The default profile uses `/`; another profile uses `/p/<id>`. Its APIs use `/api/p/<id>/…`.
 
 Each profile owns its Jira client, mirror and write journal. The server reads boards from SQLite and pushes mirror changes over SSE. Property polling remains the reconnect fallback. A slow read cannot overwrite a newer write answer. Jira and Confluence notifications use their per-profile feed. The browser delivers OS notifications through a Service Worker. Inbox read/unread marks retain their separate, verified Atlassian feed protocol.
+
+## The desktop app
+
+The Electron shell starts the server as its own child process (`desktop-sidecar.ts`) and hands it the app root over a bootstrap pipe. The sidecar runs the same `startOrDiscover`, so when a server already owns that app root it attaches to it instead of starting a second one; there is never an "another server is using this data directory" error. When the shell quits, the pipe closes and the sidecar it started exits.
+
+The background service is opt-in: **Keep Lira running in the background** in Settings → General. Turning it on asks first, installs a login service (launchd on macOS) and moves the server into it, so sync continues after you quit and resumes at login. Turning it off removes the service and the app's own server takes over again. Upgrading from 0.5.x removes the service those versions installed by default. The standalone CLI (`install.sh`) still installs its service, because it has no app to run the server.
+
+The app also installs `~/.local/bin/lira`, a launcher that opens the app rather than starting another server.
 
 ## Changing an issue
 
@@ -51,7 +60,7 @@ Undo remains per client. A held comment delete can be cancelled locally. Once a 
 | Drafts, local-only documents, undo, retained files | Existing browser storage and account/profile namespace. Preserved. |
 | Browser receipt references | Request IDs only. Operations and accepted upload bytes live on the server. |
 
-On macOS, the durable root is `~/Library/Application Support/Lira` and the cache root is `~/Library/Caches/Lira`. Named profiles live below their existing `profiles/<id>` directories. Linux uses the existing XDG roots. `LIRA_HOME` remains the single home override. This change adds no directories, ports, services, dependencies or credential store.
+On macOS, the durable root is `~/Library/Application Support/Lira` and the cache root is `~/Library/Caches/Lira`. Named profiles live below their existing `profiles/<id>` directories. Linux uses the existing XDG roots. `LIRA_HOME` remains the single home override.
 
 Old cache receipts are copied in a transaction before writes start. Existing durable rows win, and the original cache remains intact. Do not clear an old cache before the first upgraded startup imports it.
 

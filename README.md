@@ -9,7 +9,7 @@ Your Jira stays the source of truth. The app, the cache, and the write queue liv
 - **Fast navigation.** Spaces, issues, filters, and search read from a local SQLite mirror instead of waiting on Jira page loads. Active issues arrive first; history fills in behind them.
 - **Linear ergonomics.** A command menu, single-key issue actions, issue peek, saved views, a list layout, and `G`/`O` navigation chords.
 - **Reliable writing.** Edits paint immediately, then a durable server journal commits them to Jira with retry, restart recovery, and conflict handling. Accepted writes finish even if you close the browser.
-- **Local and private.** No Lira account, no cloud proxy. The API token is a private file on your machine and the server binds only to `127.0.0.1`.
+- **Local and private.** No Lira account, no cloud proxy. The API token stays on your machine, in the system keychain or a private file, and the server binds only to `127.0.0.1`.
 
 ## Install
 
@@ -27,9 +27,9 @@ The option is available for about an hour after the blocked launch; if it isn't 
 
 **Upgrading from v0.5.0 or v0.5.1:** Quit Lira, download the latest DMG, and replace Lira in Applications. The signing identity changed in v0.5.2, so the in-app updater cannot install this update. Your Lira data stays in place.
 
-Later versions update from inside the app. Closing the window keeps the local server running on macOS, so browser tabs and notifications stay warm.
+Later versions update from inside the app. Lira checks on its own, and **Check for updates** in `⌘K` checks right away.
 
-The app runs the same local server as the CLI and adds a `lira` command plus the background service.
+The app runs its local server itself and installs a `lira` command that opens the app. Closing the window keeps Lira running in the Dock, so notifications keep arriving; quitting stops the server. To keep syncing after you quit and start at login, turn on **Keep Lira running in the background** in Settings → General.
 
 ### CLI
 
@@ -53,16 +53,16 @@ The installer reads `LIRA_VERSION`, `LIRA_INSTALL_DIR`, `LIRA_HOME`, and `LIRA_R
 
 ## Connect Jira
 
-The first launch opens a setup wizard at `http://127.0.0.1:4747`.
+The first launch opens a setup wizard: in the app window on desktop, or at `http://127.0.0.1:4747` from the CLI.
 
-1. Enter your Jira Cloud site (`https://your-team.atlassian.net`), your Atlassian email, and a Jira API token. The form links to Atlassian's token page.
+1. Enter your Jira Cloud site (`https://your-team.atlassian.net`), your Atlassian email, and a Jira API token. The form links to Atlassian's token page. Choose where the token is kept: the **System keychain** or a **Private file**.
 2. Choose the Jira boards for your sidebar. Search by name, or paste a board link or board ID.
 3. Leave **Send edits to Jira** on for two-way sync, or turn it off to browse read-only.
 4. Click **Launch Lira**.
 
 You can connect more Jira accounts from the workspace menu at the top of the sidebar, under **Add an account**. Each account gets its own profile, token, and local data.
 
-To replace an expiring token later, open **Settings** (`G` then `S`), go to **Jira connection**, and paste a new token. The server verifies it and resumes sync without a restart.
+To replace an expiring token later, open **Settings** (`⌘,`, or `G` then `S`), go to **Jira connection**, and paste a new token. The server verifies it and resumes sync without a restart.
 
 ## Feature tour
 
@@ -119,6 +119,7 @@ To replace an expiring token later, open **Settings** (`G` then `S`), go to **Ji
 | :--- | :--- |
 | `⌘K` / `Ctrl+K` | Open the command menu |
 | `⌘/` / `Ctrl+/` | Show keyboard shortcuts |
+| `⌘,` / `Ctrl+,` | Open settings (desktop app) |
 | `/` | Search |
 | `C` | New issue |
 | `V` | New issue in full screen |
@@ -155,8 +156,6 @@ Lira handles Kanban and Scrum boards, but it is not trying to reproduce all of J
 - Bulk actions, shared views, triage, templates, and recurring issues.
 - Real-time collaboration.
 - Anything Jira cannot store or run.
-
-Sprints and story points are supported. The old limitation that excluded them no longer applies.
 
 ## Privacy and local data
 
@@ -228,51 +227,22 @@ bun run build:binary
 ### Checks
 
 ```sh
-bun run typecheck
-bun run lint
-bun test
-bun run build
+bun run check:all   # typecheck, lint, unit tests, and the TLA+ models with their bug replays
+bun run test:e2e    # the end-to-end suite against a fake Jira
 ```
 
-All the fast checks, including the TLA+ models and their bug replays, run together:
-
-```sh
-bun run check:all
-```
-
-To check only what your branch touched:
-
-```sh
-bun run check:changed
-```
-
-End-to-end suites:
-
-```sh
-bunx playwright install chromium
-bun run test:e2e      # disposable fake Jira, one worker per core
-bun run test:keyboard # Chromium and WebKit keyboard journeys
-bun run test:real     # your own sandbox Jira, restores every edit
-```
-
-Formal verification of the sync, write journal, inbox, focus, and lazy-loading models lives in [`specs/`](./specs):
-
-```sh
-bun run verify:models --prove-bugs
-```
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for the pre-PR workflow and [ARCHITECTURE.md](./ARCHITECTURE.md) for startup, storage, write recovery, and the keyboard focus contract.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for every check and the pre-PR workflow, and [ARCHITECTURE.md](./ARCHITECTURE.md) for startup, the desktop app, storage, write recovery, and the keyboard focus contract.
 
 ## Release
 
 Releases are built by [`.github/workflows/release.yml`](./.github/workflows/release.yml) from a `v*` tag.
 
+Set `"version"` in `package.json`, then:
+
 ```sh
-bun run release 0.3.5
-git add package.json
-git commit -m "Bump version to 0.3.5"
-git tag v0.3.5
-git push origin main v0.3.5
+git commit -am "Release Lira 0.5.6"
+git tag v0.5.6
+git push origin main v0.5.6
 ```
 
 The tag must match `package.json`. The workflow builds:

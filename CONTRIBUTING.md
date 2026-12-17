@@ -1,4 +1,4 @@
-# Contributing to lira
+# Contributing to Lira
 
 Thanks for your interest in contributing!
 
@@ -15,15 +15,15 @@ Open http://127.0.0.1:3200 to drive the full app with synthetic fixture issues a
 
 ## Developing Against a Real Jira Sandbox
 
-Use the app's workspace menu to add a personal sandbox. Keep the work workspace read-only. All workspaces share the existing server; a sandbox does not need another port or process.
-
-For source development on macOS, stop the existing server in Rex before switching launch modes, then run in its Rex window:
+Use a personal sandbox Jira site, never a production one you do not want to write to. Give source runs their own folder, separate from the installed app's data:
 
 ```sh
-bun run dev "$HOME/Library/Application Support/Lira"
+bun run setup ~/lira-sandbox   # site, email, token, boards, and whether edits go to Jira
+bun run dev ~/lira-sandbox     # restarts the backend on source changes, with Jira writes off
+bun start ~/lira-sandbox       # the production build, with the edits setting setup saved
 ```
 
-This mode restarts the backend on source changes and keeps Jira writes disabled. To test the production build, use `bun start` with the same home, then select the personal workspace. See [the architecture guide](./ARCHITECTURE.md).
+Use a port other than the installed app's (`PORT=4800 bun run dev ~/lira-sandbox`) when both run at once. See [the architecture guide](./ARCHITECTURE.md).
 
 ## Checks Before Opening a PR
 
