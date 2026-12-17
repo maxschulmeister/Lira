@@ -27,6 +27,7 @@ import { getHotkeyManager, PUNCTUATION_CODE_MAP, type Hotkey, type HotkeyChord }
 import { boardOf, get, isWatching, ME, set, useStore, type Overlay, issueBoardId, sprintBoardFor, estimationBoardFor } from "../../state/store";
 import { actions, beginCreate, beginCreateInView } from "../../state/issue-actions";
 import { currentKey } from "../../state/browser-outbox";
+import { checkForUpdates } from "../../state/check-updates";
 import { redoEdit, undoEdit } from "../../state/undo-actions";
 import { toggleFavorite } from "./favorites";
 import { dropPlan } from "../../routes/board-drop";
@@ -683,6 +684,8 @@ export const shortcuts: Shortcut[] = [
     hotkey: ["G", "S"],
     run: overlay("preferences"),
   },
+  // Not in Linear's command menu (its desktop app checks from the app menu); Lira's, as Settings › About and Lira › Check for Updates… do.
+  { id: "check-updates", name: "Check for updates", group: "General", run: () => void checkForUpdates() },
   ...Array.from({ length: 9 }, (_, i): Shortcut => ({
     id: `team-${i + 1}`,
     name: `Go to board ${i + 1}`,

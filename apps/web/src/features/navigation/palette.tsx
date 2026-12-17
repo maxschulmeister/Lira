@@ -132,6 +132,7 @@ const rowValue = (c: Cmd) => `cmd:${c.id ? `${c.id} ` : ""}${rowLabel(c)}`;
 
 /** Each command's icon, as Linear's actions carry one; a group's own image (Help's Book: mO.defaultImage) otherwise. */
 const COMMAND_ICONS: Record<string, IconName> = {
+  "check-updates": "download",
   new: "plus",
   "new-full": "plus",
   search: "search",

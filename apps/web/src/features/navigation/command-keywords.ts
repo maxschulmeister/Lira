@@ -13,6 +13,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, string>> = {
   // "Collapse/Expand navigation sidebar".
   sidebar: "hide show sidebar",
   "customize-sidebar": "customize sidebar navigation",
+  // Lira's own: Linear's command menu has no update check.
+  "check-updates": "update upgrade version release new latest install download",
   // "Preferences" / "Settings" (Go, G then S).
   preferences: "go settings preferences account user personal theme dark light appearance home jira token api",
   // Navigation: Open issue / document / user, the Go to scopes, Open favorite.

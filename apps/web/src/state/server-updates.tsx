@@ -55,6 +55,22 @@ export async function installServerUpdate() {
   }
 }
 
+const errorOf = (body: unknown) =>
+  body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : undefined;
+
+/** Asks the server to look for a new version now; the answer is its updater's state, or why it could not check. */
+export async function checkServerUpdate(): Promise<ServerUpdate | { error: string }> {
+  try {
+    const response = await fetch("/api/updates/check", { method: "POST" });
+    const body: unknown = await response.json().catch(() => null);
+    if (!response.ok || !body || typeof body !== "object" || !("status" in body)) return { error: errorOf(body) ?? "Could not check for updates." };
+    set(body as ServerUpdate);
+    return body as ServerUpdate;
+  } catch {
+    return { error: "Could not reach Lira." };
+  }
+}
+
 export function useServerUpdates() {
   const desktop = useDesktopUpdate();
   const desktopOwnsUpdates = !!(desktop?.enabled || desktop?.notAppliedVersion);

@@ -20,6 +20,7 @@ export type PaletteGroup =
 const BY_ID: Record<string, PaletteGroup> = {
   help: "Help",
   shortcuts: "Help",
+  "check-updates": "Help",
   undo: "Miscellaneous",
   redo: "Miscellaneous",
   "customize-sidebar": "Miscellaneous",
