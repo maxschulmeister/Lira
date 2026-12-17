@@ -32,7 +32,7 @@ This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, 
 - Jira tokens live in the store each profile chose (`credentialStore` in its `settings.json`): the system keychain (service `Lira`, item named by the profile folder) or its private `secrets/jira-credential.json` (0700 dir, 0600 file). A profile without a choice uses the file. `LIRA_HOME` is the only path override. Tests and disposable servers never touch the login keychain (`bun test` uses an in-memory one; disposable servers run with `LIRA_KEYCHAIN=off`).
 - Dev servers run in Rex, never as background shells. Only the main session stops or restarts `:4800`. Never use port 6000, and never bind 4747–4756 (prod and its fallbacks).
 - After making code updates in the main session, automatically rebuild and restart `:4800` in Rex without asking the user to restart it.
-- Never write to a work/production Jira site through any app instance, script, or tool. Test and prove every change on the user's personal sandbox Jira, never the work Jira: on `:4800` (main session). The fake Jira (`scripts/fixture-server.ts`) is only for running the app without a Jira account; it is never the proof that a change works.
+- Never write to a work/production Jira site through any app instance, script, or tool. Test and prove every change on the user's personal sandbox Jira, never the work Jira: on `:4800` (main session). The synthetic Jira behind `bun run dev:desktop` is only for running the app without a Jira account; it is never the proof that a change works.
 
 # Safety
 

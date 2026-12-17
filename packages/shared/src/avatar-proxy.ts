@@ -110,12 +110,3 @@ export function avatarProxy({
       : missing();
   };
 }
-
-/** In-memory cache for tests and the browser fixture; the server keeps avatars in its SQLite mirror. */
-export function memoryAvatarCache(): AvatarCache {
-  const store = new Map<string, { type: string; body: Uint8Array; at: number }>();
-  return {
-    get: (url) => store.get(url),
-    set: (url, type, body) => store.set(url, { type, body, at: Date.now() }),
-  };
-}

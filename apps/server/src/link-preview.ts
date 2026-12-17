@@ -14,7 +14,7 @@ export function decodeEntities(text: string): string {
   });
 }
 /** Like Linear's link unfurl: the page title, a description (meta, else the first paragraph) and its icon. Server side only (HTMLRewriter). */
-export async function previewFrom(html: string, base: string): Promise<LinkPreview> {
+async function previewFrom(html: string, base: string): Promise<LinkPreview> {
   const meta: Record<string, string> = {};
   let title = "",
     paragraph = "",

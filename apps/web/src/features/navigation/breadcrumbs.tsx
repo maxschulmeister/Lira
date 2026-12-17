@@ -15,7 +15,6 @@ import { IconButton } from "../../components/button";
 import { ContextMenu } from "../../components/action-menu";
 import { EntityIdentifier } from "../../components/entity-identifier";
 import { set, useStore, issueBoardId, issueBoard } from "../../state/store";
-import { countRender } from "../../lib/render-counts";
 import { issueStatus } from "@lira/shared/board-catalog";
 import { issueURL } from "../issue/issue-urls";
 import { copyEntries, issueBreadcrumbEntries } from "../issue/issue-menu";
@@ -318,7 +317,6 @@ function useListCrumb(): ListCrumb {
 
 /** A board, My issues, a person's issues or a view: `Space`, `Space › View`, or `My issues`. */
 export function BoardBreadcrumbs({ board }: { board: Board }) {
-  countRender("BoardBreadcrumbs");
   const list = useListCrumb();
   return (
     <CrumbBar>

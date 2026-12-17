@@ -4,14 +4,12 @@ Thanks for your interest in contributing!
 
 ## Quick Dev Setup (No Jira Account Needed)
 
-You can develop and test almost everything against the built-in disposable fake Jira server:
+Run the desktop app and its real server against a synthetic Jira site, on a disposable home, with hot reload:
 
 ```sh
 bun install
-FIXTURE_PORT=3200 bun scripts/fixture-server.ts
+bun run dev:desktop
 ```
-
-Open http://127.0.0.1:3200 to drive the full app with synthetic fixture issues and zero external network calls.
 
 ## Developing Against a Real Jira Sandbox
 

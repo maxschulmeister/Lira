@@ -61,7 +61,7 @@ function memoryKeychain(): Keychain {
   };
 }
 
-/** `LIRA_KEYCHAIN=off` keeps disposable servers (e2e, fixtures) away from the login keychain. */
+/** `LIRA_KEYCHAIN=off` keeps disposable servers (dev:desktop, smoke runs) away from the login keychain. */
 const systemKeychain = (): Keychain | null =>
   process.env.LIRA_KEYCHAIN !== "off" && typeof Bun !== "undefined" && typeof Bun.secrets?.get === "function"
     ? Bun.secrets

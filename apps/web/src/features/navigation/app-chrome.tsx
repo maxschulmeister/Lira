@@ -16,7 +16,6 @@ import { isMyIssues } from "./navigation";
 import { PERSON_TABS } from "@lira/shared/people";
 import { Icon } from "../../components/icons";
 import { get, set, timed, useStore } from "../../state/store";
-import { countRender } from "../../lib/render-counts";
 import { actions, beginCreateInView } from "../../state/issue-actions";
 import { retryLocalStorage } from "../../state/app-load";
 import { dismissWriteError } from "../../state/jira-sync";
@@ -185,7 +184,6 @@ export const spaceTip = (name: string, index: number) => sidebarTip(name, hotkey
 
 /** Memoised: it reads no selection, so j/k and an overlay opening never re-render it. */
 export const Sidebar = memo(function Sidebar({ boards }: { boards: Board[] }) {
-  countRender("Sidebar");
   const spaces = useSidebarOrder("spaces", boards);
   const views = useSidebarOrder("views", useSavedViews());
   const collapsed = useSidebarCollapsed();
@@ -973,7 +971,6 @@ function ViewTab({ on, onClick, children }: { on: boolean; onClick: () => void; 
 }
 
 export const BoardHeader = memo(function BoardHeader() {
-  countRender("BoardHeader");
   const activeView = useActiveView();
   const savedViews = useSavedViews();
   const board = useStore((s) => s.boards.find((b) => b.id === s.board));

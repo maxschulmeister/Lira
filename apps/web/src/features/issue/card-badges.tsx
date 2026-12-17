@@ -11,7 +11,6 @@ import { ActionMenu, ContextMenu, type ActionEntry } from "../../components/acti
 import { hotkeyOf } from "../navigation/shortcuts";
 import { COPY_FAILED, showNotification } from "../../state/app-notifications";
 import { get, useStore } from "../../state/store";
-import { countRender } from "../../lib/render-counts";
 import { useCommand } from "../navigation/commands";
 import { fetchPullRequests, prefetchPullRequests, usePullRequests } from "../../state/pull-requests";
 import type { Issue } from "@lira/shared/issue-model";
@@ -277,7 +276,6 @@ export const pullRequestBadgeReads = (issue: Pick<Issue, "prCount" | "prNumber" 
  *  the same. Hover shows the card. One pull request's badge opens Linear's pull request menu on right-click, at the pointer, in place
  *  of the card's issue menu (`wO` with `lhn`); several leave the right-click to the card. */
 export function PullRequestBadge({ issue, layout }: { issue: Issue; layout: "board" | "list" }) {
-  countRender("PullRequestBadge", issue.key);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const linked = linkedPullRequestEntries(issue);
   const { data, isError } = usePullRequests(issue, pullRequestBadgeReads(issue) || linked.length > 0);
@@ -364,7 +362,6 @@ const PullRequestNumberRoom = () => (
  * (Linear's `Ir` titled "Sub-issue"); with more, the action's name and ⌘⇧↓ as the tooltip.
  */
 export function SubIssueBadge({ issue, layout }: { issue: Issue; layout: "board" | "list" }) {
-  countRender("SubIssueBadge", issue.key);
   const scope = layout === "board" ? "children" : "descendants";
   const done = useStore((s) => subIssueCount(s.issues, s.boards, issue.key, scope)?.done ?? -1);
   const total = useStore((s) => subIssueCount(s.issues, s.boards, issue.key, scope)?.total ?? 0);

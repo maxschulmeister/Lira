@@ -8,7 +8,6 @@ import { AppRouterProvider } from "./features/navigation/app-link";
 import { InboxPushDelivery } from "./features/inbox/desktop-notifications";
 import { get, useStore } from "./state/store";
 import { getFocus, resolveIssueKey } from "./lib/focus-store";
-import { countRender } from "./lib/render-counts";
 import type { Board } from "@lira/shared/issue-model";
 import { chunkReload } from "./lib/chunk-reload";
 import { loadable, preloadAtIdle } from "./lib/loadable";
@@ -174,7 +173,6 @@ const overlayLabel = (overlay: string | null) => (overlay ? overlay[0]!.toUpperC
  *  boards and the overlay host, never the sidebar or the chrome. */
 function Shell({ children }: { children: ReactNode }) {
   useServerUpdates();
-  countRender("Shell");
   const boards = useStore((s) => s.boards);
   const covered = useStore(boardsCovered);
   const sidebarHidden = useStore((s) => s.sidebarHidden);
@@ -239,7 +237,6 @@ const boardsCovered = (s: ReturnType<typeof get>) =>
 
 /** The three most recently active boards stay mounted; only the active one shows the selection. */
 const Boards = memo(function Boards({ boards, covered }: { boards: Board[]; covered: boolean }) {
-  countRender("Boards");
   const boardId = useStore((s) => s.board);
   // Adjusted during render.
   const [recent, setRecent] = useState(() => [boardId]);
@@ -268,7 +265,6 @@ const Boards = memo(function Boards({ boards, covered }: { boards: Board[]; cove
 
 /** The overlay open now; a render error in it, above its own surface's boundary too, closes it with a toast. */
 function Overlays() {
-  countRender("Overlays");
   const overlay = useStore((s) => s.overlay);
   // A menu opened by a shortcut acts on its captured target or the single focus resolver; with no overlay open, nothing is read.
   const target = useStore((s) => (s.overlay ? (s.target ?? resolveIssueKey(s, getFocus())) : null));

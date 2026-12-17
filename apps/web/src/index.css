@@ -1,5 +1,4 @@
 @import "tailwindcss" source(".");
-@source "../../../scripts/editor-media-fixture.tsx";
 
 /* Linear's typography, from its bundle (style-*.css, `@layer base`): the same Inter 4.1 files it serves from
    static.linear.app/fonts (byte-identical, rsms/inter v4.1 web/, SIL OFL 1.1: assets/fonts/Inter-LICENSE.txt), one

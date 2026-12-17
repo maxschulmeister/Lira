@@ -36,7 +36,6 @@ import { hasPullRequests, LinkBadges, PullRequestBadge, SubIssueBadge } from "..
 import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, TypeDot } from "../components/icons";
 import { ME, get, set, subscribe, timed, useStore, statusOf, issueBoardId } from "../state/store";
 import { priorityLabel } from "@lira/shared/priority";
-import { countRender } from "../lib/render-counts";
 import { rememberBoardScroll, restoreBoardScroll, type BoardScrollPositions } from "../lib/board-cache";
 import { actions, beginCreateInView, record } from "../state/issue-actions";
 import { historyWarmer, loadFull } from "../state/server-data";
@@ -227,7 +226,6 @@ export const BoardView = memo(function BoardView({
   active: boolean;
   shown: boolean;
 }) {
-  countRender("BoardView", String(source.id));
   const activeKey = useSurfaceActiveKey("board", active);
   const sideOpenKey = useStore((s) => (active && s.panel && s.view === "side" ? s.selected : null));
   const selected = activeKey ?? sideOpenKey;
@@ -844,7 +842,6 @@ const ListGroup = memo(function ListGroup({
   shown: boolean | number;
   actions: BoardActions;
 }) {
-  countRender("ListGroup", c.name);
   return (
     <section className="pb-0.5">
       <GroupHeading
@@ -1088,7 +1085,6 @@ const ColumnHeading = memo(function ColumnHeading({
   milestone?: MilestoneSummary;
   actions: BoardActions;
 }) {
-  countRender("ColumnHeading", bucket.name);
   const hide = () => actions.hide(bucket.id);
   const entries = () =>
     groupMenuEntries({ unit: "column", issues: actions.bucketIssues(bucket.id), hide, completed: bucket.status?.category === "done", display });
@@ -1152,7 +1148,6 @@ const ColumnView = memo(function ColumnView({
   actions: BoardActions;
   header?: boolean;
 }) {
-  countRender("ColumnView", bucket.name);
   const columnSelection = useStore((s) => (s.columnSelection.size ? s.columnSelection : EMPTY_SELECTION));
   const swimlane = display.rows !== "none";
   const drop = useMemo<ListDrop>(() => ({
@@ -1321,8 +1316,7 @@ function FieldBadge({ issue, field, label, title, className, children }: FieldCo
 
 /** The card's Project badge: the issue's epic (shared/epics.ts), opening the project picker. Its icon is the epic's Jira type
  *  (the violet Epic TypeDot), not Linear's project glyph: the user's choice. */
-export function ProjectBadge({ issue }: { issue: Issue }) {
-  countRender("ProjectBadge", issue.key);
+function ProjectBadge({ issue }: { issue: Issue }) {
   const epic = useStore((s) => epicOf(issue, (key) => s.issues.get(key)));
   const name = useStore((s) => (epic ? epicName(epic, (key) => s.issues.get(key)) : undefined));
   // An epic outside the mirror is still an epic: its key came from the parent's level.
@@ -1517,7 +1511,6 @@ const IssueRow = memo(function IssueRow({
   depth: number;
 }) {
   const issue = useCardIssue(key);
-  countRender("IssueRow", key);
   if (!issue) return null;
   const show = (p: Property) => d.properties.includes(p);
   return (
@@ -1566,7 +1559,6 @@ const IssueRow = memo(function IssueRow({
  */
 const BoardCard = memo(function BoardCard({ issueKey: key, display }: { issueKey: string; display: Display }) {
   const issue = useCardIssue(key);
-  countRender("BoardCard", key);
   if (!issue) return null;
   return (
     <IssueTarget

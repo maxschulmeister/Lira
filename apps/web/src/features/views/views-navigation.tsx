@@ -5,7 +5,6 @@ import { useState, type ReactNode } from "react";
 import { Icon } from "../../components/icons";
 import { Avatar } from "../../components/avatar";
 import { get, ME, useStore } from "../../state/store";
-import { countRender } from "../../lib/render-counts";
 import { moveFavorite } from "../navigation/favorites";
 import { boardURL, favoriteEntries } from "../navigation/sidebar-menus";
 import { placeURL } from "../navigation/app-navigation";
@@ -29,7 +28,6 @@ import { FavoriteHoverCard, FavoriteIcon } from "../navigation/favorite-hover-ca
 import { SavedViewIcon } from "./saved-view-icon";
 export { SavedViewIcon };
 export function ViewFavorites({ expanded, onToggle, onToggleAll }: { expanded: boolean; onToggle: () => void; onToggleAll: (expand: boolean) => void }) {
-  countRender("ViewFavorites");
   const favorites = useStore(s => s.favorites), views = useSavedViews();
   const boards = useStore(s => s.boards), current = useStore(s => s.board);
   // Subscribe only to the issues/documents actually in favorites, so editing or moving other issues never re-renders the sidebar.

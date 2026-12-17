@@ -190,13 +190,7 @@ bun install
 
 ### Run without a Jira account
 
-The fixture server drives the whole app against a disposable fake Jira.
-
-```sh
-FIXTURE_PORT=3200 bun scripts/fixture-server.ts
-```
-
-Open `http://127.0.0.1:3200`.
+`bun run dev:desktop` runs the desktop app and its real server against a synthetic Jira site, on a disposable home.
 
 ### Run against your own Jira
 
