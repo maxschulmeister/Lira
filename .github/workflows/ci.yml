@@ -18,6 +18,22 @@ jobs:
       - run: bun test
       - run: bun run build
 
+  e2e:
+    name: User journeys (fake Jira)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: dist/e2e-results
+          if-no-files-found: ignore
+
   verify-models:
     name: TLA+ formal models (TLC)
     runs-on: ubuntu-latest

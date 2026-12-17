@@ -1,10 +1,11 @@
-/** Every fast check at once: `bun run check:all` runs typecheck, lint, the unit tests and the TLA+ models (with their bug replays)
+/** Every fast check at once: `bun run check:all` runs typecheck, lint, the unit tests, the TLA+ models (with their bug replays) and the user journeys
  *  side by side, prints each one's output as it finishes, and fails if any of them does. */
 const STEPS: Array<[name: string, command: string[]]> = [
   ["typecheck", ["bun", "run", "typecheck"]],
   ["lint", ["bun", "run", "lint"]],
   ["test", ["bun", "test", "--parallel"]],
   ["models", ["bun", "scripts/verify-models.ts", "--prove-bugs"]],
+  ["e2e", ["bun", "run", "test:e2e"]],
 ];
 
 const started = performance.now();

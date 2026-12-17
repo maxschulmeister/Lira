@@ -48,6 +48,7 @@
     "lint:fix": "oxlint --fix",
     "verify:models": "bun scripts/verify-models.ts",
     "test:explore": "WRITE_EXPLORE_STEPS=120 WRITE_EXPLORE_SEED=2026 bun test apps/server/src/write-recovery.test.ts && DOC_EXPLORE_STEPS=60 DOC_EXPLORE_SEED=2026 bun test apps/web/src/features/editor/rich-document.test.ts",
+    "test:e2e": "playwright test",
     "trips": "bun scripts/trips.ts"
   },
   "dependencies": {
@@ -58,6 +59,7 @@
     "bun-plugin-tailwind": "^0.1.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@types/bun": "catalog:",
     "@types/node": "26.6.6",
     "@types/react": "catalog:",

@@ -14,7 +14,7 @@ import { parseServerReadiness, READINESS_PATH } from "@lira/contracts/readiness"
 import { DEFAULT_PORT, PORT_FALLBACKS } from "@lira/server/config";
 import { buildDesktopShell } from "../apps/desktop/scripts/build";
 import { ensureElectron } from "../apps/desktop/scripts/electron";
-import { startDesktopJira, type DesktopJira } from "./fixtures/desktop-jira";
+import { startFakeJira, type FakeJira } from "../e2e/fake-jira";
 
 const repo = resolve(import.meta.dir, "..");
 const issuesIndex = process.argv.indexOf("--issues");
@@ -37,7 +37,7 @@ const shellDir = join(root, "shell");
 const certDir = join(root, "cert");
 
 let shuttingDown = false;
-let fixture: DesktopJira | undefined;
+let fixture: FakeJira | undefined;
 let electronPath = "";
 let childEnv: Record<string, string> = {};
 let port = 0;
@@ -244,7 +244,7 @@ async function shutdown(exitCode: number): Promise<never> {
 async function main(): Promise<void> {
   for (const directory of [home, userData, shellDir, certDir, join(root, "gh")]) mkdirSync(directory, { recursive: true, mode: 0o700 });
   port = await isolatedPort();
-  const jira = fixture = await startDesktopJira(certDir, { issues });
+  const jira = fixture = await startFakeJira(certDir, { issues, writes: false });
   [electronPath] = await Promise.all([ensureElectron(), buildDesktopShell(shellDir)]);
   writeFileSync(join(home, "settings.json"), JSON.stringify({ site: jira.site, boards: [1], writes: false }, null, 2) + "\n");
 

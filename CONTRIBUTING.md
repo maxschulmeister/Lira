@@ -32,11 +32,23 @@ bun test
 bun run build
 ```
 
-All the fast checks at once (typecheck, lint, unit tests, and the TLA+ models with their bug replays), in about 3 seconds:
+All the checks at once (typecheck, lint, unit tests, the TLA+ models with their bug replays, and the user journeys):
 
 ```sh
 bun run check:all
 ```
+
+The user journeys alone. Each one builds the real server and web app, runs it on a throwaway home against an in-memory
+Jira (`e2e/fake-jira.ts`), drives it in Chromium, and reads Jira back to check what arrived. Run
+`bunx playwright install chromium` once first:
+
+```sh
+bun run test:e2e
+```
+
+A journey covers one thing a user does from start to finish, and asserts only what that user can see, after a reload, and
+what Jira holds. Keep the suite to about ten journeys and under three minutes in CI, with no retries. Fix or delete a
+flaky journey the same day. Pixel, layout and timing checks don't belong here.
 
 Only what your branch touched (lint of the changed files, Turborepo-cached typecheck and build of the affected packages
 and their dependents, the tests beside or importing the changed modules, the models when a modelled file changed):

@@ -220,7 +220,7 @@ bun run build:binary
 ### Checks
 
 ```sh
-bun run check:all   # typecheck, lint, unit tests, and the TLA+ models with their bug replays
+bun run check:all   # typecheck, lint, unit tests, the TLA+ models with their bug replays, and the user journeys
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for every check and the pre-PR workflow, and [ARCHITECTURE.md](./ARCHITECTURE.md) for startup, the desktop app, storage, write recovery, and the keyboard focus contract.

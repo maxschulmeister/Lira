@@ -21,7 +21,7 @@ This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, 
 | Rule | Enforced by |
 | --- | --- |
 | No undefined `bg-bg` surface token (use `bg-app`/`bg-panel`/`bg-col`/`bg-card`) | `better-jira/no-undefined-bg-token` in `lint/better-jira-rules.mjs` (`bun run lint`, CI) |
-| Single focus chain on Board & List (`j`/`k`/arrows, `Enter`, `Escape` never leave two focus rings) | Focus model in `bun run verify:models --prove-bugs` (TLA+/TLC in CI), `focus-store.test.ts`, and the `:4800` check above |
+| Single focus chain on Board & List (`j`/`k`/arrows, `Enter`, `Escape` never leave two focus rings) | Focus model in `bun run verify:models --prove-bugs` (TLA+/TLC in CI), `focus-store.test.ts`, `e2e/board-keyboard.e2e.ts` (`bun run test:e2e`, CI), and the `:4800` check above |
 | Sync & inbox protocol invariants (outbox, uploads, read/unread marks, offline recovery) | `bun run verify:models --prove-bugs` (TLA+/TLC in CI) |
 | Check live Linear (`raj-chrome`) before UI/keyboard/focus edits & verify visually on `:4800` before finishing | Mandatory workflow rule above (`AGENTS.md`, injected every turn) |
 
@@ -32,7 +32,7 @@ This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, 
 - Jira tokens live in the store each profile chose (`credentialStore` in its `settings.json`): the system keychain (service `Lira`, item named by the profile folder) or its private `secrets/jira-credential.json` (0700 dir, 0600 file). A profile without a choice uses the file. `LIRA_HOME` is the only path override. Tests and disposable servers never touch the login keychain (`bun test` uses an in-memory one; disposable servers run with `LIRA_KEYCHAIN=off`).
 - Dev servers run in Rex, never as background shells. Only the main session stops or restarts `:4800`. Never use port 6000, and never bind 4747–4756 (prod and its fallbacks).
 - After making code updates in the main session, automatically rebuild and restart `:4800` in Rex without asking the user to restart it.
-- Never write to a work/production Jira site through any app instance, script, or tool. Test and prove every change on the user's personal sandbox Jira, never the work Jira: on `:4800` (main session). The synthetic Jira behind `bun run dev:desktop` is only for running the app without a Jira account; it is never the proof that a change works.
+- Never write to a work/production Jira site through any app instance, script, or tool. Test and prove every change on the user's personal sandbox Jira, never the work Jira: on `:4800` (main session). The in-memory Jira in `e2e/fake-jira.ts`, behind `bun run dev:desktop` and the CI run of `bun run test:e2e`, is a guard and a way to run the app without a Jira account; it is never the proof that a change works.
 
 # Safety
 
