@@ -1,4 +1,3 @@
-import path from "node:path";
 import { boardFromInput, boardIDs, configuration, siteURL, type LocalSettings } from "@lira/server/config";
 import { canWrite, JiraError } from "@lira/server/jira";
 import { TOKEN_PAGE } from "@lira/server/jira-problem";
@@ -112,12 +111,8 @@ export async function runSetup(
   );
   await io.save({ email, token }, { ...local, site, boards, writes });
   io.log(`\nSetup saved. ${writeMode(canWrite(site, { site, writes }, { ...env, NODE_ENV: "production" }), host, name)}`);
-  io.log(`Run bun start ${instanceName(env.LIRA_HOME)}, then open http://127.0.0.1:${config.port}.`);
+  io.log(`Run bun start ${JSON.stringify(env.LIRA_HOME || "<folder>")}, then open http://127.0.0.1:${config.port}.`);
 }
-
-/** How \`bun start\` names the instance at `home`: its name in instances/, else its path. */
-const instanceName = (home = "") =>
-  path.dirname(home) === path.resolve("instances") ? path.basename(home) : home || "<name>";
 
 /** The mode \`bun start\` runs in, as setup's last word on it. The footer shows the same mode. */
 const writeMode = (writes: boolean, host: string, name: string) =>

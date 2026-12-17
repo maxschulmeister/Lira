@@ -6,7 +6,7 @@ import { runSetup } from "./setup-flow";
 
 if (process.argv.includes("--help")) {
   console.log(
-    "bun run setup <name>          Connect instances/<name> to your Jira Cloud site, account and boards, and choose whether edits go to Jira\nbun run setup <name> --check  Check the saved setup against Jira (reads only, changes nothing)\n\nEnvironment: JIRA_URL, JIRA_EMAIL, JIRA_TOKEN, JIRA_BOARDS, JIRA_CACHE, PORT, and JIRA_WRITES=off to keep bun start local.\nSite, boards and the edits switch go in instances/<name>/settings.json; the email and token go to the profile's private record (secrets/, 0600). Git ignores instances/.",
+    "bun run setup <folder>          Connect the profile in <folder> to your Jira Cloud site, account and boards, and choose whether edits go to Jira\nbun run setup <folder> --check  Check the saved setup against Jira (reads only, changes nothing)\n\nEnvironment: JIRA_URL, JIRA_EMAIL, JIRA_TOKEN, JIRA_BOARDS, JIRA_CACHE, PORT, and JIRA_WRITES=off to keep bun start local.\nSite, boards and the edits switch go in <folder>/settings.json; the email and token go to the profile's chosen store (the keychain or secrets/, 0600).",
   );
   process.exit(0);
 }
@@ -60,7 +60,7 @@ try {
   // Answers come from a person at a terminal; piped input would leave a question waiting forever.
   if (!checking && !process.stdin.isTTY)
     throw new Error(
-      "bun run setup asks questions, so run it in a terminal. Or set JIRA_URL, JIRA_EMAIL, JIRA_TOKEN and JIRA_BOARDS in the shell and run bun run setup <name> --check.",
+      "bun run setup asks questions, so run it in a terminal. Or set JIRA_URL, JIRA_EMAIL, JIRA_TOKEN and JIRA_BOARDS in the shell and run bun run setup <folder> --check.",
     );
   await runSetup(checking, process.env, localSettings, {
     fetch: (url, init) => fetch(url, init),

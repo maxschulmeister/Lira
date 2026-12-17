@@ -6,12 +6,10 @@ export function isValidInstanceName(name: string): boolean {
   return INSTANCE_NAME_RE.test(name);
 }
 
-export function repoInstanceHome(repoRoot: string, target: string): string {
-  if (target.includes("/")) return resolve(target);
-  if (!isValidInstanceName(target)) {
-    throw new Error(`"${target}" isn't an instance name: use letters, digits, ".", "-" and "_".`);
-  }
-  return join(repoRoot, "instances", target);
+/** The profile folder a source script runs on. A bare word is refused, so a typo never makes a folder in the repo. */
+export function instanceFolder(target: string): string {
+  if (!target.includes("/")) throw new Error(`"${target}" isn't a folder path: give one with a "/", e.g. ./${target} or ~/${target}.`);
+  return resolve(target);
 }
 
 /** A profile's durable folder (settings, user.db) and rebuildable cache folder. `default` is the app root itself. */

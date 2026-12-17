@@ -1,6 +1,6 @@
 /** One-time import of the old Lira layout into the app root: `bun run import [--dry-run] [--from <dir>] [--name <label>]`.
  *
- *  Reads repo `instances/<name>/`, `~/.config/lira/instances/*` (with its cache and data siblings), and
+ *  Reads `~/.config/lira/instances/*` (with its cache and data siblings) and
  *  `<appRoot>/profiles/*`, then copies into the app root (`~/Library/Application Support/Lira` on macOS).
  *  It copies, never deletes: every write goes to a temp name and is renamed into place, already-identical files are
  *  skipped, and a repeated or interrupted run converges. Each profile's Jira pair is copied to its `credentials.env`
@@ -51,7 +51,6 @@ export type ImportOptions = {
 
 export type ImportResult = { copied: number; skipped: number; credentials: number };
 
-const REPO_ROOT = resolve(import.meta.dirname, "..");
 const SKIPPED_DIRS = new Set([".git", "node_modules", "dist"]);
 const isCredentialsFile = (name: string) => name === "credentials.env" || /^\.env(?:\.|$)/.test(name);
 const isCacheFile = (name: string) => /^cache(?:-[\w.-]+)?\.db(?:-|$)/.test(name) || name === "trips.jsonl";
@@ -111,10 +110,6 @@ async function discoverSources(paths: ReturnType<typeof resolveInstancePaths>, h
     }
   };
 
-  for (const name of await directories(join(REPO_ROOT, "instances"))) {
-    const dir = join(REPO_ROOT, "instances", name);
-    add(sourceAt(dir, dir, dir));
-  }
   const legacy = legacyRoots(homeDir, env);
   await addRoot(legacy.config, "instances", legacy.cache, legacy.data);
   await addRoot(paths.appRoot, "profiles", paths.cacheRoot, paths.appRoot);
@@ -126,7 +121,6 @@ function sourceForFrom(from: string, paths: ReturnType<typeof resolveInstancePat
   const name = basename(dir);
   const parent = dirname(dir);
   const legacy = legacyRoots(homeDir, env);
-  if (parent === join(REPO_ROOT, "instances")) return sourceAt(dir, dir, dir);
   if (parent === join(legacy.config, "instances")) {
     return sourceAt(dir, join(legacy.cache, "instances", name), join(legacy.data, "instances", name));
   }

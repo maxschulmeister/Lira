@@ -41,7 +41,7 @@ import { createJiraIssueSearch, jiraIssueSearchResponse } from "@lira/server/jir
 import { NOTIFICATION_SW } from "@lira/server/runtime-routes";
 import { epicOf, hierarchyLevel } from "@lira/shared/epics";
 
-/** The fixture's own instance folder, for the trips to Jira the app records (the server keeps them in instances/<name>). */
+/** The fixture's own profile folder, for the trips to Jira the app records (the server keeps them beside its settings). */
 const home = mkdtempSync(join(tmpdir(), "lira-fixture-")),
   tripsFile = join(home, "trips.jsonl");
 const userPath = join(home, "user.db");

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { configuration, DEFAULT_PORT, instancePort, jiraAuth, withAddedBoard, type LocalSettings } from "./config";
 
-/** The profile folder this server or setup runs on (e.g. `~/Library/Application Support/Lira` or `instances/<name>`). */
+/** The profile folder this server or setup runs on (e.g. `~/Library/Application Support/Lira`). */
 export function instanceHome(): string {
   const home = process.env.LIRA_HOME;
   if (!home)

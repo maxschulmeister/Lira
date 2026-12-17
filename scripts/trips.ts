@@ -1,17 +1,17 @@
-/** `bun run trips <name|path>`: what sent this instance's user back to Jira (packages/shared/src/jira-trips.ts), most frequent first.
- *  Reads the instance's trips.jsonl, which its server writes; a name is `instances/<name>`, anything with a `/` a folder. */
+/** `bun run trips <folder>`: what sent this profile's user back to Jira (packages/shared/src/jira-trips.ts), most frequent first.
+ *  Reads the trips.jsonl the server writes in that folder. */
 import path from "node:path";
-import { repoInstanceHome } from "@lira/server/instance-files";
+import { instanceFolder } from "@lira/server/instance-files";
 import { groupTrips } from "@lira/shared/jira-trips";
 
 const target = process.argv[2];
 if (!target) {
-  console.error("Usage: bun run trips <name>, where <name> is a folder in instances/ or a path to one.");
+  console.error("Usage: bun run trips <folder>, where <folder> is a profile folder's path.");
   process.exit(1);
 }
 let home: string;
 try {
-  home = repoInstanceHome(path.resolve(import.meta.dir, ".."), target);
+  home = instanceFolder(target);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);

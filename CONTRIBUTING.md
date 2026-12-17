@@ -23,7 +23,7 @@ For source development on macOS, stop the existing server in Rex before switchin
 bun run dev "$HOME/Library/Application Support/Lira"
 ```
 
-This mode restarts the backend on source changes and keeps Jira writes disabled. To test the production build, use `bun start` with the same home, then select the personal workspace. Existing named folders below `instances/` are legacy import sources, not new sandbox profiles. See [the architecture guide](./ARCHITECTURE.md).
+This mode restarts the backend on source changes and keeps Jira writes disabled. To test the production build, use `bun start` with the same home, then select the personal workspace. See [the architecture guide](./ARCHITECTURE.md).
 
 ## Checks Before Opening a PR
 

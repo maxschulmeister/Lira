@@ -1,4 +1,4 @@
-# Bun never loads a .env on its own here: each instance's .env is passed by scripts/instance.ts, and a stray root .env must not leak in.
+# Bun never loads a .env on its own here: a stray root .env must not leak into a server.
 env = false
 
 [serve.static]

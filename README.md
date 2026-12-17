@@ -203,13 +203,13 @@ Open `http://127.0.0.1:3200`.
 ### Run against your own Jira
 
 ```sh
-bun run setup personal
-bun run dev personal
+bun run setup ~/lira-sandbox
+bun run dev ~/lira-sandbox
 ```
 
-`setup` asks for your site, email, token, boards, and whether edits should go to Jira. `dev` restarts the backend when source changes. The instance keeps its data outside source control. Use a personal sandbox site, not a production Jira you do not want to write to.
+`setup` asks for your site, email, token, boards, and whether edits should go to Jira. `dev` restarts the backend when source changes. The folder holds that profile's settings and cache, outside the repo. Use a personal sandbox site, not a production Jira you do not want to write to.
 
-To run the production server from source instead, use `bun run start personal`.
+To run the production server from source instead, use `bun run start ~/lira-sandbox`.
 
 ### Build the desktop app
 
