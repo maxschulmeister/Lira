@@ -10,12 +10,18 @@ on:
         description: "Release tag to build and publish (e.g. v0.2.0)"
         required: true
         type: string
+      dry_run:
+        description: "Build and check this commit, but publish nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 env:
   TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  # A dry run builds the dispatched commit; a release builds its tag.
+  REF: ${{ inputs.dry_run && github.sha || (github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name) }}
 
 jobs:
   build-cli:
@@ -35,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Compile standalone binary
@@ -55,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Check the tag matches package.json
@@ -87,6 +93,17 @@ jobs:
         run: bun run stage:release --version "${TAG#v}" --out dist/stage
       - name: Verify the staged release
         run: bun run stage:release --verify dist/stage
+      - name: Launch the packaged app on an upgraded home and on a first install
+        run: |
+          dmg=$(ls dist/stage/*.dmg | head -1)
+          bun run smoke:desktop --dmg "$dmg" --artifacts-dir "$RUNNER_TEMP/launch-check"
+          bun run smoke:desktop --dmg "$dmg" --fresh --artifacts-dir "$RUNNER_TEMP/launch-check-fresh"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launch-check
+          path: ${{ runner.temp }}/launch-check*
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: desktop
@@ -100,6 +117,7 @@ jobs:
   publish:
     name: Publish release & checksums
     needs: [build-cli, build-desktop]
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
