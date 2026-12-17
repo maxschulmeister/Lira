@@ -243,6 +243,11 @@ The tag must match `package.json`. The workflow builds:
 - A macOS `arm64` DMG and ZIP with the signed CLI sidecar inside the app.
 - `SHA256SUMS` and the updater manifests for the release.
 
+Nothing publishes unless the packaged app launches on an upgraded home and on a first install (`smoke:desktop`), and the
+journeys that write to Jira pass on the sandbox site (`E2E_JIRA=sandbox bun run test:e2e`, with the `SANDBOX_JIRA_EMAIL`
+and `SANDBOX_JIRA_TOKEN` secrets). To run all of that on a commit without releasing, start the workflow by hand with
+`dry_run` on.
+
 ## License
 
 [MIT](./LICENSE)

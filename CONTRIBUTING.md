@@ -46,6 +46,13 @@ Jira (`e2e/fake-jira.ts`), drives it in Chromium, and reads Jira back to check w
 bun run test:e2e
 ```
 
+The journeys tagged `@sandbox` also run on the personal sandbox Jira before every release. They change one issue
+(`SAM1-8`) and put it back afterwards. To run them yourself, give them the sandbox account; they never read the keychain:
+
+```sh
+E2E_JIRA=sandbox SANDBOX_JIRA_EMAIL=… SANDBOX_JIRA_TOKEN=… bun run test:e2e
+```
+
 A journey covers one thing a user does from start to finish, and asserts only what that user can see, after a reload, and
 what Jira holds. Keep the suite to about ten journeys and under three minutes in CI, with no retries. Fix or delete a
 flaky journey the same day. Pixel, layout and timing checks don't belong here.

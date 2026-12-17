@@ -2,17 +2,17 @@ import { expect, test } from "./app";
 
 test.use({ firstRun: true });
 
-test("a first install connects to Jira, opens the board, and is still connected after a restart", async ({ page, fake, lira }) => {
+test("a first install connects to Jira, opens the board, and is still connected after a restart", async ({ page, site, lira }) => {
   await page.goto("/");
   await expect(page.getByText("Connect your Jira Cloud account to get started.")).toBeVisible();
 
-  await page.getByLabel("Jira site").fill(fake.site);
-  await page.getByLabel("Atlassian email").fill(fake.email);
+  await page.getByLabel("Jira site").fill(site.site);
+  await page.getByLabel("Atlassian email").fill(site.email);
   await page.getByLabel("Jira API token").fill("not-the-token");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert")).toContainText("401");
 
-  await page.getByLabel("Jira API token").fill(fake.token);
+  await page.getByLabel("Jira API token").fill(site.token);
   await page.getByRole("button", { name: "Continue" }).click();
   // The site's only board comes already chosen.
   await expect(page.getByRole("listbox", { name: "Jira boards" }).getByRole("option", { name: /Example board/ })).toHaveAttribute("aria-selected", "true");

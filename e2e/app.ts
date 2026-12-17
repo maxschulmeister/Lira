@@ -7,11 +7,14 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { FakeJiraInfo } from "./fake-jira";
 import { fakeJira, type Jira } from "./jira";
+import { SANDBOX_BOARD, sandboxAuth, sandboxJira } from "./sandbox";
 
 export { expect };
 
 const repo = resolve(import.meta.dirname, "..");
 const READINESS_PATH = "/.well-known/lira/readiness";
+/** `E2E_JIRA=sandbox` runs the journeys tagged @sandbox on the personal sandbox site instead of the fake. */
+export const SANDBOX = process.env.E2E_JIRA === "sandbox";
 
 /** A free loopback port outside the installed app's window (4747–4756), the dev server (4800) and 6000. */
 async function freePort(): Promise<number> {
@@ -53,34 +56,45 @@ type Options = {
   firstRun: boolean;
 };
 
-/** Every test gets its own fake Jira, app home and Lira server, built by e2e/build.ts. After the test it reports any Jira
- *  request the fake had no answer for, so a gap in the fake shows up next to the journey that hit it. */
-export const test = base.extend<Options & { lira: Lira; jira: Jira; fake: FakeJiraInfo }>({
+/** The Jira site a test's server talks to, and the same site as the test reads it back. */
+export type Site = Pick<FakeJiraInfo, "site" | "email" | "token"> & { caFile?: string; jira: Jira };
+
+/** Every test gets its own app home and Lira server, built by e2e/build.ts, and its own fake Jira; on the sandbox, the
+ *  journey's issue is put back after the server stops. After a fake run it reports any Jira request the fake had no answer
+ *  for, so a gap in the fake shows up next to the journey that hit it. */
+export const test = base.extend<Options & { lira: Lira; jira: Jira; site: Site }>({
   firstRun: [false, { option: true }],
 
   // oxlint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from this pattern; this one has none.
-  fake: async ({}, use, testInfo) => {
+  site: async ({}, use, testInfo) => {
+    if (SANDBOX) {
+      const auth = sandboxAuth();
+      const { jira, restore } = await sandboxJira(auth);
+      await use({ ...auth, jira });
+      await restore();
+      return;
+    }
     const root = mkdtempSync(join(realpathSync(tmpdir()), "lira-e2e-jira-"));
     const child = spawn("bun", ["e2e/fake-jira.ts", root], { cwd: repo, stdio: ["ignore", "pipe", "inherit"] });
     const info = JSON.parse(await firstLine(child, "the fake Jira")) as FakeJiraInfo;
-    await use(info);
+    await use({ ...info, jira: fakeJira(info) });
     const missed = (await (await fetch(`${info.api}/__fake/missed`)).json()) as string[];
     if (missed.length) testInfo.annotations.push({ type: "fake Jira had no answer for", description: [...new Set(missed)].join(", ") });
     await stop(child);
     rmSync(root, { recursive: true, force: true });
   },
 
-  jira: async ({ fake }, use) => {
-    await use(fakeJira(fake));
+  jira: async ({ site }, use) => {
+    await use(site.jira);
   },
 
-  lira: async ({ fake, firstRun }, use, testInfo) => {
+  lira: async ({ site, firstRun }, use, testInfo) => {
     const root = mkdtempSync(join(realpathSync(tmpdir()), "lira-e2e-"));
     const home = join(root, "home");
     mkdirSync(join(root, "gh"), { recursive: true });
     if (!firstRun) {
       mkdirSync(home, { recursive: true });
-      writeFileSync(join(home, "settings.json"), JSON.stringify({ site: fake.site, boards: [1], writes: true }));
+      writeFileSync(join(home, "settings.json"), JSON.stringify({ site: site.site, boards: [SANDBOX ? SANDBOX_BOARD : 1], writes: true }));
     }
     const port = await freePort();
     const env: Record<string, string> = {
@@ -91,10 +105,10 @@ export const test = base.extend<Options & { lira: Lira; jira: Jira; fake: FakeJi
       LIRA_KEYCHAIN: "off",
       PORT: String(port),
       NODE_ENV: "production",
-      NODE_EXTRA_CA_CERTS: fake.caFile,
+      ...(site.caFile ? { NODE_EXTRA_CA_CERTS: site.caFile } : {}),
       GITHUB_PR_SOURCES: "off",
       GH_CONFIG_DIR: join(root, "gh"),
-      ...(firstRun ? {} : { JIRA_EMAIL: fake.email, JIRA_TOKEN: fake.token }),
+      ...(firstRun ? {} : { JIRA_EMAIL: site.email, JIRA_TOKEN: site.token }),
     };
     const log: string[] = [];
     let server: ChildProcess | undefined;
@@ -136,7 +150,7 @@ export const card = (page: Page, key: string, title: string, column: string) =>
 
 /** Opens the board's All issues view and answers the card for `key`. */
 export async function openBoard(page: Page, key: string, title: string, column: string) {
-  await page.goto("/board/1/all");
+  await page.goto(`/board/${SANDBOX ? SANDBOX_BOARD : 1}/all`);
   const row = card(page, key, title, column);
   await expect(row).toBeVisible();
   return row;
@@ -154,4 +168,7 @@ export async function retitle(page: Page, title: string) {
 }
 
 /** The app resends a failed write after 5 s (apps/web/src/state/outbox.ts), and a comment delete waits out a 10 s undo. */
-export const RESEND = { timeout: 20_000 };
+export const RESEND = { timeout: SANDBOX ? 30_000 : 20_000 };
+
+/** A run-unique suffix, so text a journey writes on the sandbox never matches an earlier run's. */
+export const runId = () => Date.now().toString(36);

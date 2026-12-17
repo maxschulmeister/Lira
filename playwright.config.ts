@@ -7,6 +7,8 @@ const sandbox = process.env.E2E_JIRA === "sandbox";
 export default defineConfig({
   testDir: "e2e",
   testMatch: "*.e2e.ts",
+  // Only the journeys that write to Jira run on the sandbox; the rest never leave the app.
+  grep: sandbox ? /@sandbox/ : undefined,
   globalSetup: "./e2e/build.ts",
   outputDir: "dist/e2e-results",
   // The sandbox's issues are shared, so its journeys take turns.

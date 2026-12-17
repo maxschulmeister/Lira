@@ -114,9 +114,33 @@ jobs:
             dist/stage/*.yml
             dist/stage/lira-darwin-arm64.tar.gz
 
+  journeys:
+    name: User journeys on the sandbox Jira
+    runs-on: ubuntu-latest
+    # The journeys change one shared sandbox issue and put it back, so only one run at a time.
+    concurrency: sandbox-jira
+    env:
+      E2E_JIRA: sandbox
+      SANDBOX_JIRA_EMAIL: ${{ secrets.SANDBOX_JIRA_EMAIL }}
+      SANDBOX_JIRA_TOKEN: ${{ secrets.SANDBOX_JIRA_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-journeys
+          path: dist/e2e-results
+          if-no-files-found: ignore
+
   publish:
     name: Publish release & checksums
-    needs: [build-cli, build-desktop]
+    needs: [build-cli, build-desktop, journeys]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
