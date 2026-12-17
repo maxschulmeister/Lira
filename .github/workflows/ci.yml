@@ -35,23 +35,3 @@ jobs:
             https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
       - run: bun run verify:models --prove-bugs
 
-  e2e:
-    # Temporarily skipped while rethinking the E2E suite.
-    if: ${{ false }}
-    name: Playwright E2E (Chromium + WebKit parity)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - name: Install Playwright Chromium and WebKit
-        run: bunx playwright install --with-deps chromium webkit
-      - run: bunx playwright test --grep-invert "speed:|frame budget" --workers=2 --retries=1
-      - run: bunx playwright test --project=chromium-hidpi --project=webkit --workers=1 --retries=1 e2e/search-dialog-parity.e2e.ts
-      - run: bunx playwright test --project=chromium --project=webkit --workers=2 --retries=1 e2e/keyboard-journeys.e2e.ts e2e/keyboard-state-machine.e2e.ts
-      - uses: actions/upload-artifact@v6
-        if: failure()
-        with:
-          name: playwright-test-results
-          path: test-results/
-          retention-days: 7

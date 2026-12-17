@@ -1,14 +1,11 @@
 ---
 name: verify-better-jira
-description: Drive better-jira the way a user does and prove a change works, on the writable personal sandbox workspace of the dev server on :4800 through the browse MCP, or on the fake Jira through the Playwright e2e harness. Use to reproduce a bug, verify a fix or feature, or capture before/after evidence.
+description: Drive better-jira the way a user does and prove a change works, on the writable personal sandbox workspace of the dev server on :4800 through the browse MCP. Use to reproduce a bug, verify a fix or feature, or capture before/after evidence.
 ---
 
 # Verify better-jira
 
-Two surfaces. Pick by what the proof needs.
-
-- **Real Jira (primary).** The dev server on `:4800` runs on the user's personal sandbox Jira, which you may write to. Drive it in your own browser tab with the browse MCP. Proves what real Jira does with the app's writes.
-- **Fake Jira (CI regression only, never the proof).** The Playwright suite in `e2e/` against `scripts/fixture-server.ts`. Add to it only for states real Jira can't make on demand: refused writes, unanswered writes, a change "made in Jira" mid-test, a dropped connection at an exact moment.
+The dev server on `:4800` runs on the user's personal sandbox Jira, which you may write to. Drive it in your own browser tab with the browse MCP. That proves what real Jira does with the app's writes.
 
 ## Where it lives
 
@@ -21,7 +18,7 @@ The dev server runs this checkout's source with its own data in `~/Library/Appli
 
 Never start a second server, on another port or from another build. Only the main session starts or stops the dev server.
 
-Worktrees have no `:4800` of their own. Prove a worktree change on the real sandbox with `bun run test:real` (`e2e/*.real.ts`), adding a real journey for the change; the main session also verifies it on `:4800` before landing.
+Worktrees have no `:4800` of their own. The main session verifies a worktree change on `:4800` before landing it.
 
 ## Check first
 
@@ -50,10 +47,6 @@ Read-only: GETs only, no clicks, no writes. It reads `/api/client` and passes on
 ```
 
 Read-only GETs on the sandbox Jira, authenticated from the dev profile's own credential store into the request process only: nothing is printed but the JSON. `/rest/…` paths are refused unless `:4800` and the credential both report the sandbox site, so the work Jira is unreachable from here.
-
-Fake Jira: `bun run test:e2e` runs everything. `bunx playwright test <file> -g "<name>"` runs one flow, and `--repeat-each 30` runs an intermittent one. Traces are off locally; `E2E_TRACE=1` keeps one per failed test. Write a new flow in `e2e/*.e2e.ts` with `test` and `app` from `e2e/app.ts`. `bun run test:e2e --project=webkit` runs the WebKit set the desktop shell renders with.
-
-`bun run test:real` (`e2e/journeys.real.ts`) runs real-Jira journeys on a dedicated build at `:3052`, reads each result back from Jira, and puts issues back after every test.
 
 The feature map in `features/README.md` holds one recipe per feature.
 

@@ -23,9 +23,6 @@ Preconditions:
 - **Inbox list.** Click link `/^Inbox/` in `Main navigation`. Confirm URL `/inbox`, heading `Inbox`, and toolbar buttons `Notification actions`, `Show unreads only`, `Add filter`, and `Display options`.
 - **Inspect a read notification.** Click an already-read issue row (accessible name starts with `Read <KEY>`) to verify the issue opens beside the list without changing unread counts in Jira.
 
-On fake Jira: `e2e/search-and-command-menu.e2e.ts`, `e2e/inbox-notifications.e2e.ts`.
-
 ## Gotchas
 
 - Opening an `Unread` notification in Inbox sends a real read mark to Jira. Pick an already `Read` row when doing non-destructive checks, or restore read state with `u` afterward.
-- Offline inbox retries, live notification arrival, and Confluence page scrolling are deterministic in `e2e/inbox-notifications.e2e.ts`.

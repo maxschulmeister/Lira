@@ -1,6 +1,6 @@
 # better-jira verification map
 
-This directory is the maintained source for verifying what a better-jira user can do. Read this index, then use the matching feature file as the recipe. The e2e specs in `e2e/` cover the same areas on the fake Jira. This map covers the real one.
+This directory is the maintained source for verifying what a better-jira user can do. Read this index, then use the matching feature file as the recipe.
 
 ## Baseline preconditions
 

@@ -14,15 +14,14 @@ This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, 
 
 1. **Check live Linear first (mandatory before UI, keyboard, focus, or interaction edits):** Use Browse MCP against the user's personal Linear workspace (`raj-chrome`, `https://linear.app/sairajchouhan`) to observe exact interactive behavior, focus chain, Escape rules, and transitions, and check `.raj/linear-bundle/` (when present locally) for exact CSS tokens, timings, and wording.
 2. **Drive the dev server `:4800` visually before finishing (mandatory after UI, keyboard, focus, or interaction edits):** Rebuild and restart `:4800`, then open it via Browse MCP (it runs on the personal sandbox Jira, safe to write, per `verify-better-jira`), run through the changed flow end-to-end, and verify both visual output and DOM/focus invariants. Always close any tab you opened when done.
-3. **Test one step past every transition & assert negative invariants:** Never stop an E2E test right at the state transition you changed (e.g. `Escape` restoring focus). Exercise the *next* user action (`j` → `Enter`) and assert uniqueness invariants (e.g. `toHaveCount(1)` on `[data-selected='true']` and `[data-focus-visible='true']`, `0px` layout shift).
+3. **Check one step past every transition & assert negative invariants:** On `:4800`, never stop right at the state transition you changed (e.g. `Escape` restoring focus). Do the *next* user action (`j` → `Enter`) and check the uniqueness invariants: exactly one `[data-selected='true']` and one `[data-focus-visible='true']`, and `0px` layout shift.
 
 ## Rule enforcement table
 
 | Rule | Enforced by |
 | --- | --- |
 | No undefined `bg-bg` surface token (use `bg-app`/`bg-panel`/`bg-col`/`bg-card`) | `better-jira/no-undefined-bg-token` in `lint/better-jira-rules.mjs` (`bun run lint`, CI) |
-| Single focus chain on Board & List (`j`/`k`/arrows, `Enter`, `Escape` never leave two focus rings) | `e2e/keyboard-journeys.e2e.ts` (CI Playwright suite) |
-| `⌘K` opens with 0px layout shift across Chromium & WebKit | `e2e/search-dialog-parity.e2e.ts` (CI Playwright suite) |
+| Single focus chain on Board & List (`j`/`k`/arrows, `Enter`, `Escape` never leave two focus rings) | Focus model in `bun run verify:models --prove-bugs` (TLA+/TLC in CI), `focus-store.test.ts`, and the `:4800` check above |
 | Sync & inbox protocol invariants (outbox, uploads, read/unread marks, offline recovery) | `bun run verify:models --prove-bugs` (TLA+/TLC in CI) |
 | Check live Linear (`raj-chrome`) before UI/keyboard/focus edits & verify visually on `:4800` before finishing | Mandatory workflow rule above (`AGENTS.md`, injected every turn) |
 
@@ -30,10 +29,10 @@ This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, 
 
 - **Prod is the user's installed released app: `127.0.0.1:4747`.** The user does their real work there. Agents never open, drive, stop, restart, update or uninstall it, never touch its LaunchAgent, and never read its data or cache folders. New code reaches prod only through a published release.
 - **Dev is the source server: `127.0.0.1:4800`.** The main session starts and restarts it with `.raj/restart-server.sh`, using its existing separate dev data and Rex window. Its default profile is the user's personal sandbox Jira (`cloudsairaj.atlassian.net`), safe to write. Never point it at the work Jira, and never start another port for it.
-- Jira tokens live in the store each profile chose (`credentialStore` in its `settings.json`): the system keychain (service `Lira`, item named by the profile folder) or its private `secrets/jira-credential.json` (0700 dir, 0600 file). A profile without a choice uses the file. `LIRA_HOME` is the only path override. Tests and disposable servers never touch the login keychain (`bun test` uses an in-memory one; e2e servers run with `LIRA_KEYCHAIN=off`).
+- Jira tokens live in the store each profile chose (`credentialStore` in its `settings.json`): the system keychain (service `Lira`, item named by the profile folder) or its private `secrets/jira-credential.json` (0700 dir, 0600 file). A profile without a choice uses the file. `LIRA_HOME` is the only path override. Tests and disposable servers never touch the login keychain (`bun test` uses an in-memory one; disposable servers run with `LIRA_KEYCHAIN=off`).
 - Dev servers run in Rex, never as background shells. Only the main session stops or restarts `:4800`. Never use port 6000, and never bind 4747–4756 (prod and its fallbacks).
 - After making code updates in the main session, automatically rebuild and restart `:4800` in Rex without asking the user to restart it.
-- Never write to a work/production Jira site through any app instance, script, or tool. Test and prove every change on the user's personal sandbox Jira, never the work Jira: on `:4800` (main session) or with `bun run test:real` (any checkout, including worktrees). The fake Jira (`scripts/fixture-server.ts`) is only the CI regression suite; it is never the proof that a change works.
+- Never write to a work/production Jira site through any app instance, script, or tool. Test and prove every change on the user's personal sandbox Jira, never the work Jira: on `:4800` (main session). The fake Jira (`scripts/fixture-server.ts`) is only for running the app without a Jira account; it is never the proof that a change works.
 
 # Safety
 

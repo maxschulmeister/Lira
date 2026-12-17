@@ -31,10 +31,8 @@ Preconditions:
 - **Once.** `verify.sh jira '/rest/api/3/issue/SAM1-9/changelog?maxResults=100'` has exactly one new `summary` entry, old → new.
 - **Put back.** Fill `Issue title` with the original title, `Tab`, wait for `Saved to Jira`, and confirm with `verify.sh jira`.
 
-On fake Jira: `bunx playwright test sync-data-integrity -g "57"` runs the full offline suite (15 tests, including `offline-early` and offline file-upload refusal). On real Jira: `e2e/journeys.real.ts` also covers offline title edits.
-
 ## Gotchas
 
-- `offline-early` can't be triggered reliably on demand on real Jira because `local-database.ts` is statically bundled; `e2e/sync-data-integrity.e2e.ts` exercises it with `page.route` and passes (the edit is preserved and sent on reconnect).
+- `offline-early` can't be triggered reliably on demand on real Jira because `local-database.ts` is statically bundled.
 - Reconnect triggers an immediate retry via the `online` event (`writes.retryNow()`), while repeated unreachable retries fall back to a 5 s interval (`UNREACHABLE_WAIT`); give `Saved to Jira` up to 15 s for real Jira latency.
 - Offline emulation covers the whole tab, including the app's event stream. Other tabs keep their connection.

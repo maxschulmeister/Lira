@@ -68,6 +68,6 @@ The server-owned-write migration removes browser tab claiming. Check the journal
 
 ## Telling a real bug from a model drift
 
-- If an invariant fails, replay the `/statechart` shortest counterexample step by step against the real TypeScript code (or a Playwright e2e test).
+- If an invariant fails, replay the `/statechart` shortest counterexample step by step against the real TypeScript code.
 - If the real code exhibits the failure, fix the code and never weaken the invariant.
 - If you intentionally changed the protocol, update the matching `.tla` action and `.view.mjs` label, confirm the invariants still hold and every `BUG_*` variant still fails `--prove-bugs`, and only then update the sync commit above.

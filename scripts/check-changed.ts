@@ -148,7 +148,7 @@ export function selectTests(options: { files: string[]; packages: WorkspacePacka
       }
     }
   }
-  return [...tests].filter((file) => !file.startsWith("e2e/")).sort();
+  return [...tests].sort();
 }
 
 // --- Running steps (T3's runSteps: a budget of parallel slots, output printed as each step finishes) ---

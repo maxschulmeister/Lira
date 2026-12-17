@@ -23,9 +23,6 @@ Preconditions:
 - **Read back and reload.** Confirm `verify.sh jira '/rest/api/3/issue/SAM1-9?fields=description'` includes the typed suffix. Reload the page and confirm `Issue description` still shows it.
 - **Put back.** Wait until `aria-busy` is not `"true"`, click the suffix text, press `End`, backspace the exact suffix length, wait for `Saved to Jira`, and confirm `verify.sh jira '/rest/api/3/issue/SAM1-9?fields=description'` matches `$D/desc-before.json`.
 
-On fake Jira: `e2e/description-editor.e2e.ts`.
-
 ## Gotchas
 
 - Always wait for `aria-busy` to clear before clicking into `Issue description`. Typing into the read-only stand-in while the editor chunk loads is ignored.
-- Rich formatting and selection-to-issue creation are covered in `e2e/description-editor.e2e.ts`.

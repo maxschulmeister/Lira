@@ -23,8 +23,6 @@ Preconditions:
 - **Verify and reload.** Wait for region `Resources` to show the link and for `Jira save status` to read `Saved to Jira`. Confirm `verify.sh jira '/rest/api/3/issue/SAM1-9/remotelink'` includes `https://example.com/handbook`. Reload and confirm the link stays in `Resources`.
 - **Remove (cleanup).** Hover the link in `Resources`, click button `/Options for https:\/\/example\.com\/handbook/`, click `menuitem` `Remove…`, then in dialog `Remove this link from the issue?` click `Remove`. Wait for `Saved to Jira`. Confirm `verify.sh jira '/rest/api/3/issue/SAM1-9/remotelink'` matches `$D/remotelinks-before.json`.
 
-On fake Jira: `e2e/weblinks-resources.e2e.ts`.
-
 ## Gotchas
 
 - Assert removal on the specific `link` inside `Resources` (and via `/remotelink` in Jira), not on `Resources` region count alone.

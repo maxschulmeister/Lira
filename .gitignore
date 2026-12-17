@@ -18,10 +18,6 @@ dist
 !/.claude/
 /.claude/settings.local.json
 !/.claude/**/AGENTS.md
-test-results
-test-results-real
-/.e2e-fixture-*/
-playwright-report
 /apps/desktop/release
 /release-mock
 # Turborepo task cache, run summaries and per-package task logs (turbo.json)

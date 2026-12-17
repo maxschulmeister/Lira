@@ -27,9 +27,7 @@ Preconditions:
 - **Wait for save, then read back.** Wait for `Jira save status` to read `Saved to Jira` before querying Jira or reloading (reloading mid-write triggers `beforeunload`). Confirm `verify.sh jira '/rest/api/3/issue/SAM1-6?fields=status'` reads `In Progress`. Reload, and confirm the card is still in `grid` `In Progress`.
 - **Put back.** Drag SAM1-6's title text from `In Progress` back onto its original `To Do` neighbour from `$D/rank-before.json` (dropping on a card places it after that card), wait for `Saved to Jira`, and confirm status (`To Do`) and rank order with `verify.sh jira`.
 
-On fake Jira: `e2e/move.e2e.ts`.
-
 ## Gotchas
 
-- `bun run test:real` drives this on real Jira. The drop also ranks the card in Jira (a `Rank` changelog entry), so putting it back means its rank too.
+- The drop also ranks the card in Jira (a `Rank` changelog entry), so putting it back means its rank too.
 - A move Jira's workflow doesn't allow is refused, and the card goes back. That is correct behavior, not a failure of the run.

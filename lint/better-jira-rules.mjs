@@ -1,6 +1,6 @@
 import { dirname, posix } from "node:path";
 
-const isTestFile = (filename) => /\.(test|e2e|real)\.[cm]?[jt]sx?$/.test(filename);
+const isTestFile = (filename) => /\.test\.[cm]?[jt]sx?$/.test(filename);
 const isSrcFile = (filename) => filename.includes("/src/") || filename.startsWith("src/");
 const isClientFile = (filename) => filename.includes("/apps/web/src/") || filename.startsWith("apps/web/src/");
 const isWriteTransportFile = (filename) => filename.endsWith("/packages/shared/src/write-transport.ts") || filename === "packages/shared/src/write-transport.ts";

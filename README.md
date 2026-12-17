@@ -179,7 +179,6 @@ Requirements:
 
 - [Bun](https://bun.sh) 1.4.4, the version pinned in `package.json`.
 - Java 21+ and `tla2tools.jar` 1.7.4 for the formal models. Set `TLA2TOOLS_JAR` if it is not in a default location.
-- A Playwright browser for the end-to-end suite.
 
 Clone and install:
 
@@ -228,7 +227,6 @@ bun run build:binary
 
 ```sh
 bun run check:all   # typecheck, lint, unit tests, and the TLA+ models with their bug replays
-bun run test:e2e    # the end-to-end suite against a fake Jira
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for every check and the pre-PR workflow, and [ARCHITECTURE.md](./ARCHITECTURE.md) for startup, the desktop app, storage, write recovery, and the keyboard focus contract.

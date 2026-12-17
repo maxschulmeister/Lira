@@ -26,10 +26,7 @@ Preconditions:
 - **Read back.** `verify.sh jira '/rest/api/3/issue/SAM1-8?fields=summary,priority,status'` shows every new value. Reload and check that the board matches.
 - **Put back.** Restore each value the same way, wait for `Saved to Jira`, and confirm with `verify.sh jira`.
 
-On fake Jira: `e2e/issue-detail-properties.e2e.ts`, `e2e/edit.e2e.ts`, `e2e/board-cards.e2e.ts`.
-
 ## Gotchas
 
-- `bun run test:real` drives the rename and the priority from the issue view on real Jira. The card controls are not yet driven there.
 - The priority names come from the Jira site, and picker `menuitem` accessible names include their numeric shortcut hint (`Highest1`, `High2`, …). Read the menu and match by prefix rather than exact string.
 - Jira can't clear a priority once an issue has one: REST refuses `null`, `{}` and id `-1`. On writable sites the app also hides `No priority` in priority menus and rejects `priority: null` server-side. Only change the priority of an issue that already has one, or it can't be put back.

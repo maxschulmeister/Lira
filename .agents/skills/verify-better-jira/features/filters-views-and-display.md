@@ -27,8 +27,6 @@ Preconditions:
 - **Custom view (create and clean up).** In navigation `Main navigation`, click `New view` (exact). Fill textbox `View name` with `Live map view`, add a `Status` filter (`In Progress`), click `Create view`. Confirm breadcrumb heading `Live map view` and URL `/view/live-map-view-...`. Reload and confirm the view persists. Right-click link `Live map view` in `Main navigation`, click `Delete`, confirm in the dialog if shown, and verify the link disappears.
 - **Spaces and tabs.** Click `KAN board` in `Main navigation`, confirm breadcrumb link `KAN board`, then switch back to `SAM1 board`. Click `Active` and then `All issues` in `main`.
 
-On fake Jira: `e2e/board-views.e2e.ts`, `e2e/filters-and-views.e2e.ts`.
-
 ## Gotchas
 
 - Saved views are stored locally by the server, not in Jira. Always delete test views created during a run.

@@ -25,9 +25,6 @@ Preconditions:
 - **Reply.** Click `Reply to thread`, type in the `Reply to thread` textbox, then click `Submit reply`. Wait for `Saved to Jira`, reload, and verify the reply stays nested inside the thread (with `parentId` matching the root comment ID in Jira).
 - **Delete (cleanup).** Hover each reply and use `Reply options` › `Delete` › dialog `Delete`; hover the root comment and use `Comment options` › `Delete` › dialog `Delete`. Wait **>8 s** (the `COMMENT_UNDO_WINDOW` hold) plus settlement (`Saved to Jira`) before reading back or reloading — during the 8 s hold, `Jira save status` still shows `Saved to Jira` while Jira still holds the comment. Read back with `verify.sh jira '/rest/api/3/issue/SAM1-9/comment?maxResults=100'` that none is left.
 
-On fake Jira: `e2e/comments-journeys.e2e.ts`.
-
 ## Gotchas
 
-- `bun run test:real` drives add, edit and delete on real Jira. Reply is not yet driven there.
 - Comments are real on the sandbox Jira. Always delete the ones the run made.

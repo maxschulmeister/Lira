@@ -1,5 +1,4 @@
-/** Raw Chrome DevTools Protocol over Bun's WebSocket, for driving the packaged desktop app (Playwright's connectOverCDP does
- *  not run under Bun). */
+/** Raw Chrome DevTools Protocol over Bun's WebSocket, for driving the packaged desktop app. */
 export type CdpTarget = { id: string; type: string; url: string; webSocketDebuggerUrl: string };
 
 export async function cdpTargets(debugPort: number): Promise<CdpTarget[]> {

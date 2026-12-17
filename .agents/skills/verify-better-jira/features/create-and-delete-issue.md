@@ -25,9 +25,7 @@ Preconditions:
 - **Cancel delete.** Click the card title to open the issue, hover `Issue title` so shortcuts target the open issue, and press `Meta+Backspace`. Wait for dialog `/^Delete.*SAM1-<N>/`, then click `Cancel`. Confirm the dialog closes and the issue remains open.
 - **Delete (cleanup).** Click `Issue options` › `menuitem` `Delete` › dialog button `Delete` (exact). Wait for `Saved to Jira`. Reload and confirm the title count is `0`. Confirm `verify.sh jira '/rest/api/3/issue/SAM1-<N>'` returns HTTP 404.
 
-On fake Jira: `e2e/create-issue.e2e.ts`, `e2e/issue-detail-delete.e2e.ts`.
-
 ## Gotchas
 
-- Avoid putting double quotes inside Playwright role regexes when matching the delete confirmation dialog name (`Delete "SAM1-105 …"?`). Match `/^Delete.*SAM1-<N>/` instead.
+- Avoid putting double quotes inside role regexes when matching the delete confirmation dialog name (`Delete "SAM1-105 …"?`). Match `/^Delete.*SAM1-<N>/` instead.
 - Jira cannot restore deleted issues. Only delete the throwaway issue created by the run.

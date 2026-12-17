@@ -1,6 +1,6 @@
 /**
  * A synthetic Jira Cloud site on loopback HTTPS for `bun run dev:desktop`. The app keeps its production Jira transport;
- * only the remote end is fake. Response shapes follow e2e/profile-server.ts. Keys, names and text are made up.
+ * only the remote end is fake. Keys, names and text are made up.
  */
 import { join } from "node:path";
 
@@ -112,7 +112,7 @@ export async function startDesktopJira(
       }
       if (req.method === "POST" && path === "/rest/api/3/changelog/bulkfetch")
         return Response.json({ issueChangeLogs: [] });
-      // Otherwise only GET reads are answered; anything else falls through to 404 like e2e/profile-server.ts.
+      // Otherwise only GET reads are answered; anything else falls through to 404.
       if (req.method !== "GET") {
         console.error(`dev:desktop fixture has no ${req.method} ${path}`);
         return new Response(null, { status: 404 });

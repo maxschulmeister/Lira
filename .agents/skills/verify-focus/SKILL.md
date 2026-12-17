@@ -46,12 +46,11 @@ Both broken variants must violate `SingleFocusOwnership` under `--prove-bugs`.
 2. Run all TLA+ models and verify every broken variant fails TLC on its expected invariant:
    `bun run verify:models --prove-bugs`
 3. Read every result (and inspect any counterexample path or state graph) with the `/statechart` skill, passing `specs/focus_state.tla`, `specs/focus_state.cfg`, and `specs/focus_state.view.mjs`.
-4. Confirm real TypeScript and browser behavior against unit tests and keyboard E2E journeys:
+4. Confirm the real code against its unit tests, then drive the flow on `:4800` (`verify-better-jira`): after `Escape`, `j` must leave exactly one selected row and one focus ring.
    `bun test apps/web/src/lib/focus-store.test.ts`
-   `bun run test:keyboard`
 
 ## Telling a real bug from model drift
 
-- If an invariant fails, replay the `/statechart` shortest counterexample step by step against `apps/web/src/lib/focus-store.ts`, `apps/web/src/components/focus-dom.ts`, or a Playwright test in `e2e/keyboard-journeys.e2e.ts`.
+- If an invariant fails, replay the `/statechart` shortest counterexample step by step against `apps/web/src/lib/focus-store.ts`, or `apps/web/src/components/focus-dom.ts`.
 - If the real code exhibits the failure, fix the code and never weaken the invariant.
 - If you intentionally changed the focus or overlay protocol, update `specs/focus_state.tla` and `specs/focus_state.view.mjs`, confirm all invariants pass and all `BUG_*` variants fail `--prove-bugs`, and only then update the sync commit above.

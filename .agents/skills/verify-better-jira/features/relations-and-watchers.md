@@ -25,8 +25,6 @@ Preconditions:
 - **Unlink (cleanup).** Hover link `Develop Transaction History Feature`, click button `Remove relation`, wait for the link to disappear and for `Saved to Jira`. Confirm `verify.sh jira '/rest/api/3/issue/SAM1-9?fields=issuelinks'` has no leftover link.
 - **Toggle watcher and put back.** Hover `Issue title`, press `Shift+S`, wait for `Saved to Jira`, and confirm the watcher button flipped (`Subscribe` or `Unsubscribe`) and `verify.sh jira '/rest/api/3/issue/SAM1-9?fields=watches'` reflects the change. Press `Shift+S` again, wait for `Saved to Jira`, and confirm `watches.isWatching` matches `$D/relations-before.json`.
 
-On fake Jira: `e2e/issue-detail-relations.e2e.ts`.
-
 ## Gotchas
 
 - Hover `Issue title` before pressing `m r` or `Shift+S` in side-panel mode so shortcuts target the open issue instead of a hovered board card behind it.

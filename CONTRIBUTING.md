@@ -34,16 +34,6 @@ bun test
 bun run build
 ```
 
-Playwright end-to-end suite (against the disposable fixture server):
-
-```sh
-bunx playwright install chromium
-bun run test:e2e -- --grep-invert "speed:"
-```
-
-It runs a worker per core. Failure traces are off locally (they cost about a third of the suite's CPU): rerun a failure with
-`E2E_TRACE=1` to keep its trace in `test-results/`. CI always keeps them.
-
 All the fast checks at once (typecheck, lint, unit tests, and the TLA+ models with their bug replays), in about 3 seconds:
 
 ```sh
@@ -70,4 +60,4 @@ bun run verify:models --prove-bugs
 
 - Keep Jira sync, outbox, and inbox reliability invariants intact (run `bun run verify:models --prove-bugs` if touching sync/outbox/inbox state).
 - Never commit `.env`, `credentials.env`, `instances/`, or real company/user data. Fixtures must use synthetic keys, names, and text.
-- Keep PRs focused and include unit or Playwright E2E tests for behavioral changes.
+- Keep PRs focused, add unit tests for behavioral changes, and try UI changes by hand against a sandbox Jira.

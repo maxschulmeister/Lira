@@ -35,11 +35,10 @@ Last confirmed in sync with code at commit `6d248beb`. Before moving this commit
 2. Run all TLA+ models and verify all historical bug replays still fail TLC:
    `bun run verify:models --prove-bugs`
 3. Read the result (and inspect any counterexample path or state graph) with the `/statechart` skill, passing `specs/lazy_recovery.tla`, `specs/lazy_recovery.cfg`, and `specs/lazy_recovery.view.mjs`.
-4. Confirm real-browser behavior against `e2e/opening-app.e2e.ts` (test 5b) and `e2e/sync-data-integrity.e2e.ts` (test 57):
-   `bun --bun run test:e2e e2e/opening-app.e2e.ts e2e/sync-data-integrity.e2e.ts -g "5b|57"`
+4. Confirm it in the browser on `:4800` (`verify-better-jira`): go offline with `browse.emulate({ offline: true })`, open a screen whose code has not loaded yet, reconnect, and check that it loads without a page reload.
 
 ## Telling a real bug from model drift
 
-- If an invariant fails, replay the `/statechart` shortest counterexample step by step against `apps/web/src/lib/lazy-loadable.ts` or `apps/web/src/features/media/media-loader.tsx` (and tests 5b and 57).
+- If an invariant fails, replay the `/statechart` shortest counterexample step by step against `apps/web/src/lib/lazy-loadable.ts` or `apps/web/src/features/media/media-loader.tsx`.
 - If the real code exhibits the failure, fix the code and never weaken the invariant.
 - If you intentionally changed the recovery protocol, update `specs/lazy_recovery.tla` and `specs/lazy_recovery.view.mjs`, confirm all invariants pass and all three `BUG_*` variants still fail `--prove-bugs`, and only then update the sync commit above.

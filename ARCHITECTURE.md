@@ -143,9 +143,9 @@ Every Jira description and comment passes through `normalizeDocument` (`packages
 
 ## Proving changes
 
-Run `bun test`, `bun run typecheck`, `bun run lint`, and `bun run verify:models --prove-bugs`. Browser journeys run with `bun --bun node_modules/@playwright/test/cli.js test`; use `--project=webkit` for the Desktop renderer subset. The explicit Bun invocation also works on machines whose default Node is too old for Playwright.
+Run `bun test`, `bun run typecheck`, `bun run lint`, and `bun run verify:models --prove-bugs`.
 
-`write-recovery.test.ts` kills actual Bun child processes with `SIGKILL` before execution and after synthetic Jira has applied a field change, create, comment or upload. It checks that reopening and resending produces one mutation. `server-writes.e2e.ts` drives browser close/reload, concurrent submission and uploads through the production journal with synthetic Jira behavior. Other fixture tests retain explicit transport-failure simulations. None uses work Jira.
+`write-recovery.test.ts` kills actual Bun child processes with `SIGKILL` before execution and after synthetic Jira has applied a field change, create, comment or upload. It checks that reopening and resending produces one mutation. Other fixture tests retain explicit transport-failure simulations. None uses work Jira.
 
 The formal journal model checks commit-before-ACK, retained upload bytes and lost-answer deduplication. Deliberately broken variants must fail. It models process crashes, not hardware power loss or every behavior of Jira's remote API.
 
@@ -173,4 +173,4 @@ Lira follows a **single-owner focus and selection architecture** verified agains
 
 1. **Shortcuts:** Register in `apps/web/src/features/navigation/shortcuts.tsx` with accurate `when` guards and `ignoreInputs` semantics; never bind ad-hoc global `keydown` listeners that bypass `overlay` / `toolbar` / `actionMenuOpen()`.
 2. **Overlays / Dialogs / Menus:** Use `Dialog` (`apps/web/src/components/dialog.tsx`) or `ActionMenu` (`apps/web/src/components/action-menu.tsx`) so `useReturnFocus` and foreground focus trapping apply automatically.
-3. **Verification:** Run `bun run test:keyboard` (Chromium + WebKit via `playwright.config.ts`, also enforced in CI) and `bun run test:explore` for broader seeded state-machine runs (`KEYBOARD_EXPLORE_SEED`, `KEYBOARD_EXPLORE_STEPS`).
+3. **Verification:** Run `bun run verify:models --prove-bugs` (the focus model) and `bun test apps/web/src/lib/focus-store.test.ts`, then drive the flow by hand: after `Escape`, `j` must leave exactly one selected row and one focus ring.
