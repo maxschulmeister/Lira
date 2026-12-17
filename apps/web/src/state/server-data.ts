@@ -448,11 +448,9 @@ export async function loadFull(key: string, force = false) {
 export function retryFailedDetails() {
   for (const [key, message] of get().fullErrors) if (message) void loadFull(key, true);
 }
-let listening = false;
+/** Adding the same listener again is a no-op, so every failure can ask without a flag of its own. */
 function listenForReconnect() {
-  if (listening || typeof window === "undefined") return;
-  listening = true;
-  window.addEventListener("online", retryFailedDetails);
+  if (typeof window !== "undefined") window.addEventListener("online", retryFailedDetails);
 }
 const fullPath = (key: string) => `/api/issues/${encodeURIComponent(key)}`;
 /** An issue the tab lacks, opened by key (a link, an inbox row): reading it has the mirror keep it on no board (server mirror.ts
