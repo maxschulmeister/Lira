@@ -1,12 +1,13 @@
 import { isHandoff, readSettings, redirectRules } from "./rules.js";
 
+const handoffUrl = chrome.runtime.getURL("handoff.html");
 const settings = async () => readSettings(await chrome.storage.sync.get(null));
 
 async function applyRules() {
   const current = await chrome.declarativeNetRequest.getDynamicRules();
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: current.map((rule) => rule.id),
-    addRules: redirectRules(await settings()),
+    addRules: redirectRules(await settings(), handoffUrl),
   });
 }
 
@@ -21,7 +22,7 @@ chrome.storage.onChanged.addListener((_changes, area) => {
 const handoffs = new Set();
 chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
   if (change.status !== "complete" || !tab.url) return;
-  if (isHandoff(tab.url, await settings())) handoffs.add(tabId);
+  if (isHandoff(tab.url, handoffUrl)) handoffs.add(tabId);
   else handoffs.delete(tabId);
 });
 chrome.tabs.onRemoved.addListener((tabId) => handoffs.delete(tabId));

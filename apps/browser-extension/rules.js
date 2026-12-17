@@ -41,11 +41,11 @@ export const ISSUE_URLS = [
 /** A link Lira itself sends to Jira ("Open in Jira") carries this, and stays in Jira. */
 export const BYPASS = "[?&]lira_web=1(&|#|$)";
 
-/** The redirect rules for `settings`: none while off. The Jira URL goes last and raw (`\0`); Lira's `/open` reads
- *  everything after `url=`, so its own parameters stay with it. @returns {chrome.declarativeNetRequest.Rule[]} */
-export function redirectRules(/** @type {Settings} */ settings) {
+/** The redirect rules for `settings`: none while off. The Jira URL goes last and raw (`\0`); the extension handoff
+ *  (desktop) or Lira's `/open` (browser) reads everything after `url=`, preserving its own parameters. @returns {chrome.declarativeNetRequest.Rule[]} */
+export function redirectRules(/** @type {Settings} */ settings, /** @type {string} */ handoffUrl) {
   if (!settings.enabled) return [];
-  const to = settings.open === "desktop" ? "to=desktop&" : "";
+  const target = settings.open === "desktop" ? `${handoffUrl}?url=` : `${settings.server}/open?url=`;
   return [
     {
       id: 1,
@@ -56,12 +56,12 @@ export function redirectRules(/** @type {Settings} */ settings) {
     ...ISSUE_URLS.map((regexFilter, i) => ({
       id: i + 2,
       priority: 1,
-      action: { type: "redirect", redirect: { regexSubstitution: `${settings.server}/open?${to}url=\\0` } },
+      action: { type: "redirect", redirect: { regexSubstitution: `${target}\\0` } },
       condition: { regexFilter, requestDomains: ["atlassian.net"], resourceTypes: ["main_frame"] },
     })),
   ];
 }
 
-/** Whether `url` is the page Lira shows while it hands an issue to the desktop app. */
-export const isHandoff = (/** @type {string} */ url, /** @type {Settings} */ settings) =>
-  url.startsWith(`${settings.server}/open?to=desktop&`);
+/** Whether `url` is the extension page handing an issue to the desktop app. */
+export const isHandoff = (/** @type {string} */ url, /** @type {string} */ handoffUrl) =>
+  url.startsWith(`${handoffUrl}?url=`);

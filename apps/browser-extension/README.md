@@ -12,7 +12,7 @@ them in the browser.
      closes, once the app has the issue.
    - **A browser tab**: the issue opens in Lira's web app in that tab.
 
-The server address defaults to `http://127.0.0.1:4747`, the installed Lira.
+Desktop mode launches Lira directly, including when it is quit, and requires a desktop build with extension link support. Reload the extension after updating its files. The server address is used for browser mode and the browser fallback; it defaults to `http://127.0.0.1:4747`, the installed Lira.
 
 ## What it opens
 

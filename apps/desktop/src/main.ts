@@ -51,7 +51,7 @@ import manifest from "../../../package.json";
 import { startActivationServer, type ActivationServer } from "./activation";
 import { startBackend, type DesktopBackend } from "./backend";
 import { isTrustedSender } from "./ipc";
-import { argvRoute, linkRoute } from "./links";
+import { argvRoute, linkRoute, resolveJiraLink } from "./links";
 import { applicationMenu } from "./menu";
 import { allowSchemeRequest, appOrigin, appScheme, forwardRequest, isSameOrigin, SCHEME_PRIVILEGES, serveStaticAssetAsync } from "./protocol";
 import { backendRestartDelay, RECOVERABLE_RENDER_EXITS, windowRecovery } from "./recovery";
@@ -125,6 +125,7 @@ let quitting = false;
 let quitReady = false;
 let flushSequence = 0;
 const pendingRoutes: string[] = [];
+const pendingJiraRoutes: string[] = [];
 const pendingFlushes = new Map<number, () => void>();
 const windowState = windowStateFile(join(app.getPath("userData"), "window-state.json"));
 
@@ -308,7 +309,25 @@ function deliverRoutes() {
   for (const route of pendingRoutes.splice(0)) window.webContents.send(DESKTOP_OPEN_ROUTE, route);
 }
 
+async function deliverJiraRoutes() {
+  if (!listener) return;
+  for (const route of pendingJiraRoutes.splice(0)) {
+    try {
+      const target = await resolveJiraLink(route, listener, (url, init) => net.fetch(url, init));
+      if (target.route) openRoute(target.route);
+      else if (target.external) await shell.openExternal(target.external);
+    } catch (error) {
+      console.error("Could not open Jira link:", error);
+    }
+  }
+}
+
 function openRoute(route: string) {
+  if (route.startsWith("/open?url=")) {
+    pendingJiraRoutes.push(route);
+    void deliverJiraRoutes();
+    return;
+  }
   pendingRoutes.push(route);
   if (window && !window.isDestroyed()) {
     reveal(window);
@@ -734,7 +753,7 @@ function fail(error: unknown) {
 
 if (primary) {
   const launchRoute = argvRoute(process.argv, scheme);
-  if (launchRoute) pendingRoutes.push(launchRoute);
+  if (launchRoute) openRoute(launchRoute);
   // macOS hands a launch link to open-url, which can fire before ready.
   app.on("open-url", (event, url) => {
     const route = linkRoute(url, scheme);
@@ -817,6 +836,7 @@ if (primary) {
       createWindow();
     }
     await backendPromise;
+    void deliverJiraRoutes();
     initialBackendReady = undefined;
     if (appSignal.signal.aborted) return;
     if (!window) createWindow();
