@@ -7,6 +7,7 @@ import {
   DESKTOP_FOCUS_WINDOW,
   DESKTOP_OPEN_EXTERNAL,
   DESKTOP_OPEN_ROUTE,
+  DESKTOP_OPEN_SETTINGS,
   DESKTOP_ROUTES_READY,
   DESKTOP_SERVER_INFO,
   DESKTOP_SET_BACKGROUND_SERVICE,
@@ -43,6 +44,11 @@ const desktopBridge: DesktopBridge = {
     };
     ipcRenderer.on(DESKTOP_FLUSH, handle);
     return () => void ipcRenderer.off(DESKTOP_FLUSH, handle);
+  },
+  onOpenSettings(listener) {
+    const handle = () => listener();
+    ipcRenderer.on(DESKTOP_OPEN_SETTINGS, handle);
+    return () => void ipcRenderer.off(DESKTOP_OPEN_SETTINGS, handle);
   },
   updateState: () => ipcRenderer.invoke(DESKTOP_UPDATE_STATE),
   onUpdateState(listener) {

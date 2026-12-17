@@ -8,6 +8,8 @@ export type MenuCommands = {
   /** Reload, force reload and DevTools always target the app window, never a focused embed. */
   contents(command: "reload" | "forceReload" | "toggleDevTools"): void;
   zoom(direction: "in" | "out" | "reset"): void;
+  /** Opens Preferences in the app window. */
+  settings(): void;
   /** Opens the project's README in the default browser. */
   help(): void;
   /** Looks for a new version now; absent when this build has no updater. */
@@ -16,13 +18,14 @@ export type MenuCommands = {
 };
 
 /**
- * T3's application menu without its agent items (custom frontend, settings, paste as text, speech). Edit roles
+ * T3's application menu without its agent items (custom frontend, paste as text, speech). Edit roles
  * keep their usual accelerators: Chromium hands a Cmd key to the page first, so a board shortcut the page handles (⌘Z,
  * ⌘C, ⌘A) never reaches the menu. Nothing here binds j/k/Enter/Escape/⌘K.
  */
 export function applicationMenu(commands: MenuCommands): MenuItemConstructorOptions[] {
   const mac = commands.platform === "darwin";
   const template: MenuItemConstructorOptions[] = [];
+  const settings: MenuItemConstructorOptions = { label: "Settings…", accelerator: "CmdOrCtrl+,", click: () => commands.settings() };
   const updates: MenuItemConstructorOptions[] = commands.checkForUpdates
     ? [{ label: "Check for Updates…", click: () => commands.checkForUpdates?.() }]
     : [];
@@ -33,6 +36,8 @@ export function applicationMenu(commands: MenuCommands): MenuItemConstructorOpti
         { role: "about" },
         ...updates,
         ...(commands.uninstall ? [{ label: "Uninstall Lira…", click: () => commands.uninstall?.() }] : []),
+        { type: "separator" },
+        settings,
         { type: "separator" },
         { role: "services" },
         { type: "separator" },
@@ -47,7 +52,7 @@ export function applicationMenu(commands: MenuCommands): MenuItemConstructorOpti
   template.push(
     {
       label: "File",
-      submenu: [mac ? { role: "close" } : { role: "quit" }],
+      submenu: mac ? [{ role: "close" }] : [settings, { type: "separator" }, { role: "quit" }],
     },
     {
       label: "Edit",

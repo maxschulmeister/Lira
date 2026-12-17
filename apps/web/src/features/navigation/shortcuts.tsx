@@ -10,6 +10,7 @@ import { recentIssues } from "./recents";
 import { epicsShown, inboxShown, isMyIssues } from "./navigation";
 import { issueCrumbs, pageIssue, stepIssues } from "./issue-trail";
 import { useEffect, useState } from "react";
+import { desktopBridge } from "../../lib/desktop";
 import { VIEW_SHORTCUT_IDS, viewShortcutId } from "../views/view-shortcut";
 import { createToolbarView } from "../views/view-toolbar-actions";
 import { GROUPING_ACTION, ORDERING_ACTION } from "../views/view-choices";
@@ -1393,6 +1394,11 @@ export function useLinearHotkeys() {
   // An intent for an issue lapses once that issue is no longer the open one.
   const open = useStore((s) => (s.panel && !s.document ? s.selected : null));
   useEffect(() => forgetIssueIntents(open), [open]);
+  // The app menu's Settings… (⌘,, as in Linear's Mac app) is G then S from anywhere, even a text field.
+  useEffect(() => desktopBridge?.onOpenSettings(() => {
+    const entry = shortcuts.find((s) => s.id === "preferences")!;
+    if (hotkeyEnabled(entry, get(), target())) entry.run();
+  }), []);
   useEffect(() => {
     const handle = (event: KeyboardEvent) => {
       const bypassBranch = isBranchBypassHotkey(event);

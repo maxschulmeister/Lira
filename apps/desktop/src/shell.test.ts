@@ -123,7 +123,7 @@ describe("recovery backoff", () => {
 
 describe("application menu", () => {
   const template = (platform: NodeJS.Platform, development: boolean) =>
-    applicationMenu({ appName: "Lira", platform, development, contents: () => {}, zoom: () => {}, help: () => {} });
+    applicationMenu({ appName: "Lira", platform, development, contents: () => {}, zoom: () => {}, settings: () => {}, help: () => {} });
 
   test("keeps T3's app/edit/view/window/help menus and DevTools only in development", () => {
     expect(template("darwin", false).map((item) => item.label ?? item.role)).toEqual(["Lira", "File", "Edit", "View", "windowMenu", "help"]);
@@ -133,12 +133,24 @@ describe("application menu", () => {
 
   test("Check for Updates… sits under About when the build has an updater", () => {
     let checked = 0;
-    const menu = applicationMenu({ appName: "Lira", platform: "darwin", development: false, contents: () => {}, zoom: () => {}, help: () => {}, checkForUpdates: () => void checked++ });
+    const menu = applicationMenu({ appName: "Lira", platform: "darwin", development: false, contents: () => {}, zoom: () => {}, settings: () => {}, help: () => {}, checkForUpdates: () => void checked++ });
     const appItems = menu[0]!.submenu as { label?: string; role?: string; click?: () => void }[];
     expect(appItems.slice(0, 2).map((item) => item.label ?? item.role)).toEqual(["about", "Check for Updates…"]);
     appItems[1]!.click?.();
     expect(checked).toBe(1);
     expect(JSON.stringify(template("darwin", false))).not.toContain("Check for Updates");
+  });
+
+  test("Settings… opens Preferences with ⌘, from the app menu on macOS and the File menu elsewhere", () => {
+    let opened = 0;
+    for (const [platform, menuLabel] of [["darwin", "Lira"], ["linux", "File"]] as const) {
+      const menu = applicationMenu({ appName: "Lira", platform, development: false, contents: () => {}, zoom: () => {}, settings: () => void opened++, help: () => {} });
+      const items = menu.find((item) => item.label === menuLabel)!.submenu as { label?: string; accelerator?: string; click?: () => void }[];
+      const item = items.find((entry) => entry.label === "Settings…")!;
+      expect(item.accelerator).toBe("CmdOrCtrl+,");
+      item.click?.();
+    }
+    expect(opened).toBe(2);
   });
 
   test("claims no key the web app binds", () => {

@@ -15,6 +15,7 @@ export const DESKTOP_SET_BACKGROUND_SERVICE = "lira:set-background-service";
 /** Main → renderer events. */
 export const DESKTOP_OPEN_ROUTE = "lira:open-route";
 export const DESKTOP_FLUSH = "lira:flush";
+export const DESKTOP_OPEN_SETTINGS = "lira:open-settings";
 
 export const MAX_BADGE_COUNT = 99_999;
 
@@ -38,6 +39,8 @@ export type DesktopBridge = {
   onOpenRoute(listener: (path: string) => void): () => void;
   /** Main asks before quitting: finish local saves so a pending draft survives the restart. */
   onFlush(listener: () => Promise<void>): () => void;
+  /** The app menu's Settings… (⌘,). */
+  onOpenSettings(listener: () => void): () => void;
   /** The app updater's state now. */
   updateState(): Promise<DesktopUpdateState>;
   /** Every updater state change, from now on. */

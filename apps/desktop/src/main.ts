@@ -26,6 +26,7 @@ import {
   DESKTOP_FOCUS_WINDOW,
   DESKTOP_OPEN_EXTERNAL,
   DESKTOP_OPEN_ROUTE,
+  DESKTOP_OPEN_SETTINGS,
   DESKTOP_ROUTES_READY,
   DESKTOP_SERVER_INFO,
   DESKTOP_SET_BACKGROUND_SERVICE,
@@ -837,6 +838,11 @@ if (primary) {
           const target = window?.webContents;
           if (!target || target.isDestroyed()) return;
           target.setZoomLevel(direction === "reset" ? 0 : target.getZoomLevel() + (direction === "in" ? 0.5 : -0.5));
+        },
+        settings: () => {
+          if (!window || window.isDestroyed()) return;
+          reveal(window);
+          window.webContents.send(DESKTOP_OPEN_SETTINGS);
         },
         help: () => void shell.openExternal(manifest.homepage),
         uninstall: () => {
