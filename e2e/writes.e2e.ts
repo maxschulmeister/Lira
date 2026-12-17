@@ -49,7 +49,7 @@ test("a comment added, edited and deleted in the app is added, edited and delete
   await expect(thread(page, "First look")).toBeVisible();
   await expect(saveStatus(page)).toHaveText("Saved to Jira", RESEND);
   await expect.poll(async () => (await jira.comments("E2E-3")).map((c) => c.text), RESEND).toEqual(["First look"]);
-  const [{ id }] = await jira.comments("E2E-3");
+  const { id } = (await jira.comments("E2E-3"))[0]!;
 
   await thread(page, "First look").hover();
   await thread(page, "First look").getByRole("button", { name: "Comment options" }).click();
