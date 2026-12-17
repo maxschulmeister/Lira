@@ -22,3 +22,5 @@ dist
 /release-mock
 # Turborepo task cache, run summaries and per-package task logs (turbo.json)
 .turbo/
+
+.DS_Store
