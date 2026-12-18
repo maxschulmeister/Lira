@@ -1,3 +1,4 @@
+import { useNotificationOptions } from "../inbox/notification-options";
 import { parseEmoticons, EMOTICONS_DEFAULT, EMOTICONS_LABEL } from "@lira/shared/emoticons";
 import { localeWeekStart, parseWeekStart, WEEK_START_LABEL, WEEK_START_OPTIONS } from "@lira/shared/week-start";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
@@ -55,7 +56,7 @@ export { openSettings, type SettingsSection };
 
 /** The rail's groups, in the order of Linear's Preferences modal (Preferences, Code, Account); About is ours. */
 const GROUPS: { heading: string; items: [SettingsSection, string, IconName][] }[] = [
-  { heading: "Preferences", items: [["preferences", "General", "display"], ["appearance", "Appearance", "appearance"]] },
+  { heading: "Preferences", items: [["preferences", "General", "display"], ["appearance", "Appearance", "appearance"], ["notifications", "Notifications", "inbox"]] },
   { heading: "Code", items: [["github", "GitHub", "branch"]] },
   { heading: "Account", items: [["connection", "Jira connection", "link"]] },
   { heading: "Lira", items: [["about", "About", "help"]] },
@@ -93,7 +94,7 @@ function PreferenceSwitch({
   onChange,
 }: {
   name: string;
-  description: string;
+  description?: string;
   checked: boolean;
   onChange: () => void;
 }) {
@@ -106,12 +107,37 @@ function PreferenceSwitch({
     >
       <span className="flex min-w-0 flex-col gap-[3px]">
         <Text variant="smallPlus">{name}</Text>
-        <Text variant="mini" color="muted">
-          {description}
-        </Text>
+        {description && <Text variant="mini" color="muted">{description}</Text>}
       </span>
       <Switch.Indicator />
     </Switch>
+  );
+}
+
+function NotificationSettings() {
+  const options = useNotificationOptions();
+  return (
+    <div className="settings-sections">
+      <h1 className="settings-title">Notifications</h1>
+      <SettingsCard title="Desktop notifications">
+        {options.desktop.map((row, index) => (
+          <div key={row.label}>
+            <PreferenceSwitch name={row.label} checked={row.value} onChange={row.onChange} />
+            {index === 0 && options.enabled && (
+              <div className="settings-row">
+                <Text variant="smallPlus">Verify OS banners</Text>
+                <Button variant="secondary" size="small" onClick={options.sendTest}>Send test</Button>
+              </div>
+            )}
+          </div>
+        ))}
+      </SettingsCard>
+      <SettingsCard title="General notifications">
+        {options.categories.map((row) => (
+          <PreferenceSwitch key={row.label} name={row.label} checked={row.value} onChange={row.onChange} />
+        ))}
+      </SettingsCard>
+    </div>
   );
 }
 
@@ -815,6 +841,8 @@ export function Preferences() {
             ))}
           </SettingsCard>
         </div>
+      ) : section === "notifications" ? (
+        <NotificationSettings />
       ) : section === "appearance" ? (
         <div className="settings-sections">
           <div>

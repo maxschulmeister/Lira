@@ -1,7 +1,7 @@
 import { ui } from "./app-navigation";
 
 /** `preferences` is the General page. */
-export type SettingsSection = "preferences" | "appearance" | "connection" | "github" | "about";
+export type SettingsSection = "preferences" | "notifications" | "appearance" | "connection" | "github" | "about";
 
 let pendingSection: SettingsSection = "preferences";
 

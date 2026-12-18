@@ -1,3 +1,5 @@
+import { useNotificationOptions } from "../features/inbox/notification-options";
+import { openSettings } from "../features/navigation/settings-nav";
 import { appPath } from "../lib/profile";
 import { compareText } from "@lira/shared/compare";
 import { NotificationActivityScreen } from "../features/inbox/notification-activity";
@@ -45,18 +47,12 @@ import { SidebarToggle } from "../features/navigation/breadcrumbs";
 import { useRouterState } from "@tanstack/react-router";
 import { toggleFavorite } from "../features/navigation/favorites";
 
-import { usePush, changeView, toggleFilter, clearFilters, selectRow, toggleRead, markAllRead, deleteRow, deleteAll, openSnooze, snoozeMenu, snoozeRow, unsnoozeRow, showTab, inbox, statusOf, ROW_PARAM, useKeptOutcome, useFeed, useSelected, useView, useShownView, useFind, openFind, setFind, closeFind, useLocal, useReminders, orderOf, facets, itemsOf, clearUnseen, useConfirmation } from "../features/inbox/inbox";
+import { changeView, toggleFilter, clearFilters, selectRow, toggleRead, markAllRead, deleteRow, deleteAll, openSnooze, snoozeMenu, snoozeRow, unsnoozeRow, showTab, inbox, statusOf, ROW_PARAM, useKeptOutcome, useFeed, useSelected, useView, useShownView, useFind, openFind, setFind, closeFind, useLocal, useReminders, orderOf, facets, itemsOf, clearUnseen, useConfirmation } from "../features/inbox/inbox";
 import { InboxIssuePane, NARROW_INBOX_PANE } from "./issue-view";
 import { firstKey } from "../state/browser-outbox";
 import { Unreachable } from "../state/jira-media";
 import { SelectRow, Toggle, ViewOptions } from "../components/display-options";
-import { PUSH_CATEGORIES, pushCategoryOn } from "@lira/shared/inbox-push";
-import {
-  disableDesktopNotifications,
-  enableDesktopNotifications,
-  pushPermission,
-  sendTestDesktopNotification,
-} from "../features/inbox/desktop-notifications";
+
 
 /** The shared copy path, with the mirrored issue when there is one; a row outside the mirror has its key and title. */
 const copyRow = (item: InboxItem, kind: CopyKind) =>
@@ -595,52 +591,31 @@ function InboxDisplayOptions({ close }: { close: () => void }) {
  * panel as Display options. Only the categories Jira's bell can fill are listed. Turning it on asks the browser.
  */
 function DesktopNotificationOptions({ close }: { close: () => void }) {
-  const push = usePush();
-  const priority = useView().priorityInbox;
+  const options = useNotificationOptions();
   const [trigger] = useState(() => ({ current: document.getElementById("inbox-actions") }));
-  const enabled = push.enabled && pushPermission() === "granted";
   return (
     <ViewOptions.Popover label="Desktop notifications" trigger={trigger} placement="bottom-left" close={close}>
       <ViewOptions.Content>
-        <Toggle
-          label="Enable desktop notifications"
-          value={enabled}
-          onChange={() => void (enabled ? disableDesktopNotifications() : enableDesktopNotifications())}
-        />
-        {enabled && (
-          <div className="flex items-center justify-between py-1">
-            <span className="text-[12px] text-fg-3">Verify OS banners</span>
-            <Button
-              variant="secondary"
-              size="small"
-              onClick={() => void sendTestDesktopNotification()}
-            >
-              Send test
-            </Button>
+        {options.desktop.map((row, index) => (
+          <div key={row.label}>
+            <Toggle {...row} />
+            {index === 0 && options.enabled && (
+              <div className="flex items-center justify-between py-1">
+                <span className="text-[12px] text-fg-3">Verify OS banners</span>
+                <Button variant="secondary" size="small" onClick={options.sendTest}>Send test</Button>
+              </div>
+            )}
           </div>
-        )}
-        {priority && (
-          <Toggle
-            label="Only deliver priority notifications"
-            value={push.onlyPriority}
-            onChange={() => inbox.changePush({ onlyPriority: !push.onlyPriority })}
-          />
-        )}
+        ))}
       </ViewOptions.Content>
       <ViewOptions.Content>
         <ViewOptions.SectionLabel>General notifications</ViewOptions.SectionLabel>
-        {PUSH_CATEGORIES.map(([category, label]) => (
-          <Toggle
-            key={category}
-            label={label}
-            value={pushCategoryOn(push, category)}
-            onChange={() =>
-              inbox.changePush({
-                categories: { ...push.categories, [category]: !pushCategoryOn(push, category) },
-              })
-            }
-          />
-        ))}
+        {options.categories.map((row) => <Toggle key={row.label} {...row} />)}
+      </ViewOptions.Content>
+      <ViewOptions.Content>
+        <Button variant="borderless" size="small" onClick={() => openSettings("notifications")}>
+          Notification settings
+        </Button>
       </ViewOptions.Content>
     </ViewOptions.Popover>
   );
