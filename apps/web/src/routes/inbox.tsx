@@ -53,7 +53,6 @@ import { firstKey } from "../state/browser-outbox";
 import { Unreachable } from "../state/jira-media";
 import { SelectRow, Toggle, ViewOptions } from "../components/display-options";
 
-
 /** The shared copy path, with the mirrored issue when there is one; a row outside the mirror has its key and title. */
 const copyRow = (item: InboxItem, kind: CopyKind) =>
   copyIssue(kind, get().issues.get(item.key) ?? ({ key: item.key, summary: item.title } as Issue), item.url);
@@ -676,7 +675,7 @@ function Menus({ base }: { base: InboxItem[] }) {
             name: "Notification activity",
             run: () => window.location.assign(appPath("/inbox?activity=1")),
           },
-          // Jira's own notification settings: lira has none of its own.
+          // Jira's own notification settings (email and the like); Lira's desktop ones are in Settings › Notifications.
           {
             name: "Go to settings",
             run: () => openTab(`${site}/jira/settings/personal/notifications`, "notification-settings"),
