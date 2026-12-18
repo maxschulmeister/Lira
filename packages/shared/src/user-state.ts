@@ -1,5 +1,5 @@
 export const USER_STATE_KEYS = [
-  "board-display", "board-defaults", "favorites", "automations", "home-view", "spaces-order", "views-order", "send-comment", "week-start",
+  "board-display", "board-defaults", "favorites", "automations", "home-view", "spaces-order", "views-order", "send-comment", "week-start", "emoticons",
 ] as const;
 export type UserStateKey = (typeof USER_STATE_KEYS)[number];
 export type UserState = Partial<Record<UserStateKey, unknown>>;

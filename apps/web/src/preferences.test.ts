@@ -1,3 +1,4 @@
+import { parseEmoticons } from "@lira/shared/emoticons";
 import { localeWeekStart, parseWeekStart, WEEK_START_OPTIONS } from "@lira/shared/week-start";
 import { describe, expect, test } from "bun:test";
 import { AUTO_ASSIGN_DEFAULTS, AUTO_ASSIGN_LABELS, branchCopyStartStatus, parseAutoAssign } from "@lira/shared/auto-assign";
@@ -357,4 +358,10 @@ test("week start accepts the seven days and follows locale for invalid values", 
   expect(localeWeekStart("en-US")).toBe("sun");
   expect(localeWeekStart("en-GB")).toBe("mon");
   expect(localeWeekStart("invalid_locale")).toBe("sun");
+});
+
+test("emoticon conversion defaults on and preserves an explicit off", () => {
+  expect(parseEmoticons(false)).toBe(false);
+  expect(parseEmoticons(true)).toBe(true);
+  for (const value of [null, undefined, "false", 0, {}]) expect(parseEmoticons(value)).toBe(true);
 });

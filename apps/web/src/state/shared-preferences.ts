@@ -10,6 +10,7 @@ const storageKeys = (ns: string): Record<UserStateKey, string> => ({
   "home-view": `lira:home-view:v1:${ns}`,
   "spaces-order": `lira:sidebar-order:v1:${ns}:spaces`,
   "views-order": `lira:sidebar-order:v1:${ns}:views`,
+  emoticons: `lira:emoticons:v1:${ns}`,
   "week-start": `lira:week-start:v1:${ns}`,
   "send-comment": `lira:send-comment:v1:${ns}`,
 });

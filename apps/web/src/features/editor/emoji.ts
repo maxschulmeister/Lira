@@ -1,3 +1,4 @@
+import { savedEmoticons } from "../../state/browser-preferences";
 import { loadable } from "../../lib/loadable";
 import { compareText } from "@lira/shared/compare";
 import { InputRule, inputRules } from "prosemirror-inputrules";
@@ -140,6 +141,7 @@ export const emojiRules = inputRules({
     new InputRule(
       emoticonPattern,
       (state, match, _start, end) => {
+        if (!savedEmoticons()) return null;
         const emoji = bySymbol.get(EMOTICONS[match[1]!]!);
         if (!emoji) return null;
         // The space is typed, not yet in the document: the emoticon is replaced and the space follows the emoji.

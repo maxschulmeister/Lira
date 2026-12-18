@@ -1,3 +1,4 @@
+import { parseEmoticons, EMOTICONS_DEFAULT, EMOTICONS_LABEL } from "@lira/shared/emoticons";
 import { localeWeekStart, parseWeekStart, WEEK_START_LABEL, WEEK_START_OPTIONS } from "@lira/shared/week-start";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Button, IconButton } from "../../components/button";
@@ -9,7 +10,7 @@ import { Text } from "../../components/text";
 import { desktopBridge } from "../../lib/desktop";
 import { fetchApi } from "../../lib/profile";
 import { useThemePreference } from "../../lib/theme";
-import { automationsKey, homeViewKey, sendCommentKey, weekStartKey } from "../../state/browser-preferences";
+import { automationsKey, homeViewKey, sendCommentKey, weekStartKey, emoticonsKey } from "../../state/browser-preferences";
 import { useDesktopUpdate } from "../../state/desktop-updates";
 import { refetchProperties } from "../../state/server-data";
 import { useStoredState } from "../../state/stored-state";
@@ -689,6 +690,7 @@ export function Preferences() {
     DEFAULT_HOME_VIEW,
     "Could not save preferences in this browser",
   );
+  const [emoticons, setEmoticons] = useStoredState(emoticonsKey(), parseEmoticons, EMOTICONS_DEFAULT, "Could not save preferences in this browser");
   const [weekStart, setWeekStart] = useStoredState(weekStartKey(), parseWeekStart, undefined, "Could not save preferences in this browser");
   const [sendCommentOn, setSendCommentOn] = useStoredState<SendCommentOn>(
     sendCommentKey(),
@@ -791,6 +793,7 @@ export function Preferences() {
               options={WEEK_START_OPTIONS}
               onChange={setWeekStart}
             />
+            <PreferenceSwitch {...EMOTICONS_LABEL} checked={emoticons} onChange={() => setEmoticons(!emoticons)} />
             <PreferenceSelect
               {...SEND_COMMENT_ON_LABEL}
               value={sendCommentOn}
