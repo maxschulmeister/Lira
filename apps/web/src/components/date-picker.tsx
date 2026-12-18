@@ -1,4 +1,5 @@
 import { Suspense, useState } from "react";
+import type { WeekStart } from "@lira/shared/week-start";
 import { Button as AriaButton, Dialog as AriaDialog, DialogTrigger, Popover } from "react-aria-components";
 import { Button } from "./button";
 import { loadable } from "../lib/loadable";
@@ -39,6 +40,7 @@ export function DatePicker({
   onChange,
   required = false,
   placeholder = "Set date",
+  firstDayOfWeek,
 }: {
   id?: string;
   label: string;
@@ -47,6 +49,7 @@ export function DatePicker({
   /** Without it, the popover offers Remove date. */
   required?: boolean;
   placeholder?: string;
+  firstDayOfWeek?: WeekStart;
 }) {
   const [open, setOpen] = useState(false);
   const elevation = useElevation("raised");
@@ -85,6 +88,7 @@ export function DatePicker({
               label={label}
               months={1}
               autoFocus
+              firstDayOfWeek={firstDayOfWeek}
               value={value ? parts(value).date : null}
               onChange={(date) => pick(`${date}T${value ? parts(value).time : nowTime()}`)}
             />

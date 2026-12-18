@@ -1,10 +1,5 @@
-import { parseWeekStart } from "@lira/shared/week-start";
-// The account preference is composed here once so every date picker follows it.
-// oxlint-disable-next-line better-jira/no-component-app-import
-import { weekStartKey } from "../state/browser-preferences";
-// oxlint-disable-next-line better-jira/no-component-app-import
-import { useStoredState } from "../state/stored-state";
 import { use, useState } from "react";
+import type { WeekStart } from "@lira/shared/week-start";
 import {
   Button,
   Calendar as AriaCalendar,
@@ -64,6 +59,7 @@ export function Calendar({
   onChange,
   months = CALENDAR.MONTHS,
   autoFocus = false,
+  firstDayOfWeek,
 }: {
   label: string;
   value: string | null;
@@ -74,8 +70,9 @@ export function Calendar({
   months?: number;
   /** Focus the chosen day (or today) as it opens, for a picker opened from the keyboard. */
   autoFocus?: boolean;
+  /** The account's "First day of the week"; the locale's when unset. */
+  firstDayOfWeek?: WeekStart;
 }) {
-  const [firstDayOfWeek] = useStoredState(weekStartKey(), parseWeekStart, undefined);
   const selected = calendarDate(value);
   const preview = calendarDate(highlighted);
   const previewMonth = preview ? preview.toString().slice(0, 7) : null;

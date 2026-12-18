@@ -6,6 +6,9 @@ import { Field, TextInput } from "../../components/field";
 import { Text } from "../../components/text";
 import { DUE_DIALOG } from "../../lib/due-date";
 import { parseDueDate } from "../../lib/due-parse";
+import { parseWeekStart } from "@lira/shared/week-start";
+import { weekStartKey } from "../../state/browser-preferences";
+import { useStoredState } from "../../state/stored-state";
 
 /** What the typed text means: a date, nothing (cleared), or not a date yet. */
 export function readDueText(text: string): { date: string | null; valid: boolean } {
@@ -30,6 +33,7 @@ export function DueDateDialog({
   onSave: (due: string | null) => void;
   close: () => void;
 }) {
+  const [firstDayOfWeek] = useStoredState(weekStartKey(), parseWeekStart, undefined);
   const [text, setText] = useState(value ?? "");
   const typed = readDueText(text);
   // Linear's `u`: the last date the field accepted, which Save saves.
@@ -107,7 +111,7 @@ export function DueDateDialog({
         </Field>
         {/* A press on the calendar keeps focus in the field (Linear's onMouseDown preventDefault). */}
         <div className="ui-due-calendar" onMouseDown={(event) => event.preventDefault()}>
-          <Calendar label="Due date" value={value} highlighted={typed.date} onChange={save} />
+          <Calendar label="Due date" value={value} highlighted={typed.date} onChange={save} firstDayOfWeek={firstDayOfWeek} />
         </div>
       </div>
       <Dialog.Footer className="ui-due-footer">

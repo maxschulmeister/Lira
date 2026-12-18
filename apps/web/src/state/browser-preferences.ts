@@ -1,5 +1,3 @@
-import { parseEmoticons, EMOTICONS_DEFAULT } from "@lira/shared/emoticons";
-import { parseWeekStart, type WeekStart } from "@lira/shared/week-start";
 /**
  * Preferences kept in this browser's localStorage, per Jira site and account once `scopePreferences` names them. Reads
  * never throw: a missing, unreadable or malformed value reads as the default. Issue data lives in IndexedDB instead
@@ -21,6 +19,7 @@ import {
   type DefaultHomeView,
   type LastVisitedPlace,
 } from "@lira/shared/home-view";
+import { parseEmoticons, EMOTICONS_DEFAULT } from "@lira/shared/emoticons";
 import { parseSendCommentOn, SEND_COMMENT_ON_DEFAULT, type SendCommentOn } from "@lira/shared/send-comment";
 import { parseViewWorkingCopies, type ViewWorkingCopies } from "@lira/shared/saved-view-model";
 import type { View } from "./store";
@@ -236,7 +235,6 @@ export function persistPreferences(patch: {
 }
 
 export const weekStartKey = () => scoped(WEEK_START);
-export const savedWeekStart = (): WeekStart | undefined => readJson(WEEK_START, undefined, parseWeekStart);
 
 export const emoticonsKey = () => scoped(EMOTICONS);
 export const savedEmoticons = (): boolean => readJson(EMOTICONS, EMOTICONS_DEFAULT, parseEmoticons);

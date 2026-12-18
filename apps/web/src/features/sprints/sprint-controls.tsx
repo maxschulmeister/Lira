@@ -12,6 +12,9 @@ import { DatePicker } from "../../components/date-picker";
 import { Icon } from "../../components/icons";
 import { queueSprintWrite } from "../../state/browser-outbox";
 import { useStore } from "../../state/store";
+import { parseWeekStart } from "@lira/shared/week-start";
+import { weekStartKey } from "../../state/browser-preferences";
+import { useStoredState } from "../../state/stored-state";
 
 type Action = SprintCommand["action"];
 const labels: Record<Action, string> = {
@@ -101,6 +104,7 @@ function SprintDialog({ board, action, sprint, close }: {
   const [goal, setGoal] = useState(sprint?.goal ?? "");
   const [start, setStart] = useState(() => localTime(sprint?.startDate ?? (action === "start" ? new Date().toISOString() : undefined)));
   const [end, setEnd] = useState(() => localTime(sprint?.endDate ?? (action === "start" ? new Date(Date.now() + 14 * 86_400_000).toISOString() : undefined)));
+  const [firstDayOfWeek] = useStoredState(weekStartKey(), parseWeekStart, undefined);
   const [next, setNext] = useState("backlog");
   const [nextName, setNextName] = useState("");
   // One sprint command per dialog: a double click on the submit button, or a click on the closing dialog's button, is the
@@ -173,10 +177,10 @@ function SprintDialog({ board, action, sprint, close }: {
           </>}
           {dates && <div className="grid gap-4 sm:grid-cols-2">
             <Labelled id="sprint-start" label="Start date">
-              <DatePicker id="sprint-start" label="Start date" required={requiredDates} value={start} onChange={setStart} />
+              <DatePicker id="sprint-start" label="Start date" required={requiredDates} value={start} onChange={setStart} firstDayOfWeek={firstDayOfWeek} />
             </Labelled>
             <Labelled id="sprint-end" label="End date">
-              <DatePicker id="sprint-end" label="End date" required={requiredDates} value={end} onChange={setEnd} />
+              <DatePicker id="sprint-end" label="End date" required={requiredDates} value={end} onChange={setEnd} firstDayOfWeek={firstDayOfWeek} />
             </Labelled>
           </div>}
           {action === "complete" && <>
