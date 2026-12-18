@@ -1,3 +1,4 @@
+import { localeWeekStart, parseWeekStart, WEEK_START_OPTIONS } from "@lira/shared/week-start";
 import { describe, expect, test } from "bun:test";
 import { AUTO_ASSIGN_DEFAULTS, AUTO_ASSIGN_LABELS, branchCopyStartStatus, parseAutoAssign } from "@lira/shared/auto-assign";
 import {
@@ -348,4 +349,12 @@ describe("hidden settings migration", () => {
     expect(code).toEqual({ lineWrap: true, lineNumbers: false });
     expect("staleCodeKey" in code).toBe(false);
   });
+});
+
+test("week start accepts the seven days and follows locale for invalid values", () => {
+  for (const { value } of WEEK_START_OPTIONS) expect(parseWeekStart(value)).toBe(value);
+  for (const value of [undefined, null, "Monday", 1, {}, false]) expect(parseWeekStart(value)).toBeUndefined();
+  expect(localeWeekStart("en-US")).toBe("sun");
+  expect(localeWeekStart("en-GB")).toBe("mon");
+  expect(localeWeekStart("invalid_locale")).toBe("sun");
 });

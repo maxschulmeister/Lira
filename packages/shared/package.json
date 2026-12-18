@@ -53,6 +53,7 @@
     "./relations": "./src/relations.ts",
     "./saved-view-model": "./src/saved-view-model.ts",
     "./search-rank": "./src/search-rank.ts",
+    "./week-start": "./src/week-start.ts",
     "./send-comment": "./src/send-comment.ts",
     "./sprint-model": "./src/sprint-model.ts",
     "./smart-link": "./src/smart-link.ts",

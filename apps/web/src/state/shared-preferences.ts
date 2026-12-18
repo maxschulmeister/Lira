@@ -10,6 +10,7 @@ const storageKeys = (ns: string): Record<UserStateKey, string> => ({
   "home-view": `lira:home-view:v1:${ns}`,
   "spaces-order": `lira:sidebar-order:v1:${ns}:spaces`,
   "views-order": `lira:sidebar-order:v1:${ns}:views`,
+  "week-start": `lira:week-start:v1:${ns}`,
   "send-comment": `lira:send-comment:v1:${ns}`,
 });
 const pendingKey = (ns: string, key: UserStateKey) => `lira:user-state-pending:v1:${ns}:${key}`;

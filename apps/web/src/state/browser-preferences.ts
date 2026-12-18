@@ -1,3 +1,4 @@
+import { parseWeekStart, type WeekStart } from "@lira/shared/week-start";
 /**
  * Preferences kept in this browser's localStorage, per Jira site and account once `scopePreferences` names them. Reads
  * never throw: a missing, unreadable or malformed value reads as the default. Issue data lives in IndexedDB instead
@@ -39,6 +40,7 @@ const VIEWS = "lira:views:v1",
   HOME_VIEW = "lira:home-view:v1",
   LAST_VISITED = "lira:last-visited:v1",
   FILTERS = "lira:page-filters:v1",
+  WEEK_START = "lira:week-start:v1",
   SEND_COMMENT = "lira:send-comment:v1",
   OWNER = "lira:preferences-owner";
 let namespace = "";
@@ -230,3 +232,6 @@ export function persistPreferences(patch: {
     }
   return failed;
 }
+
+export const weekStartKey = () => scoped(WEEK_START);
+export const savedWeekStart = (): WeekStart | undefined => readJson(WEEK_START, undefined, parseWeekStart);
