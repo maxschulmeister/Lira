@@ -31,6 +31,14 @@ Later versions update from inside the app. Lira checks on its own, and **Check f
 
 The app runs its local server itself and installs a `lira` command that opens the app. Closing the window keeps Lira running in the Dock, so notifications keep arriving; quitting stops the server. To keep syncing after you quit and start at login, turn on **Keep Lira running in the background** in Settings → General.
 
+### Chrome extension (optional)
+
+Lira Links opens Jira issue links from Slack, email or docs in Lira instead of Jira. Download
+`lira-links-extension.zip` from the [latest release](https://github.com/sairajchouhan/Lira/releases/latest) and unzip it
+somewhere it can stay. Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the
+unzipped folder. The first link you click asks to open Lira: tick **Always allow**. See
+[its README](./apps/browser-extension/README.md) to open links in a browser tab instead.
+
 ### CLI
 
 The installer needs only `sh`, `curl`, `tar`, and `shasum` or `sha256sum`. It supports macOS (`arm64`, `x64`) and Linux (`x64`, `arm64`).

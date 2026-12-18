@@ -104,6 +104,9 @@ jobs:
           name: launch-check
           path: ${{ runner.temp }}/launch-check*
           if-no-files-found: ignore
+      # Teammates load the Chrome extension unpacked; this saves them cloning the repository for its folder.
+      - name: Package the Chrome extension
+        run: cd apps/browser-extension && zip -qr "$GITHUB_WORKSPACE/dist/stage/lira-links-extension.zip" . -x '*.test.ts'
       - uses: actions/upload-artifact@v4
         with:
           name: desktop
