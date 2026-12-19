@@ -2,7 +2,7 @@ import { DropZone, isTextDropItem, type DropZoneProps } from "react-aria-compone
 import { fullTime } from "../features/issue/issue-dates";
 import { type Board, type Issue } from "@lira/shared/issue-model";
 import { epicLocked, epicName, epicOf, isEpic } from "@lira/shared/epics";
-import { VirtualGridList, type ListDrop } from "../components/virtual-grid-list";
+import { VirtualGridList, VirtualGridWarmContext, type ListDrop } from "../components/virtual-grid-list";
 import { useDragAutoScroll } from "../components/drag-auto-scroll";
 import { isMyIssues } from "../features/navigation/navigation";
 import { personIssues } from "@lira/shared/people";
@@ -226,11 +226,13 @@ export const BoardView = memo(function BoardView({
   scrollPositions,
   active,
   shown,
+  warm = true,
 }: {
   board: Board;
   scrollPositions: BoardScrollPositions;
   active: boolean;
   shown: boolean;
+  warm?: boolean;
 }) {
   const activeKey = useSurfaceActiveKey("board", active);
   const sideOpenKey = useStore((s) => (active && s.panel && s.view === "side" ? s.selected : null));
@@ -541,7 +543,8 @@ export const BoardView = memo(function BoardView({
   if (board.sprints && prefs.scope === "sprints")
     return <div className={shown ? "flex min-w-0 flex-1" : "hidden"}><SprintCatalog board={board} issues={universe} /></div>;
   return (
-    <CardBoard value={board}>
+    <VirtualGridWarmContext value={warm}>
+      <CardBoard value={board}>
     <div
       ref={root}
       onScrollCapture={(event) => {
@@ -723,7 +726,8 @@ export const BoardView = memo(function BoardView({
       {active && shown && showDetails && (detailView ? <ViewDetails view={detailView} issues={visible} /> : <BoardDetails board={board} issues={visible} header={(selectedSprint ? [selectedSprint] : prefs.scope === "active" ? activeSprints : [])
         .map((sprint) => <SprintDetails key={sprint.id} board={board} sprint={sprint} issues={universe} />)} />)}
     </div>
-    </CardBoard>
+      </CardBoard>
+    </VirtualGridWarmContext>
   );
 });
 

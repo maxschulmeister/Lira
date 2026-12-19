@@ -415,6 +415,8 @@ if (typeof document !== "undefined") {
     document.addEventListener(type, () => root.removeAttribute("data-drag-starting"), true);
 }
 
+export const VirtualGridWarmContext = createContext(true);
+
 /** Memoised: a list whose items, selection and callbacks are unchanged renders nothing as the selection moves elsewhere. Keep
  *  `drop`, `footer`, `children` and the key/text functions stable for it to hold. */
 export const VirtualGridList = memo(GridListWindow) as typeof GridListWindow;
@@ -678,11 +680,13 @@ function GridListWindow<T>({
   // Only mount rows in the visible window (plus selected/focused/dragged pinned rows) into React Aria's collection,
   // avoiding thousands of offscreen GridListItem fibers and collection nodes on large boards. A list on a hidden screen keeps
   // the rows it had, unselected and out of the focus registry (`LiveContext`), so showing it again mounts nothing.
+  const warm = use(VirtualGridWarmContext);
   const draggable = !!drop;
   const visibleIndices = useMemo(() => {
+    if (!isShown && !warm) return EMPTY_INDICES;
     const index = indexesOf(keys);
     return mountedIndices(start, end, [own, ...dragged].map((key) => (key == null ? -1 : (index.get(key) ?? -1))));
-  }, [start, end, own, dragged, keys]);
+  }, [isShown, warm, start, end, own, dragged, keys]);
   // A row re-renders only when its own selected or dragged state flips; memoising the list keeps hides/scrolls from recreating elements.
   const rows = useMemo(
     () =>
@@ -757,6 +761,7 @@ function GridListWindow<T>({
 
 const GROW = { flexGrow: 1 };
 const EMPTY_STRINGS: readonly string[] = [];
+const EMPTY_INDICES: readonly number[] = [];
 
 const NOOP_SUBSCRIBE = () => () => {};
 

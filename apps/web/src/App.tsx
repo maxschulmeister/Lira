@@ -263,6 +263,7 @@ const Boards = memo(function Boards({ boards, covered }: { boards: Board[]; cove
             scrollPositions={scrollPositions}
             active={b.id === boardId}
             shown={shown}
+            warm={shown || b.id === recent[1]}
           />
         </ErrorBoundary>
       );
