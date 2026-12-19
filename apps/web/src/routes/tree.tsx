@@ -174,7 +174,7 @@ function ListScreen() {
   const open = useStore((s) => (s.panel && s.selected && s.view === "side" && !s.document ? s.issues.get(s.selected) : undefined));
   return open ? (
     <Suspense>
-      <SidePanel key={open.key} issue={open} />
+      <SidePanel issue={open} />
     </Suspense>
   ) : null;
 }

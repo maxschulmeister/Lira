@@ -52,7 +52,6 @@ import { normalizeDocument } from "@lira/shared/document";
 import { imageCommentIds } from "../features/media/media-edits";
 import { DueIcon, Icon, PriorityIcon, StatusIcon, TypeDot, hue } from "../components/icons";
 import { ME, get, useStore, isWatching, sprintBoardFor, statusOf } from "../state/store";
-import { milestoneChoices } from "@lira/shared/board-catalog";
 import { issueURL, jiraIssueURL } from "../features/issue/issue-urls";
 import { LINEAR_RELATIONS, relationSections } from "@lira/shared/relations";
 import { IssueKeyLink } from "../features/navigation/app-link";
@@ -88,7 +87,7 @@ import { SplitPanel } from "../features/issue/split-panel";
 import { descriptionNotice, descriptionSession, type DescriptionPorts } from "../features/issue/description-session";
 import { shortDate } from "../lib/due-date";
 import { IssueBreadcrumbs, PageHeader, PaneIssueTitle, useIssueCrumbs } from "../features/navigation/breadcrumbs";
-import { stepIssues } from "../features/navigation/issue-trail";
+import { stepIssues, type IssueCrumbs } from "../features/navigation/issue-trail";
 import { Button, IconButton } from "../components/button";
 import { ContextMenu, type ActionEntry } from "../components/action-menu";
 import { copyIssue, copyIssueLink } from "../features/issue/issue-copy";
@@ -110,7 +109,7 @@ export function IssueScreen() {
   const open = useStore((s) => (s.panel && s.selected && !s.document && !inboxShown(s) ? s.issues.get(s.selected) : undefined));
   const fromInbox = useStore((s) => s.inbox);
   if (!open) return null;
-  return <IssuePage key={firstKey(open.key)} issue={open} navigation={fromInbox ? undefined : <Stepper issueKey={open.key} />} />;
+  return <IssuePage issue={open} navigation={fromInbox ? undefined : <PageStepper issue={open} />} />;
 }
 
 const closePanel = () => navigate({ panel: false });
@@ -128,8 +127,8 @@ export const NARROW_INBOX_PANE = "max-lg:absolute max-lg:inset-0 max-lg:z-20 max
 export const IssuePage = memo(function IssuePage({ issue, navigation }: { issue: Issue; navigation?: ReactNode }) {
   const propertiesHidden = useStore((s) => s.issuePropertiesHidden);
   useLayoutEffect(() => {
-    finishKeyboardAction("open-issue");
-  }, []);
+    if (issue.key) finishKeyboardAction("open-issue");
+  }, [issue.key]);
   return (
     <div className="issue-detail flex min-w-0 flex-1 flex-col" data-mode="page">
       <IssueHeader
@@ -151,8 +150,8 @@ export const IssuePage = memo(function IssuePage({ issue, navigation }: { issue:
 export const IssueSidePanel = memo(function IssueSidePanel({ issue }: { issue: Issue }) {
   const propertiesHidden = useStore((s) => s.issuePropertiesHidden);
   useLayoutEffect(() => {
-    finishKeyboardAction("open-issue");
-  }, []);
+    if (issue.key) finishKeyboardAction("open-issue");
+  }, [issue.key]);
   return (
     <SplitPanel className={SIDE} data-mode="side" onClose={closePanel}>
       <IssueHeader
@@ -233,7 +232,7 @@ function IssueHeader({ issue, trailing, children }: { issue: Issue; trailing?: R
   );
 }
 /** The page's and the side panel's switch to the other layout, and close. */
-function FrameControls({ switchTo }: { switchTo: "page" | "side" }) {
+const FrameControls = memo(function FrameControls({ switchTo }: { switchTo: "page" | "side" }) {
   return (
     <>
       <IconButton
@@ -248,37 +247,50 @@ function FrameControls({ switchTo }: { switchTo: "page" | "side" }) {
       </IconButton>
     </>
   );
-}
+});
 
 const COPY_ACTIONS = [
   ["copy-url", "Copy issue URL", "link"],
   ["copy-id", "Copy issue ID", "copy"],
   ["copy-branch", "Copy git branch name", "branch"],
 ] as const;
+const CopyIssueToolbar = memo(function CopyIssueToolbar() {
+  return (
+    <Group aria-label="Copy issue" className="issue-copy-toolbar">
+      {COPY_ACTIONS.map(([action, label, icon]) => (
+        <IconButton
+          key={action}
+          label={label}
+          shortcut={hotkeyOf(action)}
+          variant="muted"
+          onClick={() => runShortcut(action)}
+        >
+          <Icon name={icon} />
+        </IconButton>
+      ))}
+    </Group>
+  );
+});
 /** Every frame's body, one scroller: the copy toolbar, then title, properties and content in the detail grid. `propertiesHidden`:
  *  the frame's `]` toggle hid the properties sidebar (the page and side panel have one; the inbox's pane doesn't). */
 function IssueBody({ issue, propertiesHidden = false }: { issue: Issue; propertiesHidden?: boolean }) {
   const f = useStore((s) => s.full.get(issue.key))?.fields;
+  const identity = firstKey(issue.key);
   // Reading the issue reads its notifications, as Linear's issue view does (B6); the inbox's pane reads by its own rule.
   const body = useRef<HTMLDivElement>(null);
+  const prevIdentity = useRef(identity);
+  useLayoutEffect(() => {
+    if (prevIdentity.current !== identity) {
+      prevIdentity.current = identity;
+      if (body.current) body.current.scrollTop = 0;
+    }
+  }, [identity]);
   useIssueVisit(issue.key, issue.comments);
   useCommentsSeen(issue.key, body);
   return (
     <div ref={body} className="issue-detail-body" data-scroll-restoration-id="issue-body">
       {/* Linear's issue copy buttons (`pIn`) sit in a plain group; its one role=toolbar, with arrow keys, is the node toolbar. */}
-      <Group aria-label="Copy issue" className="issue-copy-toolbar">
-        {COPY_ACTIONS.map(([action, label, icon]) => (
-          <IconButton
-            key={action}
-            label={label}
-            shortcut={hotkeyOf(action)}
-            variant="muted"
-            onClick={() => runShortcut(action)}
-          >
-            <Icon name={icon} />
-          </IconButton>
-        ))}
-      </Group>
+      <CopyIssueToolbar />
       <div className="issue-detail-grid" data-properties-hidden={propertiesHidden || undefined}>
         <div className="issue-detail-title">
           <Title key={issue.key} issue={issue} />
@@ -290,24 +302,44 @@ function IssueBody({ issue, propertiesHidden = false }: { issue: Issue; properti
           </div>
         )}
         <div className="issue-detail-content">
-          <Description issue={issue} />
-          <PersonalIssueDetails issue={issue}>
+          <Description key={identity} issue={issue} />
+          <PersonalIssueDetails key={identity} issue={issue}>
             <SubIssues key={issue.key} issue={issue} />
           </PersonalIssueDetails>
-          <Activity issue={issue} f={f} />
+          <Activity key={identity} issue={issue} f={f} />
         </div>
       </div>
     </div>
   );
 }
 
+const lastListIndex = new WeakMap<readonly Issue[], number>();
+function steppedListPosition(list: readonly Issue[], key: string): { index: number; total: number } | undefined {
+  if (list.length <= 1) return undefined;
+  const prev = lastListIndex.get(list);
+  if (prev !== undefined && prev >= 0 && prev < list.length) {
+    if (list[prev]?.key === key) return { index: prev, total: list.length };
+    if (list[prev + 1]?.key === key) {
+      lastListIndex.set(list, prev + 1);
+      return { index: prev + 1, total: list.length };
+    }
+    if (list[prev - 1]?.key === key) {
+      lastListIndex.set(list, prev - 1);
+      return { index: prev - 1, total: list.length };
+    }
+  }
+  const found = listPosition(list, key);
+  if (found) lastListIndex.set(list, found.index);
+  return found;
+}
+
 /** Linear shows position, then next and previous, within what the issue was opened from (`jf`): the visible view beside it or under
  *  its page, or the Sub-issues section its page was opened from; nothing when the issue isn't in it, it holds only this issue (see
  *  `listPosition`), or the page was reached directly (issue-trail.ts `stepIssues`). */
-function Stepper({ issueKey }: { issueKey: string }) {
+function Stepper({ issueKey, crumbs = null }: { issueKey: string; crumbs?: IssueCrumbs | null }) {
   const order = useStore((s) => visibleOrder(s, ME.id));
-  const crumbs = useIssueCrumbs(useStore((s) => s.issues.get(issueKey)));
-  const position = useMemo(() => listPosition(stepIssues(crumbs, navigationIssues(order)), issueKey), [crumbs, order, issueKey]);
+  const list = useMemo(() => stepIssues(crumbs, navigationIssues(order)), [crumbs, order]);
+  const position = useMemo(() => steppedListPosition(list, issueKey), [list, issueKey]);
   if (!position) return null;
   const { index, total } = position;
   return (
@@ -331,6 +363,10 @@ function Stepper({ issueKey }: { issueKey: string }) {
       </IconButton>
     </div>
   );
+}
+function PageStepper({ issue }: { issue: Issue }) {
+  const crumbs = useIssueCrumbs(issue);
+  return <Stepper issueKey={issue.key} crumbs={crumbs} />;
 }
 
 /** The issue view's title and description (Linear's `Oh`): Enter at the title's end opens a new line at the top of the
@@ -541,14 +577,21 @@ function Properties({ issue }: { issue: Issue }) {
   const status = statusOf(issue);
   const sprintBoard = useStore((s) => sprintBoardFor(issue, s));
   const writable = useStore((s) => s.writable);
-  const sprintHistory = sprintBoard?.sprints?.filter(({ id }) => issue.sprintIds?.includes(id)) ?? [];
-  const openSprint = sprintHistory.find(({ state }) => state !== "closed");
+  const sprintHistory =
+    sprintBoard?.sprints?.length && issue.sprintIds?.length
+      ? sprintBoard.sprints.filter(({ id }) => issue.sprintIds!.includes(id))
+      : undefined;
+  const openSprint = sprintHistory?.find(({ state }) => state !== "closed");
+  const closedSprints = sprintHistory?.filter(({ state }) => state === "closed");
   const estimation = sprintBoard?.estimation;
   const estimate = estimation && issue.estimatesByField?.[estimation.fieldId];
   // A project with fix versions offers the milestone even before this issue has one, as the composer's chip does.
   const options = useStore((s) => s.options);
-  const versions = milestoneChoices(options, [issue], issue.project?.key);
   const milestone = issue.milestones?.map((m) => m.name).join(", ");
+  const hasMilestone =
+    !!milestone ||
+    !!issue.milestones?.length ||
+    (options.versions[issue.project?.key ?? ""] ?? []).some((m) => !m.archived);
   return (
     <div data-properties className="text-[13px] font-medium">
       {/* Linear's sidebar opens with its pull requests (`q_` → "Diffs", `Cg`), above Properties. */}
@@ -598,7 +641,7 @@ function Properties({ issue }: { issue: Issue }) {
             {openSprint?.name ?? <Placeholder wide="Add to sprint" short="Sprint" />}
           </PropertyPill>
         )}
-        {sprintHistory.filter(({ state }) => state === "closed").map((sprint) => (
+        {closedSprints?.map((sprint) => (
           <PropertyPill key={sprint.id} id={`prop-sprint-${sprint.id}`} title="Completed sprint" icon={<Icon name="cycle" />}>
             <span className="text-fg-3">{sprint.name}</span>
           </PropertyPill>
@@ -650,7 +693,7 @@ function Properties({ issue }: { issue: Issue }) {
       </IssueDetailsSection>
       <IssueDetailsSection name="Epic">
         <ProjectProperty issue={issue} />
-        {milestone || versions.length ? (
+        {hasMilestone ? (
           <PropertyPill
             id="prop-milestone"
             overlay={writable ? "milestone" : undefined}
@@ -678,13 +721,15 @@ function Properties({ issue }: { issue: Issue }) {
       </IssueDetailsSection>
       {/* Linear (RAJ-52): a section per relation kind after Project, each related issue a 28px pill (its status and title) with a round remove button on hover. */}
       {/* Linear's sections in its order, then any other Jira link kind under Jira's own phrase ("Is caused by"). */}
-      {relationSections(issue.relations ?? []).map(({ kind, heading, rows }) => (
-        <IssueDetailsSection key={kind} name={heading}>
-          {rows.map((r) => (
-            <RelationRow key={r.key} issueKey={issue.key} relation={r} />
-          ))}
-        </IssueDetailsSection>
-      ))}
+      {issue.relations?.length
+        ? relationSections(issue.relations).map(({ kind, heading, rows }) => (
+            <IssueDetailsSection key={kind} name={heading}>
+              {rows.map((r) => (
+                <RelationRow key={r.key} issueKey={issue.key} relation={r} />
+              ))}
+            </IssueDetailsSection>
+          ))
+        : null}
     </div>
   );
 }
