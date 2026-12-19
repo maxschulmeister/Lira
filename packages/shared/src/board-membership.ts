@@ -13,6 +13,11 @@ export const onBoard = (issue: Pick<Issue, "boards">, board: number | undefined)
 const listCache = new WeakMap<ReadonlyMap<string, Issue>, Issue[]>();
 const boardBucketsCache = new WeakMap<ReadonlyMap<string, Issue>, Map<number, Issue[]>>();
 const EMPTY_ISSUES: Issue[] = [];
+/** The board each array `issuesForBoard` hands out holds, so a reader can skip asking every issue `onBoard`. */
+const bucketBoards = new WeakMap<readonly Issue[], number>();
+
+/** Whether `list` is exactly `board`'s issues as `issuesForBoard` partitioned them. */
+export const isBoardBucket = (list: readonly Issue[], board: number) => bucketBoards.get(list) === board;
 
 /** All issues as a single shared array cached per Map identity (avoids per-board `[...issues.values()]`). */
 export function issuesList(issues: ReadonlyMap<string, Issue>): Issue[] {
@@ -38,6 +43,7 @@ export function issuesForBoard(issues: ReadonlyMap<string, Issue>, board: number
         bucket.push(issue);
       }
     }
+    for (const [id, bucket] of byBoard) bucketBoards.set(bucket, id);
     boardBucketsCache.set(issues, byBoard);
   }
   return byBoard.get(board) ?? EMPTY_ISSUES;
@@ -81,6 +87,7 @@ function patchBuckets(prev: Map<number, Issue[]>, changes: [Issue | undefined, I
     if (!copied.has(id)) {
       copied.add(id);
       byBoard.set(id, (list = list ? list.slice() : []));
+      bucketBoards.set(list, id);
     }
     return list!;
   };

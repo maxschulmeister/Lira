@@ -44,3 +44,48 @@ test("the backlog's board view is the same object while its inputs are, so store
   expect(first?.columns.map(({ name }) => name)).toEqual(["Next", "Empty future sprint", "Backlog"]);
   expect(boardView(state, "me")).toBe(first);
 });
+
+test("switching back to a recent board reuses its view, and an edit drops views of the old issues", async () => {
+  const { issuesForBoard, updateIssueMap } = await import("./board-membership");
+  const other: Board = { ...board, id: 2, name: "Platform", sprints: undefined };
+  const all = new Map([...issues, { ...issue("E", "todo", []), boards: [2] }].map((i) => [i.key, i]));
+  const at = (id: number, map = all) =>
+    ({ boards: [board, other], board: id, issues: map, preferences: {}, mine: false, query: "" }) as any;
+  const one = boardView(at(1), "me"),
+    two = boardView(at(2), "me");
+  expect(boardView(at(1), "me")).toBe(one);
+  expect(boardView(at(2), "me")).toBe(two);
+  expect(two?.order.flat().map(({ key }) => key)).toEqual(["E"]);
+
+  // The all-scope fast path hands out a copy, never the cached partition itself.
+  const bucket = issuesForBoard(all, 1);
+  const { visible, eligible } = boardIssues(bucket, board, defaultPreferences(), false, "", "");
+  expect(eligible).not.toBe(bucket);
+  expect(visible.map(({ key }) => key)).toEqual(["A", "B", "C", "D"]);
+  expect(bucket.map(({ key }) => key)).toEqual(["A", "B", "C", "D"]);
+
+  const edited = updateIssueMap(all, [["B", { ...all.get("B")!, summary: "edited" }]]);
+  const after = boardView(at(1, edited), "me");
+  expect(after).not.toBe(one);
+  expect(after?.order.flat().find(({ key }) => key === "B")?.summary).toBe("edited");
+});
+
+test("each ordering sorts as before, ties broken by key", () => {
+  const prefs = defaultPreferences();
+  const rows: Issue[] = [
+    { ...issue("X-10", "todo", []), rank: "b", updated: "2", created: "1", priority: "High", estimate: 3, due: "2026-02-01" },
+    { ...issue("X-2", "done", []), rank: "a", updated: "3", created: "3", priority: "Low", statusSince: "2026-01-02" },
+    { ...issue("X-1", "todo", []), rank: "b", updated: "2", created: "2", priority: "High", estimate: 1, due: "2026-01-01" },
+  ];
+  const order = (ordering: string, descending = false) =>
+    boardIssues(rows, board, { ...prefs, scope: "all", display: { ...prefs.display, ordering, descending, completedRecency: false } } as any, false, "", "")
+      .visible.map(({ key }) => key);
+  expect(order("manual")).toEqual(["X-2", "X-1", "X-10"]);
+  expect(order("manual", true)).toEqual(["X-1", "X-10", "X-2"]);
+  expect(order("updated")).toEqual(["X-2", "X-1", "X-10"]);
+  expect(order("created")).toEqual(["X-2", "X-1", "X-10"]);
+  expect(order("priority")).toEqual(["X-1", "X-10", "X-2"]);
+  expect(order("estimate")).toEqual(["X-1", "X-10", "X-2"]);
+  expect(order("due")).toEqual(["X-1", "X-10", "X-2"]);
+  expect(order("status")).toEqual(["X-1", "X-10", "X-2"]);
+});

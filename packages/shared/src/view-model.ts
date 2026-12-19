@@ -5,7 +5,7 @@ import { personIssues, type PersonTab } from "./people";
 import { statusById } from "./board-catalog";
 import { priorityLabel, priorityRank } from "./priority";
 import { epicName, epicOf, hierarchyLevel, lookupIn, parentOf, type IssueLookup } from "./epics";
-import { issuesForBoard, issuesList, onBoard } from "./board-membership";
+import { isBoardBucket, issuesForBoard, issuesList, onBoard } from "./board-membership";
 import { includesIssueField, indexedIssueText, issueDescription } from "./issue-search-text";
 
 export type Grouping =
@@ -813,6 +813,26 @@ export const parentName = (key: string, issues: readonly Issue[] | IssueLookup) 
 
 /** `order` is the Group ordering panel's stored order for this grouping (see orderGroups). `lookup` finds an issue's epic
  *  for the Project grouping, from the universe unless the caller holds more (a lane's issues don't hold their epics). */
+/** Whether some issue's status is in none of the board's columns, cached per board partition (which never changes once
+ *  handed out). */
+const unknownStatus = new WeakMap<readonly Issue[], WeakMap<Board, boolean>>();
+function hasUnknownStatus(universe: readonly Issue[], board: Board, known: ReadonlyMap<string, unknown>): boolean {
+  const cacheable = isBoardBucket(universe, board.id);
+  let byBoard = cacheable ? unknownStatus.get(universe) : undefined;
+  const cached = byBoard?.get(board);
+  if (cached !== undefined) return cached;
+  let found = false;
+  for (let n = 0; n < universe.length; n++)
+    if (!known.has(universe[n]!.status)) {
+      found = true;
+      break;
+    }
+  if (!cacheable) return found;
+  if (!byBoard) unknownStatus.set(universe, (byBoard = new WeakMap()));
+  byBoard.set(board, found);
+  return found;
+}
+
 export function buckets(
   items: Issue[],
   by: Grouping,
@@ -837,14 +857,9 @@ export function buckets(
       for (const s of c.statuses) if (!byStatusId.has(s.id)) byStatusId.set(s.id, b);
     }
     let other: Bucket | undefined;
-    for (const i of universe) {
-      if (!byStatusId.has(i.status)) {
-        if (!other) {
-          other = { id: "Other", name: "Other", issues: [] };
-          map.set("Other", other);
-        }
-        break;
-      }
+    if (hasUnknownStatus(universe, board, byStatusId)) {
+      other = { id: "Other", name: "Other", issues: [] };
+      map.set("Other", other);
     }
     for (const i of items) {
       const bucket = byStatusId.get(i.status) ?? other;
@@ -1006,8 +1021,14 @@ function matchingIssues(
 ): Issue[] {
   const q = query.trim().toLowerCase();
   const hasFilters = prefs.filters.children.some(isActiveFilterNode);
-  const { backlogStatuses, doneStatuses } = boardIndex(board);
   const scope = prefs.scope;
+  // `all` is already this board's partition: no issue needs asking whether the board holds it.
+  const scoped = !acrossBoards && isBoardBucket(all, board.id);
+  if (scope === "all" && !hasFilters && !q && !mine) {
+    if (scoped) return all.slice();
+    if (acrossBoards) return all.filter((i) => i.boards.length > 0);
+  }
+  const { backlogStatuses, doneStatuses } = boardIndex(board);
   const scrum = board.sprints !== undefined;
   const scopedSprint = sprintForScope(board, scope);
   const sprintDone = scrum && scope === "backlog" ? new Set(board.columns.at(-1)?.statuses.map(({ id }) => id)) : undefined;
@@ -1016,7 +1037,7 @@ function matchingIssues(
   const out: Issue[] = [];
   for (let idx = 0; idx < all.length; idx++) {
     const i = all[idx]!;
-    if (acrossBoards ? i.boards.length === 0 : !onBoard(i, board.id)) continue;
+    if (acrossBoards ? i.boards.length === 0 : !scoped && !onBoard(i, board.id)) continue;
     if (isSprintScope(scope)) {
       if (!scopedSprint || !i.sprintIds?.includes(scopedSprint.id)) continue;
     } else if (scope === "sprints") {
@@ -1038,58 +1059,70 @@ function matchingIssues(
   return out;
 }
 
-/** Sorts `items` in place by the display's ordering, Done issues last-completed first with Completed recency. */
-function sortIssues(items: Issue[], board: Board, d: Display): Issue[] {
-  const { colIndexByStatus, doneStatuses } = boardIndex(board);
-  // Jira workflows that never set a resolution leave `resolved` empty; entering Done is then the completion time.
-  const completed = (i: Issue) => i.resolved ?? i.statusSince ?? "";
-  items.sort((a, b) => {
-    let cmp = 0;
-    switch (d.ordering) {
-      case "manual": {
+type Compare = (a: Issue, b: Issue) => number;
+const byKey: Compare = (a, b) => compareNatural(a.key, b.key);
+
+/** The display ordering's comparator, chosen once per sort rather than per comparison; ties fall back to the issue key. */
+function issueComparator(board: Board, d: Display): Compare {
+  const sign = d.descending ? -1 : 1;
+  const by =
+    (cmp: Compare): Compare =>
+    (a, b) =>
+      sign * cmp(a, b) || byKey(a, b);
+  switch (d.ordering) {
+    case "manual": // ranks compare by code unit, like Jira's LexoRank
+      return (a, b) => {
         const x = a.rank ?? "",
           y = b.rank ?? "";
-        cmp = x < y ? -1 : x > y ? 1 : 0;
-        break;
-      } // ranks compare by code unit, like Jira's LexoRank
-      case "title":
-        cmp = compareText(a.summary, b.summary);
-        break;
-      case "status":
-        cmp = (colIndexByStatus.get(a.status) ?? -1) - (colIndexByStatus.get(b.status) ?? -1);
-        break;
-      case "priority":
-        cmp = priorityRank(a.priority) - priorityRank(b.priority);
-        break;
-      case "assignee":
-        cmp = compareText(a.assignee?.name ?? "~", b.assignee?.name ?? "~");
-        break;
-      case "links":
-        cmp = (b.links?.length ?? 0) - (a.links?.length ?? 0);
-        break;
-      case "due":
-        if (!a.due || !b.due) return a.due ? -1 : b.due ? 1 : compareNatural(a.key, b.key);
-        cmp = compareText(a.due, b.due);
-        break;
-      case "updated":
-        cmp = compareText(b.updated, a.updated);
-        break;
-      case "created":
-        cmp = compareText(b.created ?? "", a.created ?? "");
-        break;
-      case "statusAge":
-        if (!a.statusSince || !b.statusSince) return a.statusSince ? -1 : b.statusSince ? 1 : 0;
-        cmp = compareText(a.statusSince, b.statusSince);
-        break;
-      case "estimate":
-        if (a.estimate === undefined || b.estimate === undefined)
-          return a.estimate === undefined ? (b.estimate === undefined ? 0 : 1) : -1;
-        cmp = a.estimate - b.estimate;
-        break;
+        return (x < y ? -sign : x > y ? sign : 0) || byKey(a, b);
+      };
+    case "updated":
+      return (a, b) => sign * compareText(b.updated, a.updated) || byKey(a, b);
+    case "created":
+      return (a, b) => sign * compareText(b.created ?? "", a.created ?? "") || byKey(a, b);
+    case "title":
+      return by((a, b) => compareText(a.summary, b.summary));
+    case "status": {
+      const { colIndexByStatus } = boardIndex(board);
+      return by((a, b) => (colIndexByStatus.get(a.status) ?? -1) - (colIndexByStatus.get(b.status) ?? -1));
     }
-    return (d.descending ? -cmp : cmp) || compareNatural(a.key, b.key);
-  });
+    case "priority":
+      return by((a, b) => priorityRank(a.priority) - priorityRank(b.priority));
+    case "assignee":
+      return by((a, b) => compareText(a.assignee?.name ?? "~", b.assignee?.name ?? "~"));
+    case "links":
+      return by((a, b) => (b.links?.length ?? 0) - (a.links?.length ?? 0));
+    case "due": {
+      const ranked = by((a, b) => compareText(a.due!, b.due!));
+      return (a, b) => (!a.due || !b.due ? (a.due ? -1 : b.due ? 1 : byKey(a, b)) : ranked(a, b));
+    }
+    case "statusAge": {
+      const ranked = by((a, b) => compareText(a.statusSince!, b.statusSince!));
+      return (a, b) => (!a.statusSince || !b.statusSince ? (a.statusSince ? -1 : b.statusSince ? 1 : 0) : ranked(a, b));
+    }
+    case "estimate": {
+      const ranked = by((a, b) => a.estimate! - b.estimate!);
+      return (a, b) =>
+        a.estimate === undefined || b.estimate === undefined
+          ? a.estimate === undefined
+            ? b.estimate === undefined
+              ? 0
+              : 1
+            : -1
+          : ranked(a, b);
+    }
+    default:
+      return byKey;
+  }
+}
+
+/** Sorts `items` in place by the display's ordering, Done issues last-completed first with Completed recency. */
+function sortIssues(items: Issue[], board: Board, d: Display): Issue[] {
+  items.sort(issueComparator(board, d));
   if (d.completedRecency) {
+    const { doneStatuses } = boardIndex(board);
+    // Jira workflows that never set a resolution leave `resolved` empty; entering Done is then the completion time.
+    const completed = (i: Issue) => i.resolved ?? i.statusSince ?? "";
     // Done issues keep the slots the ordering gave them, refilled newest-completed first; mixing
     // recency into the comparator only for Done pairs made the sort non-transitive (R2-D2).
     const slots: number[] = [];
@@ -1184,14 +1217,11 @@ export function boardColumns(
     }
     return [...byId.values(), backlog];
   }
-  return buckets(visible, d.columns, board, universe, canOrderGroups(d.columns) ? prefs.order[d.columns] : []).filter(
-    (c) =>
-      d.columns !== "status" || board.sprints !== undefined ||
-      columnInScope(
-        board.columns.find((x) => x.name === c.id),
-        prefs.scope,
-      ),
-  );
+  const groups = buckets(visible, d.columns, board, universe, canOrderGroups(d.columns) ? prefs.order[d.columns] : []);
+  if (d.columns !== "status" || board.sprints !== undefined || (prefs.scope !== "active" && prefs.scope !== "backlog"))
+    return groups;
+  const byName = new Map(board.columns.map((c) => [c.name, c]));
+  return groups.filter((c) => columnInScope(byName.get(c.id), prefs.scope));
 }
 
 /** A board's cards per swimlane and column (`[lane][column]`): each column's issues that are also in the lane.
@@ -1305,7 +1335,9 @@ export type OrderState = {
   editorDraft?: unknown;
 };
 const noPreferences = defaultPreferences();
-let lastView: { inputs: unknown[]; view: BoardView } | undefined;
+/** The few most recently laid-out views, newest last, so switching back to a recent board reuses its layout. */
+const VIEW_CACHE_SIZE = 4;
+const recentViews: { inputs: unknown[]; view: BoardView }[] = [];
 /** The active board as it is laid out: its effective settings, every group in shown order (hidden ones included), and the
  *  visible groups' issues in on-screen order. Memoised on its inputs, so a store selector can return it. */
 type BoardView = { board: Board; prefs: Preferences; columns: Bucket[]; order: Issue[][] };
@@ -1319,7 +1351,12 @@ export function boardView(state: OrderState, me: string): BoardView | undefined 
     mine = state.mine,
     who = personal ? personIssues(state.person ?? me, state.personTab ?? "assigned", me) : mine,
     inputs = [state.issues, board, prefs, mine, state.query, me, state.person, state.personTab];
-  if (lastView?.inputs.every((x, i) => x === inputs[i])) return lastView.view;
+  const hit = recentViews.findIndex((entry) => entry.inputs.every((x, i) => x === inputs[i]));
+  if (hit >= 0) {
+    const entry = recentViews[hit]!;
+    if (hit !== recentViews.length - 1) recentViews.push(...recentViews.splice(hit, 1));
+    return entry.view;
+  }
   const universe = personal ? issuesList(state.issues) : issuesForBoard(state.issues, board.id),
     lookup: IssueLookup = (key) => state.issues.get(key),
     filterContext = !personal && filterCount(prefs.filters) > 0 ? issuesList(state.issues) : universe,
@@ -1328,8 +1365,12 @@ export function boardView(state: OrderState, me: string): BoardView | undefined 
     columns = boardColumns(visible, board, prefs, universe),
     shown = columns.filter((c) => !hidden.includes(c.id)),
     order = layoutOrder(shown, groupLayout(shown, visible, board, prefs.display, universe), prefs, universe);
-  lastView = { inputs, view: { board, prefs, columns, order } };
-  return lastView.view;
+  const view = { board, prefs, columns, order };
+  // A view of older issues can never match again; dropping it keeps an old issues Map from staying alive.
+  for (let n = recentViews.length - 1; n >= 0; n--) if (recentViews[n]!.inputs[0] !== state.issues) recentViews.splice(n, 1);
+  recentViews.push({ inputs, view });
+  if (recentViews.length > VIEW_CACHE_SIZE) recentViews.shift();
+  return view;
 }
 /** The active board's issues in on-screen order, as the board shows them: J/K, ←/→ and the issue page's stepper all follow it. */
 export const visibleOrder = (state: OrderState, me: string): Issue[][] => boardView(state, me)?.order ?? [];
