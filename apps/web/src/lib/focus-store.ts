@@ -550,7 +550,11 @@ export function popFocusLayer(id: symbol): LayerPopResult {
     return { restore: null, popup, openedAtRevision: layer.openedAtRevision };
   }
 
-  setState({ ...state, layers: nextLayers });
+  // The last layer closing settles what `setSurfaceOrder` left alone while it was open: an active item filtered out meanwhile
+  // loses its ring, whatever the layer hands focus back to (a picker returns to its trigger, not to the item).
+  const stranded = nextLayers.length === 0 && state.active !== null && !isTargetVisible(state.active);
+  if (stranded) pendingFocus = null;
+  setState({ ...state, layers: nextLayers, ...(stranded ? { active: null, reason: "clear" as const } : {}) });
 
   // If a parent layer remains underneath, restore to the child's opener inside that parent.
   if (nextLayers.length > 0) {

@@ -234,6 +234,12 @@ const MODELS: ModelRun[] = [
         expectedInvariant: "FocusRestoration",
         pastCommit: "qa-week-v-ui-F5",
       },
+      {
+        name: "picker-close-strands-filtered-card",
+        bugFlag: "BUG_PICKER_STALE_HIDDEN",
+        expectedInvariant: "SingleFocusOwnership",
+        pastCommit: "d2cbf652",
+      },
     ],
   },
 ];

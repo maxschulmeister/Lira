@@ -23,7 +23,8 @@ CONSTANTS
   BUG_RESTORE_CLOBBERS_ACTION, \* TRUE: useFocusLayer cleanup ignores focusRevision change and overwrites action focus
   BUG_STALE_HOVER_ON_FILTER, \* TRUE: setSurfaceOrder keeps hover on a filtered-out card
   BUG_MOVED_ACTION_STALE_VISIBLE, \* TRUE: final layer close keeps an action's filtered-out focus destination
-  BUG_PICKER_TRIGGER_STALE    \* TRUE: a picker opened after another closed beside that one's button, not its own field's
+  BUG_PICKER_TRIGGER_STALE,   \* TRUE: a picker opened after another closed beside that one's button, not its own field's
+  BUG_PICKER_STALE_HIDDEN     \* TRUE: a picker closing back to its trigger keeps an active item filtered out while it was open
 
 ITEMS == {"I1", "I2"}
 NONE == "none"
@@ -382,7 +383,7 @@ PopTopLayer ==
           \* the ring rather than stranding it.
           /\ domFocus' = top.trig
           /\ badRestore' = (badRestore \/ top.trig # top.field)
-          /\ IF active # NONE /\ active \notin visible
+          /\ IF active # NONE /\ active \notin visible /\ ~BUG_PICKER_STALE_HIDDEN
                THEN /\ active' = NONE
                     /\ pending' = NONE
                ELSE UNCHANGED <<active, pending>>

@@ -397,6 +397,40 @@ describe("focus-store", () => {
     expect(isTargetVisible(destination)).toBe(false);
   });
 
+  test("a picker that hands focus back to its trigger clears the active card it filtered out", () => {
+    // Found by TLA-ts: j onto TEST-1, open the Filter value picker, hide TEST-1, Escape. The card stayed active off screen,
+    // so S/A/P acted on an issue no longer shown.
+    setSurfaceOrder("board", ["TEST-1", "TEST-2"], true);
+    focusItem({ surface: "board", id: "TEST-1" }, "step");
+    const trigger = { name: "filter value" } as unknown as HTMLElement;
+    const picker = pushFocusLayer({
+      kind: "menu",
+      element: () => null,
+      close: () => {},
+      ...captureReturn(
+        { trigger, opener: trigger, openerTarget: null },
+        { panel: false, active: getFocus().active, layered: false },
+      ),
+    });
+
+    setSurfaceOrder("board", ["TEST-2"], true);
+    expect(getFocus().active).toEqual({ surface: "board", id: "TEST-1" });
+
+    expect(popFocusLayer(picker).restore).toEqual({ kind: "element", element: trigger });
+    expect(getFocus().active).toBeNull();
+    expect(getPendingFocus()).toBeNull();
+  });
+
+  test("closing a layer keeps an active card that is still shown", () => {
+    setSurfaceOrder("board", ["TEST-1", "TEST-2"], true);
+    focusItem({ surface: "board", id: "TEST-1" }, "step");
+    const trigger = { name: "display" } as unknown as HTMLElement;
+    const picker = pushFocusLayer({ kind: "menu", element: () => null, close: () => {}, returnElement: trigger, returnElementIsTrigger: true, returnTarget: null });
+    setSurfaceOrder("board", ["TEST-2", "TEST-1"], true);
+    popFocusLayer(picker);
+    expect(getFocus().active).toEqual({ surface: "board", id: "TEST-1" });
+  });
+
   test("resolveEscapeAction enforces strict Escape precedence chain", () => {
     // 1. Topmost layer first
     const layerId = pushFocusLayer({

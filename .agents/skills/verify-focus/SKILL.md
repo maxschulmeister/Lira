@@ -13,7 +13,7 @@ Use commit `07007402` as the audit baseline. Before advancing it, confirm every 
 
 - `specs/focus_state.tla` + `specs/focus_state.cfg` + `specs/focus_state.view.mjs`
   - `apps/web/src/lib/focus-store.ts`: `focusItem`, `syncFocusFromDom`, `clearFocus`, `setHoveredItem`, `setInputModality`, `setSurfaceOrder`, `syncFocusFromRoute`, `pushFocusLayer`, `popFocusLayer`, `togglePeek`, `closePeek`, `resolveIssueKey`, `resolveEscapeAction`
-  - `apps/web/src/components/focus-dom.ts`: `flushPendingFocus`, `installFocusObserver` (`onPointerMoveCapture`, `onFocusIn`, `onPointerDown`), `useFocusSurface`, `useFocusLayer`, `clearFocusAndBlur`, `focusItemAndDeliver`
+  - `apps/web/src/components/focus-dom.ts`: `flushPendingFocus`, `installFocusObserver` (`onPointerMoveCapture`, `onFocusIn`, `onPointerDown`), `useFocusSurface`, `useFocusLayer` (restore after `popFocusLayer`), `clearFocusAndBlur`, `focusItemAndDeliver`
   - `apps/web/src/features/navigation/shortcuts.tsx`: `move`, `target`, `selected`, `back` (`Escape`), `open` (`Enter`), `peek` (`Space`), `hotkeyEnabled`
   - `apps/web/src/features/navigation/app-navigation.ts`: `go` (`syncFocusFromRoute` + `flushPendingFocus`)
   - `apps/web/src/components/dialog.tsx` and `apps/web/src/components/menu-surface.tsx`: `useFocusLayer` mount/unmount and nested menu-to-dialog handoff
@@ -29,9 +29,10 @@ Use commit `07007402` as the audit baseline. Before advancing it, confirm every 
 ## Filter and layer-close regressions
 
 - `setSurfaceOrder` clears hover when reconciliation removes the hovered card. `BUG_STALE_HOVER_ON_FILTER` reenables stale hover and lets View Peek open on a hidden card.
-- `useFocusLayer` clears active and pending focus when the final layer closes and an action's focus destination is hidden. `BUG_MOVED_ACTION_STALE_VISIBLE` reenables stale focus after that close.
+- `popFocusLayer` clears active and pending focus when the final layer closes and an action's focus destination is hidden. `BUG_MOVED_ACTION_STALE_VISIBLE` reenables stale focus after that close.
+- `popFocusLayer` also clears an active item filtered out while a picker was open, though the picker hands focus back to its trigger. `BUG_PICKER_STALE_HIDDEN` keeps that item active off screen, where `S`/`A`/`P` still act on it.
 
-Both broken variants must violate `SingleFocusOwnership` under `--prove-bugs`.
+All three broken variants must violate `SingleFocusOwnership` under `--prove-bugs`.
 
 ## Scope and bounds
 

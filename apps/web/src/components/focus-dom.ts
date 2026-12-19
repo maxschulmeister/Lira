@@ -21,7 +21,6 @@ import {
   getFocus,
   getPendingFocus,
   hasOpenLayer,
-  isTargetVisible,
   popFocusLayer,
   pushFocusLayer,
   releasePeekHold,
@@ -452,13 +451,9 @@ export function useFocusLayer({
       const result = popFocusLayer(id);
       const after = getFocus();
       // If an action moved focus explicitly (e.g. Edit into comment editor, or CreateIssue focusing a new card),
-      // respect that destination instead of restoring the old opener.
-      const movedByAction = after.focusRevision !== result.openedAtRevision;
-      if (movedByAction) {
-        if (after.layers.length === 0 && after.active && !isTargetVisible(after.active)) {
-          clearFocusAndBlur(after.active.surface);
-          return;
-        }
+      // respect that destination instead of restoring the old opener. A destination filtered out meanwhile was already
+      // cleared by popFocusLayer.
+      if (after.focusRevision !== result.openedAtRevision) {
         scheduleFlush();
         return;
       }
