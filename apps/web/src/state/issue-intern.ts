@@ -8,11 +8,19 @@ const EMPTY_NUMBERS: number[] = [];
 const EMPTY_USERS: User[] = [];
 
 const stringPool = new Map<string, string>();
+const userByIdPool = new Map<string, User>();
 const userPool = new Map<string, User>();
+const projectByKeyPool = new Map<string, { key: string; name: string }>();
 const projectPool = new Map<string, { key: string; name: string }>();
+const statusByIdPool = new Map<string, Status>();
 const statusPool = new Map<string, Status>();
+const singleBoardPool = new Map<number, number[]>();
 const boardsPool = new Map<string, number[]>();
+const singleLabelPool = new Map<string, string[]>();
+const pairLabelPool = new Map<string, Map<string, string[]>>();
+let pairLabelCount = 0;
 const labelsPool = new Map<string, string[]>();
+const singleWatcherPool = new Map<User, User[]>();
 const watchersPool = new Map<string, User[]>();
 
 function intern<T>(pool: Map<string, T>, key: string, value: T, max = MAX_OBJECT_POOL): T {
@@ -30,28 +38,110 @@ function internString(value: string): string {
 }
 
 function internUser(user: User): User {
-  const key = `${user.id}\0${user.name}\0${user.avatar ?? ""}`;
-  return intern(userPool, key, user);
+  const byId = userByIdPool.get(user.id);
+  if (byId !== undefined) {
+    if (byId.name === user.name && byId.avatar === user.avatar) return byId;
+    return intern(userPool, `${user.id}\0${user.name}\0${user.avatar ?? ""}`, user);
+  }
+  if (userByIdPool.size < MAX_OBJECT_POOL) userByIdPool.set(user.id, user);
+  return user;
+}
+
+function internProject(project: { key: string; name: string }): { key: string; name: string } {
+  const byKey = projectByKeyPool.get(project.key);
+  if (byKey !== undefined) {
+    if (byKey.name === project.name) return byKey;
+    return intern(projectPool, `${project.key}\0${project.name}`, project);
+  }
+  if (projectByKeyPool.size < MAX_OBJECT_POOL) projectByKeyPool.set(project.key, project);
+  return project;
+}
+
+function internStatus(status: Status): Status {
+  const byId = statusByIdPool.get(status.id);
+  if (byId !== undefined) {
+    if (byId.name === status.name && byId.category === status.category) return byId;
+    return intern(statusPool, `${status.id}\0${status.name}\0${status.category}`, status);
+  }
+  if (statusByIdPool.size < MAX_OBJECT_POOL) statusByIdPool.set(status.id, status);
+  return status;
 }
 
 function internBoards(boards: number[]): number[] {
-  if (!boards.length) return EMPTY_NUMBERS;
+  const len = boards.length;
+  if (len === 0) return EMPTY_NUMBERS;
+  if (len === 1) {
+    const id = boards[0]!;
+    const existing = singleBoardPool.get(id);
+    if (existing !== undefined) return existing;
+    if (singleBoardPool.size < MAX_OBJECT_POOL) singleBoardPool.set(id, boards);
+    return boards;
+  }
   return intern(boardsPool, boards.join(","), boards);
 }
 
 function internLabels(labels: string[]): string[] {
-  if (!labels.length) return EMPTY_STRINGS;
-  for (let i = 0; i < labels.length; i++) labels[i] = internString(labels[i]!);
-  if (labels.length > 4) return labels;
+  const len = labels.length;
+  if (len === 0) return EMPTY_STRINGS;
+  for (let i = 0; i < len; i++) {
+    const interned = internString(labels[i]!);
+    if (interned !== labels[i]) labels[i] = interned;
+  }
+  if (len === 1) {
+    const first = labels[0]!;
+    const existing = singleLabelPool.get(first);
+    if (existing !== undefined) return existing;
+    if (singleLabelPool.size < MAX_LABELS_POOL) singleLabelPool.set(first, labels);
+    return labels;
+  }
+  if (len === 2) {
+    const first = labels[0]!;
+    const second = labels[1]!;
+    let inner = pairLabelPool.get(first);
+    if (inner !== undefined) {
+      const existing = inner.get(second);
+      if (existing !== undefined) return existing;
+      if (pairLabelCount < MAX_LABELS_POOL) {
+        inner.set(second, labels);
+        pairLabelCount++;
+      }
+      return labels;
+    }
+    if (pairLabelCount < MAX_LABELS_POOL) {
+      inner = new Map<string, string[]>();
+      inner.set(second, labels);
+      pairLabelPool.set(first, inner);
+      pairLabelCount++;
+    }
+    return labels;
+  }
+  if (len > 4) return labels;
   return intern(labelsPool, labels.join("\0"), labels, MAX_LABELS_POOL);
 }
 
 function internWatchers(watchers: User[]): User[] {
-  if (!watchers.length) return EMPTY_USERS;
-  const interned = watchers.map(internUser);
-  if (interned.length > 3) return interned;
-  const key = interned.map((u) => `${u.id}\0${u.name}\0${u.avatar ?? ""}`).join("\x01");
-  return intern(watchersPool, key, interned);
+  const len = watchers.length;
+  if (len === 0) return EMPTY_USERS;
+  if (len === 1) {
+    const first = internUser(watchers[0]!);
+    const existing = singleWatcherPool.get(first);
+    if (existing !== undefined) return existing;
+    if (first !== watchers[0]) watchers[0] = first;
+    if (singleWatcherPool.size < MAX_OBJECT_POOL) singleWatcherPool.set(first, watchers);
+    return watchers;
+  }
+  for (let i = 0; i < len; i++) {
+    const interned = internUser(watchers[i]!);
+    if (interned !== watchers[i]) watchers[i] = interned;
+  }
+  if (len > 3) return watchers;
+  const key = watchers.map((u) => `${u.id}\0${u.name}\0${u.avatar ?? ""}`).join("\x01");
+  return intern(watchersPool, key, watchers);
+}
+
+function isEmptyRecord(record: Record<string, unknown>): boolean {
+  for (const _ in record) return false;
+  return true;
 }
 
 /**
@@ -73,14 +163,8 @@ export function internIssue(issue: Issue): Issue {
   if (Array.isArray(issue.labels)) issue.labels = internLabels(issue.labels);
   if (issue.assignee) issue.assignee = internUser(issue.assignee);
   if (issue.creator) issue.creator = internUser(issue.creator);
-  if (issue.project) {
-    const p = issue.project;
-    issue.project = intern(projectPool, `${p.key}\0${p.name}`, p);
-  }
-  if (issue.jiraStatus) {
-    const s = issue.jiraStatus;
-    issue.jiraStatus = intern(statusPool, `${s.id}\0${s.name}\0${s.category}`, s);
-  }
+  if (issue.project) issue.project = internProject(issue.project);
+  if (issue.jiraStatus) issue.jiraStatus = internStatus(issue.jiraStatus);
   if (Array.isArray(issue.watchers)) issue.watchers = internWatchers(issue.watchers);
   if (Array.isArray(issue.links) && !issue.links.length) issue.links = EMPTY_STRINGS;
   if (Array.isArray(issue.remoteLinks) && !issue.remoteLinks.length) issue.remoteLinks = EMPTY_STRINGS;
@@ -88,7 +172,7 @@ export function internIssue(issue: Issue): Issue {
   if (Array.isArray(issue.attachments) && !issue.attachments.length) issue.attachments = undefined;
   if (Array.isArray(issue.milestones) && !issue.milestones.length) issue.milestones = undefined;
   if (Array.isArray(issue.relations) && !issue.relations.length) issue.relations = undefined;
-  if (issue.linkTitles && !Object.keys(issue.linkTitles).length) issue.linkTitles = undefined;
+  if (issue.linkTitles && isEmptyRecord(issue.linkTitles)) issue.linkTitles = undefined;
   if (issue.watching === false) issue.watching = undefined;
   if (issue.due === null) issue.due = undefined;
   return issue;
