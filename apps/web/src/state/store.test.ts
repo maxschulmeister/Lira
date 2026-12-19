@@ -82,6 +82,76 @@ test("get reads direct application query replacements and subsequent store updat
   }
 });
 
+test("a useStore selector wakes only for the fields it read", async () => {
+  const { get, commit: set, storeSelection } = await import("./store");
+  const before = get();
+  const board = storeSelection<number>();
+  const boardSel = (s: ReturnType<typeof get>) => s.board;
+  let calls = 0;
+  const stop = board.subscribe(() => calls++);
+  try {
+    expect(board.read(boardSel)).toBe(before.board);
+    set({ perf: "unrelated · 1ms" });
+    set({ clock: before.clock + 1 });
+    set({ pendingWrites: before.pendingWrites + 1 });
+    expect(calls).toBe(0);
+    // An unrelated change hands back the same value without running the selector again.
+    let runs = 0;
+    const counted = (s: ReturnType<typeof get>) => (runs++, s.board);
+    board.read(counted);
+    set({ perf: "unrelated · 2ms" });
+    expect(board.read(counted)).toBe(before.board);
+    expect(runs).toBe(1);
+    set({ board: before.board + 1000 });
+    expect(calls).toBe(1);
+    expect(board.read(boardSel)).toBe(before.board + 1000);
+  } finally {
+    stop();
+    set({ board: before.board, perf: before.perf, clock: before.clock, pendingWrites: before.pendingWrites });
+  }
+});
+
+test("a useStore selector follows the fields a branch reads, and the whole state when it reads all of it", async () => {
+  const { get, commit: set, storeSelection } = await import("./store");
+  const before = get();
+  const branch = storeSelection<string>();
+  const sel = (s: ReturnType<typeof get>) => (s.mine ? s.query : s.syncProblem);
+  let calls = 0;
+  const stop = branch.subscribe(() => calls++);
+  const whole = storeSelection<number>();
+  let wholeCalls = 0;
+  const stopWhole = whole.subscribe(() => wholeCalls++);
+  try {
+    set({ mine: false });
+    branch.read(sel);
+    calls = 0;
+    set({ query: "not read" });
+    expect(calls).toBe(0);
+    set({ syncProblem: "read" });
+    expect(calls).toBe(1);
+    set({ mine: true });
+    expect(calls).toBe(2);
+    expect(branch.read(sel)).toBe("not read");
+    // The branch now reads `query`: its changes wake it, `syncProblem`'s no longer do.
+    set({ syncProblem: "no longer read" });
+    expect(calls).toBe(2);
+    set({ query: "read now" });
+    expect(calls).toBe(3);
+    // A selector reading the store through `get()` or spreading it hears every change.
+    whole.read(() => get().clock);
+    wholeCalls = 0;
+    set({ perf: "anything · 1ms" });
+    expect(wholeCalls).toBe(1);
+    whole.read((s) => Object.keys({ ...s }).length);
+    set({ perf: "anything · 2ms" });
+    expect(wholeCalls).toBe(2);
+  } finally {
+    stop();
+    stopWhole();
+    set({ mine: before.mine, query: before.query, syncProblem: before.syncProblem, perf: before.perf });
+  }
+});
+
 test("personal issue edits, comments, creation and deletion undo without losing issue details", async () => {
   const { get, set, ME } = await import("./store");
   const { actions } = await import("./issue-actions");

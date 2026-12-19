@@ -4,7 +4,7 @@ import type { PropertyProgress } from "@lira/shared/property-poll";
 import type { User, Issue, Board, Full, IssueDraft, JiraOptions } from "@lira/shared/issue-model";
 import { issueStatus, knownPeople } from "@lira/shared/board-catalog";
 import { boardFor } from "@lira/shared/board-membership";
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { defaultPreferences, type DisplayDefault, type FilterGroup, type Preferences } from "@lira/shared/view-model";
 import type { UiContext, WaitReason } from "./machines";
 import type { DeleteConfirmation } from "./inbox-store";
@@ -264,12 +264,33 @@ queryClient.setQueryData<State>(application, {
 });
 
 const applicationQuery = queryClient.getQueryCache().find<State>({ queryKey: application })!;
-export const get = () => applicationQuery.state.data!;
+/** The fields a `useStore` selector is reading right now (`select`); null outside one. */
+let reading: Set<keyof State> | null = null;
+/** The running selector read the whole state, or called `get()` itself: it can't be told apart by field. */
+let readAll = false;
+export const get = () => {
+  if (reading) readAll = true;
+  return applicationQuery.state.data!;
+};
 const appListeners = new Set<() => void>();
+/** A `useStore` hook's subscription: told only when a field its selector last read changes (`keys` null: any change). */
+type Watcher = { keys: ReadonlySet<keyof State> | null; listener: () => void };
+const watchers = new Set<Watcher>();
+let notified = get();
 // One query-cache listener instead of N per-component listeners: inbox/detail/link query updates never fan out to useStore().
 queryClient.getQueryCache().subscribe((event) => {
-  if (event.type === "updated" && event.query.queryKey === application) {
-    for (const listener of appListeners) listener();
+  if (event.type !== "updated" || event.query.queryKey !== application) return;
+  const previous = notified,
+    state = get();
+  notified = state;
+  for (const listener of appListeners) listener();
+  if (previous === state || !watchers.size) return;
+  const changed = new Set<keyof State>();
+  for (const key in state) if (!Object.is(previous[key as keyof State], state[key as keyof State])) changed.add(key as keyof State);
+  if (!changed.size) return;
+  for (const watcher of watchers) {
+    if (!watcher.keys) watcher.listener();
+    else for (const key of watcher.keys) if (changed.has(key)) { watcher.listener(); break; }
   }
 });
 export const subscribe = (listener: () => void) => {
@@ -378,11 +399,87 @@ export const effectiveViewSettings = (s: State, board: number) =>
   (board === s.board ? s.effectiveViewPreferences : null) ?? storedViewPreferences(s, board);
 export const effectiveSettings = (board: number) => effectiveViewSettings(get(), board);
 
-/** Selector must return a stable reference (a state field or a Map entry), never a fresh object. */
+const tracker: ProxyHandler<State> = {
+  get(target, key) {
+    if (reading) reading.add(key as keyof State);
+    return Reflect.get(target, key);
+  },
+  has(target, key) {
+    readAll = true;
+    return Reflect.has(target, key);
+  },
+  ownKeys(target) {
+    readAll = true;
+    return Reflect.ownKeys(target);
+  },
+};
+/** `sel` over `state`, with the fields it read; null fields when it read the whole state (spread, `in`, `get()`, itself). */
+function select<T>(sel: (s: State) => T, state: State): { value: T; keys: Set<keyof State> | null } {
+  const outer = reading,
+    outerAll = readAll,
+    keys = new Set<keyof State>(),
+    proxy = new Proxy(state, tracker);
+  reading = keys;
+  readAll = false;
+  let value: T, all: boolean;
+  try {
+    value = sel(proxy);
+  } finally {
+    all = readAll;
+    reading = outer;
+    readAll = outerAll;
+  }
+  if ((value as unknown) === proxy) return { value: state as T, keys: null };
+  return { value, keys: all ? null : keys };
+}
+
+/**
+ * One `useStore` hook's link to the store: its `read` runs the selector and remembers the top-level fields it read, and its
+ * listener hears only a change to one of them. While those fields are the same objects, `read` gives back its last value
+ * without running the selector, so a change elsewhere (`perf`, `clock`, `pendingWrites`) wakes no component reading the board.
+ */
+export function storeSelection<T>() {
+  const watcher: Watcher = { keys: null, listener: () => {} };
+  let state: State | undefined, last: ((s: State) => T) | undefined, value: T;
+  return {
+    subscribe: (listener: () => void) => {
+      watcher.listener = listener;
+      watchers.add(watcher);
+      return () => {
+        watchers.delete(watcher);
+      };
+    },
+    read: (sel: (s: State) => T): T => {
+      const now = get();
+      if (state && sel === last) {
+        if (now === state) return value;
+        const keys = watcher.keys;
+        if (keys) {
+          let same = true;
+          for (const key of keys) if (!Object.is(state[key], now[key])) { same = false; break; }
+          if (same) {
+            state = now;
+            return value;
+          }
+        }
+      }
+      const result = select(sel, now);
+      state = now;
+      last = sel;
+      value = result.value;
+      watcher.keys = result.keys;
+      return value;
+    },
+  };
+}
+
+/** Selector must return a stable reference (a state field or a Map entry), never a fresh object. It re-renders the component
+ *  only when a top-level field it read changes; read the store through its argument, not `get()` (that reads everything). */
 export const useStore = <T>(sel: (s: State) => T) => {
-  const read = () => sel(get());
+  const [selection] = useState(storeSelection<T>);
+  const read = () => selection.read(sel);
   // The same snapshot for a static render, so a component reading the store renders in a unit test too.
-  return useSyncExternalStore(subscribe, read, read);
+  return useSyncExternalStore(selection.subscribe, read, read);
 };
 const peopleCache = new WeakMap<ReadonlyMap<string, Issue>, WeakMap<User[], User[]>>();
 function cachedPeople(issues: ReadonlyMap<string, Issue>, jiraUsers: User[]): User[] {
