@@ -115,14 +115,75 @@ export function dropSpotAt(y: number, rows: readonly Row[], gap: Gap | null): Dr
   return { key: live.at(-1)!.key, position: "after" };
 }
 
-/** The items `[start, end)` that reach into `top`–`bottom`, from `offsets` (each item's top, then the total height). */
-export function windowOf(offsets: readonly number[], top: number, bottom: number): [number, number] {
-  const count = offsets.length - 1;
-  let start = 0;
-  while (start < count && offsets[start + 1]! < top) start++;
-  let end = start;
-  while (end < count && offsets[end]! < bottom) end++;
-  return [start, end];
+/** Each item's top in a list (`at(count)` is `total`, its height), without an array per item: an unmeasured item takes the
+ *  estimate, so a lookup costs a search among the measured ones that differ from it. */
+export type Offsets = { readonly count: number; readonly total: number; at: (index: number) => number };
+
+const keyIndexes = new WeakMap<readonly string[], Map<string, number>>();
+/** Each key's place in `keys`, built once per keys array. */
+function indexesOf(keys: readonly string[]) {
+  let index = keyIndexes.get(keys);
+  if (!index) {
+    index = new Map();
+    for (let i = 0; i < keys.length; i++) index.set(keys[i]!, i);
+    keyIndexes.set(keys, index);
+  }
+  return index;
+}
+
+/** The offsets of `keys`, each `estimate` tall unless `heights` measured it. */
+export function offsetsOf(keys: readonly string[], heights: ReadonlyMap<string, number>, estimate: number): Offsets {
+  const count = keys.length;
+  const measured: [index: number, delta: number][] = [];
+  if (heights.size) {
+    const index = indexesOf(keys);
+    for (const [key, height] of heights) {
+      const i = index.get(key);
+      if (i !== undefined && height !== estimate) measured.push([i, height - estimate]);
+    }
+  }
+  if (!measured.length) return { count, total: count * estimate, at: (i) => i * estimate };
+  measured.sort((a, b) => a[0] - b[0]);
+  // `before[j]`: what the measured items ahead of the j-th add to the estimate.
+  const places = measured.map(([i]) => i), before: number[] = [];
+  let sum = 0;
+  for (const [, delta] of measured) {
+    before.push(sum);
+    sum += delta;
+  }
+  return {
+    count,
+    total: count * estimate + sum,
+    at: (i) => {
+      let lo = 0, hi = places.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (places[mid]! < i) lo = mid + 1;
+        else hi = mid;
+      }
+      return i * estimate + (lo < places.length ? before[lo]! : sum);
+    },
+  };
+}
+
+/** The items `[start, end)` that reach into `top`–`bottom`. */
+export function windowOf(offsets: Offsets, top: number, bottom: number): [number, number] {
+  const count = offsets.count;
+  // The first item whose bottom reaches `top`, then the first from there whose top reaches `bottom`.
+  let lo = 0, hi = count;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (offsets.at(mid + 1) < top) lo = mid + 1;
+    else hi = mid;
+  }
+  const start = lo;
+  hi = count;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (offsets.at(mid) < bottom) lo = mid + 1;
+    else hi = mid;
+  }
+  return [start, lo];
 }
 
 /** The part of a list's box its scroller shows, relative to the list's top (it may start above 0 or end past the list). */
@@ -140,10 +201,10 @@ const FAR = 1200;
  * it, the viewport's height or twice the scroll step, between 400px and 1200px. `previousTop` is the viewport's last top
  * (its direction and speed); null before the first measure.
  */
-export function rangeFor(offsets: readonly number[], current: readonly [number, number] | null, view: Viewport, previousTop: number | null): [number, number] {
-  const count = offsets.length - 1, total = offsets[count]!;
+export function rangeFor(offsets: Offsets, current: readonly [number, number] | null, view: Viewport, previousTop: number | null): [number, number] {
+  const { count, total } = offsets;
   if (current) {
-    const end = Math.min(current[1], count), from = offsets[Math.min(current[0], end)]!, to = offsets[end]!;
+    const end = Math.min(current[1], count), from = offsets.at(Math.min(current[0], end)), to = offsets.at(end);
     if (from <= Math.max(0, view.top - NEAR) && to >= Math.min(total, view.bottom + NEAR) && from >= view.top - FAR && to <= view.bottom + FAR)
       return [Math.min(current[0], end), end];
   }
@@ -153,13 +214,13 @@ export function rangeFor(offsets: readonly number[], current: readonly [number, 
 }
 
 /** Whether the mounted `range` shows everything the viewport does: if not, moving it can't wait (Linear's urgent update). */
-export function covers(offsets: readonly number[], range: readonly [number, number] | null, view: Viewport) {
-  const count = offsets.length - 1, total = offsets[count]!;
+export function covers(offsets: Offsets, range: readonly [number, number] | null, view: Viewport) {
+  const { count, total } = offsets;
   const top = Math.max(0, view.top), bottom = Math.min(total, view.bottom);
   if (bottom <= top) return true;
   if (!range) return false;
   const end = Math.min(range[1], count);
-  return offsets[Math.min(range[0], end)]! <= top && offsets[end]! >= bottom;
+  return offsets.at(Math.min(range[0], end)) <= top && offsets.at(end) >= bottom;
 }
 
 /**
@@ -234,14 +295,14 @@ export type ListDrop = {
 };
 
 /** The space to leave above each mounted item (`indices`, ascending) so it sits at its offset, then the space below the last. */
-export function flowOf(offsets: readonly number[], indices: readonly number[]): { rows: { index: number; gap: number }[]; tail: number } {
+export function flowOf(offsets: Offsets, indices: readonly number[]): { rows: { index: number; gap: number }[]; tail: number } {
   let cursor = 0;
   const rows = indices.map((index) => {
-    const gap = offsets[index]! - offsets[cursor]!;
+    const gap = offsets.at(index) - offsets.at(cursor);
     cursor = index + 1;
     return { index, gap };
   });
-  return { rows, tail: offsets.at(-1)! - offsets[cursor]! };
+  return { rows, tail: offsets.total - offsets.at(cursor) };
 }
 
 /** The items to render: the window `[start, end)` and every `pinned` index outside it, ascending (DOM order is list order). */
@@ -267,13 +328,15 @@ export function chosenKeys(selectedKeys: ReadonlySet<string> | undefined, select
 /** What the list's collection renderer needs to window it: keys in order, offsets, the range and the keys always rendered. */
 type Window = {
   keys: readonly string[];
-  offsets: readonly number[];
+  offsets: Offsets;
   start: number;
   end: number;
   pinned: readonly (string | null)[];
   footer: ReactNode;
 };
 const WindowContext = createContext<Window | null>(null);
+/** False while the list is hidden: its rows stay mounted but leave the focus registry, so focus goes only to a row on screen. */
+const LiveContext = createContext(true);
 
 type RootProps = ComponentProps<CollectionRenderer["CollectionRoot"]>;
 type CollectionNode = RootProps["collection"] extends Iterable<infer N> ? N : never;
@@ -282,7 +345,8 @@ type CollectionNode = RootProps["collection"] extends Iterable<infer N> ? N : ne
 function WindowRoot({ collection, persistedKeys, renderDropIndicator }: RootProps) {
   const w = use(WindowContext);
   if (!w) throw new Error("The windowed renderer renders inside VirtualGridList");
-  const pinned = [...w.pinned, ...(persistedKeys ?? [])].map((key) => (key == null ? -1 : w.keys.indexOf(String(key))));
+  const index = indexesOf(w.keys);
+  const pinned = [...w.pinned, ...(persistedKeys ?? [])].map((key) => (key == null ? -1 : (index.get(String(key)) ?? -1)));
   const { rows, tail } = flowOf(w.offsets, mountedIndices(w.start, w.end, pinned));
   return (
     <>
@@ -420,32 +484,34 @@ function GridListWindow<T>({
     if (typeof items[0] === "string" && itemKey(items[0]) === items[0]) return items as readonly string[];
     return items.map(itemKey);
   }, [items, itemKey]);
-  const offsets = useMemo(() => {
-    const result = [0];
-    for (let i = 0; i < keys.length; i++) result.push(result[i]! + (heights.get(keys[i]!) ?? estimate));
-    return result;
-  }, [keys, heights, estimate]);
+  const offsets = useMemo(() => offsetsOf(keys, heights, estimate), [keys, heights, estimate]);
   const isShown = shown !== false;
-  const mounted = range ?? (column && isShown && typeof window !== "undefined"
+  // A list that has shown keeps its rows mounted while its screen is hidden (a recent board, board-cache.ts), so showing it
+  // again mounts nothing; one never shown mounts none.
+  const [hasBeenShown, setHasBeenShown] = useState(isShown);
+  if (isShown && !hasBeenShown) setHasBeenShown(true);
+  const mounted = range ?? (column && (isShown || hasBeenShown) && typeof window !== "undefined"
     ? windowOf(offsets, 0, window.innerHeight)
     : null);
   // What the scroll handler reads between renders: the latest offsets, the range last asked for and the viewport's last top.
   const geometry = useRef({ offsets, range: mounted, top: null as number | null, shown: isShown, column });
+  /** False when the list isn't laid out to measure. */
   const measure = () => {
     const node = root.current, parent = scroller.current;
-    if (!node || !parent || !geometry.current.shown || node.offsetParent === null) return;
+    if (!node || !parent || !geometry.current.shown || node.offsetParent === null) return false;
     const rect = node.getBoundingClientRect(), clip = parent.getBoundingClientRect();
     const view = { top: clip.top - rect.top, bottom: clip.bottom - rect.top };
     const g = geometry.current;
     const next = rangeFor(g.offsets, g.range, view, g.top);
     const urgent = !covers(g.offsets, g.range, view);
     g.top = view.top;
-    if (g.range?.[0] === next[0] && g.range[1] === next[1]) return;
+    if (g.range?.[0] === next[0] && g.range[1] === next[1]) return true;
     g.range = next;
     // Rows the viewport already shows can wait for the browser to paint the scroll; a blank viewport can't (Linear's
     // `startTransition` and `flushSync` split).
     if (urgent) setRange(next);
     else startTransition(() => setRange(next));
+    return true;
   };
   useLayoutEffect(() => {
     let parent = root.current!.parentElement;
@@ -466,16 +532,30 @@ function GridListWindow<T>({
   }, []);
   // Every render re-measures before paint, against its own offsets: a layout switch, a collapse or new items never paint a
   // stale window.
+  // What the last render measured against: a render that changes neither (a selection moving through the list) forces no
+  // layout, and the scroll and resize observers still catch a move from outside.
+  const measuredFor = useRef<{ offsets: Offsets; shown: boolean } | null>(null);
   useLayoutEffect(() => {
     const g = geometry.current;
     g.offsets = offsets;
     g.shown = isShown;
     g.column = column;
+    if (!isShown) return;
+    const last = measuredFor.current;
+    if (last?.offsets === offsets && last.shown) return;
     // The starting range already covers a board column's first screen. The resize observer measures it once the browser
     // has laid it out, so the first commit does not force a separate layout just to add overscan.
     if (g.column && g.top === null && !document.body.classList.contains("loaded")) return;
-    measure();
+    measuredFor.current = measure() ? { offsets, shown: true } : null;
   });
+  // A hidden list keeps its rows, so it lets go of focus itself: a row focused as its screen hides would keep React Aria's
+  // focus ring (`data-focus-visible`) on a row no one sees.
+  useLayoutEffect(() => {
+    if (isShown) return;
+    measuredFor.current = null;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && root.current?.contains(active)) active.blur();
+  }, [isShown]);
   // One observer for the list's life, told about each row as it mounts: re-observing every row on every render would report
   // every row again each time.
   const sizes = useRef<{ observer: ResizeObserver; rows: Set<Element> } | null>(null);
@@ -517,8 +597,9 @@ function GridListWindow<T>({
   });
   const count = keys.length;
   const end = mounted ? Math.min(mounted[1], count) : 0, start = mounted ? Math.min(mounted[0], end) : 0;
-  const at = selected === null ? -1 : keys.indexOf(selected);
-  // This list's own selection: another list's selected item never changes this one's React Aria state or window.
+  const at = selected === null || !isShown ? -1 : (indexesOf(keys).get(selected) ?? -1);
+  // This list's own selection: another list's selected item never changes this one's React Aria state or window, and a
+  // hidden list shows none.
   const own = at >= 0 ? selected : null;
   const windowed = useMemo<Window>(
     () => ({ keys, offsets, start, end, pinned: [own, ...dragged], footer }),
@@ -542,7 +623,7 @@ function GridListWindow<T>({
     row(selected)?.scrollIntoView({ block: "nearest" });
   });
 
-  const chosen = useMemo(() => chosenKeys(selectedKeys, own, keys), [selectedKeys, own, keys]);
+  const chosen = useMemo(() => (isShown ? chosenKeys(selectedKeys, own, keys) : NO_KEYS), [isShown, selectedKeys, own, keys]);
   // The drop target under the pointer, from the mounted rows as they sit without the gap opened for the current target.
   const delegate: DropTargetDelegate = {
     getDropTargetFromPoint(_x, y, isValid) {
@@ -595,20 +676,13 @@ function GridListWindow<T>({
   });
 
   // Only mount rows in the visible window (plus selected/focused/dragged pinned rows) into React Aria's collection,
-  // avoiding thousands of offscreen GridListItem fibers and collection nodes on large boards. When the list is on a hidden
-  // board/screen (`!isShown`), unmount its rows immediately while keeping measured heights and scroll position intact.
+  // avoiding thousands of offscreen GridListItem fibers and collection nodes on large boards. A list on a hidden screen keeps
+  // the rows it had, unselected and out of the focus registry (`LiveContext`), so showing it again mounts nothing.
   const draggable = !!drop;
-  const visibleIndices = useMemo(
-    () =>
-      isShown
-        ? mountedIndices(
-            start,
-            end,
-            [own, ...dragged].map((key) => (key == null ? -1 : keys.indexOf(key))),
-          )
-        : [],
-    [isShown, start, end, own, dragged, keys],
-  );
+  const visibleIndices = useMemo(() => {
+    const index = indexesOf(keys);
+    return mountedIndices(start, end, [own, ...dragged].map((key) => (key == null ? -1 : (index.get(key) ?? -1))));
+  }, [start, end, own, dragged, keys]);
   // A row re-renders only when its own selected or dragged state flips; memoising the list keeps hides/scrolls from recreating elements.
   const rows = useMemo(
     () =>
@@ -657,6 +731,7 @@ function GridListWindow<T>({
       }}
     >
       <CollectionRendererContext value={WINDOWED}>
+        <LiveContext value={isShown}>
         <WindowContext value={windowed}>
           <GridList
             ref={list}
@@ -674,6 +749,7 @@ function GridListWindow<T>({
             {rows}
           </GridList>
         </WindowContext>
+        </LiveContext>
       </CollectionRendererContext>
     </div>
   );
@@ -730,15 +806,16 @@ const RowElement = memo(function RowElement<T>({
   const readText = () => text(item);
   const textValue = useSyncExternalStore(subscribeText ?? NOOP_SUBSCRIBE, readText, readText);
   const ariaRef = domProps.ref as Ref<HTMLDivElement> | undefined;
+  const live = use(LiveContext);
   const setRowRef = useCallback((node: HTMLDivElement | null) => {
     const ariaCleanup = assignRef(ariaRef, node);
-    const unregister = registerFocusable({ surface: focusSurface, id }, node);
+    const unregister = live ? registerFocusable({ surface: focusSurface, id }, node) : undefined;
     return () => {
       unregister?.();
       if (typeof ariaCleanup === "function") ariaCleanup();
       else assignRef(ariaRef, null);
     };
-  }, [ariaRef, focusSurface, id]);
+  }, [ariaRef, focusSurface, id, live]);
   return (
     <div
       {...domProps}
