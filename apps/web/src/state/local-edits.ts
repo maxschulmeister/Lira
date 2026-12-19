@@ -1,4 +1,5 @@
 import { replaceEqualDeep } from "@tanstack/query-core";
+import { updateIssueMap } from "@lira/shared/board-membership";
 import type { SearchText } from "@lira/shared/issue-search-text";
 import {
   copyFullField,
@@ -102,7 +103,7 @@ export function patchIssue(key: string, patch: Partial<Issue>) {
       key,
       new Set([...(localFields.get(key) ?? []), ...Object.keys(patch).filter(isIssueField), "updated"]),
     );
-    set({ issues: new Map(state.issues).set(key, { ...i, ...patch, updated: now() }) });
+    set({ issues: updateIssueMap(state.issues, [[key, { ...i, ...patch, updated: now() }]]) });
   }
 }
 /** Edits fields of the issue's full record (description, comments). */
@@ -229,7 +230,8 @@ export function mergeProperties(entries: PropertyEntries, authoritative = false)
 
 export function mergePropertiesDelta(entries: PropertyEntries, removed: string[]) {
   const state = get();
-  let issues: Map<string, Issue> | undefined;
+  const updates: [string, Issue][] = [],
+    removals: string[] = [];
   const stale: string[] = [],
     deleted: string[] = [];
   for (const [key, entry] of Object.entries(entries)) {
@@ -264,7 +266,7 @@ export function mergePropertiesDelta(entries: PropertyEntries, removed: string[]
         if (changedKeys.has(key) || creatingIssue()) heldEntries.add(key);
         else {
           heldEntries.delete(key);
-          (issues ??= new Map(state.issues)).set(key, internIssue(extra));
+          updates.push([key, internIssue(extra)]);
         }
       }
       continue;
@@ -286,7 +288,7 @@ export function mergePropertiesDelta(entries: PropertyEntries, removed: string[]
       delete extra.started;
     }
     const next = replaceEqualDeep(issue, internIssue({ ...issue, ...extra }));
-    if (next !== issue) (issues ??= new Map(state.issues)).set(key, next);
+    if (next !== issue) updates.push([key, next]);
   }
   // Issues deleted in Jira, or moved off every board. Writes still in flight keep theirs.
   for (const key of removed) {
@@ -299,7 +301,7 @@ export function mergePropertiesDelta(entries: PropertyEntries, removed: string[]
         heldRemovals.delete(key);
         if (!state.issues.has(key)) continue;
         // Gone from Jira, so its local overrides go too; a saved tombstone would otherwise send a delete after reload.
-        (issues ??= new Map(state.issues)).delete(key);
+        removals.push(key);
         changedKeys.delete(key);
 
         localFields.delete(key);
@@ -309,6 +311,7 @@ export function mergePropertiesDelta(entries: PropertyEntries, removed: string[]
     }
   }
   for (const key of stale) needsFullRefresh.add(key);
+  const issues = updates.length || removals.length ? updateIssueMap(state.issues, updates, removals) : undefined;
   return { issues, deleted, stale };
 }
 
@@ -392,7 +395,7 @@ export function mergeFull(key: string, record: Full) {
     const next = replaceEqualDeep(issue, candidate);
     set({
       full: withBoundedFull(state.full, key, full, state.selected),
-      ...(next !== issue ? { issues: new Map(state.issues).set(key, next) } : {}),
+      ...(next !== issue ? { issues: updateIssueMap(state.issues, [[key, next]]) } : {}),
     });
   }
 }
@@ -503,9 +506,7 @@ export function adoptJira(
   if (result.issue === null) {
     // Gone from Jira (deleted there, or by this write).
     if (issue && !createdKeys.has(key)) {
-      const issues = new Map(state.issues);
-      issues.delete(key);
-      set({ issues });
+      set({ issues: updateIssueMap(state.issues, [], [key]) });
       return key;
     }
     return;
@@ -530,9 +531,7 @@ export function adoptJira(
     if (activity !== issue.activity) next.activity = [...activity];
   }
   const full = state.full.get(key),
-    patch: { issues: Map<string, Issue>; full?: Map<string, Full> } = {
-      issues: new Map(state.issues),
-    };
+    patch: { issues?: Map<string, Issue>; full?: Map<string, Full> } = {};
   if (result.full?.remotelinks)
     next.resources = withJiraLinks(issue.resources, result.full.remotelinks, true);
   if (full && result.full) {
@@ -567,7 +566,7 @@ export function adoptJira(
       states,
     );
   }
-  patch.issues.set(key, next);
+  patch.issues = updateIssueMap(state.issues, [[key, next]]);
   set(patch);
   queueSave();
 }

@@ -43,6 +43,68 @@ export function issuesForBoard(issues: ReadonlyMap<string, Issue>, board: number
   return byBoard.get(board) ?? EMPTY_ISSUES;
 }
 
+/** Past this many changed issues, patching each touched board costs more than partitioning once on the next read. */
+const INCREMENTAL_LIMIT = 64;
+
+/**
+ * A new issues Map with `updates` set and `removals` deleted. When the old Map's boards were already partitioned, the new
+ * Map's are filled in from them: a board no changed issue sits on (before or after) keeps its array by reference, and a
+ * touched board gets a copy with only the changed issues swapped, so one edit never re-partitions every issue. An issue that
+ * stays on a board keeps its place; one that joins a board goes last.
+ */
+export function updateIssueMap(
+  prev: ReadonlyMap<string, Issue>,
+  updates: Iterable<readonly [string, Issue]>,
+  removals: Iterable<string> = [],
+): Map<string, Issue> {
+  const next = new Map(prev);
+  const changes: [before: Issue | undefined, after: Issue | undefined][] = [];
+  for (const [key, issue] of updates) {
+    const before = next.get(key);
+    next.set(key, issue);
+    if (before !== issue) changes.push([before, issue]);
+  }
+  for (const key of removals) {
+    const before = next.get(key);
+    if (next.delete(key) && before) changes.push([before, undefined]);
+  }
+  const prevBuckets = boardBucketsCache.get(prev);
+  if (prevBuckets && changes.length <= INCREMENTAL_LIMIT) boardBucketsCache.set(next, patchBuckets(prevBuckets, changes));
+  return next;
+}
+
+function patchBuckets(prev: Map<number, Issue[]>, changes: [Issue | undefined, Issue | undefined][]): Map<number, Issue[]> {
+  const byBoard = new Map(prev);
+  const copied = new Set<number>();
+  const bucket = (id: number) => {
+    let list = byBoard.get(id);
+    if (!copied.has(id)) {
+      copied.add(id);
+      byBoard.set(id, (list = list ? list.slice() : []));
+    }
+    return list!;
+  };
+  const at = (list: Issue[], issue: Issue) => {
+    const n = list.indexOf(issue);
+    return n >= 0 ? n : list.findIndex((i) => i.key === issue.key);
+  };
+  for (const [before, after] of changes) {
+    if (before)
+      for (const id of before.boards) {
+        const list = bucket(id),
+          n = at(list, before);
+        if (!after?.boards.includes(id)) {
+          if (n >= 0) list.splice(n, 1);
+        } else if (n >= 0) list[n] = after;
+        else list.push(after);
+      }
+    if (after)
+      for (const id of after.boards) if (!before?.boards.includes(id)) bucket(id).push(after);
+  }
+  for (const id of copied) if (!byBoard.get(id)!.length) byBoard.delete(id);
+  return byBoard;
+}
+
 /** The one board an issue opens on and takes its statuses from: the board being viewed when that holds it, else the first that
  *  does in the sidebar's order, else (an issue no configured board holds, such as one only linked from a board issue) the board
  *  being viewed. */
