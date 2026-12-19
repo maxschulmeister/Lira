@@ -72,3 +72,28 @@ test("qa-list-4: a boot read the browser parks ends in the boot error with Retry
     app.stop();
   }
 });
+
+test("startup DB migration response puts appMachine into waiting='migrating' without falling back to /api/client", async () => {
+  const { loadApp } = await import("./app-load");
+  const { appMachine } = await import("./machines");
+  const requested: string[] = [];
+  Object.defineProperty(globalThis, "fetch", {
+    configurable: true,
+    value: async (input: RequestInfo | URL) => {
+      requested.push(String(input));
+      return Response.json({
+        migrating: { label: "Updating local database", completed: 50, total: 200 },
+      });
+    },
+  });
+  const app = createActor(appMachine.provide({ actors: { load: loadApp } })).start();
+  try {
+    app.send({ type: "load", deadline: 500 });
+    await waitFor(app, (s) => s.matches("failed"));
+    expect(app.getSnapshot().context.waiting).toBe("migrating");
+    expect(app.getSnapshot().context.error).toBe("Updating local database (50 of 200)");
+    expect(requested).toEqual(["/api/boot"]);
+  } finally {
+    app.stop();
+  }
+});

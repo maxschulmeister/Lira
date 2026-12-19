@@ -9,7 +9,7 @@ import type { InboxContext } from "@lira/shared/inbox-context";
 import type { Board, JiraAttachment, JiraOptions, User } from "@lira/shared/issue-model";
 import { localApiRoutes, localOnly } from "@lira/shared/local-request";
 import { isAppKey, sprintWriteKey, type Op } from "@lira/shared/jira-ops";
-import type { PropertyPoll, ServerEvent } from "@lira/shared/property-poll";
+import type { MigrationStatus, PropertyPoll, ServerEvent } from "@lira/shared/property-poll";
 import { columnInScope, isBacklog } from "@lira/shared/view-model";
 import { ISSUE_STREAM_TYPE } from "@lira/shared/issue-boot";
 import type { propertyFeed } from "./property-feed";
@@ -176,6 +176,7 @@ export type RuntimeRoutesDeps<Index> = {
   };
   clientInfo: () => Promise<{ site: string; user: User; namespace: string }>;
   syncHealth: () => unknown;
+  migration?: () => MigrationStatus | undefined;
   syncStats?: () => unknown;
   inbox: {
     activity?: ReturnType<typeof createNotificationActivity>;
@@ -364,6 +365,10 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
     }),
     "/api/boot": {
       GET: localOnly(async () => {
+        const migrating = deps.migration?.();
+        if (migrating) {
+          return Response.json({ migrating }, { headers: { "Cache-Control": "no-store" } });
+        }
         try {
           const info = await deps.clientInfo();
           const boards = deps.boards.list();
@@ -388,6 +393,10 @@ export function createRuntimeRoutes<Index>(deps: RuntimeRoutesDeps<Index>) {
       }),
     },
     "/api/client": localOnly(async () => {
+      const migrating = deps.migration?.();
+      if (migrating) {
+        return Response.json({ migrating }, { headers: { "Cache-Control": "no-store" } });
+      }
       try {
         return Response.json({
           ...(await deps.clientInfo()),

@@ -68,11 +68,11 @@ export function createPropertyCache({ db, jira, boards, maxAgeMs, policy = SYNC_
     const due = db
       .query<{ key: string; linksOnly: number }, [number, number, string, number, number, string]>(
         `SELECT i.key,
-          (p.key IS NOT NULL AND p.source_updated = json_extract(i.slim,'$.updated') AND p.synced >= ?
-            AND NOT (json_array_length(p.data,'$.errors') > 0 AND p.synced < ?) AND i.key IN (SELECT value FROM json_each(?))) AS linksOnly
+          (p.key IS NOT NULL AND p.source_updated = i.updated AND p.synced >= ?
+            AND NOT (instr(p.data, '"errors"') > 0 AND json_array_length(p.data,'$.errors') > 0 AND p.synced < ?) AND i.key IN (SELECT value FROM json_each(?))) AS linksOnly
         FROM issues i LEFT JOIN issue_properties p ON p.key=i.key
-      WHERE p.key IS NULL OR p.source_updated != json_extract(i.slim,'$.updated') OR p.synced < ?
-        OR (json_array_length(p.data,'$.errors') > 0 AND p.synced < ?)
+      WHERE p.key IS NULL OR p.source_updated != i.updated OR p.synced < ?
+        OR (instr(p.data, '"errors"') > 0 AND json_array_length(p.data,'$.errors') > 0 AND p.synced < ?)
         OR i.key IN (SELECT value FROM json_each(?))`,
       )
       .all(
@@ -95,7 +95,7 @@ export function createPropertyCache({ db, jira, boards, maxAgeMs, policy = SYNC_
       for (const row of linksOnly) {
         const old = db
           .query<{ source_updated: string }, [string]>(`SELECT p.source_updated FROM issue_properties p
-            JOIN issues i ON i.key = p.key WHERE p.key = ? AND p.source_updated = json_extract(i.slim,'$.updated')`)
+            JOIN issues i ON i.key = p.key WHERE p.key = ? AND p.source_updated = i.updated`)
           .get(row.key);
         if (!old) {
           pending--;
@@ -107,7 +107,7 @@ export function createPropertyCache({ db, jira, boards, maxAgeMs, policy = SYNC_
         }).then(remoteLinkData, () => undefined);
         const current = db
           .query<{ data: string }, [string, string]>(`SELECT p.data FROM issue_properties p JOIN issues i ON i.key = p.key
-            WHERE p.key = ? AND p.source_updated = ? AND p.source_updated = json_extract(i.slim,'$.updated')`)
+            WHERE p.key = ? AND p.source_updated = ? AND p.source_updated = i.updated`)
           .get(row.key, old.source_updated);
         if (current) save(row.key, old.source_updated, { ...JSON.parse(current.data), ...links });
         pending--;
@@ -226,8 +226,8 @@ export function createPropertyCache({ db, jira, boards, maxAgeMs, policy = SYNC_
 const recentlyTouched = (db: Database, policy: SyncPolicy, now = Date.now()): string[] =>
   db
     .query<{ key: string; updated: string; synced: number }, [number]>(
-      `SELECT p.key,json_extract(i.slim,'$.updated') AS updated,p.synced FROM issue_properties p JOIN issues i ON i.key=p.key
-    WHERE p.synced < ? AND p.source_updated = json_extract(i.slim,'$.updated')`,
+      `SELECT p.key,i.updated AS updated,p.synced FROM issue_properties p JOIN issues i ON i.key=p.key
+    WHERE p.synced < ? AND p.source_updated = i.updated`,
     )
     .all(now - policy.recentRecheckMs.min)
     .filter((r) => recentlyTouchedDue(policy, Date.parse(r.updated), r.synced, now))

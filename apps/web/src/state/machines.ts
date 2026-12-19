@@ -120,13 +120,21 @@ function uiPatch(context: UiContext, event: UiEvent): Partial<UiContext> {
 export const LOAD_RETRY_MS = (attempt: number) => Math.min(30_000, 1000 * 2 ** attempt);
 /** How often the boot screen re-reads a first sync's progress. */
 export const SYNC_WAIT_MS = 2000;
-/** Thrown by a load that must wait (the first sync is still reading the boards): not an error, re-checked every SYNC_WAIT_MS. */
-export class StillSyncing extends Error {}
+export type WaitReason = false | "syncing" | "migrating";
+/** Thrown by a load that must wait (the first sync is still reading the boards, or a local DB migration is running):
+ *  not an error, re-checked every SYNC_WAIT_MS. */
+export class StillSyncing extends Error {
+  readonly reason: "syncing" | "migrating";
+  constructor(message: string, reason: "syncing" | "migrating" = "syncing") {
+    super(message);
+    this.reason = reason;
+  }
+}
 export const appMachine = setup({
   types: {} as {
     /** `error`: the last failed load's reason, kept while a retry runs so the boot screen never empties (BJ-277); `waiting`:
-     *  it was a StillSyncing. Both clear once a load succeeds. */
-    context: { error: string; attempt: number; waiting: boolean };
+     *  why it is waiting (StillSyncing). Both clear once a load succeeds. */
+    context: { error: string; attempt: number; waiting: WaitReason };
     /** `deadline`: how long this load's boot reads may wait; a test shortens it, the app leaves it to app-load's default. */
     events: { type: "load"; deadline?: number } | { type: "reload" };
   },
@@ -148,7 +156,7 @@ export const appMachine = setup({
         onError: {
           target: "failed",
           actions: assign({
-            waiting: ({ event }) => event.error instanceof StillSyncing,
+            waiting: ({ event }) => (event.error instanceof StillSyncing ? event.error.reason : false),
             attempt: ({ context, event }) =>
               event.error instanceof StillSyncing ? 0 : context.attempt + 1,
             error: ({ event }) =>

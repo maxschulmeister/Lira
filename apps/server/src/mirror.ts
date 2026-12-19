@@ -5,7 +5,7 @@ import { JiraError, type JiraRequest } from "./jira";
 import { jiraProblem } from "./jira-problem";
 import { boardFromInput, boardProject, withoutAddedBoard, type Configuration } from "./config";
 import type { Board, Sprint } from "@lira/shared/issue-model";
-import type { ServerEvent, SseDeltaPayload } from "@lira/shared/property-poll";
+import type { MigrationStatus, ServerEvent, SseDeltaPayload } from "@lira/shared/property-poll";
 import { detailCache } from "./detail-cache";
 import { historyCache, readHistory } from "./issue-history";
 import { gitHubClient, gitHubConfiguration, gitHubToken } from "./github-pull-requests";
@@ -75,8 +75,14 @@ export function createMirror({ configuration, jira, cacheFile, userFile, saveAdd
   lifetime.onDispose(() => db.close());
   // Every open tab re-reads the views when one changes; `notify` is defined below and only runs after a write.
   configureCacheDatabase(db);
+  let migration: MigrationStatus | undefined;
   /** Issues and the boards that hold them (an issue is on every board whose filter holds it). */
-  const store = issueStore(db);
+  const store = issueStore(db, (progress) => {
+    migration = progress.completed < progress.total
+      ? { label: progress.label, completed: progress.completed, total: progress.total }
+      : undefined;
+  });
+  migration = undefined;
   /** Bumped when every board needs a full sync on its next turn: "5" came with per-board membership, whose migration kept only
    *  the last board's claim to a shared issue. */
   const fieldVersion = () => JSON.stringify(["6", projection.sprint]);
@@ -365,11 +371,13 @@ export function createMirror({ configuration, jira, cacheFile, userFile, saveAdd
     if (before !== after) notify();
   }
   /** What the app shows about syncing (board-sync.ts `syncHealthOf`). */
-  const syncHealth = () =>
-    syncHealthOf(
+  const syncHealth = () => {
+    const base = syncHealthOf(
       BOARDS.map((id) => ({ id, ...boardSync.get(id) })),
       (board) => !!getMeta(`full:${board}`),
     );
+    return migration ? { ...base, migrating: migration } : base;
+  };
 
   const feed = propertyFeed({
     store,
@@ -645,12 +653,22 @@ export function createMirror({ configuration, jira, cacheFile, userFile, saveAdd
     await readProjection();
     // Expand existing cached rows immediately; a subsequent full sync fetches newly requested fields.
     if (getMeta("slim-version") !== SLIM_VERSION) {
-      db.transaction(() => {
-        const rows = db.query<{ key: string; full: string }, []>("SELECT key, full FROM issues");
-        for (const row of rows.iterate())
-          store.replaceSlim(row.key, pullRequestMirror.project(JSON.parse(row.full), store.boardsOf(row.key)));
-        setMeta("slim-version", SLIM_VERSION);
-      })();
+      const total = db.query<{ n: number }, []>("SELECT count(*) AS n FROM issues").get()!.n;
+      if (total) migration = { label: "Updating local database", completed: 0, total };
+      try {
+        db.transaction(() => {
+          const rows = db.query<{ key: string; full: string }, []>("SELECT key, full FROM issues");
+          let completed = 0;
+          for (const row of rows.iterate()) {
+            store.replaceSlim(row.key, pullRequestMirror.project(JSON.parse(row.full), store.boardsOf(row.key)));
+            completed++;
+            if (total) migration = { label: "Updating local database", completed, total };
+          }
+          setMeta("slim-version", SLIM_VERSION);
+        })();
+      } finally {
+        migration = undefined;
+      }
     }
     forgetDroppedBoards();
     feed.configure();
@@ -829,7 +847,7 @@ export function createMirror({ configuration, jira, cacheFile, userFile, saveAdd
     (key) =>
       db
         .query<{ updated: string }, [string]>(
-          "SELECT json_extract(slim,'$.updated') AS updated FROM issues WHERE key = ?",
+          "SELECT updated FROM issues WHERE key = ?",
         )
         .get(key)?.updated,
   );
@@ -900,7 +918,7 @@ export function createMirror({ configuration, jira, cacheFile, userFile, saveAdd
 
   return {
     BOARDS, estimates: () => ESTIMATES, ledger, notificationActivity, inboxEnrichment, userData, views,
-    syncHealth, issues, streamIssues, properties, searchText,
+    syncHealth, migration: () => migration, issues, streamIssues, properties, searchText,
     ftsSearch: (q: string, limit?: number) => store.ftsSearch(BOARDS, q, limit), syncStats, watch, start, boards, addBoard,
     removeBoard, sprintsChanged, boardsOf: (key: string) => store.boardsOf(key), issue, workflowPlace, history, pullRequests, refresh, avatar, favicon, media,
     smartLinkDetails, clientInfo, options,

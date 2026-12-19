@@ -12,23 +12,53 @@ export type PropertyRow = {
   comment_text?: string;
 };
 
-/** Separates heavy search text (`description`, `commentText`) out of the `slim` JSON blob so boot/property scans stay small. */
-function splitSlim(slim: unknown): { slim: string; hasText: boolean; description: string; commentText: string } {
-  if (!slim || typeof slim !== "object" || Array.isArray(slim))
-    return { slim: JSON.stringify(slim), hasText: false, description: "", commentText: "" };
-  const record = slim as Record<string, unknown>;
-  const hasDesc = Object.hasOwn(record, "description");
-  const hasComment = Object.hasOwn(record, "commentText");
-  if (!hasDesc && !hasComment)
-    return { slim: JSON.stringify(slim), hasText: false, description: "", commentText: "" };
-  const { description, commentText, ...rest } = record;
+const indexedFields = {
+  updated: "$.updated",
+  status: "$.status",
+  rank: "$.rank",
+  priority: "$.priority",
+  assignee_id: "$.assignee.id",
+  project_key: "$.project.key",
+} as const;
+
+const indexedColumns = Object.keys(indexedFields);
+const indexedSchema = indexedColumns.map((column) => `${column} TEXT NOT NULL DEFAULT ''`).join(", ");
+const indexedBindings = indexedColumns.map((column) => `$${column}`).join(", ");
+const indexedAssignments = indexedColumns.map((column) => `${column} = $${column}`).join(", ");
+const text = (value: unknown) => typeof value === "string" ? value : "";
+
+/** Separates heavy search text from slim JSON and extracts the fields indexed by SQLite. */
+function splitSlim(slim: unknown) {
+  const record = slim && typeof slim === "object" && !Array.isArray(slim)
+    ? (slim as {
+        description?: unknown; commentText?: unknown; updated?: unknown; status?: unknown; rank?: unknown;
+        priority?: unknown; assignee?: { id?: unknown }; project?: { key?: unknown };
+      })
+    : undefined;
+  const hasText = !!record && (Object.hasOwn(record, "description") || Object.hasOwn(record, "commentText"));
+  const { description, commentText, ...rest } = hasText ? record : {};
   return {
-    slim: JSON.stringify(rest),
-    hasText: true,
-    description: typeof description === "string" ? description : "",
-    commentText: typeof commentText === "string" ? commentText : "",
+    slim: JSON.stringify(hasText ? rest : slim),
+    hasText,
+    description: text(description),
+    commentText: text(commentText),
+    indexed: {
+      updated: text(record?.updated),
+      status: text(record?.status),
+      rank: text(record?.rank),
+      priority: text(record?.priority),
+      assignee_id: text(record?.assignee?.id),
+      project_key: text(record?.project?.key),
+    },
   };
 }
+
+export type IssueMigrationProgress = {
+  phase: "migrating";
+  label: string;
+  completed: number;
+  total: number;
+};
 
 type Held<Row> = Row & { held: string | null };
 
@@ -44,18 +74,18 @@ type Held<Row> = Row & { held: string | null };
  * This is the one place membership is decided. Reads send each issue with `boards`: the configured boards that hold it, in the
  * sidebar's order.
  */
-export function issueStore(db: Database) {
-  migrateIssueStore(db);
+export function issueStore(db: Database, onProgress?: (progress: IssueMigrationProgress) => void) {
+  migrateIssueStore(db, onProgress);
   migrateIssueRevisions(db);
   const ftsSearch = createFtsSearch(db);
   const upsert = db.query(
     // A poll page fetched before a write must not replace the newer row the write's refresh saved.
-    `INSERT INTO issues (key, slim, full, description, comment_text) VALUES ($key, $slim, $full, $description, $comment_text)
+    `INSERT INTO issues (key, slim, full, description, comment_text, ${indexedColumns.join(", ")})
+     VALUES ($key, $slim, $full, $description, $comment_text, ${indexedBindings})
      ON CONFLICT(key) DO UPDATE SET
-       slim=CASE WHEN COALESCE(json_extract(excluded.slim,'$.updated'),'')>=COALESCE(json_extract(issues.slim,'$.updated'),'') THEN excluded.slim ELSE issues.slim END,
-       full=CASE WHEN COALESCE(json_extract(excluded.slim,'$.updated'),'')>=COALESCE(json_extract(issues.slim,'$.updated'),'') THEN excluded.full ELSE issues.full END,
-       description=CASE WHEN COALESCE(json_extract(excluded.slim,'$.updated'),'')>=COALESCE(json_extract(issues.slim,'$.updated'),'') THEN excluded.description ELSE issues.description END,
-       comment_text=CASE WHEN COALESCE(json_extract(excluded.slim,'$.updated'),'')>=COALESCE(json_extract(issues.slim,'$.updated'),'') THEN excluded.comment_text ELSE issues.comment_text END`,
+       slim = excluded.slim, full = excluded.full, description = excluded.description, comment_text = excluded.comment_text,
+       ${indexedColumns.map((column) => `${column} = excluded.${column}`).join(", ")}
+     WHERE excluded.updated >= issues.updated`,
   );
   const member = db.query<{ seen: number }, [string, number]>("SELECT seen FROM issue_boards WHERE key = ? AND board = ?");
   const see = db.query(
@@ -63,48 +93,54 @@ export function issueStore(db: Database) {
      ON CONFLICT(key, board) DO UPDATE SET seen = excluded.seen WHERE seen < excluded.seen`,
   );
   const boardsOfKey = db.query<{ board: number }, [string]>("SELECT board FROM issue_boards WHERE key = ? ORDER BY board");
-  const updatedOf = db.query<{ updated: string | null }, [string]>(
-    "SELECT json_extract(slim,'$.updated') AS updated FROM issues WHERE key = ?",
+  const updatedOf = db.query<{ updated: string }, [string]>("SELECT updated FROM issues WHERE key = ?");
+  const updateSlim = db.query(`UPDATE issues SET slim = $slim, ${indexedAssignments} WHERE key = $key`);
+  const updateSlimWithText = db.query(
+    `UPDATE issues SET slim = $slim, ${indexedAssignments}, description = $description, comment_text = $comment_text WHERE key = $key`,
   );
-  const updateSlim = db.query("UPDATE issues SET slim = ? WHERE key = ?");
-  const updateSlimWithText = db.query("UPDATE issues SET slim = ?, description = ?, comment_text = ? WHERE key = ?");
   const boardsOf = (key: string) => boardsOfKey.all(key).map((r) => r.board);
   const inList = (boards: readonly number[]) => boards.map((b) => Number(b)).filter(Number.isFinite).join(",") || "NULL";
   const heldBy = (boards: string) =>
     `(SELECT group_concat(m.board) FROM issue_boards m WHERE m.key = i.key AND m.board IN (${boards})) AS held`;
   const visible = (boards: string) =>
-    `EXISTS (SELECT 1 FROM issue_boards m WHERE m.key = i.key AND m.board IN (${boards}))
-     OR NOT EXISTS (SELECT 1 FROM issue_boards m WHERE m.key = i.key)`;
+    `COALESCE((SELECT max((m.board IN (${boards})) IS TRUE) FROM issue_boards m WHERE m.key = i.key), 1)`;
   const boardOrder = (boards: readonly number[]) => new Map(boards.map((b, i) => [b, i]));
   const orderedBoards = (held: string | null, order: ReadonlyMap<number, number>) => {
     if (!held) return [];
     if (!held.includes(",")) return [Number(held)];
     return held.split(",").map(Number).sort((a, b) => order.get(a)! - order.get(b)!);
   };
-  const membershipCte = (ids: string) =>
-    `WITH memberships AS (SELECT key, group_concat(CASE WHEN board IN (${ids}) THEN board END) AS held FROM issue_boards GROUP BY key)`;
-  /** Each issue on one of `boards`, and every issue kept on no board, with the boards that hold it in `boards`' order. */
-  const listed = <Row extends { key: string; slim: string }>(boards: readonly number[], columns: string, join = "") => {
+  const listedRows = <Row>(boards: readonly number[], columns: string, join = "") =>
+    db.query<Held<Row>, []>(
+      `SELECT ${columns}, group_concat(CASE WHEN m.board IN (${inList(boards)}) THEN m.board END) AS held
+       FROM issues i ${join}
+       LEFT JOIN issue_boards m ON m.key = i.key
+       GROUP BY i.rowid
+       HAVING held IS NOT NULL OR count(m.board) = 0`,
+    ).all();
+  const boardProjection = (boards: readonly number[]) => {
     const order = boardOrder(boards);
-    const ids = inList(boards);
-    const raw = db
-      .query<Held<Row>, []>(
-        `${membershipCte(ids)}
-         SELECT ${columns}, m.held
-         FROM issues i ${join}
-         LEFT JOIN memberships m ON m.key = i.key
-         WHERE m.held IS NOT NULL OR m.key IS NULL`,
-      )
-      .all();
-    const out: (Row & { boards: number[] })[] = [];
-    for (let i = 0; i < raw.length; i++) {
-      const row = raw[i]! as Held<Row> & { boards?: number[] };
-      const b = orderedBoards(row.held, order);
-      row.boards = b;
-      row.slim = withBoards(row.slim, b);
-      out.push(row as unknown as Row & { boards: number[] });
+    const cache = new Map<string | null, { boards: number[]; prefix: string }>();
+    return (held: string | null) => {
+      let projection = cache.get(held);
+      if (!projection) {
+        const boards = orderedBoards(held, order);
+        projection = { boards, prefix: `{"boards":${JSON.stringify(boards)}` };
+        cache.set(held, projection);
+      }
+      return projection;
+    };
+  };
+  /** Each issue on one of `boards`, and every issue kept on no board, with the boards that hold it in `boards`' order. */
+  const listed = <Row extends { key: string; slim: string }>(boards: readonly number[], columns: string, join: string) => {
+    const project = boardProjection(boards);
+    const raw = listedRows<Row>(boards, columns, join) as (Held<Row> & { boards: number[] })[];
+    for (const row of raw) {
+      const { prefix, boards } = project(row.held);
+      row.boards = boards.slice();
+      row.slim = prefixSlim(prefix, row.slim);
     }
-    return out;
+    return raw;
   };
   const revision = db.query<{ revision: number; minRevision: number }, []>(
     "SELECT revision, min_revision AS minRevision FROM mirror_revision WHERE id = 1",
@@ -146,12 +182,14 @@ export function issueStore(db: Database) {
         full: JSON.stringify(row.full),
         description: split.description,
         comment_text: split.commentText,
+        ...split.indexed,
       });
     },
     replaceSlim(key: string, slim: unknown) {
       const split = splitSlim(slim);
-      if (split.hasText) updateSlimWithText.run(split.slim, split.description, split.commentText, key);
-      else updateSlim.run(split.slim, key);
+      const fields = { key, slim: split.slim, ...split.indexed };
+      if (split.hasText) updateSlimWithText.run({ ...fields, description: split.description, comment_text: split.commentText });
+      else updateSlim.run(fields);
     },
     updated: (key: string) => updatedOf.get(key)?.updated ?? "",
     boardsOf,
@@ -202,10 +240,9 @@ export function issueStore(db: Database) {
         )
         .all(board),
     projectKeys: () =>
-      db.query<{ key: string | null }, []>("SELECT DISTINCT json_extract(slim,'$.project.key') AS key FROM issues")
+      db.query<{ project_key: string }, []>("SELECT DISTINCT project_key FROM issues WHERE project_key <> ''")
         .all()
-        .map((row) => row.key)
-        .filter((key): key is string => !!key),
+        .map((row) => row.project_key),
     rowsByKeys: (keys: string[]) =>
       keys.length
         ? db
@@ -216,13 +253,23 @@ export function issueStore(db: Database) {
         : [],
     /** Every issue on the configured `boards`, and every issue kept on no board, as JSON with its `boards`. Issues only on other
      *  boards (removed from the sidebar, until the next start forgets them) are left out. */
-    slims: (boards: readonly number[]) => listed<{ key: string; slim: string }>(boards, "i.key, i.slim").map((r) => r.slim),
+    slims(boards: readonly number[]) {
+      const project = boardProjection(boards);
+      return listedRows<{ slim: string }>(boards, "i.slim").map(({ slim, held }) => prefixSlim(project(held).prefix, slim));
+    },
     searchText(boards: readonly number[], key?: string): SearchTextEntries {
       const rows = db.query<{ key: string; description: string; comments: string }, string[]>(
         `SELECT i.key, i.description, i.comment_text AS comments
          FROM issues i WHERE ${key === undefined ? "" : "i.key = ? AND "}(${visible(inList(boards))}) AND (i.description <> '' OR i.comment_text <> '')`,
       ).all(...(key === undefined ? [] : [key]));
-      return Object.fromEntries(rows.map(({ key, description, comments }) => [key, [description, comments]]));
+      const entries: SearchTextEntries = {};
+      for (const { key, description, comments } of rows) {
+        if (key === "__proto__") Object.defineProperty(entries, key, {
+          value: [description, comments], enumerable: true, configurable: true, writable: true,
+        });
+        else entries[key] = [description, comments];
+      }
+      return entries;
     },
     /** Enrichment progress computed directly in SQLite without reading or parsing every slim row in JS. */
     propertyProgress(boards: readonly number[]) {
@@ -230,8 +277,9 @@ export function issueStore(db: Database) {
         .query<{ total: number; pending: number; errors: number }, []>(
           `SELECT
              count(*) AS total,
-             COALESCE(sum(CASE WHEN p.source_updated IS NULL OR p.source_updated <> COALESCE(json_extract(i.slim, '$.updated'), '') THEN 1 ELSE 0 END), 0) AS pending,
-             COALESCE(sum(CASE WHEN p.source_updated = COALESCE(json_extract(i.slim, '$.updated'), '') AND COALESCE(json_array_length(p.data, '$.errors'), 0) > 0 THEN 1 ELSE 0 END), 0) AS errors
+             COALESCE(sum(CASE WHEN p.source_updated IS NULL OR p.source_updated <> i.updated THEN 1 ELSE 0 END), 0) AS pending,
+             COALESCE(sum(CASE WHEN p.source_updated = i.updated AND instr(p.data, '"errors"') > 0
+               THEN CASE WHEN json_array_length(p.data, '$.errors') > 0 THEN 1 ELSE 0 END ELSE 0 END), 0) AS errors
            FROM issues i
            LEFT JOIN issue_properties p ON p.key = i.key
            WHERE ${visible(inList(boards))}`,
@@ -295,17 +343,18 @@ export function configureCacheDatabase(db: Database) {
 }
 
 /** The issue's stored JSON with the boards that hold it. */
+const prefixSlim = (prefix: string, slim: string) => `${prefix}${slim === "{}" ? "" : ","}${slim.slice(1)}`;
 export const withBoards = (slim: string, boards: readonly number[]) =>
-  `{"boards":${JSON.stringify(boards)}${slim === "{}" ? "" : ","}${slim.slice(1)}`;
+  prefixSlim(`{"boards":${JSON.stringify(boards)}`, slim);
 
 /**
  * Creates the issue tables, and moves a cache from before per-board membership (one `board` and `seen` on each issue, which the
  * last board to sync overwrote) onto `issue_boards`, keeping every row. Idempotent. Returns whether it moved an old cache: that
  * one kept only the last board's claim to a shared issue, so every board needs a full sync to find the rest.
  */
-export function migrateIssueStore(db: Database) {
+export function migrateIssueStore(db: Database, onProgress?: (progress: IssueMigrationProgress) => void) {
   db.run(
-    "CREATE TABLE IF NOT EXISTS issues (key TEXT PRIMARY KEY, slim TEXT NOT NULL, full TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', comment_text TEXT NOT NULL DEFAULT '')",
+    `CREATE TABLE IF NOT EXISTS issues (key TEXT PRIMARY KEY, slim TEXT NOT NULL, full TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', comment_text TEXT NOT NULL DEFAULT '', ${indexedSchema})`,
   );
   db.run(
     "CREATE TABLE IF NOT EXISTS issue_boards (key TEXT NOT NULL, board INTEGER NOT NULL, seen INTEGER NOT NULL, PRIMARY KEY (key, board)) WITHOUT ROWID",
@@ -328,6 +377,28 @@ export function migrateIssueStore(db: Database) {
       );
     })();
   }
+  db.transaction(() => {
+    const missing = indexedColumns.filter((column) => !columns.includes(column));
+    if (missing.length) {
+      const total = db.query<{ n: number }, []>("SELECT count(*) AS n FROM issues").get()!.n;
+      const report = (completed: number) => {
+        if (total) onProgress?.({ phase: "migrating", label: "Updating local database", completed, total });
+      };
+      report(0);
+      for (const column of missing) db.run(`ALTER TABLE issues ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
+      if (total) {
+        const values = Object.entries(indexedFields).map(([column, path]) =>
+          `${column} = COALESCE(slim ->> '${path}', '')`);
+        db.run(`UPDATE issues SET ${values.join(", ")} WHERE json_valid(slim)`);
+      }
+      report(total);
+    }
+    db.run(`
+      CREATE INDEX IF NOT EXISTS issues_updated ON issues (updated);
+      CREATE INDEX IF NOT EXISTS issues_project_key ON issues (project_key);
+      CREATE INDEX IF NOT EXISTS issues_status_rank ON issues (status, rank);
+    `);
+  })();
   if (!columns.includes("board")) return false;
   db.transaction(() => {
     db.run("INSERT OR IGNORE INTO issue_boards (key, board, seen) SELECT key, board, seen FROM issues");

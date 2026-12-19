@@ -1,8 +1,15 @@
 import type { Issue } from "./issue-model";
 
+export type MigrationStatus = {
+  label: string;
+  completed: number;
+  total: number;
+};
+
 export type SyncHealth = {
   errors: string[];
   syncing: { board: number; loaded: number; total: number }[];
+  migrating?: MigrationStatus;
 };
 
 export type PropertyProgress = {

@@ -47,7 +47,7 @@ import { defaultPreferences, parseDisplayDefault } from "@lira/shared/view-model
 import { createActor, fromPromise, waitFor } from "xstate";
 import { appMachine, inspector, StillSyncing } from "./machines";
 import { syncProgress } from "./sync-problem";
-import type { SyncHealth } from "@lira/shared/property-poll";
+import type { MigrationStatus, SyncHealth } from "@lira/shared/property-poll";
 import {
   savedBoard,
   savedDefaults,
@@ -94,7 +94,7 @@ export async function load() {
 }
 /** Exits setup mode after the server hot-reloads into the full Jira mirror and starts loading boards immediately. */
 export async function reloadAfterSetup() {
-  commit({ needsSetup: null, loadError: "", loadWaiting: true });
+  commit({ needsSetup: null, loadError: "", loadWaiting: "syncing" });
   app.send({ type: "reload" });
   await waitFor(app, settled);
 }
@@ -212,6 +212,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   if (opened) preloadFull(opened, bootSignal());
   type ClientResponse = {
     needsSetup?: boolean;
+    migrating?: Partial<MigrationStatus>;
     site: string;
     email?: string;
     hasToken?: boolean;
@@ -224,11 +225,16 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
     profileId?: string;
   };
   type BootResponse = {
+    migrating?: Partial<MigrationStatus>;
     client: ClientResponse;
     boards: Board[];
     views: import("@lira/shared/saved-view-model").SavedView[];
     userState?: unknown;
   };
+  const migrationMessage = (status: Partial<MigrationStatus>) =>
+    status.total && status.total > 0 && typeof status.completed === "number"
+      ? `${status.label || "Updating local database"} (${status.completed.toLocaleString("en-US")} of ${status.total.toLocaleString("en-US")})`
+      : status.label || "Updating local database…";
   type BootPrefetch = {
     boot?: Promise<Response>;
     issuesPath?: string | null;
@@ -238,16 +244,26 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   const prefetch = win?.liraBootPrefetch;
   if (win) win.liraBootPrefetch = undefined;
   const bootFetch = prefetch?.boot ?? fetchApi("/api/boot", { signal: bootSignal() });
-  const bootResponse = await bootFetch
+  const bootRaw = await bootFetch
     .then(async (res) => {
       if (!res.ok) return null;
       const data = await res.json().catch(() => null) as Partial<BootResponse> | null;
+      if (data?.migrating) return { migrating: data.migrating } as const;
       return data && data.client && Array.isArray(data.boards) && Array.isArray(data.views)
         ? (data as BootResponse)
         : null;
     })
     .catch(() => null);
+  if (bootRaw && "migrating" in bootRaw && bootRaw.migrating) {
+    void prefetch?.issues?.then((res) => res.body?.cancel().catch(() => {}), () => {});
+    throw new StillSyncing(migrationMessage(bootRaw.migrating), "migrating");
+  }
+  const bootResponse: BootResponse | null = bootRaw && !("migrating" in bootRaw) ? bootRaw : null;
   const client = bootResponse?.client ?? await fetchJson<ClientResponse>("/api/client", bootSignal());
+  if (client.migrating) {
+    void prefetch?.issues?.then((res) => res.body?.cancel().catch(() => {}), () => {});
+    throw new StillSyncing(migrationMessage(client.migrating), "migrating");
+  }
   if (client.needsSetup) {
     commit({
       needsSetup: {
@@ -296,6 +312,7 @@ export async function loadApplication(deadline = BOOT_READ_MS) {
   if (!boards.length) {
     await localDataPromise.catch(() => {});
     const health = await fetchJson<SyncHealth>("/api/sync", bootSignal());
+    if (health.migrating) throw new StillSyncing(migrationMessage(health.migrating), "migrating");
     if (health.errors.length) throw new Error(health.errors.join(" "));
     throw new StillSyncing(syncProgress(health));
   }

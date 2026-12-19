@@ -6,7 +6,7 @@ import { issueStatus, knownPeople } from "@lira/shared/board-catalog";
 import { boardFor } from "@lira/shared/board-membership";
 import { useMemo, useSyncExternalStore } from "react";
 import { defaultPreferences, type DisplayDefault, type FilterGroup, type Preferences } from "@lira/shared/view-model";
-import type { UiContext } from "./machines";
+import type { UiContext, WaitReason } from "./machines";
 import type { DeleteConfirmation } from "./inbox-store";
 import type { ViewGroups } from "../features/views/view-groups";
 import { isMyIssues, type Screen } from "../features/navigation/navigation";
@@ -168,8 +168,8 @@ export type State = {
   /** Jira's own choices for property menus, when writes go to Jira. */
   options: JiraOptions;
   loadError: string;
-  /** The load is waiting on the first sync, not failing: the boot screen shows progress, not an error. */
-  loadWaiting: boolean;
+  /** The load is waiting on the first sync or a local DB migration, not failing: the boot screen shows progress, not an error. */
+  loadWaiting: WaitReason;
   /** Non-null when the server booted unconfigured and needs the browser setup wizard first. */
   needsSetup: SetupPrompt | null;
   /** The footer's warning when the server or Jira can't be reached (sync-problem.ts); "" when all is well. */

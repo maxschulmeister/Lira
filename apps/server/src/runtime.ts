@@ -149,6 +149,7 @@ export async function startRuntime(
     },
     clientInfo: async () => ({ ...(await mirror.clientInfo()), profileId: profile.id }),
     syncHealth: mirror.syncHealth,
+    migration: mirror.migration,
     syncStats: mirror.syncStats,
     inbox: {
       activity: mirror.notificationActivity,

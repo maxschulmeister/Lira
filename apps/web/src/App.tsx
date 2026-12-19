@@ -128,16 +128,22 @@ function Booting() {
   const waiting = useStore((s) => s.loadWaiting);
   const [retrying, setRetrying] = useState(false);
   if (!loadError) return <AppLoading className="h-screen" />;
-  if (waiting)
+  if (waiting) {
+    const migrating = waiting === "migrating";
     return (
-      <BootScreen role="status" title="Syncing your Jira boards">
+      <BootScreen role="status" title={migrating ? "Updating local database" : "Syncing your Jira boards"}>
         <div className="flex items-center gap-2 text-fg-3">
           <GridLoader variant="hourglass" size="regular" />
           <Text color="muted">{loadError}</Text>
         </div>
-        <Text color="muted">The app opens as soon as your first board's first issues are in; the rest keep arriving.</Text>
+        <Text color="muted">
+          {migrating
+            ? "Optimizing your local cache for faster performance. This only takes a moment."
+            : "The app opens as soon as your first board's first issues are in; the rest keep arriving."}
+        </Text>
       </BootScreen>
     );
+  }
   const retry = () => {
     setRetrying(true);
     void load().finally(() => setRetrying(false));
