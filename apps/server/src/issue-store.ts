@@ -104,6 +104,24 @@ export function issueStore(db: Database, onProgress?: (progress: IssueMigrationP
     `(SELECT group_concat(m.board) FROM issue_boards m WHERE m.key = i.key AND m.board IN (${boards})) AS held`;
   const visible = (boards: string) =>
     `COALESCE((SELECT max((m.board IN (${boards})) IS TRUE) FROM issue_boards m WHERE m.key = i.key), 1)`;
+  const allBoardsConfigured = (boards: readonly number[], ids: string) =>
+    boards.length > 0 &&
+    !db.query<{ found: number }, []>(`SELECT 1 AS found FROM issue_boards WHERE board NOT IN (${ids}) LIMIT 1`).get();
+  const fastSlimsQuery = db.query<{ key: string; slim: string; board: number | null }, []>(
+    "SELECT i.key, i.slim, m.board FROM issues i LEFT JOIN issue_boards m ON m.key = i.key ORDER BY i.rowid",
+  );
+  const fastSearchTextQuery = db.query<{ key: string; description: string; comments: string }, []>(
+    "SELECT i.key, i.description, i.comment_text AS comments FROM issues i WHERE i.description <> '' OR i.comment_text <> ''",
+  );
+  const fastPropertyProgressQuery = db.query<{ total: number; pending: number; errors: number }, []>(
+    `SELECT
+       count(*) AS total,
+       COALESCE(sum(CASE WHEN p.source_updated IS NULL OR p.source_updated <> i.updated THEN 1 ELSE 0 END), 0) AS pending,
+       COALESCE(sum(CASE WHEN p.source_updated = i.updated AND instr(p.data, '"errors"') > 0
+         THEN CASE WHEN json_array_length(p.data, '$.errors') > 0 THEN 1 ELSE 0 END ELSE 0 END), 0) AS errors
+     FROM issues i
+     LEFT JOIN issue_properties p ON p.key = i.key`,
+  );
   const boardOrder = (boards: readonly number[]) => new Map(boards.map((b, i) => [b, i]));
   const orderedBoards = (held: string | null, order: ReadonlyMap<number, number>) => {
     if (!held) return [];
@@ -254,14 +272,43 @@ export function issueStore(db: Database, onProgress?: (progress: IssueMigrationP
     /** Every issue on the configured `boards`, and every issue kept on no board, as JSON with its `boards`. Issues only on other
      *  boards (removed from the sidebar, until the next start forgets them) are left out. */
     slims(boards: readonly number[]) {
+      const ids = inList(boards);
+      if (allBoardsConfigured(boards, ids)) {
+        const order = boardOrder(boards);
+        const singlePrefix = new Map<number | null, string>([[null, '{"boards":[]']]);
+        for (const b of boards) singlePrefix.set(b, `{"boards":[${b}]`);
+        const rows = fastSlimsQuery.all();
+        const out: string[] = [];
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i]!;
+          let next = i + 1;
+          if (next < rows.length && rows[next]!.key === row.key) {
+            const held = row.board !== null ? [row.board] : [];
+            while (next < rows.length && rows[next]!.key === row.key) {
+              const b = rows[next]!.board;
+              if (b !== null) held.push(b);
+              next++;
+            }
+            held.sort((a, b) => order.get(a)! - order.get(b)!);
+            out.push(prefixSlim(`{"boards":${JSON.stringify(held)}`, row.slim));
+            i = next - 1;
+          } else {
+            out.push(prefixSlim(singlePrefix.get(row.board)!, row.slim));
+          }
+        }
+        return out;
+      }
       const project = boardProjection(boards);
       return listedRows<{ slim: string }>(boards, "i.slim").map(({ slim, held }) => prefixSlim(project(held).prefix, slim));
     },
     searchText(boards: readonly number[], key?: string): SearchTextEntries {
-      const rows = db.query<{ key: string; description: string; comments: string }, string[]>(
-        `SELECT i.key, i.description, i.comment_text AS comments
-         FROM issues i WHERE ${key === undefined ? "" : "i.key = ? AND "}(${visible(inList(boards))}) AND (i.description <> '' OR i.comment_text <> '')`,
-      ).all(...(key === undefined ? [] : [key]));
+      const ids = inList(boards);
+      const rows = key === undefined && allBoardsConfigured(boards, ids)
+        ? fastSearchTextQuery.all()
+        : db.query<{ key: string; description: string; comments: string }, string[]>(
+            `SELECT i.key, i.description, i.comment_text AS comments
+             FROM issues i WHERE ${key === undefined ? "" : "i.key = ? AND "}(${visible(ids)}) AND (i.description <> '' OR i.comment_text <> '')`,
+          ).all(...(key === undefined ? [] : [key]));
       const entries: SearchTextEntries = {};
       for (const { key, description, comments } of rows) {
         if (key === "__proto__") Object.defineProperty(entries, key, {
@@ -273,18 +320,21 @@ export function issueStore(db: Database, onProgress?: (progress: IssueMigrationP
     },
     /** Enrichment progress computed directly in SQLite without reading or parsing every slim row in JS. */
     propertyProgress(boards: readonly number[]) {
-      const row = db
-        .query<{ total: number; pending: number; errors: number }, []>(
-          `SELECT
-             count(*) AS total,
-             COALESCE(sum(CASE WHEN p.source_updated IS NULL OR p.source_updated <> i.updated THEN 1 ELSE 0 END), 0) AS pending,
-             COALESCE(sum(CASE WHEN p.source_updated = i.updated AND instr(p.data, '"errors"') > 0
-               THEN CASE WHEN json_array_length(p.data, '$.errors') > 0 THEN 1 ELSE 0 END ELSE 0 END), 0) AS errors
-           FROM issues i
-           LEFT JOIN issue_properties p ON p.key = i.key
-           WHERE ${visible(inList(boards))}`,
-        )
-        .get()!;
+      const ids = inList(boards);
+      const row = allBoardsConfigured(boards, ids)
+        ? fastPropertyProgressQuery.get()!
+        : db
+            .query<{ total: number; pending: number; errors: number }, []>(
+              `SELECT
+                 count(*) AS total,
+                 COALESCE(sum(CASE WHEN p.source_updated IS NULL OR p.source_updated <> i.updated THEN 1 ELSE 0 END), 0) AS pending,
+                 COALESCE(sum(CASE WHEN p.source_updated = i.updated AND instr(p.data, '"errors"') > 0
+                   THEN CASE WHEN json_array_length(p.data, '$.errors') > 0 THEN 1 ELSE 0 END ELSE 0 END), 0) AS errors
+               FROM issues i
+               LEFT JOIN issue_properties p ON p.key = i.key
+               WHERE ${visible(ids)}`,
+            )
+            .get()!;
       return { total: row.total, pending: row.pending, completed: row.total - row.pending, errors: row.errors };
     },
     /** The same issues with what enrichment stored for them (see `propertyEntries`), without heavy search text. */
