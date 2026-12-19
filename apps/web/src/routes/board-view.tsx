@@ -1,7 +1,7 @@
 import { DropZone, isTextDropItem, type DropZoneProps } from "react-aria-components";
 import { fullTime } from "../features/issue/issue-dates";
 import { type Board, type Issue } from "@lira/shared/issue-model";
-import { epicLocked, epicName, epicOf } from "@lira/shared/epics";
+import { epicLocked, epicName, epicOf, isEpic } from "@lira/shared/epics";
 import { VirtualGridList, type ListDrop } from "../components/virtual-grid-list";
 import { useDragAutoScroll } from "../components/drag-auto-scroll";
 import { isMyIssues } from "../features/navigation/navigation";
@@ -17,7 +17,9 @@ import { GroupIcon } from "../features/views/group-icon";
 import { MilestoneSummaryText } from "../features/views/milestone-summary";
 import { milestoneSummaries, versionById, type MilestoneSummary } from "@lira/shared/milestones";
 import {
+  createContext,
   memo,
+  use,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -213,6 +215,10 @@ type BoardActions = {
   /** Latest issues in a column/group, read lazily only when its context menu opens. */
   bucketIssues: (colId: string) => Issue[];
 };
+
+/** The board a card or row sits on, provided once by its BoardView, so no card subscribes to the store's active board: switching
+ *  boards re-renders no card on either board. */
+const CardBoard = createContext<Board | undefined>(undefined);
 
 // Memoised: an overlay opening (⌘K) re-renders App, and must not re-render every board.
 export const BoardView = memo(function BoardView({
@@ -535,6 +541,7 @@ export const BoardView = memo(function BoardView({
   if (board.sprints && prefs.scope === "sprints")
     return <div className={shown ? "flex min-w-0 flex-1" : "hidden"}><SprintCatalog board={board} issues={universe} /></div>;
   return (
+    <CardBoard value={board}>
     <div
       ref={root}
       onScrollCapture={(event) => {
@@ -716,6 +723,7 @@ export const BoardView = memo(function BoardView({
       {active && shown && showDetails && (detailView ? <ViewDetails view={detailView} issues={visible} /> : <BoardDetails board={board} issues={visible} header={(selectedSprint ? [selectedSprint] : prefs.scope === "active" ? activeSprints : [])
         .map((sprint) => <SprintDetails key={sprint.id} board={board} sprint={sprint} issues={universe} />)} />)}
     </div>
+    </CardBoard>
   );
 });
 
@@ -1317,6 +1325,12 @@ function FieldBadge({ issue, field, label, title, className, children }: FieldCo
 /** The card's Project badge: the issue's epic (shared/epics.ts), opening the project picker. Its icon is the epic's Jira type
  *  (the violet Epic TypeDot), not Linear's project glyph: the user's choice. */
 function ProjectBadge({ issue }: { issue: Issue }) {
+  // Only an issue under a Jira parent can name an epic (epicOf): an epic's own card names none, and an issue with no parent is in
+  // no epic, so neither subscribes to the store.
+  return issue.parent && !isEpic(issue) ? <ResolvedProjectBadge issue={issue} /> : null;
+}
+
+function ResolvedProjectBadge({ issue }: { issue: Issue }) {
   const epic = useStore((s) => epicOf(issue, (key) => s.issues.get(key)));
   const name = useStore((s) => (epic ? epicName(epic, (key) => s.issues.get(key)) : undefined));
   // An epic outside the mirror is still an epic: its key came from the parent's level.
@@ -1406,8 +1420,9 @@ function MilestoneBadge({ issue, milestone }: { issue: Issue; milestone: { id: s
  *  its sub-issue badge. */
 function IssueProperties({ issue, display: d, labels }: { issue: Issue; display: Display; labels: number }) {
   const show = (p: Property) => d.properties.includes(p);
-  const clock = useStore((s) => (d.properties.includes("statusAge") ? s.clock : 0));
-  const board = useStore((s) => s.boards.find((board) => board.id === s.board));
+  // Only a shown time-in-status badge ticks with the clock.
+  const clock = useStore((s) => (show("statusAge") && issue.statusSince ? s.clock : 0));
+  const board = use(CardBoard);
   const sprint = show("sprint") ? issueSprint(issue, board?.sprints) : undefined;
   const points = board?.sprints ? boardEstimate(issue, board) : undefined;
   return (
