@@ -1,8 +1,9 @@
 /**
  * Compiles lira (CLI + server + bundled React/Tailwind web app) into a single self-contained native executable.
  * Usage:
- *   bun scripts/build-binary.ts [--target bun-darwin-arm64] [--out dist/bin/lira] [--test] [--version 0.2.0]
+ *   bun scripts/build-binary.ts [--target bun-darwin-arm64] [--out dist/bin/lira] [--test] [--aot] [--version 0.2.0]
  * `--test` keeps test seams (the fake legacy key store, the fake launchctl) that a release build compiles out.
+ * `--aot` opts into the experimental native-only compiler; release cross-compilation stays on JIT.
  * `--version` stamps a version other than package.json's (fixture release feeds).
  */
 import tailwind from "bun-plugin-tailwind";
@@ -11,6 +12,7 @@ import path from "node:path";
 
 type CompileTarget = Exclude<Bun.BuildConfig["compile"], boolean | string | undefined>["target"];
 
+let aot = false;
 let target: CompileTarget | undefined;
 let outfile = "dist/bin/lira";
 let flavor: "release" | "test" = "release";
@@ -23,18 +25,22 @@ for (let i = 0; i < args.length; i++) {
   else if (arg.startsWith("--target=")) target = arg.slice("--target=".length) as CompileTarget;
   else if (arg === "--out" && args[i + 1]) outfile = args[++i]!;
   else if (arg.startsWith("--out=")) outfile = arg.slice("--out=".length);
+  else if (arg === "--aot") aot = true;
   else if (arg === "--test") flavor = "test";
   else if (arg === "--version" && args[i + 1]) version = args[++i]!;
   else if (arg.startsWith("--version=")) version = arg.slice("--version=".length);
 }
 
 if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error(`Invalid --version "${version}".`);
+if (aot && target && target !== `bun-${process.platform}-${process.arch}`) {
+  throw new Error("--aot only supports the current platform; omit --target or use the native target.");
+}
 mkdirSync(path.dirname(outfile), { recursive: true });
 
 const t0 = Date.now();
 const result = await Bun.build({
   entrypoints: ["apps/server/src/cli/index.ts"],
-  compile: { ...(target ? { target } : {}), outfile, autoloadDotenv: false },
+  compile: { ...(target ? { target } : {}), outfile, autoloadDotenv: false, ...(aot ? { aot: true } : {}) },
   plugins: [tailwind],
   reactCompiler: true,
   minify: true,

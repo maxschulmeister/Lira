@@ -116,7 +116,15 @@ export const test = base.extend<Options & { lira: Lira; jira: Jira; site: Site }
     const log: string[] = [];
     let server: ChildProcess | undefined;
     const start = async () => {
-      server = spawn("bun", ["dist/e2e/index.js"], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
+      const binary = process.env.E2E_BINARY;
+      server = binary
+        ? spawn(resolve(binary), ["--bootstrap-fd", "3"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe", "pipe"] })
+        : spawn("bun", ["dist/e2e/index.js"], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
+      if (binary) {
+        const pipe = server.stdio[3];
+        if (!pipe || !("write" in pipe)) throw new Error("Missing bootstrap pipe");
+        pipe.write(JSON.stringify({ home, port, development: false }) + "\n");
+      }
       for (const stream of [server.stdout!, server.stderr!]) stream.on("data", (chunk) => log.push(String(chunk)));
       const url = `http://127.0.0.1:${port}`;
       for (const deadline = Date.now() + 20_000; ; ) {
