@@ -21,7 +21,7 @@
     "react"
   ],
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "bun scripts/instance.ts dev",
     "dev:desktop": "bun scripts/dev-desktop.ts",
@@ -82,7 +82,7 @@
       "packages/*"
     ],
     "catalog": {
-      "@types/bun": "1.4.4",
+      "@types/bun": "1.5.0",
       "@types/react": "^19",
       "@types/react-dom": "^19",
       "react": "^19",
