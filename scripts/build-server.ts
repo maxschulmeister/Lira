@@ -23,6 +23,8 @@ const result = await Bun.build({
   reactCompiler: true,
   plugins: [tailwind],
   minify: process.env.BUILD_MINIFY !== "0",
+  check: true,
+  throw: false,
   // A built server is a release: test seams (the fake legacy key store) are compiled out.
   define: { "process.env.NODE_ENV": JSON.stringify("production"), "process.env.LIRA_BUILD_FLAVOR": JSON.stringify("release") },
 });

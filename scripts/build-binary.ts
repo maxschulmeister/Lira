@@ -38,6 +38,8 @@ const result = await Bun.build({
   plugins: [tailwind],
   reactCompiler: true,
   minify: true,
+  check: true,
+  throw: false,
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
     "process.env.LIRA_BUILD_FLAVOR": JSON.stringify(flavor),

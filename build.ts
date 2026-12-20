@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises";
 import path from "node:path";
 
 const outdir = path.join(process.cwd(), "apps/web/dist");
+const check = process.argv.includes("--check");
 await rm(outdir, { recursive: true, force: true });
 
 const entrypoints = ["apps/web/src/index.html"];
@@ -17,6 +18,8 @@ const result = await Bun.build({
   splitting: true,
   target: "browser",
   sourcemap: "linked",
+  check,
+  throw: false,
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
   },
