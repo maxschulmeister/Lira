@@ -3,7 +3,8 @@
  * Usage:
  *   bun scripts/build-binary.ts [--target bun-darwin-arm64] [--out dist/bin/lira] [--test] [--aot] [--version 0.2.0]
  * `--test` keeps test seams (the fake legacy key store, the fake launchctl) that a release build compiles out.
- * `--aot` opts into the experimental native-only compiler; release cross-compilation stays on JIT.
+ * `--aot` uses Bun's native-only AOT compiler (about half the size, faster cold start). The desktop sidecar, which is
+ *   only built on its own platform, uses it; the cross-compiled CLI release targets stay on the JIT runtime.
  * `--version` stamps a version other than package.json's (fixture release feeds).
  */
 import tailwind from "bun-plugin-tailwind";

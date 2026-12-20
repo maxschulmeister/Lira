@@ -63,7 +63,7 @@ export async function packageDesktop(options: {
   if (await webBuild.exited !== 0) throw new Error("The Lira web bundle did not build.");
   if (options.sidecar) {
     const flavorArgs = options.flavor === "test" ? ["--test"] : [];
-    const compile = Bun.spawn([process.execPath, "scripts/build-binary.ts", "--out", sidecar, "--version", version, ...flavorArgs], { cwd: repo, stdout: "inherit", stderr: "inherit" });
+    const compile = Bun.spawn([process.execPath, "scripts/build-binary.ts", "--aot", "--out", sidecar, "--version", version, ...flavorArgs], { cwd: repo, stdout: "inherit", stderr: "inherit" });
     if (await compile.exited !== 0) throw new Error("The Lira server binary did not build.");
   }
   const test = options.flavor === "test";
