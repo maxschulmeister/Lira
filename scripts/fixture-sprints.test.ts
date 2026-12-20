@@ -3,7 +3,7 @@ import { sprintFixture } from "./fixture-sprints";
 
 const setup = () => {
   const fixture = sprintFixture();
-  const call = async (path: string, method = "GET", body?: unknown) => {
+  const call = async (path: string, method: string = "GET", body?: unknown) => {
     const url = new URL(`/rest/agile/1.0${path}`, "http://fixture");
     const response = await fixture.route(new Request(url, { method, body: JSON.stringify(body) }), url);
     if (!response) throw new Error(`Unrouted fixture request: ${method} ${path}`);

@@ -352,7 +352,7 @@ async function main(): Promise<boolean> {
   const steps: Step[] = [
     ...(decision.everything
       ? [{ name: "lint (all)", command: [process.execPath, "run", "lint"] }]
-      : code.length ? [{ name: `lint (${code.length} files)`, command: [...bin("oxlint"), "--deny-warnings", "--report-unused-disable-directives", "--no-error-on-unmatched-pattern", ...code] }] : []),
+      : code.length ? [{ name: `lint (${code.length} files)`, command: [process.execPath, "lint", "--no-script", "--deny-warnings", "--report-unused-disable-directives", "--no-error-on-unmatched-pattern", ...code] }] : []),
     ...turbo("typecheck").map((command) => ({ name: `typecheck (${filters("typecheck").length} packages)`, command, weight: Math.min(concurrency, filters("typecheck").length) })),
     ...(decision.everything
       ? [{ name: "typecheck (root, all)", command: [process.execPath, "run", "typecheck"] }]

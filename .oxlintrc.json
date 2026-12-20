@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "import"],
   "jsPlugins": ["./lint/better-jira-rules.mjs"],
   "categories": {
@@ -51,7 +50,9 @@
     "unicorn/prefer-add-event-listener": "off",
     "unicorn/require-post-message-target-origin": "off",
     "import/no-unassigned-import": "off",
-    "import/no-cycle": "error"
+    "import/no-cycle": "error",
+    "typescript/no-non-null-asserted-nullish-coalescing": "warn",
+    "unicorn/no-useless-error-capture-stack-trace": "warn"
   },
   "env": {
     "builtin": true,
