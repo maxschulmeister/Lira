@@ -9,12 +9,12 @@ export function lozengeStyle(status: Status): CSSProperties {
   return { "--lozenge-fill": fill, "--lozenge-text": text } as CSSProperties;
 }
 
-/** A status as its icon and name on the status's tint: a board column's heading. */
-export function StatusLozenge({ status }: { status: Status }) {
+/** A status on its tint: its icon, then `name`, the board column's, which can differ from the status's own. */
+export function StatusLozenge({ status, name = status.name }: { status: Status; name?: string }) {
   return (
     <span className="ui-lozenge" style={lozengeStyle(status)}>
       <StatusIcon status={status} />
-      <span className="truncate">{status.name}</span>
+      <span className="truncate">{name}</span>
     </span>
   );
 }

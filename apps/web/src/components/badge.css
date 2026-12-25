@@ -80,7 +80,13 @@
     white-space: nowrap;
     transition: inherit;
   }
-  .ui-badge-text:only-child {
+  .ui-badge[data-variant="plain"] {
+    flex-shrink: 1;
+  }
+  .ui-badge[data-variant="plain"] > .ui-badge-text {
+    margin: 0;
+  }
+  .ui-badge:not([data-variant="plain"]) > .ui-badge-text:only-child {
     margin: 0 1px 0 3px;
   }
 

@@ -2,10 +2,12 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
+  .ui-lozenge > svg {
+    flex-shrink: 0;
+  }
   .ui-lozenge {
     display: inline-flex;
     min-width: 0;
-    flex-shrink: 0;
     align-items: center;
     gap: 6px;
     height: 24px;

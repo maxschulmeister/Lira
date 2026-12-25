@@ -2,39 +2,25 @@
 @layer properties, theme, base, components, utilities;
 
 /*
- * A board column's backdrop and its "Add new issue" pill, from Linear's IssueList.CUOYX8Am.js.
- * Linear draws no background on the column itself (`Ku.boardClusterWrapper` is `inherit`):
- * - the header strip (`Yu.headerColumnBackground`) is bgSub at .4, 46px, 5px top corners;
- * - the body (`lu.columnBackgroundWrapper`, an `::after`) is `linear-gradient(bgSub/.4, bgSub/.1)` that starts 46px up,
- *   at the header's top, so the gradient runs over the whole column and the header covers its first 46px.
- * A column without its own header (swimlane cells) has the gradient from its own top. The heading is found as a descendant,
- * not a child: its right-click menu (`ContextMenu`) wraps it in a `display: contents` div.
+ * Board columns: 348px, no fill and no gap, each split from the next by one line from the tab row to the bottom. Swimlanes draw the
+ * lines once behind every lane, so they run unbroken past the lane titles.
  */
 @layer components {
   .board-column {
-    --board-column-header: 0px;
     contain: layout style;
   }
   .board-column:has(.board-column-heading) {
-    --board-column-header: 46px;
+    box-shadow: inset -1px 0 0 var(--frame);
   }
-  .board-column .board-column-heading {
-    border-radius: 5px 5px 0 0;
-    background: var(--col-top);
-  }
-  .board-column:not(:has(.board-column-heading)) .board-column-body {
-    border-radius: 5px 5px 0 0;
-  }
-  .board-column-body {
-    background: linear-gradient(var(--col-top), var(--col-bottom)) 0 calc(-1 * var(--board-column-header)) / 100%
-      calc(100% + var(--board-column-header)) no-repeat;
+  .board-lanes {
+    background-image: linear-gradient(to right, transparent 347px, var(--frame) 347px);
+    background-size: 348px 100%;
   }
 
-  /* `rl`: the slot after the last card, at least 36px. `cl.visibleOnHover`: 0 2px 4px margins, hidden until the pointer
-     is over the column (`Ic` with hover support) or focus is inside, fading in over .1s. */
+  /* The slot after the last card, at least 36px: hidden until the pointer is over the column or focus is inside, fading in over
+     .1s. */
   .board-add-slot {
     min-height: 36px;
-    margin: 0 2px 4px;
     opacity: 0;
     transition: opacity 0.1s ease-in-out;
   }
@@ -42,9 +28,7 @@
   .board-add-slot:focus-within {
     opacity: 1;
   }
-  /* `sl` on Linear's button base (`xt` = Nv.base, our .ui-button) with `nl` and `cl.addButton`: the full width, 28px,
-     a 16px plus and no text; a thinPixel bgBorderFaintThin border, bgBase at .5, bgBaseHover under the pointer, the icon
-     labelMuted turning labelBase. All in the elevated theme the column's items paint in. */
+  /* Its button: the full width, 28px, a 16px plus and no text, with a card's border and no fill until hovered. */
   .ui-button.board-add {
     width: 100%;
     height: 28px;

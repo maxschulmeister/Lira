@@ -2,12 +2,10 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* Xxt.entityIdentifier: inline-block, nowrap, Inter's tabular figures, capital spacing and contextual alternates,
-     −.02em tracking (−0.24px at 12px, −0.26px at 13px). */
+  /* An issue key: never wraps, in Inter's tabular figures with capital spacing and contextual alternates. */
   .ui-entity-id {
     display: inline-block;
     white-space: nowrap;
     font-feature-settings: "tnum", "cpsp", "calt";
-    letter-spacing: -0.02em;
   }
 }

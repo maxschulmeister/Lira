@@ -77,6 +77,7 @@ import { Avatar } from "../components/avatar";
 import { shortDate } from "../lib/due-date";
 import { Button, IconButton } from "../components/button";
 import { CountBadge } from "../components/count-badge";
+import { StatusLozenge } from "../components/status-lozenge";
 import { Text } from "../components/text";
 import { EntityIdentifier } from "../components/entity-identifier";
 import { dropAll, dropPlan } from "./board-drop";
@@ -591,22 +592,19 @@ export const BoardView = memo(function BoardView({
           </div>
         ) : (
           <div className="flex min-h-0 flex-1">
-            {/* Linear's boardRowsScroller (IssueList.CUOYX8Am.js): overscroll-behavior none and 90px scroll-padding top and bottom
-                (BJ-388): a sideways swipe that reaches the columns' end stops there, so Chrome never slides in its back/forward
-                arrow. The desktop shell's swipe reads wheel deltas (swipe-navigation.ts), which this does not stop. Linear's board columns are 348px apart (CustomerCountPopover `et`: qe=348) with a 340px background
-                (columnBackgroundWidth calc(100% - 8px)), so 8px between columns (BJ-386). It is a flex row spaced between, so
-                Hidden columns, its last child, sits after the last column and scrolls sideways with them, at the right edge only
-                while the columns fit. Like Linear's, the scroller has no padding of its own: the columns' container carries 8px on
-                each side (4px padding plus each 340px background's 4px inset in its 348px slot), so the last column keeps the
-                same 8px from Hidden columns (28px beside swimlanes) as from its neighbour, and from the board's end. */}
-            <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className="flex min-h-0 min-w-0 flex-1 justify-between overflow-auto overscroll-none scroll-py-[90px] pl-2 pt-1">
+            {/* overscroll-behavior none and 90px scroll-padding top and bottom (BJ-388): a sideways swipe that reaches the columns' end
+                stops there, so Chrome never slides in its back/forward arrow. The desktop shell's swipe reads wheel deltas
+                (swipe-navigation.ts), which this does not stop. Columns are 348px wide with no gap, split by one line each
+                (board-column.css), 6px in from the left. It is a flex row spaced between, so Hidden columns, its last child, sits
+                after the last column and scrolls sideways with them, at the right edge only while the columns fit. */}
+            <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className="flex min-h-0 min-w-0 flex-1 justify-between overflow-auto overscroll-none scroll-py-[90px] pl-1.5">
               {/* Without swimlanes the columns fill the board's height; swimlanes grow past it, so the sticky header row keeps
                   its containing block as tall as the lanes. */}
-              <div className={d.rows === "none" ? "h-full shrink-0 pr-2" : "shrink-0 self-start pr-2"}>
+              <div className={d.rows === "none" ? "h-full shrink-0" : "board-lanes min-h-full shrink-0 self-start"}>
                 {d.rows !== "none" && (
-                  <div className="sticky top-0 z-10 flex w-max gap-2 bg-panel">
+                  <div className="board-lanes sticky top-0 z-10 flex w-max bg-panel">
                     {show.map((col, ci) => (
-                      <div key={col.id} className="w-[340px] shrink-0 rounded-t-[5px] bg-(--col-top)">
+                      <div key={col.id} className="w-[348px] shrink-0">
                         <ColumnHeading
                           bucket={colMetas[ci]!}
                           count={col.issues.length}
@@ -623,11 +621,11 @@ export const BoardView = memo(function BoardView({
                     (d.rows === "none" || row.issues.length > 0) && (
                     <div
                       key={row.id}
-                      className={d.rows === "none" ? "flex h-full min-h-0 gap-2" : "mb-4 w-max"}
+                      className={d.rows === "none" ? "flex h-full min-h-0" : "w-max pb-4"}
                     >
                       {/* The lane spans the board's full width, so its title can stay pinned left while the board scrolls. */}
                       {d.rows !== "none" && (
-                        <div className="sticky left-0 mb-2 flex w-fit items-center gap-2 px-2 py-2 text-fg-3">
+                        <div className="sticky left-0 flex w-fit items-center gap-2 px-3 py-2 text-[12px] font-medium text-fg-3">
                           <span>{row.name}</span>
                           <span>{row.issues.length}</span>
                           {show[0] && (
@@ -642,7 +640,7 @@ export const BoardView = memo(function BoardView({
                           )}
                         </div>
                       )}
-                      <div className={d.rows === "none" ? "contents" : "flex gap-2"}>
+                      <div className={d.rows === "none" ? "contents" : "flex"}>
                         {show.map((col, ci) => {
                           const keys = cellKeys[ri]![ci]!;
                           return (
@@ -671,7 +669,6 @@ export const BoardView = memo(function BoardView({
                 <HiddenColumns
                   columns={hidden}
                   by={d.columns}
-                  swimlanes={d.rows !== "none"}
                   hiddenIds={hiddenIds}
                   open={hiddenOpen}
                   toggle={() => setHiddenOpen((was) => !was)}
@@ -731,14 +728,12 @@ export const BoardView = memo(function BoardView({
   );
 });
 
-/** Linear's "Hidden columns" list (IssueList `$l`, boardColumnWrapper): the board scroller's last child, 350px with 12px on
- *  its right, sticky to the top only, so it keeps the board's height while lanes scroll and moves sideways with the
- *  columns; 8px after the last column's background (the columns' trailing 8px), 28px beside swimlanes. Its right edge meets
- *  the scroller's (live), which has no right padding. A 50px header sticks over its own scrolled rows; 37px rows 10px apart. */
+/** The "Hidden columns" list: the board scroller's last child, as wide as a column with the same 12px sides, sticky to the top only,
+ *  so it keeps the board's height while lanes scroll and moves sideways with the columns. Its header is as tall as a column's and
+ *  sticks over its own scrolled rows; 37px rows, 8px apart as cards are. */
 export function HiddenColumns({
   columns,
   by,
-  swimlanes,
   hiddenIds,
   open,
   toggle,
@@ -746,7 +741,6 @@ export function HiddenColumns({
 }: {
   columns: Bucket[];
   by: Display["columns"];
-  swimlanes: boolean;
   hiddenIds: string[];
   open: boolean;
   toggle: () => void;
@@ -756,27 +750,27 @@ export function HiddenColumns({
     <aside
       aria-label="Hidden columns"
       data-board-hidden-columns
-      className={`sticky top-0 flex h-full w-[350px] shrink-0 flex-col overflow-y-auto pr-3 ${swimlanes ? "ml-5" : ""}`}
+      className="sticky top-0 flex h-full w-[348px] shrink-0 flex-col overflow-y-auto px-3"
     >
-      <div className="sticky top-0 z-10 flex h-[50px] w-full shrink-0 items-center bg-panel">
+      <div className="sticky top-0 z-10 flex h-[46px] w-full shrink-0 items-center bg-panel">
         {/* Not Button: the disclosure draws an 18px triangle, which a small Button would shrink to its 14px icon. */}
         <button
           aria-expanded={open}
           onClick={toggle}
-          className="ml-px flex h-6 items-center gap-1 rounded-full border-[0.5px] border-transparent pr-2 pl-1 text-[12px] font-medium text-fg-2 hover:bg-(--control-tertiary-hover)"
+          className="flex h-6 items-center gap-1 rounded-md pr-2 pl-1 text-[12px] font-medium text-fg-2 hover:bg-(--control-tertiary-hover)"
         >
           <Disclosure open={open} size={18} />
           Hidden columns
         </button>
       </div>
       {open && (
-        <div className="mb-[50px] flex flex-col gap-2.5">
+        <div className="mb-[50px] flex flex-col gap-2 pt-1">
           {columns.map((c) => (
             <HiddenGroup
               key={c.id}
               bucket={c}
               reveal={hiddenIds.includes(c.id) ? () => reveal(c.id) : undefined}
-              className="flex h-[37px] shrink-0 items-center gap-3.5 rounded-lg border-[0.5px] border-hidden-line bg-card px-3 text-left text-[13px] font-medium text-fg shadow-(--hidden-shadow)"
+              className="flex h-[37px] shrink-0 items-center gap-3.5 rounded-lg bg-card px-3 text-left text-[13px] font-medium text-fg shadow-(--card-shadow)"
             >
               <GroupIcon bucket={c} by={by} />
               <span className="flex-1 truncate">{c.name}</span>
@@ -1102,13 +1096,18 @@ const ColumnHeading = memo(function ColumnHeading({
     groupMenuEntries({ unit: "column", issues: actions.bucketIssues(bucket.id), hide, completed: bucket.status?.category === "done", display });
   return (
     <ContextMenu label={`Column ${bucket.name}`} entries={entries}>
-      <h2 className="board-column-heading flex h-[46px] shrink-0 items-center gap-2 pr-2 pl-3.5 text-[13px]">
-        <GroupIcon bucket={bucket} by={display.columns} />
-        {/* Linear's column heading: the name 13px/500 fg-2, the count 13px/450 fg-3. */}
-        <Text variant="smallPlus" color="base" wrap="truncate" className="ml-0.5">
-          {bucket.name}
-        </Text>
-        <Text variant="small" color="muted">
+      <h2 className="board-column-heading flex h-[46px] shrink-0 items-center gap-2 pr-2 pl-3 text-[13px]">
+        {display.columns === "status" && bucket.status ? (
+          <StatusLozenge status={bucket.status} name={bucket.name} />
+        ) : (
+          <>
+            <GroupIcon bucket={bucket} by={display.columns} />
+            <Text variant="smallPlus" color="title" wrap="truncate">
+              {bucket.name}
+            </Text>
+          </>
+        )}
+        <Text variant="smallPlus" color="muted">
           {count}
         </Text>
         {milestone && <MilestoneSummaryText summary={milestone} />}
@@ -1176,7 +1175,7 @@ const ColumnView = memo(function ColumnView({
   );
   const card = useCallback((key: string) => <BoardCard issueKey={key} display={display} />, [display]);
   return (
-    <section data-board-column={bucket.name} className="board-column flex w-[340px] shrink-0 flex-col rounded-t-[5px]">
+    <section data-board-column={bucket.name} className="board-column flex w-[348px] shrink-0 flex-col">
       {/* Linear drops a card on a column's header or on the gap above its first card, landing it at the top of the column;
           the cards themselves are the list's own targets. */}
       <GroupDrop
@@ -1195,7 +1194,7 @@ const ColumnView = memo(function ColumnView({
         )}
         <div
           data-scroll-restoration-id={scroll}
-          className={`board-column-body flex flex-1 flex-col px-2 pt-[9px] ${scroll ? "board-column-scroller overflow-y-auto" : ""}`}
+          className={`board-column-body flex flex-1 flex-col px-3 pt-1 ${scroll ? "board-column-scroller overflow-y-auto" : ""}`}
         >
           <VirtualGridList
             aria-label={label}
@@ -1203,7 +1202,7 @@ const ColumnView = memo(function ColumnView({
             itemKey={identityKey}
             itemText={issueKeyText}
             subscribeText={subscribe}
-            rowClassName="px-px pb-2"
+            rowClassName="pb-2"
             selected={selected}
             selectedKeys={columnSelection}
             estimate={124}
@@ -1222,8 +1221,8 @@ const ColumnView = memo(function ColumnView({
   );
 });
 
-/** Linear's column foot (IssueList `rl` around `sl`), right after the last card: a full-width 28px pill holding only a plus,
- *  shown while the pointer is over the column; every column's is "Add new issue" (board-column.css). */
+/** A column's foot, right after the last card: a full-width 28px button holding only a plus, shown while the pointer is over the
+ *  column; every column's is "Add new issue" (board-column.css). */
 function AddIssueSlot({ onClick }: { onClick: () => void }) {
   return (
     <div className="board-add-slot">
@@ -1420,9 +1419,9 @@ function MilestoneBadge({ issue, milestone }: { issue: Issue; milestone: { id: s
   );
 }
 
-/** The display's property badges after the title, in Linear's card order (`wd`); a row fits one label, a card five. A card ends with
- *  its sub-issue badge. */
-function IssueProperties({ issue, display: d, labels }: { issue: Issue; display: Display; labels: number }) {
+/** The display's property badges besides the labels: a card draws them after its labels, a row before them. The type is not one of
+ *  them: a card has it as its footer's icon, a row before its title. */
+function IssueProperties({ issue, display: d }: { issue: Issue; display: Display }) {
   const show = (p: Property) => d.properties.includes(p);
   // Only a shown time-in-status badge ticks with the clock.
   const clock = useStore((s) => (show("statusAge") && issue.statusSince ? s.clock : 0));
@@ -1448,30 +1447,19 @@ function IssueProperties({ issue, display: d, labels }: { issue: Issue; display:
           <Badge.Text>{shortDate(issue.due, undefined, true)}</Badge.Text>
         </FieldBadge>
       )}
-      {show("type") && issue.type && (
-        <FieldBadge issue={issue} field="type" label="Type" title={issue.type}>
-          <Badge.Icon>
-            <TypeDot type={issue.type} />
-          </Badge.Icon>
-          <Badge.Text>{issue.type}</Badge.Text>
-        </FieldBadge>
-      )}
       {show("project") && <ProjectBadge issue={issue} />}
       {show("milestone") &&
         issue.milestones?.map((v) => <MilestoneBadge key={v.id} issue={issue} milestone={v} />)}
       {sprint && <Badge><Badge.Text>{sprint.name}</Badge.Text></Badge>}
       {points !== undefined && <Badge title={`${points} ${board?.estimation?.name.toLowerCase()}`}><Badge.Icon><Icon name="estimate" /></Badge.Icon><Badge.Text>{points}</Badge.Text></Badge>}
-      {show("labels") && <IssueLabels issue={issue} max={labels} />}
       {show("pullRequests") && hasPullRequests(issue) && <PullRequestBadge issue={issue} layout={d.layout} />}
       {show("links") && <LinkBadges issue={issue} />}
-      {/* Linear's card ends its badges with the sub-issues one, after links (IssueList `wd`); a row has it after its title. */}
-      {d.layout === "board" && <SubIssueBadge issue={issue} layout="board" />}
     </>
   );
 }
 
-/** Created and updated dates, Linear's `Sd`/`Cd`: plain badges with the full time as their tooltip. `updated` is the label before the
- *  updated date ("Updated " on cards, none on rows). */
+/** Created and updated dates: plain badges with the full time as their tooltip. `updated` is the label before the updated date
+ *  ("Updated " on cards, none on rows). */
 function IssueDates({ issue, display: d, updated }: { issue: Issue; display: Display; updated: string }) {
   return (
     <>
@@ -1508,11 +1496,29 @@ function IssueStatus({ issue, className }: { issue: Issue; className?: string })
   );
 }
 
-/** The assignee's avatar, opening the assignee menu. */
-function IssueAssignee({ issue, className }: { issue: Issue; className?: string }) {
+/** The priority's icon, opening the priority menu. */
+function IssuePriority({ issue }: { issue: Issue }) {
   return (
-    <FieldIcon issue={issue} field="assignee" label="Assignee" className={className}>
-      <Avatar user={issue.assignee} size={18} />
+    <FieldIcon issue={issue} field="priority" label="Priority" title={issue.priority ? priorityLabel(issue.priority) : "No priority"} className="text-fg-3">
+      <PriorityIcon name={issue.priority} />
+    </FieldIcon>
+  );
+}
+
+/** The issue type's icon, opening the type menu; its tooltip names the type. */
+function IssueType({ issue }: { issue: Issue }) {
+  return (
+    <FieldIcon issue={issue} field="type" label="Type" title={issue.type}>
+      <TypeDot type={issue.type} />
+    </FieldIcon>
+  );
+}
+
+/** The assignee's avatar, opening the assignee menu. */
+function IssueAssignee({ issue, size }: { issue: Issue; size: number }) {
+  return (
+    <FieldIcon issue={issue} field="assignee" label="Assignee">
+      <Avatar user={issue.assignee} size={size} />
     </FieldIcon>
   );
 }
@@ -1540,11 +1546,7 @@ const IssueRow = memo(function IssueRow({
         className="relative isolate flex h-11 cursor-default items-center gap-3 px-5 -outline-offset-1 before:absolute before:inset-x-2 before:inset-y-0 before:-z-10 before:rounded-lg before:content-[''] hover:before:bg-(--row-hover) data-menu:before:bg-(--row-hover) in-data-selected:before:bg-(--row-hover) in-data-dragging:before:bg-(--row-hover) data-menu:before:shadow-[inset_2px_0_0_var(--accent)] in-data-selected:before:shadow-[inset_2px_0_0_var(--accent)] in-data-focus-visible:outline-1 in-data-focus-visible:outline-accent in-data-focus-visible:outline-solid"
         style={depth ? { paddingLeft: 20 + depth * 20 } : undefined}
       >
-        {show("priority") && (
-          <FieldIcon issue={issue} field="priority" label="Priority" title={issue.priority ? priorityLabel(issue.priority) : "No priority"} className="text-fg-3">
-            <PriorityIcon name={issue.priority} />
-          </FieldIcon>
-        )}
+        {show("priority") && <IssuePriority issue={issue} />}
         {show("id") && (
           <Text variant="small" color="muted" numeric="tabular" className="min-w-[50px] shrink-0 whitespace-nowrap">
             {depth > 0 && "↳ "}
@@ -1560,9 +1562,10 @@ const IssueRow = memo(function IssueRow({
         <span className="flex max-w-[45%] shrink-0 items-center gap-1 overflow-hidden">
           {/* Linear's list row draws two label names with their colour dots; past two it keeps one and a "+N labels" badge
               (`LabelsBadges`). Bulk-select is out of scope, so the row has no hover checkbox slot. */}
-          <IssueProperties issue={issue} display={d} labels={2} />
+          <IssueProperties issue={issue} display={d} />
+          {show("labels") && <IssueLabels issue={issue} max={2} />}
         </span>
-        {show("assignee") && <IssueAssignee issue={issue} />}
+        {show("assignee") && <IssueAssignee issue={issue} size={18} />}
         <span className="flex shrink-0 items-center gap-1">
           <IssueDates issue={issue} display={d} updated="" />
         </span>
@@ -1571,10 +1574,9 @@ const IssueRow = memo(function IssueRow({
 });
 
 /**
- * A board card, Linear's board item (`Cu.link`) around its issue card (`wd`, IssueList.CUOYX8Am.js): key and two-line title with the
- * assignee in the corner, then property badges and dates. Hovered or with a property menu open it takes bgBaseHover; selected or
- * keyboard-focused it keeps bgBase and draws a 1px accent outline 1px inside its edge, so no ancestor's overflow can clip it. The
- * wrapper's 0 1px 8px padding is Linear's.
+ * A board card: title, badges and footer, 10px apart. Hovered or with a property menu open it takes the hover fill; selected it keeps
+ * its border and wears the selection's tint over its own fill; keyboard-focused it draws a 1px accent outline 1px inside its edge, so
+ * no ancestor's overflow can clip it.
  */
 const BoardCard = memo(function BoardCard({ issueKey: key, display }: { issueKey: string; display: Display }) {
   const issue = useCardIssue(key);
@@ -1582,46 +1584,46 @@ const BoardCard = memo(function BoardCard({ issueKey: key, display }: { issueKey
   return (
     <IssueTarget
       issue={issue}
-      className="relative flex min-h-[42px] cursor-default flex-col rounded-lg bg-card p-2 shadow-(--card-shadow) -outline-offset-1 hover:bg-card-hover has-[[aria-expanded=true]]:bg-card-hover data-menu:bg-card-hover in-data-selected:bg-card in-data-selected:outline-1 in-data-selected:outline-accent in-data-selected:outline-solid in-data-focus-visible:outline-1 in-data-focus-visible:outline-accent in-data-focus-visible:outline-solid"
+      className="relative flex cursor-default flex-col gap-2.5 rounded-lg bg-card p-3 shadow-(--card-shadow) -outline-offset-1 hover:bg-card-hover has-[[aria-expanded=true]]:bg-card-hover data-menu:bg-card-hover in-data-selected:bg-card in-data-selected:bg-[linear-gradient(var(--selected),var(--selected))] in-data-focus-visible:outline-1 in-data-focus-visible:outline-accent in-data-focus-visible:outline-solid"
     >
       <CardContent issue={issue} display={display} />
     </IssueTarget>
   );
 });
 
-/** What a board card shows: key and two-line title with the assignee in the corner, then property badges and dates. */
+/** What a board card shows: the title, then the labels, other properties and sub-issue progress, then a footer with the type, key and
+ *  dates, and the priority and assignee at its end. The status shows before the title unless the columns already say it. */
 function CardContent({ issue, display: d }: { issue: Issue; display: Display }) {
   const show = (p: Property) => d.properties.includes(p);
+  const type = show("type") && !!issue.type, dates = show("updated") || (show("created") && !!issue.created);
+  const end = show("priority") || show("assignee");
   return (
     <>
-      <div className="flex flex-col gap-1.5 pr-[34px] pl-1">
-        {show("id") && (
-          <EntityIdentifier className="truncate text-[12px] leading-[normal] font-[450] text-card-fg-3">
-            {issue.key}
-          </EntityIdentifier>
-        )}
-        <div className="flex items-start gap-1.5">
-          {show("status") && <IssueStatus issue={issue} className="mt-px" />}
-          <span className="line-clamp-2 text-[13px] leading-4 font-medium [overflow-wrap:anywhere]">
-            {issue.summary}
-          </span>
-        </div>
+      <div className="flex items-start gap-1.5">
+        {show("status") && d.columns !== "status" && <IssueStatus issue={issue} className="mt-px" />}
+        <span className="line-clamp-2 text-[13px] leading-4 font-medium [overflow-wrap:anywhere]">{issue.summary}</span>
       </div>
-      {show("assignee") && <IssueAssignee issue={issue} className="absolute top-2 right-2" />}
-      {/* data-badges: Linear's badge row; the label menu opens left of a label badge here (`horizontal-left`). */}
-      <div data-badges className="mt-2.5 flex flex-wrap items-center gap-1 empty:hidden">
-        {show("priority") && (
-          <FieldBadge issue={issue} field="priority" label="Priority" title={issue.priority ? priorityLabel(issue.priority) : "No priority"}>
-            <Badge.Icon>
-              <PriorityIcon name={issue.priority} />
-            </Badge.Icon>
-          </FieldBadge>
-        )}
-        <IssueProperties issue={issue} display={d} labels={5} />
+      {/* data-badges: the badge row; the label menu opens left of a label badge here (`horizontal-left`). */}
+      <div data-badges className="flex flex-wrap items-center gap-1 empty:hidden in-data-selected:[--card-fg-3:var(--fg-2)]">
+        {show("labels") && <IssueLabels issue={issue} max={5} />}
+        <IssueProperties issue={issue} display={d} />
+        <SubIssueBadge issue={issue} layout="board" />
       </div>
-      {(show("updated") || show("created")) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1 empty:hidden">
-          <IssueDates issue={issue} display={d} updated="Updated " />
+      {(type || show("id") || dates || end) && (
+        <div className="flex h-6 items-center gap-2">
+          {type && <IssueType issue={issue} />}
+          {show("id") && <EntityIdentifier className="shrink-0 text-[12px] font-medium text-fg-2">{issue.key}</EntityIdentifier>}
+          {dates && (
+            <span className="flex min-w-0 items-center gap-2 overflow-hidden">
+              <IssueDates issue={issue} display={d} updated="Updated " />
+            </span>
+          )}
+          {end && (
+            <span className="ml-auto flex shrink-0 items-center gap-2">
+              {show("priority") && <IssuePriority issue={issue} />}
+              {show("assignee") && <IssueAssignee issue={issue} size={20} />}
+            </span>
+          )}
         </div>
       )}
     </>
@@ -1629,16 +1631,15 @@ function CardContent({ issue, display: d }: { issue: Issue; display: Display }) 
 }
 
 /**
- * The card under the pointer while dragging, Linear's drag overlay (IssueList `pd`): the card at the column's width (322px),
- * on bgBaseHover with shadowMedium (`--menu-shadow`), radius 6. Several cards show their count over the first, as Linear's
- * multi-select overlay does. A native drag image, so the browser draws it translucent (Linear's is opaque).
+ * The card under the pointer while dragging: the card at the column's width (324px), on the opaque hover fill with the popup shadow.
+ * Several cards show their count over the first. A native drag image, so the browser draws it translucent.
  */
 function CardPreview({ issues, display }: { issues: Issue[]; display: Display }) {
   const [first] = issues;
   if (!first) return null;
   return (
-    <div data-drag-preview className="relative w-[322px] p-px pb-2">
-      <div className="relative flex min-h-[42px] flex-col rounded-md bg-card-hover p-2 shadow-(--menu-shadow)">
+    <div data-drag-preview className="relative w-[326px] p-px pb-2">
+      <div className="relative flex flex-col gap-2.5 rounded-lg bg-card-hover p-3 shadow-(--card-shadow)">
         <CardContent issue={first} display={display} />
       </div>
       {issues.length > 1 && (
