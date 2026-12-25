@@ -500,20 +500,24 @@ export function createInboxStore(ports: InboxPorts) {
       open = selectedRow()?.id;
     if (!ids.size && open && open !== id) ids.add(open);
     if (!ids.delete(id)) ids.add(id);
+    if (!ids.size) return uncheck();
     update({ checked: { ids, base: ids, anchor: id, head: id } });
   }
+  /** The row a range goes on from: the one last picked while the list shows it, else the open one. */
+  const rangeRow = (picked: string | null, order: readonly string[]) =>
+    picked && order.includes(picked) ? picked : selected();
   /** Checks from the last row picked, else the open one, to `id`, in the order the list shows. */
   function checkTo(id: string, order: readonly string[]) {
     const { base, anchor } = snapshot().checked,
       to = order.indexOf(id),
-      start = order.indexOf(anchor ?? selected() ?? id),
+      start = order.indexOf(rangeRow(anchor, order) ?? id),
       from = start < 0 ? to : start;
     const ids = new Set([...base, ...order.slice(Math.min(from, to), Math.max(from, to) + 1)]);
     update({ checked: { ids, base, anchor: order[from]!, head: id } });
   }
   /** Shift+↑ and Shift+↓: the range's end moves one row; returns the row it is on now. */
   function extendChecked(direction: number, order: readonly string[]) {
-    const at = order.indexOf(snapshot().checked.head ?? selected() ?? ""),
+    const at = order.indexOf(rangeRow(snapshot().checked.head, order) ?? ""),
       id = order[at < 0 ? 0 : at + direction];
     if (id) checkTo(id, order);
     return id;

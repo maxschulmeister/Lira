@@ -498,12 +498,23 @@ test("a range starts at the open row, and with nothing checked the actions take 
   expect(ids()).toEqual(["group-2", "group-3"]);
   store.uncheck();
   expect(ids()).toEqual(["group-2"]);
-  // A row checked and let go again is no range's start once another row is opened.
+  // A row checked and let go again is no range's start once another row is open.
+  store.checkRow("group-2");
+  store.checkRow("group-2");
+  store.restoreSelection("group-3");
+  store.extendChecked(1, order);
+  expect(ids()).toEqual(["group-3", "group-4"]);
+});
+
+test("the first row checked takes the open one along, and a range goes on from the open row once the last one picked is gone", () => {
+  const { store, order, ids } = several();
+  store.restoreSelection("group-2");
   store.checkRow("group-4");
-  store.checkRow("group-4");
-  store.uncheck();
-  store.checkTo("group-1", order);
-  expect(ids()).toEqual(["group-1", "group-2"]);
+  expect(ids()).toEqual(["group-2", "group-4"]);
+  const left = order.slice(0, 3);
+  store.keepChecked(left);
+  store.extendChecked(1, left);
+  expect(ids()).toEqual(["group-2", "group-3"]);
 });
 
 test("deleting the checked rows is one undo step, and a row the list no longer shows is not acted on", () => {

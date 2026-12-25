@@ -688,9 +688,10 @@ export function resolveIssueKey(
  * 4. Narrow-viewport sidebar overlay (`sidebarOpen`) or the floating sidebar (`sidebarPeek`)
  * 5. Direct-opened issue page (`direct && !document && !inbox`) -> stay
  * 6. Inbox full-page issue -> back to inbox pane
- * 7. Inbox split pane (or selected notification) -> inbox root
- * 8. Open document / issue panel / active search query -> `ui.send({ type: "escape" })`
- * 9. Active browsing focus on Board / List / Epics -> `clearFocus()`
+ * 7. Checked inbox rows -> let go of them
+ * 8. Inbox split pane (or selected notification) -> inbox root
+ * 9. Open document / issue panel / active search query -> `ui.send({ type: "escape" })`
+ * 10. Active browsing focus on Board / List / Epics -> `clearFocus()`
  */
 export function resolveEscapeAction(
   app: FocusEscapeState,
