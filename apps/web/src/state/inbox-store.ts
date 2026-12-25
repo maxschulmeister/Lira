@@ -494,8 +494,11 @@ export function createInboxStore(ports: InboxPorts) {
     const ids = new Set(order);
     update({ checked: { ids, base: ids, anchor: null, head: null } });
   }
+  /** Checks or lets go of one row; the first one checked takes the open row along (Linear's `cmdSelect` in split view). */
   function checkRow(id: string) {
-    const ids = new Set(checked());
+    const ids = new Set(checked()),
+      open = selectedRow()?.id;
+    if (!ids.size && open && open !== id) ids.add(open);
     if (!ids.delete(id)) ids.add(id);
     update({ checked: { ids, base: ids, anchor: id, head: id } });
   }

@@ -142,7 +142,8 @@ To replace an expiring token later, open **Settings** (`⌘,`, or `G` then `S`),
 | `⇧V` | Show display options |
 | `G` then `I` | Go to the inbox |
 | `⌘A` / `Ctrl+A` | Select every notification in the inbox list |
-| `X`, `⌘`-click or `⇧`-click, `⇧↑` `⇧↓` | Select separate notifications, or a range |
+| `X` or `⇧⌘`-click | Select separate notifications |
+| `⇧`-click or `⇧↑` `⇧↓` | Select a range of notifications |
 | `G` then `M` | Go to my issues |
 | `G` then `P` | Go to epics |
 | `G` then `B` | Go to the backlog |
