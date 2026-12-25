@@ -2958,9 +2958,9 @@ li[data-done="true"] > .todo-content {
   color: var(--menu-fg);
 }
 
-/* Linear's command menu for a picker on one issue (components/command-menu.tsx; WK and its sizes VK in startup-root.CnUSfl4j.js):
-   a 34px title row whose 26px issue chip sits 14px in, a 46px search with no hairline, and 46px rows whose highlight is inset
-   2px top and bottom (ITEM_VERTICAL_PADDING) and 6px at the sides (LIST_PADDING). */
+/* The command menu (⌘K, and a picker on one issue; components/command-menu.tsx): 720px on the popup surface. A 34px title row whose
+   issue chip sits 14px in, a 46px search over the menu's one line, and 46px rows whose highlight is inset 2px top and bottom and 6px
+   at the sides. */
 .command-menu {
   display: flex;
   min-height: 0;
@@ -3009,7 +3009,6 @@ li[data-done="true"] > .todo-content {
 }
 .command-surface {
   border-width: var(--thin-pixel);
-  border-color: var(--border-thin);
   box-shadow: var(--shadow-high);
 }
 .command-menu-title {
@@ -3027,7 +3026,7 @@ li[data-done="true"] > .todo-content {
   max-width: 100%;
   overflow: hidden;
   border-radius: 4px;
-  background: var(--menu-sel);
+  background: var(--neutral-tint);
   padding: 2px 6px;
   font-size: 12px;
   line-height: 18px;
@@ -3041,7 +3040,7 @@ li[data-done="true"] > .todo-content {
   opacity: 0.5;
 }
 .command-menu .menu-input {
-  border-bottom: 0;
+  border-bottom: 1px solid var(--menu-divider);
   padding: 0 20px;
 }
 .command-menu .menu-input input {
@@ -3054,6 +3053,10 @@ li[data-done="true"] > .todo-content {
 }
 .command-menu .menu-item::before {
   inset: 2px 6px;
+}
+/* The groups' headings part them: no line between. */
+.command-menu .menu-divider::after {
+  display: none;
 }
 /* A command-menu row spans the 720px menu, its shortcut at the right edge (E6e's 400px cap is the small menus'). */
 .command-menu .menu-label {
@@ -3074,7 +3077,6 @@ li[data-done="true"] > .todo-content {
 }
 .palette .menu-input input {
   height: 40px;
-  border-radius: 12px;
   padding: 11px 12px;
   font-size: 13px;
   font-weight: 400;
@@ -3111,7 +3113,7 @@ li[data-done="true"] > .todo-content {
   flex-shrink: 0;
   align-items: center;
   border-radius: 4px;
-  background: var(--menu-sel);
+  background: var(--neutral-tint);
   padding: 0 8px;
   font-size: 12px;
   color: var(--menu-fg);

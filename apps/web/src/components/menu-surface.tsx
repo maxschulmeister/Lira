@@ -578,7 +578,6 @@ export function MenuSurface({
   return (
     <>
       {!anchored &&
-        !command &&
         createPortal(<div aria-hidden className="fixed inset-0 z-50 bg-[var(--modal-overlay)]" />, document.body)}
       <AriaPopover
         isOpen

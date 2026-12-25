@@ -206,7 +206,7 @@ export function SetupWizard({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-app px-4 py-10">
       <div className="w-full max-w-[520px]">
-        <div className="mb-6 flex flex-col items-center gap-2 text-center">
+        <div className="mb-7 flex flex-col items-center gap-2 text-center">
           <div className="flex items-center gap-3">
             <LiraLogo size={40} />
             <Text as="h1" variant="title2" color="title">
@@ -221,8 +221,8 @@ export function SetupWizard({
           <ProfileSwitcher />
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-line bg-panel shadow-(--frame-shadow)">
-          <div className="flex items-center gap-3 border-b border-line px-5 py-3 text-[12px]">
+        <div className="overflow-hidden rounded-xl border border-frame bg-panel shadow-[0_1px_2px_rgb(0_0_0/0.05)]">
+          <div className="flex h-11 items-center gap-3 border-b border-line px-6 text-[12px]">
             <span className={`font-medium ${!connected ? "text-fg" : "text-fg-3"}`}>
               1. Connect Jira
             </span>
@@ -233,7 +233,7 @@ export function SetupWizard({
           </div>
 
           {!connected ? (
-            <form onSubmit={handleConnect} className="flex flex-col gap-4 p-5">
+            <form onSubmit={handleConnect} className="flex flex-col gap-5 px-6 py-5">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="setup-site">
                   <Text variant="miniPlus" color="base">
@@ -306,12 +306,12 @@ export function SetupWizard({
               </div>
 
               {connectError && (
-                <p role="alert" className="rounded-[6px] border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12px] text-red-500">
+                <p role="alert" className="text-[12px] text-(--red-text)">
                   {connectError}
                 </p>
               )}
 
-              <div className="mt-1 flex items-center justify-end">
+              <div className="flex items-center justify-end">
                 <Button
                   type="submit"
                   variant="primary"
@@ -324,8 +324,8 @@ export function SetupWizard({
               </div>
             </form>
           ) : (
-            <form onSubmit={handleComplete} className="flex flex-col gap-4 p-5">
-              <div className="flex items-center justify-between gap-2 rounded-[6px] border border-line bg-panel/50 px-3 py-2">
+            <form onSubmit={handleComplete} className="flex flex-col gap-5 px-6 py-5">
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <Text as="p" variant="miniPlus" color="base" className="truncate">
                     {connected.user.name}
@@ -338,6 +338,7 @@ export function SetupWizard({
                   type="button"
                   variant="borderless"
                   size="small"
+                  className="-mr-2"
                   disabled={launching}
                   onClick={() => {
                     setConnected(null);
@@ -366,7 +367,7 @@ export function SetupWizard({
                 </div>
 
                 {looksLikeDirect && (
-                  <div className="flex items-center justify-between gap-2 rounded-[6px] border border-line bg-panel/40 px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
                     <Text variant="mini" color="muted" className="truncate">
                       Add board directly: {trimmedQuery}
                     </Text>
@@ -396,7 +397,7 @@ export function SetupWizard({
                     {extraInputs.map((entry) => (
                       <span
                         key={entry}
-                        className="inline-flex items-center gap-1 rounded-[5px] border border-line bg-sel px-2 py-0.5 text-[11px] text-fg-2"
+                        className="inline-flex h-6 items-center gap-1 rounded-[4px] bg-neutral-tint px-2 text-[12px] text-fg-2"
                       >
                         <span className="max-w-[240px] truncate">{entry}</span>
                         <button
@@ -413,13 +414,13 @@ export function SetupWizard({
                 )}
 
                 {!looksLikeUrl && (
-                  <div className="overflow-hidden rounded-[6px] border border-line bg-panel/40">
+                  <div>
                     {visibleBoards.length > 0 ? (
                       <div
                         role="listbox"
                         aria-label="Jira boards"
                         aria-multiselectable="true"
-                        className="max-h-[260px] overflow-y-auto p-1"
+                        className="flex max-h-[256px] flex-col gap-1 overflow-y-auto"
                       >
                         {visibleBoards.map((board) => {
                           const checked = selectedSet.has(board.id);
@@ -444,24 +445,24 @@ export function SetupWizard({
                               aria-selected={checked}
                               disabled={launching}
                               onClick={() => toggleBoard(board.id)}
-                              className={`flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left transition-colors hover:bg-hover-tint ${checked ? "bg-selected" : ""}`}
+                              className={`flex h-12 w-full shrink-0 items-center gap-2.5 rounded-md px-2.5 text-left transition-colors -outline-offset-1 ${checked ? "bg-selected" : "hover:bg-hover-tint"}`}
                             >
                               <span
                                 aria-hidden="true"
                                 className={`grid size-4 shrink-0 place-items-center rounded-[4px] border ${
                                   checked
                                     ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--control-primary-label)]"
-                                    : "border-line bg-panel"
+                                    : "border-(--border-solid-thin) bg-btn"
                                 }`}
                               >
                                 {checked && <Icon name="check" size={11} />}
                               </span>
                               <SpaceIcon id={board.id} name={board.name} size={20} />
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[13px] font-medium text-fg">
+                                <span className="block truncate text-[13px] leading-4 font-medium text-fg">
                                   {board.name}
                                 </span>
-                                <span className="block truncate text-[11px] text-fg-3">
+                                <span className="block truncate text-[11px] leading-[13px] text-fg-3">
                                   {meta}
                                 </span>
                               </span>
@@ -485,7 +486,7 @@ export function SetupWizard({
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-panel/40 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <Text as="p" variant="miniPlus" color="base">
                     Send edits to Jira
@@ -506,7 +507,7 @@ export function SetupWizard({
                 </Switch>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-panel/40 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <Text as="p" variant="miniPlus" color="base">
                     Keep API token in
@@ -536,12 +537,12 @@ export function SetupWizard({
               </div>
 
               {launchError && (
-                <p role="alert" className="rounded-[6px] border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12px] text-red-500">
+                <p role="alert" className="text-[12px] text-(--red-text)">
                   {launchError}
                 </p>
               )}
 
-              <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="flex min-h-8 items-center justify-between gap-2 pt-1">
                 <Text variant="mini" color="muted">
                   {totalSelected === 0
                     ? "Pick at least one board (you can add more anytime)."
