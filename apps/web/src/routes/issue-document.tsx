@@ -841,7 +841,7 @@ function DocumentHistory({
             <button
               key={`${version.at}:${index}`}
               aria-pressed={index === selected}
-              className={`${BUTTON} w-full text-left aria-pressed:bg-sel`}
+              className={`${BUTTON} w-full text-left aria-pressed:bg-selected`}
               onClick={() => setSelected(index)}
             >
               <time dateTime={version.at}>{new Date(version.at).toLocaleString()}</time>

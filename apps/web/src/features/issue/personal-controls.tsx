@@ -1526,7 +1526,7 @@ export function AddBoard() {
                         data-active={active || undefined}
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => selectBoard(board)}
-                        className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left transition-colors hover:bg-sel data-[active=true]:bg-sel ${busy ? "pointer-events-none opacity-60" : ""}`}
+                        className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left transition-colors hover:bg-hover-tint data-[active=true]:bg-selected ${busy ? "pointer-events-none opacity-60" : ""}`}
                       >
                         <SpaceIcon name={board.name} size={20} />
                         <span className="min-w-0 flex-1">

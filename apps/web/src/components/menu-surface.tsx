@@ -23,25 +23,15 @@ export { isFocusReturn };
 export const MenuSurfaceContext = createContext<{ close: () => void; dismiss?: () => void } | null>(null);
 
 /**
- * The elevation level of the surface around us (0 on the page). control-tokens.css paints `[data-elevation]` with
- * Linear's menu theme and `[data-elevation="2"]` with that theme elevated again. Context, not CSS nesting, because
- * nested surfaces are often portalled out of their parent's DOM.
+ * The elevation level of the surface around us (0 on the page). control-tokens.css gives every `[data-elevation]` the popup
+ * surface's tokens. Context, not CSS nesting, because nested surfaces are often portalled out of their parent's DOM.
  */
 const Elevation = createContext(0);
 
 /**
  * The one elevation mechanism every popup surface goes through: spread `props` on the surface element and, when it
- * renders surfaces of its own, wrap them in `<ElevationScope level={level}>`.
- *
- * Linear paints menus and popovers with `theme.menuTheme()`, which returns itself on a menu theme, so a surface opened
- * from inside another (a submenu, a menu in a dialog) stays at its level: `surface`. Only a Select's list (`eAe`,
- * startup-root.CnUSfl4j.js) climbs: `elevation: menuTheme() === theme ? 2 : 1`, so `raised` is one above what is
- * around it. Live dark: a submenu of a menu in Create issue paints 12.72 (level 1), the Grouping list in Display
- * options 16.432 (level 2).
- *
- * `dialog` is a DialogPresenter box: it paints Linear's elevated theme (`data-elevation="dialog"`, control-tokens.css),
- * not the menu theme, while what opens inside it keeps the levels above; Linear shows menus from its root presenter, so
- * a menu in a dialog is the page's menu theme (live: Create issue's More actions paints 12.72).
+ * renders surfaces of its own, wrap them in `<ElevationScope level={level}>`. Every level paints the same surface; the
+ * value only says what kind it is: a menu or popover, a Select's list one above what is around it (`raised`), or a dialog.
  */
 export function useElevation(variant: "surface" | "raised" | "dialog" = "surface") {
   const outer = use(Elevation);
@@ -56,11 +46,11 @@ export function ElevationScope({ level, children }: { level: number; children: R
 
 /** The shell every hand-built popup shares (Linear's menu surface). Spread `useElevation().props` beside it. */
 export const MENU_POPUP =
-  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)] [--sel:var(--menu-sel)]";
+  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)]";
 
 /** An elevated box: radius 12, a thinPixel bgBorderThin border and bgBase, read inside its own theme scope. */
 const ELEVATED_BOX =
-  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--border-thin)] bg-[var(--panel)] text-fg-2 [--sel:var(--menu-sel)]";
+  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--border-thin)] bg-[var(--panel)] text-fg-2";
 
 /**
  * Linear's popover `Y` (ViewOptions.2m5-Tfth.js `Z.popover`): the elevated box with shadowMedium. The toolbar popovers
@@ -78,7 +68,7 @@ export const DIALOG_SURFACE = `${ELEVATED_BOX} flex flex-col shadow-[var(--shado
  * and shadowHigh. A column that clips; the content scrolls. Dialog's `side` placement renders it.
  */
 export const SIDE_PANEL_SURFACE =
-  "view-popup side-panel flex flex-col overflow-clip rounded-xl border border-solid border-[var(--border-faint)] bg-[var(--panel)] text-fg-2 shadow-[var(--menu-shadow)] [--sel:var(--menu-sel)]";
+  "view-popup side-panel flex flex-col overflow-clip rounded-xl border border-solid border-[var(--border-faint)] bg-[var(--panel)] text-fg-2 shadow-[var(--menu-shadow)]";
 
 /**
  * Keeps a fixed popup placed: runs `compute` now and again as the window resizes, as anything outside the popup scrolls (the

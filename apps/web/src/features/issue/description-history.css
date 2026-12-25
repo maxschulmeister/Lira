@@ -87,8 +87,8 @@
   background: var(--row-hover);
 }
 .description-history-version[aria-current="true"] {
-  background: var(--sel);
-  color: var(--fg-2);
+  background: var(--selected);
+  color: var(--fg);
 }
 .description-history-version-time {
   display: flex;

@@ -452,7 +452,7 @@ export function SetupWizard({
                               aria-selected={checked}
                               disabled={launching}
                               onClick={() => toggleBoard(board.id)}
-                              className={`flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left transition-colors hover:bg-sel ${checked ? "bg-sel/70" : ""}`}
+                              className={`flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left transition-colors hover:bg-hover-tint ${checked ? "bg-selected" : ""}`}
                             >
                               <span
                                 aria-hidden="true"

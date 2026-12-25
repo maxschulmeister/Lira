@@ -1,259 +1,89 @@
 /*
- * Linear theme colours the shared primitives need and index.css has no token for. Each comes from `generateTheme` in
- * startup-root.CnUSfl4j.js with the presets (light base [97.94, 0.5, 282], dark base [5.52, 0.4, 272]).
- * The layer statement repeats Tailwind's order so a primitive's `@layer components` never lands ahead of preflight,
- * whichever stylesheet the bundle loads first; callers' utility classes still win over a primitive's defaults.
+ * Tokens the shared controls need beyond index.css's palette, with the designed values from
+ * docs/design/jira-theme/tokens.css. The layer statement repeats Tailwind's order so a primitive's `@layer components`
+ * never lands ahead of preflight, whichever stylesheet the bundle loads first; callers' utility classes still win over a
+ * primitive's defaults.
  */
 @layer properties, theme, base, components, utilities;
 
 :root {
-  --thin-pixel: 0.5px; /* wi.thinPixel */
-  --control-secondary-hover: lch(95.883% 0.157 282); /* controlSecondaryHover */
-  --control-primary-hover: lch(47% 50.26 286.91); /* controlPrimaryHover */
-  --control-primary-label: lch(100% 5 286.91); /* controlPrimaryLabel = h(accent, {}, {c: 5}): getTextColor keeps the accent hue */
-  --border-alpha-thin: lch(0 0 0 / 0.09); /* bgBorderAlphaThin */
-  --border-solid-alpha-thin: lch(0 0 0 / 0.15); /* bgBorderSolidAlphaThin = re(bgBorderSolidThin): (97.94 - 84.44) / 97.94 * 1.09 */
-  --modal-overlay: lch(0 0 0 / 0.25); /* bgModalOverlay: .25 light, .4 dark (times the contrast factor, 1 here) */
-  --red-base: lch(58% 73 29); /* redBase */
-  --orange-base: lch(66% 80 48); /* orangeBase: [66, 80, 48] on both bases */
-  --green-base: lch(68% 64.37 141.95); /* greenBase: [68, 64.37, 141.95] on a light base, l 60 on a dark one */
-  --red-base-hover: lch(53% 73 29); /* redBaseHover */
-  --red-text: lch(50% 80 29); /* redText = h(redBase, {}, {l: 50, c: 80}): getTextColor keeps redBase's hue 29 */
-  --red-tint: color-mix(in lch, var(--red-base) 20%, var(--panel)); /* redTint over bgBase */
-  --green-tint: color-mix(in lch, var(--green-base) 20%, var(--panel)); /* greenTint = Em.mix(base, greenBase, ze), as redTint */
-  --border-solid-thin: lch(84.44% 0 282); /* bgBorderSolidThin (retina): the input border */
-  --border-solid-highlight: lch(76.44% 0 282); /* highlightVariant(bgBorderSolid): ghost button border, input hover border */
-  --elevated-border-thin: lch(91.9% 0 282); /* elevatedTheme().bgBorderThin: the segmented indicator's ring */
+  --thin-pixel: 0.5px;
+
+  --control-primary-label: #ffffff;
+  --control-primary-hover: #005ed1;
+  --control-secondary-hover: #f3f7ff;
+  --control-secondary-selected: var(--selected);
+  --control-tertiary-hover: var(--hover-tint);
+
+  /* Buttons and selects draw a hairline in alpha; inputs and empty checkboxes a solid 3:1 border. */
+  --border-alpha-thin: rgb(30 32 35 / 0.18);
+  --border-solid-alpha-thin: rgb(30 32 35 / 0.28); /* a button's hairline under the pointer */
+  --border-solid-thin: #7f838a;
+  --border-solid-highlight: var(--fg-3); /* an input's border under the pointer, a ghost button's dashes */
+  --border-solid-hover: var(--fg-3);
+  --elevated-border-thin: var(--line-2);
+  --border-faint: var(--line);
+  --border-faint-thin: var(--line);
+  --border-thin: var(--line-2);
+  --bg-focus: var(--selected);
+  --node-toolbar-item-hover: var(--hover-tint);
+
+  --modal-overlay: rgb(30 32 35 / 0.3);
+  --progress-track: #7f838a;
+  --link: var(--accent-text);
+  --shadow-low: 0 0 #0000;
+
+  --red-base: lch(58% 73 29);
+  --red-base-hover: lch(53% 73 29);
+  --red-text: lch(50% 80 29);
+  --red-tint: color-mix(in lch, var(--red-base) 20%, var(--panel));
+  --orange-base: lch(66% 80 48);
+  --green-base: lch(68% 64.37 141.95);
+  --green-tint: color-mix(in lch, var(--green-base) 20%, var(--panel));
 }
 
 :root:where([data-theme="dark"]) {
-  --control-primary-label: lch(100% 5 288.421);
-  --control-secondary-hover: lch(14.778% 1.075 272);
-  --control-primary-hover: lch(52.418% 61.103 288.421);
-  --border-alpha-thin: lch(100 0 0 / 0.137);
-  --border-solid-alpha-thin: lch(100 0 0 / 0.229); /* (27.12 - 5.52) / (100 - 5.52) */
-  --modal-overlay: lch(0 0 0 / 0.4);
+  --control-secondary-hover: #1f2940;
+  --border-alpha-thin: rgb(255 255 255 / 0.16);
+  --border-solid-alpha-thin: rgb(255 255 255 / 0.26);
+  --border-solid-thin: #71757b;
+  --modal-overlay: rgb(0 0 0 / 0.55);
+  --progress-track: #898e95;
+
   --red-base-hover: lch(62.5% 73 29);
-  --green-base: lch(60% 64.37 141.95);
   --red-text: lch(80% 80 29);
   --red-tint: color-mix(in lch, var(--red-base) 3%, var(--panel));
+  --green-base: lch(60% 64.37 141.95);
   --green-tint: color-mix(in lch, var(--green-base) 3%, var(--panel));
-  --border-solid-thin: lch(27.12% 1.48 272);
-  --border-solid-highlight: lch(24.32% 6.48 272);
-  --elevated-border-thin: lch(22.193% 1.93 272);
-}
-
-/* Nk uses the base theme's bgBorder, rather than the border-thin alias used by editors. */
-:root { --progress-track: lch(88.49% 0 282); }
-:root:where([data-theme="dark"]) { --progress-track: lch(13.08% 1.48 272); }
-
-/*
- * Tokens the base theme has and index.css lacks, so a primitive can name them; `[data-elevation]` repoints them.
- * Values: generateTheme's base theme (live linear.app theme objects).
- */
-:root {
-  --control-secondary-selected: lch(94.854% 0.157 282); /* controlSecondarySelected */
-  --control-tertiary-hover: lch(94.854% 0.5 282); /* controlTertiaryHover */
-  --border-faint: lch(95.24% 0 282); /* bgBorderFaint */
-  --border-faint-thin: lch(89.84% 0 282); /* bgBorderFaintThin */
-  --border-thin: lch(89.84% 0 282); /* bgBorderThin */
-  --border-solid-hover: lch(73.64% 0 282); /* bgBorderSolidHover */
-  --bg-focus: lch(92.94% 0.5 282); /* bgFocus */
-  --link: lch(44.073% 70 286.91); /* labelLink */
-  --shadow-low: 0 3px 6px -2px lch(0 0 0 / 0.02), 0 1px 1px lch(0 0 0 / 0.04); /* shadowLow (the same at every elevation) */
-  /* A node toolbar item under the pointer (`Fx.itemLight`): bgBorderSolidAlpha in light; dark paints bgShadeHover (`Fx.item`). */
-  --node-toolbar-item-hover: lch(0 0 0 / 0.15);
-}
-:root:where([data-theme="dark"]) {
-  --control-secondary-selected: lch(18.634% 1.075 272);
-  --control-tertiary-hover: lch(14.006% 0.593 272);
-  --border-faint: lch(9.84% 1.48 272);
-  --border-faint-thin: lch(13.08% 1.48 272);
-  --border-thin: lch(18.48% 1.48 272);
-  --border-solid-hover: lch(20.64% 1.48 272);
-  --bg-focus: lch(13.62% 0.85 272);
-  --link: lch(57.028% 70 288.421);
-  --shadow-low: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
-  --node-toolbar-item-hover: lch(8.22% 1.3 272); /* bgShadeHover */
 }
 
 /*
- * Linear's popup themes. Every popover and menu wraps its content in a `theme-provider` of `theme.menuTheme()`, and a
- * Select's list one of that theme elevated again (startup-root.CnUSfl4j.js `w_`, `eAe`), so each control inside paints
- * the surface's tokens, not the page's. menu-surface.tsx's useElevation stamps every popup surface with its level:
- * `[data-elevation="1"]` is the menu theme, `[data-elevation="2"]` the complete theme one step up. Values are the live
- * theme objects' colours (menuTheme() and menuTheme().elevatedTheme(), 2026-11-13). Light's second level equals its
- * first, so only dark has a level-2 block. The `--menu-*` and `--filter-line` aliases resolve on the surface itself,
- * so each level repoints them with the base tokens.
+ * The popup surface. menu-surface.tsx's useElevation stamps every menu, popover and dialog with `data-elevation`, and each
+ * control inside paints this surface's tokens, not the page's. Every level is the same surface; text, lines and states are
+ * shared with the page (lines and states are alpha). `--panel` is repointed so that anything opaque inside a popup (a sticky
+ * header, the cut-out in a status icon) matches it, and the tints that mix with it are mixed again.
  */
 [data-elevation] {
-  /* Nk's track is the theme it sits in's bgBorder (`cu().color.bgBorder`), so on a popup, card or dialog it is that surface's. */
-  --progress-track: var(--bg-border);
-  --panel: lch(100% 0 282); /* bgBase */
-  --fg: lch(10% 0 282); /* labelTitle */
-  --fg-2: lch(20% 1 282); /* labelBase */
-  --fg-3: lch(40% 1 282); /* labelMuted */
-  --fg-4: lch(66% 1 282); /* labelFaint */
-  --btn: lch(100% 0 282); /* controlSecondary */
-  --control-secondary-hover: lch(95.886% 0 282);
-  --control-secondary-selected: lch(94.857% 0 282);
-  --tab: lch(100% 0 282); /* controlTertiary */
-  --control-tertiary-hover: lch(96.914% 0 282);
-  --tab-on: lch(95.543% 0 282); /* controlTertiarySelected */
-  --border-alpha-thin: lch(0 0 0 / 0.088);
-  --border-solid-alpha-thin: lch(0 0 0 / 0.147);
-  --border-faint: lch(97.3% 0 282);
-  --border-faint-thin: lch(91.9% 0 282);
-  --border-thin: lch(91.9% 0 282);
-  --bg-border: lch(90.55% 0 282);
-  --border-solid-thin: lch(86.5% 0 282);
-  --border-solid-hover: lch(75.7% 0 282);
-  --bg-focus: lch(95% 0 282);
-  --link: lch(45% 70 286.91);
-  --node-toolbar-item-hover: lch(0 0 0 / 0.147);
-  --menu: var(--panel);
-  --menu-fg: var(--fg-2);
-  --menu-fg-3: var(--fg-3);
-  --menu-placeholder: var(--fg-4);
-  --menu-divider: var(--border-faint-thin);
-  --menu-sel: var(--bg-focus);
-  --filter-line: var(--border-thin);
+  --panel: #ffffff;
+  --red-tint: color-mix(in lch, var(--red-base) 20%, var(--panel));
+  --green-tint: color-mix(in lch, var(--green-base) 20%, var(--panel));
 }
 :where([data-theme="dark"]) [data-elevation] {
-  --panel: lch(12.72% 0.85 272);
-  --fg: lch(100% 0 272);
-  --fg-2: lch(91.178% 1.425 272);
-  --fg-3: lch(64.714% 1.425 272);
-  --fg-4: lch(41.778% 1.425 272);
-  --btn: lch(17.349% 1.139 272);
-  --control-secondary-hover: lch(21.977% 1.525 272);
-  --control-secondary-selected: lch(25.834% 1.525 272);
-  --tab: lch(17.349% 1.043 272);
-  --control-tertiary-hover: lch(21.206% 1.043 272);
-  --tab-on: lch(23.906% 1.429 272);
-  --border-alpha-thin: lch(100 0 0 / 0.148);
-  --border-solid-alpha-thin: lch(100 0 0 / 0.247);
-  --border-faint: lch(17.04% 1.93 272);
-  --border-faint-thin: lch(20.28% 1.93 272);
-  --border-thin: lch(25.68% 1.93 272);
-  --bg-border: lch(21.36% 1.93 272);
-  --border-solid-thin: lch(34.32% 1.93 272);
-  --border-solid-hover: lch(27.84% 1.93 272);
-  --bg-focus: lch(20.82% 1.3 272);
-  --link: lch(60.303% 70 288.421);
-  --node-toolbar-item-hover: lch(15.42% 1.75 272);
-  --menu-line: var(--bg-border); /* dark menus ring with bgBorder; light keeps index.css's bgBorderThin */
-  --menu-check: lch(55.92% 1.93 272); /* bgBorderStrong */
-}
-:where([data-theme="dark"]) [data-elevation="2"] {
-  --panel: lch(16.432% 1.3 272);
-  --fg-2: lch(91.554% 1.65 272);
-  --fg-3: lch(66.215% 1.65 272);
-  --fg-4: lch(44.255% 1.65 272);
-  --btn: lch(21.061% 1.589 272);
-  --control-secondary-hover: lch(25.689% 1.975 272);
-  --control-secondary-selected: lch(29.547% 1.975 272);
-  --tab: lch(21.061% 1.493 272);
-  --control-tertiary-hover: lch(24.918% 1.493 272);
-  --tab-on: lch(27.618% 1.879 272);
-  --border-alpha-thin: lch(100 0 0 / 0.155);
-  --border-solid-alpha-thin: lch(100 0 0 / 0.258);
-  --border-faint: lch(20.752% 2.38 272);
-  --border-faint-thin: lch(23.992% 2.38 272);
-  --border-thin: lch(29.392% 2.38 272);
-  --bg-border: lch(25.072% 2.38 272);
-  --border-solid-thin: lch(38.032% 2.38 272);
-  --border-solid-hover: lch(31.552% 2.38 272);
-  --bg-focus: lch(24.532% 1.75 272);
-  --link: lch(61.992% 70 288.421);
-  --node-toolbar-item-hover: lch(19.132% 2.2 272);
-  --menu-check: lch(59.633% 2.38 272);
+  --panel: #1c1c1e;
+  --red-tint: color-mix(in lch, var(--red-base) 6%, var(--panel));
+  --green-tint: color-mix(in lch, var(--green-base) 6%, var(--panel));
 }
 
-/*
- * Linear's dialogs. DialogPresenter (startup-root.CnUSfl4j.js `YMn`) wraps each dialog's content in `w_` with no props,
- * which is `theme.elevatedTheme()`: the base theme one step up (bgBase l+4.125·contrast/30, so dark 9.232), not the
- * menu theme (l+8, 12.72). The box (`jY.content`, `Tu.bgBorder`) is that theme's bgBase with a thinPixel bgBorderThin
- * border, shadowHigh and radius 12; the overlay is the base theme's bgModalOverlay. menu-surface.tsx stamps it
- * `data-elevation="dialog"`. Light's elevated theme equals its menu theme (both clamp to bgBase 100), so only dark
- * repoints anything. Values: Linear's own generateTheme run on the presets.
- * The editor's file block (`cBe`) wraps itself in the same `w_`, so FileMedia stamps `data-elevation="dialog"` too.
- */
-:where([data-theme="dark"]) [data-elevation="dialog"] {
-  --panel: lch(9.232% 0.85 272);
-  --fg-2: lch(90.826% 1.425 272);
-  --fg-3: lch(63.304% 1.425 272);
-  --fg-4: lch(39.452% 1.425 272);
-  --btn: lch(13.861% 1.139 272);
-  --control-secondary-hover: lch(18.49% 1.525 272);
-  --control-secondary-selected: lch(22.347% 1.525 272);
-  --tab: lch(13.861% 1.043 272);
-  --control-tertiary-hover: lch(17.718% 1.043 272);
-  --tab-on: lch(20.418% 1.429 272);
-  --border-alpha-thin: lch(100 0 0 / 0.143);
-  --border-solid-alpha-thin: lch(100 0 0 / 0.238);
-  --border-faint: lch(13.553% 1.93 272);
-  --border-faint-thin: lch(16.793% 1.93 272);
-  --border-thin: lch(22.193% 1.93 272);
-  --bg-border: lch(17.873% 1.93 272);
-  --border-solid-thin: lch(30.833% 1.93 272);
-  --border-solid-hover: lch(24.352% 1.93 272);
-  --bg-focus: lch(17.332% 1.3 272);
-  --link: lch(58.717% 70 288.421);
-  --node-toolbar-item-hover: lch(11.933% 1.75 272);
-  --menu-line: var(--bg-border);
-  --menu-check: lch(52.433% 1.93 272);
-}
-
-/*
- * Linear's fast-create property chips (BJ-222). Each is `AV` → `Lj` → `jv` secondary small (startup-root.CnUSfl4j.js), so
- * it paints controlSecondary of the theme around it; live dark that is lch(17.574 1.589 272), which is controlSecondary
- * of the dialog's elevated theme elevated again (bgBase 12.945 1.3): the fast-create modal (`ZF`) already sits in a
- * `w_` (elevatedTheme) and the content inside it in another. The dialog box itself stays `dialog` (9.232). The create
- * dialog stamps its chip row `data-elevation="dialog-raised"`. Light's elevated theme clamps at bgBase 100, so elevating
- * it again changes nothing and the `[data-elevation]` light block above already holds; only dark repoints. Values: Linear's
- * own generateTheme run on the presets, `theme.elevatedTheme().elevatedTheme()`.
- */
-:where([data-theme="dark"]) [data-elevation="dialog-raised"] {
-  --panel: lch(12.945% 1.3 272);
-  --fg-2: lch(91.201% 1.65 272);
-  --fg-3: lch(64.805% 1.65 272);
-  --fg-4: lch(41.928% 1.65 272);
-  --btn: lch(17.574% 1.589 272);
-  --control-secondary-hover: lch(22.202% 1.975 272);
-  --control-secondary-selected: lch(26.059% 1.975 272);
-  --tab: lch(17.574% 1.493 272);
-  --control-tertiary-hover: lch(21.431% 1.493 272);
-  --tab-on: lch(24.131% 1.879 272);
-  --border-alpha-thin: lch(100 0 0 / 0.149);
-  --border-solid-alpha-thin: lch(100 0 0 / 0.248);
-  --border-faint: lch(17.265% 2.38 272);
-  --border-faint-thin: lch(20.505% 2.38 272);
-  --border-thin: lch(25.905% 2.38 272);
-  --bg-border: lch(21.585% 2.38 272);
-  --border-solid-thin: lch(34.545% 2.38 272);
-  --border-solid-hover: lch(28.065% 2.38 272);
-  --bg-focus: lch(21.045% 1.75 272);
-  --link: lch(60.406% 70 288.421);
-  --node-toolbar-item-hover: lch(15.645% 2.2 272);
-  --menu-line: var(--bg-border);
-  --menu-check: lch(56.145% 2.38 272);
-}
-
-/*
- * GitHub's pull request state colours, not Linear's: the user's choice (2026-11-17) for PullRequestStatusIcon (icons.tsx).
- * Primer Primitives 11.10.0, dist/css/functional/themes/light.css and dark.css: fgColor-open (= fgColor-success),
- * fgColor-draft (= fgColor-neutral), fgColor-done, fgColor-closed (= fgColor-danger).
- */
+/* Pull request states (PullRequestStatusIcon, icons.tsx). Draft and closed were not designed: they keep GitHub's own colours. */
 :root {
-  --github-pr-open: #1a7f37;
+  --github-pr-open: #427e1a;
   --github-pr-draft: #59636e;
-  --github-pr-merged: #8250df;
+  --github-pr-merged: #5f52be;
   --github-pr-closed: #d1242f;
 }
 :root:where([data-theme="dark"]) {
-  --github-pr-open: #3fb950;
+  --github-pr-open: #87d564;
   --github-pr-draft: #9198a1;
-  --github-pr-merged: #ab7df8;
+  --github-pr-merged: #b6a7ff;
   --github-pr-closed: #f85149;
 }

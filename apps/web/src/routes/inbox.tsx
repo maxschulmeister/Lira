@@ -177,7 +177,7 @@ export function Row({
         e.preventDefault();
         onMenu(item, { x: e.clientX, y: e.clientY });
       }}
-      className={`group/row relative mx-2 flex gap-3 rounded-lg px-2 ${snoozedUntil ? "h-[77px]" : "h-[55px]"} ${selected ? "bg-sel" : "hover:bg-(--row-hover) data-menu:bg-(--row-hover)"}`}
+      className={`group/row relative mx-2 flex gap-3 rounded-lg px-2 ${snoozedUntil ? "h-[77px]" : "h-[55px]"} ${selected ? "bg-selected" : "hover:bg-(--row-hover) data-menu:bg-(--row-hover)"}`}
     >
       <Actor item={item} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2.5">

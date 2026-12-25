@@ -150,8 +150,8 @@ const EpicItem = memo(function EpicItem({
       data-selected={highlighted || undefined}
       onContextMenu={(event) => openOptions(event, key)}
       className={card
-        ? "group relative flex flex-col gap-3 rounded-lg border border-line bg-panel px-3 py-3 text-[13px] text-fg hover:bg-card-hover data-selected:bg-sel"
-        : `group relative ${LIST_GRID} min-h-11 text-[13px] text-fg hover:bg-card-hover data-selected:bg-sel`}
+        ? "group relative flex flex-col gap-3 rounded-lg border border-line bg-panel px-3 py-3 text-[13px] text-fg hover:bg-card-hover data-selected:bg-selected"
+        : `group relative ${LIST_GRID} min-h-11 text-[13px] text-fg hover:bg-card-hover data-selected:bg-selected`}
       style={card ? undefined : { gridTemplateColumns }}
     >
       <EpicLink row={row} properties={properties} card={card} />
