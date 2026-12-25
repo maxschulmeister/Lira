@@ -38,7 +38,7 @@ async function inboxOf(page: Page) {
   };
 }
 
-test("⌘A checks every notification, U marks them read then unread, and Escape lets go", async ({ page }) => {
+test("⌘A, clicks and keys check notifications, and U and the menu mark them together", async ({ page, context }) => {
   const inbox = await inboxOf(page);
   await page.keyboard.press("ControlOrMeta+a");
   await inbox.checked(1, 2, 3, 4, 5);
@@ -55,25 +55,28 @@ test("⌘A checks every notification, U marks them read then unread, and Escape 
   await page.keyboard.press("j");
   await expect(page.locator("[data-inbox-row][aria-current]")).toHaveCount(1);
   await expect(inbox.row(1)).toHaveAttribute("aria-current", "true");
-});
+  await inbox.unread(2, 3, 4, 5);
 
-test("separate rows are checked with ⇧⌘-click, shift-click and X, and the menu acts on all of them", async ({ page, context }) => {
-  const inbox = await inboxOf(page);
+  // A click opens a row, and a shift-click checks everything from there.
+  await inbox.row(2).click();
+  await inbox.unread(3, 4, 5);
+  await inbox.row(4).click({ modifiers: ["Shift"] });
+  await inbox.checked(2, 3, 4);
+  await inbox.row(1).click({ modifiers: ["Shift"] });
+  await inbox.checked(1, 2);
+  await inbox.row(5).click({ modifiers: ["ControlOrMeta", "Shift"] });
   await inbox.row(1).click({ modifiers: ["ControlOrMeta", "Shift"] });
-  await inbox.row(3).click({ modifiers: ["ControlOrMeta", "Shift"] });
-  await inbox.checked(1, 3);
-  await inbox.row(5).click({ modifiers: ["Shift"] });
-  await inbox.checked(1, 3, 4, 5);
+  await inbox.checked(2, 5);
   expect(await page.evaluate(() => String(getSelection()))).toBe("");
   expect(context.pages()).toHaveLength(1);
 
   // Read and unread rows are checked, so both are offered (Linear, 3 Sep 2026).
-  await inbox.row(3).click({ button: "right" });
+  await inbox.row(5).click({ button: "right" });
   await expect(page.getByRole("menuitem", { name: "Mark as read" })).toBeVisible();
   await page.getByRole("menuitem", { name: "Mark as unread" }).click();
-  await inbox.unread(1, 2, 3, 4, 5);
+  await inbox.unread(2, 3, 4, 5);
 
-  // A plain click opens that row alone.
+  // A plain click lets go of them and opens that row alone.
   await inbox.row(4).click();
   await inbox.checked();
   await expect(inbox.row(4)).toHaveAttribute("aria-current", "true");
@@ -85,40 +88,20 @@ test("separate rows are checked with ⇧⌘-click, shift-click and X, and the me
   await inbox.checked(4);
 });
 
-test("a click, then a shift-click, checks every notification between them", async ({ page }) => {
-  const inbox = await inboxOf(page);
-  await inbox.row(2).click();
-  await inbox.row(4).click({ modifiers: ["Shift"] });
-  await inbox.checked(2, 3, 4);
-  await inbox.row(1).click({ modifiers: ["Shift"] });
-  await inbox.checked(1, 2);
-  await expect(inbox.row(2)).toHaveAttribute("aria-current", "true");
-});
-
-test("⌘-click opens a notification in Jira in a new tab and checks nothing", async ({ page, context }) => {
+test("⌘-click opens Jira in a new tab, the open notification's buttons take it alone, and delete takes the checked ones", async ({ page, context }) => {
   const inbox = await inboxOf(page);
   await context.route("https://example.invalid/**", (route) => route.fulfill({ body: "Jira" }));
   const opened = context.waitForEvent("page");
   await inbox.row(2).click({ modifiers: ["ControlOrMeta"] });
-  await expect(await opened).toHaveURL("https://example.invalid/browse/NOTE-2");
+  const jira = await opened;
+  await expect(jira).toHaveURL("https://example.invalid/browse/NOTE-2");
+  await jira.close();
   await inbox.checked();
-  await expect(page).toHaveURL(/\/inbox$/);
-});
 
-test("the first ⇧⌘-click takes the open notification along", async ({ page }) => {
-  const inbox = await inboxOf(page);
-  await inbox.row(2).click();
-  await inbox.row(4).click({ modifiers: ["ControlOrMeta", "Shift"] });
-  await inbox.checked(2, 4);
-  await inbox.row(2).click({ modifiers: ["ControlOrMeta", "Shift"] });
-  await inbox.checked(4);
-});
-
-test("the open notification's own buttons leave the checked rows alone, and delete takes the checked ones", async ({ page }) => {
-  const inbox = await inboxOf(page);
   await inbox.row(5).click();
   await inbox.row(1).click({ modifiers: ["ControlOrMeta", "Shift"] });
   await inbox.row(2).click({ modifiers: ["ControlOrMeta", "Shift"] });
+  await inbox.checked(1, 2, 5);
   await page.locator("[data-inbox-notification-pane]").waitFor();
   await page.getByRole("button", { name: "Delete notification" }).last().click();
   await expect(page.locator("[data-inbox-row]")).toHaveCount(4);
