@@ -35,7 +35,7 @@ export function EpicDisplayButton({ display, onChange }: { display: EpicDisplay;
         label="Display options"
         tooltip="Display options"
         aria-expanded={open}
-        variant="muted"
+        variant="secondary"
         onClick={() => ui.send({ type: "toolbar.toggle", toolbar: "display" })}
       >
         <Icon name="display" />

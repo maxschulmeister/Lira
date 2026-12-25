@@ -343,8 +343,8 @@ function DesktopApplicationCard() {
         }}
       />
       {error && (
-        <div className="px-4 pb-3">
-          <Text as="p" role="alert" variant="mini" className="text-red-500">
+        <div className="py-3">
+          <Text as="p" role="alert" variant="mini" className="text-(--red-text)">
             {error}
           </Text>
         </div>
@@ -424,9 +424,9 @@ function TokenStorageCard({ info, onChanged }: { info: AuthTokenInfo; onChanged:
         </Select>
       </div>
       {(stores.tokenFromEnvironment || stores.plaintextCopy || error) && (
-        <div className="px-4 pb-3">
+        <div className="py-3">
           {stores.plaintextCopy && (
-            <Text as="p" role="alert" variant="mini" className="text-amber-500">
+            <Text as="p" role="alert" variant="mini" className="text-(--st-review)">
               A plain-text copy of the token is still at {stores.plaintextCopy}. Delete that file.
             </Text>
           )}
@@ -436,7 +436,7 @@ function TokenStorageCard({ info, onChanged }: { info: AuthTokenInfo; onChanged:
             </Text>
           )}
           {error && (
-            <Text as="p" role="alert" variant="mini" className="text-red-500">
+            <Text as="p" role="alert" variant="mini" className="text-(--red-text)">
               {error}
             </Text>
           )}
@@ -572,7 +572,7 @@ function JiraConnectionPage({
       <TokenStorageCard info={info} onChanged={onStoreChanged} />
 
       <SettingsCard title="API token">
-        <div className="flex flex-col gap-3 px-4 py-4">
+        <div className="flex flex-col gap-3 py-4">
           <div className="flex items-center justify-between gap-2">
             <Text variant="mini" color="muted">
               Paste a new Atlassian API token to reconnect your Jira account.
@@ -598,19 +598,19 @@ function JiraConnectionPage({
               placeholder="Paste new Jira API token"
               aria-label="New Jira API token"
               autoComplete="off"
-              className="h-8 min-w-0 flex-1 rounded-md border border-line-2 bg-panel px-2.5 text-[13px] text-fg placeholder:text-fg-3 focus:border-accent focus:outline-none"
+              className="h-8 min-w-0 flex-1 rounded-md border border-(--border-solid-thin) bg-btn px-2.5 text-[13px] text-fg placeholder:text-fg-3 focus:border-accent focus:outline-none"
             />
             <Button type="submit" size="small" disabled={saving || !token.trim()}>
               {saving ? "Verifying…" : "Update token"}
             </Button>
           </form>
           {error && (
-            <Text as="p" role="alert" variant="mini" className="text-red-500">
+            <Text as="p" role="alert" variant="mini" className="text-(--red-text)">
               {error}
             </Text>
           )}
           {savedMessage && (
-            <Text as="p" role="status" variant="mini" className="text-emerald-500">
+            <Text as="p" role="status" variant="mini" className="text-(--st-done)">
               {savedMessage}
             </Text>
           )}

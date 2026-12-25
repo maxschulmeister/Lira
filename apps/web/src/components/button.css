@@ -167,6 +167,10 @@
     color: var(--fg-3);
     font-size: 13px;
   }
+  .ui-button[data-variant="tab"][data-size="small"] {
+    padding: 0 8px;
+    font-size: 12px;
+  }
   .ui-button[data-variant="tab"]:hover {
     background: var(--control-tertiary-hover);
     color: var(--fg-2);

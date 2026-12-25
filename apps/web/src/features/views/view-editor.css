@@ -1,8 +1,4 @@
 .view-editor {
-  /* Linear's measured editor text colours (light; dark below). */
-  --view-name: lch(10 0 282);
-  --view-placeholder: lch(66 1 282);
-  --view-icon-fill: lch(78.2 3.6 260.7 / 0.125);
   padding: 40px 24px 12px;
   color: var(--fg);
   border-bottom: 1px solid var(--line-2);
@@ -16,13 +12,13 @@
   background: transparent;
   border: 0;
   outline: none;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 6px;
   min-width: 0;
 }
 .view-name {
   flex: 1;
-  color: var(--view-name);
+  color: var(--fg);
   height: 24px;
   font-size: 15px;
   font-weight: 500;
@@ -34,11 +30,11 @@
   width: calc(100% - 34px);
   height: 32px;
   font-size: 13px;
-  color: var(--view-name);
+  color: var(--fg);
 }
 .view-name::placeholder,
 .view-description::placeholder {
-  color: var(--view-placeholder);
+  color: var(--fg-4);
 }
 .view-icon-button {
   flex-shrink: 0;
@@ -47,15 +43,10 @@
   display: grid;
   place-items: center;
   border-radius: 4px;
-  background: var(--view-icon-fill);
+  background: var(--neutral-tint);
 }
 .view-icon-button:hover {
   background: var(--control-tertiary-hover);
-}
-:where([data-theme="dark"]) .view-editor {
-  --view-name: lch(100 0 272);
-  --view-placeholder: lch(39.5 1.425 272);
-  --view-icon-fill: lch(78.2 3.6 260.7 / 0.175);
 }
 /* Keep the existing toolbar live, positioned beneath the editor metadata. */
 header:has(.view-editor) {
@@ -77,7 +68,7 @@ header:has(.view-editor) .view-editor {
   margin: 0 8px 8px;
   padding: 12px 16px 52px;
   border: 0.5px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
 }
 /* Edit mode: the base-filter row is the editor card's last section, with no Clear/Save of its own (Linear's
@@ -89,14 +80,14 @@ header:has(.view-editor):has(.ui-filter-bar) .view-editor {
   margin-bottom: 0;
   padding-bottom: 12px;
   border-bottom: 0;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
 }
 header:has(.view-editor) .ui-filter-bar {
   min-height: 40px;
   margin: 0 8px 8px;
   padding: 8px 96px 8px 16px;
   border: 0.5px solid var(--line-2);
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 8px 8px;
   background: var(--card);
   box-shadow: none;
 }
@@ -113,19 +104,22 @@ header:has(.view-editor):has(.ui-filter-bar) > div:nth-child(2) > button:last-ch
 }
 .view-icon-tabs {
   display: flex;
+  gap: 4px;
   height: 36px;
+  align-items: center;
   padding: 0 4px;
   border-bottom: 0.5px solid var(--line-2);
 }
 .view-icon-tabs button {
+  height: 28px;
   padding: 0 10px;
+  border-radius: 6px;
   color: var(--fg-3);
   font-weight: 500;
-  border-bottom: 2px solid transparent;
 }
 .view-icon-tabs [aria-pressed="true"] {
+  background: var(--selected);
   color: var(--fg);
-  border-bottom-color: var(--accent);
 }
 .view-color-row {
   display: flex;

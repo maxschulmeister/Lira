@@ -272,7 +272,7 @@ export function BoardDetails({
   return (
     <aside
       aria-label="Board details"
-      className="w-[300px] shrink-0 overflow-y-auto border-l border-line p-3"
+      className="w-[300px] shrink-0 overflow-y-auto border-l border-frame p-3"
     >
       {header}
       <Tabs value={tab} onValueChange={(value) => setTab(value as Grouping)}>
@@ -314,9 +314,9 @@ export function BoardDetails({
               }
               variant="borderless"
               size="medium"
-              className="mb-1 w-full justify-start gap-2"
+              className="mb-1 w-full justify-start gap-2 aria-pressed:bg-selected!"
             >
-              <span className="flex-1 truncate">{group.name}</span>
+              <span className="flex-1 truncate text-left">{group.name}</span>
               <CountBadge background="filled">{group.issues.length}</CountBadge>
             </Button>
           );

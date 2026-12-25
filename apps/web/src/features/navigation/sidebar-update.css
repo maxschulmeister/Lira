@@ -2,7 +2,7 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* The sidebar's update pill: the Help row's height, a capsule like T3 Code's, the download filling it left to right. */
+  /* The sidebar's update pill: the Help row's height, the download filling it left to right. */
   .sidebar-update {
     --progress: 0%;
     position: relative;
@@ -13,9 +13,9 @@
     height: 28px;
     padding: 0 10px;
     overflow: hidden;
-    border-radius: 999px;
+    border-radius: 6px;
     border: 1px solid var(--line);
-    background: var(--panel);
+    background: var(--sidebar-create);
     color: var(--fg);
     font-size: 12px;
     text-align: left;

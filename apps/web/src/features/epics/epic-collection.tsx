@@ -3,7 +3,9 @@ import { registerFocusable } from "../../components/focus-dom";
 import { Avatar } from "../../components/avatar";
 import { IconMenuButton } from "../../components/badge";
 import { EntityIdentifier } from "../../components/entity-identifier";
-import { DueIcon, Icon, PriorityIcon, ProgressRing, StatusIcon } from "../../components/icons";
+import { GROUP_BAND, groupBand } from "../../components/group-band";
+import { DueIcon, Icon, PriorityIcon, ProgressRing, StatusIcon, TypeDot } from "../../components/icons";
+import { StatusLozenge } from "../../components/status-lozenge";
 import { SectionDisclosure } from "../../components/section-disclosure";
 import { PropertyPicker, type IssueField } from "../issue/personal-controls";
 import { AppLink } from "../navigation/app-link";
@@ -29,7 +31,7 @@ function listColumns(properties: EpicDisplay["properties"]): Column[] {
   return columns;
 }
 
-const LIST_GRID = "grid items-center gap-3 px-4";
+const LIST_GRID = "grid items-center gap-3 px-2";
 
 function openOptions(event: MouseEvent, key: string) {
   if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
@@ -57,7 +59,9 @@ export function EpicCollection({
   const gridTemplateColumns = columns
     .map((column, index) => index === 0 ? `minmax(${column.width}px, 1fr)` : `${column.width}px`)
     .join(" ");
-  const minWidth = columns.reduce((sum, column) => sum + column.width, 32 + 12 * (columns.length - 1));
+  const minWidth = columns.reduce((sum, column) => sum + column.width, 16 + 12 * (columns.length - 1));
+  // Status groups wear their status, as a board's columns and a list's group headers do.
+  const statusOf = (group: EpicGroup) => (display.grouping === "status" || (board && display.grouping === "none") ? group.rows[0]?.status : undefined);
   const item = (row: EpicRow) => (
     <EpicItem
       key={row.epic.key}
@@ -70,14 +74,14 @@ export function EpicCollection({
   );
   if (board) {
     return (
-      <div className="ui-scroll-stable flex min-h-0 flex-1 gap-3 overflow-auto bg-col p-3" aria-label="Epics board" role="region">
+      <div className="flex min-h-0 flex-1 overflow-auto pl-1.5" aria-label="Epics board" role="region">
         {groups.map((group) => (
-          <section key={group.value} className="flex w-[280px] shrink-0 flex-col" aria-label={group.label} data-epic-column={group.label}>
-            <h3 className="flex items-center gap-2 px-2 py-2 text-[13px] font-medium text-fg">
-              {group.label}
-              <span className="text-xs text-fg-3">{group.rows.length}</span>
+          <section key={group.value} className="board-column flex w-[348px] shrink-0 flex-col" aria-label={group.label} data-epic-column={group.label}>
+            <h3 className="board-column-heading flex h-[46px] shrink-0 items-center gap-2 px-3 text-[13px] font-medium text-fg">
+              {statusOf(group) ? <StatusLozenge status={statusOf(group)!} name={group.label} /> : <span className="truncate">{group.label}</span>}
+              <span className="text-fg-3">{group.rows.length}</span>
             </h3>
-            <div role="list" aria-label={group.label} className="ui-scroll-stable flex min-h-0 flex-col gap-2 overflow-y-auto p-1">
+            <div role="list" aria-label={group.label} className="flex min-h-0 flex-col gap-2 overflow-y-auto px-3 pt-1 pb-3">
               {group.rows.map(item)}
             </div>
           </section>
@@ -86,11 +90,11 @@ export function EpicCollection({
     );
   }
   return (
-    <div className="ui-scroll-stable flex-1 overflow-auto pb-2">
+    <div className="ui-scroll-stable flex-1 overflow-auto pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-2 pl-2.5">
       <div
         role="group"
         aria-label="Epic columns"
-        className={`${LIST_GRID} sticky top-0 z-10 h-9 border-b border-line bg-col text-xs font-medium text-fg-3`}
+        className={`${LIST_GRID} sticky top-0 z-10 h-9 border-b border-row-line bg-panel text-xs font-medium text-fg-3`}
         style={{ gridTemplateColumns, minWidth }}
       >
         {columns.map(({ name, sort }) => {
@@ -103,7 +107,7 @@ export function EpicCollection({
               aria-pressed={active}
               title={active ? (display.descending ? "Descending" : "Ascending") : undefined}
               onClick={() => orderBy(sort)}
-              className="flex w-fit items-center gap-0.5 rounded px-1.5 py-1 -ml-1.5 hover:bg-card-hover hover:text-fg"
+              className="flex w-fit items-center gap-0.5 rounded-[4px] px-1.5 py-1 -ml-1.5 hover:bg-hover-tint hover:text-fg"
             >
               {name}
               {active && <Icon name={display.descending ? "arrow-down" : "arrow-up"} size={12} />}
@@ -111,12 +115,12 @@ export function EpicCollection({
           ) : <span key={name}>{name}</span>;
         })}
       </div>
-      <div role="list" aria-label="Epics" style={{ minWidth }}>
+      <div role="list" aria-label="Epics" className="flex flex-col pt-0.5" style={{ minWidth }}>
         {display.grouping === "none" ? groups.flatMap((group) => group.rows.map(item)) : groups.map((group) => (
-          <div role="group" key={group.value} data-epic-group={group.label}>
+          <div role="group" key={group.value} data-epic-group={group.label} className="mt-2.5 [&+&]:mt-4">
             <SectionDisclosure expanded={!collapsed.has(group.value)} onExpandedChange={() => toggleGroup(group.value)}>
-              <div className="flex h-9 items-center gap-1 border-b border-line bg-col px-2 text-xs text-fg-3">
-                <SectionDisclosure.Trigger label={group.label} />
+              <div className={`${GROUP_BAND} mb-0.5 gap-1 px-1 [&_button]:text-inherit`} style={groupBand(statusOf(group))}>
+                <SectionDisclosure.Trigger label={group.label} icon={statusOf(group) && <StatusIcon status={statusOf(group)!} />} />
                 <span>{group.rows.length}</span>
               </div>
               <SectionDisclosure.Panel>{group.rows.map(item)}</SectionDisclosure.Panel>
@@ -150,8 +154,8 @@ const EpicItem = memo(function EpicItem({
       data-selected={highlighted || undefined}
       onContextMenu={(event) => openOptions(event, key)}
       className={card
-        ? "group relative flex flex-col gap-3 rounded-lg border border-line bg-panel px-3 py-3 text-[13px] text-fg hover:bg-card-hover data-selected:bg-selected"
-        : `group relative ${LIST_GRID} min-h-11 text-[13px] text-fg hover:bg-card-hover data-selected:bg-selected`}
+        ? "group relative flex shrink-0 flex-col gap-2.5 rounded-lg bg-card p-3 text-[13px] text-fg shadow-(--card-shadow) hover:bg-card-hover data-selected:bg-card data-selected:bg-[linear-gradient(var(--selected),var(--selected))]"
+        : `group relative ${LIST_GRID} min-h-9 rounded-md text-[13px] text-fg after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-px after:bg-row-line last:after:hidden hover:bg-hover-tint data-selected:bg-selected`}
       style={card ? undefined : { gridTemplateColumns }}
     >
       <EpicLink row={row} properties={properties} card={card} />
@@ -177,7 +181,7 @@ function EpicLink({
       className={`flex min-w-0 gap-1.5 rounded-sm outline-none after:absolute after:inset-0 ${card ? "flex-col items-start" : "items-center gap-3"}`}
     >
       <span className="flex min-w-0 items-center gap-2">
-        <span className="flex shrink-0 text-fg-2"><Icon name="layers" size={16} /></span>
+        <TypeDot type={epic.type ?? "Epic"} />
         <span className="truncate font-medium">{epic.summary}</span>
       </span>
       {(properties.includes("id") || (properties.includes("milestone") && milestone)) && (
@@ -213,7 +217,7 @@ function EpicField({ epic, field, label, title, children }: {
     <IconMenuButton
       aria-label={`${label} on ${epic.key}`}
       title={title}
-      className="relative z-[1] w-fit min-w-6 max-w-full justify-start rounded px-1.5 py-1 -ml-1.5 text-xs text-fg-2 hover:bg-card-hover"
+      className="relative z-[1] w-fit min-w-6 max-w-full justify-start rounded px-1.5 py-1 -ml-1.5 text-xs text-fg-2 hover:bg-hover-tint"
       menu={PropertyPicker}
       menuProps={{ issue: epic, field }}
     >

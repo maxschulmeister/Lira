@@ -1045,7 +1045,7 @@ export function InboxList() {
         {(suppressedCount > 0 || showNoise) && (
           <div
             data-inbox-noise-bar
-            className="mx-3 mt-2 mb-1 flex items-center justify-between gap-2 rounded-md border border-dashed border-line-2 bg-sel/35 px-2.5 py-1.5 text-[11.5px] text-fg-3"
+            className="mx-3 mt-2 mb-1 flex items-center justify-between gap-2 px-1 py-1.5 text-[12px] text-fg-3"
           >
             <span>
               {showNoise
@@ -1212,7 +1212,7 @@ export function InboxPane() {
     const copyButtons = row.key ? COPY.slice(0, 2) : COPY.slice(1, 2);
     return (
       <div className={`flex min-w-0 flex-1 flex-col ${NARROW_INBOX_PANE}`}>
-        <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-line px-3">
+        <div className="flex h-11 shrink-0 items-center gap-1.5 pr-[17px] pl-6">
           <Text variant="mini" color="muted">
             {row.key || row.space || source}
           </Text>

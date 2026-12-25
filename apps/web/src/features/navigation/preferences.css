@@ -1,17 +1,6 @@
-/* Settings measured on live Linear at 1440 × 900. Surfaces share the app's theme;
-   the card uses Linear's board-card elevation, below the popup elevation. */
+/* Settings, as a page and as a modal: a rail in the sidebar's colour beside the content on the page's, whichever surface it is on. */
 .settings-shell {
-  --settings-nav-selected: lch(89.54% 0.5 282);
-  --settings-sidebar-muted: lch(37.776% 1.25 282);
-  --settings-divider: lch(0 0 0 / 0.088);
-  /* The modal rail's base under the content pane (dark measured live; light is a guess, Linear's bgPrimary). */
-  --settings-modal-rail: lch(97.94% 0.5 282);
-}
-:root:where([data-theme="dark"]) .settings-shell {
-  --settings-nav-selected: lch(13.845% 1.3 272);
-  --settings-sidebar-muted: lch(60.621% 1.2 272);
-  --settings-divider: lch(100 0 0 / 0.083);
-  --settings-modal-rail: color(srgb 0.0898 0.0911 0.0948);
+  --panel: var(--page-panel);
 }
 .settings-sidebar {
   padding: 0 12px;
@@ -41,8 +30,8 @@
   height: 28px;
   padding: 0 12px 0 6px;
   border: var(--thin-pixel) solid transparent;
-  border-radius: 9999px;
-  color: var(--settings-sidebar-muted);
+  border-radius: 6px;
+  color: var(--sidebar-label);
   font-size: 13px;
   font-weight: 500;
   cursor: default;
@@ -60,7 +49,7 @@
 .settings-nav-heading {
   margin-bottom: 6px;
   padding-left: 10px;
-  color: var(--settings-sidebar-muted);
+  color: var(--sidebar-label);
   font-size: 13px;
   font-weight: 500;
   line-height: 15.5px;
@@ -73,32 +62,29 @@
   height: 28px;
   margin-block: 1px;
   padding: 0 9px 0 10px;
-  border-radius: 8px;
-  color: var(--settings-sidebar-muted);
+  border-radius: 6px;
+  color: var(--sidebar-label);
   font-size: 13px;
   font-weight: 500;
   cursor: default;
 }
 .settings-nav-icon {
   display: flex;
-  color: var(--settings-sidebar-muted);
+  color: var(--sidebar-label);
 }
 .settings-nav-item:hover {
   background: var(--sidebar-hover);
   color: var(--fg);
 }
 .settings-nav-item[aria-current="page"] {
-  background: var(--settings-nav-selected);
+  background: var(--sidebar-active);
   color: var(--fg);
 }
 .settings-nav-item[aria-current="page"] .settings-nav-icon {
   color: inherit;
 }
-.settings-page .settings-main {
-  margin: 8px 8px 36px 0;
-  border: var(--thin-pixel) solid var(--frame);
-  border-radius: 12px;
-  box-shadow: var(--frame-shadow);
+.settings-main {
+  box-shadow: -1px 0 0 var(--frame);
 }
 .settings-content {
   width: calc(100% - 80px);
@@ -107,7 +93,6 @@
 }
 .settings-sections > :first-child {
   margin-bottom: 32px;
-  padding-inline: 16px;
 }
 .settings-title {
   color: var(--fg);
@@ -119,31 +104,20 @@
   margin-top: 48px;
 }
 .settings-section-title.ui-text {
-  margin-bottom: 16px;
-  padding-inline: 16px;
+  margin-bottom: 4px;
   font-size: 15px;
   font-weight: 500;
   line-height: 23px;
 }
-.settings-card {
-  --fg-2: var(--card-fg-2);
-  --fg-3: var(--card-fg-3);
-  --btn: var(--send);
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--card);
-  box-shadow: var(--card-shadow);
-}
+/* A section's rows sit on the content, lined up with its title and split by one line. */
 .settings-card > * {
   position: relative;
 }
 .settings-card > :not(:last-child)::after {
   content: "";
   position: absolute;
-  right: 16px;
-  bottom: 0;
-  left: 16px;
-  border-bottom: var(--thin-pixel) solid var(--settings-divider);
+  inset: auto 0 0;
+  border-bottom: 1px solid var(--row-line);
   pointer-events: none;
 }
 .settings-row {
@@ -152,7 +126,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 65px;
-  padding: 16px;
+  padding: 16px 0;
 }
 .settings-row .ui-text {
   flex-shrink: 0;
@@ -162,9 +136,6 @@
 }
 .settings-row .ui-text[data-variant="mini"] {
   line-height: 14.5px;
-}
-.settings-row .ui-switch-indicator {
-  margin-right: 6px;
 }
 .settings-row > .ui-select {
   flex-shrink: 0;
@@ -188,9 +159,8 @@
   background: var(--chip-hover);
   color: var(--fg-2);
 }
-/* Linear's Preferences modal (live at 1680 × 947): a 240px rail, 16px in, on a darker base beside the content pane, which
-   scrolls on its own; the rail's group headings are 12px, 6px over 28px items 8px in; Close is a 28px circle 12px in from
-   the top right. dialog.css sizes the box (placement "settings"). */
+/* The modal: a 240px rail, 16px in, beside the content pane, which scrolls on its own; the rail's group headings are 12px, 6px over
+   28px items 8px in; Close sits 12px in from the top right. dialog.css sizes the box (placement "settings"). */
 .settings-modal {
   position: relative;
   display: flex;
@@ -203,7 +173,7 @@
   width: 240px;
   padding: 40px 16px 16px;
   overflow-y: auto;
-  background: var(--settings-modal-rail);
+  background: var(--app);
 }
 .settings-modal .settings-nav {
   padding-top: 0;
@@ -229,7 +199,6 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  border-radius: 50%;
 }
 @media (max-width: 767px) {
   .settings-sidebar {
@@ -260,7 +229,7 @@
     z-index: 42;
     width: 244px;
     border-right: var(--thin-pixel) solid var(--frame);
-    background: var(--panel);
+    background: var(--app);
     transform: translateX(-100%);
     transition: transform 0.2s ease;
   }
@@ -274,12 +243,6 @@
     display: block;
     border: 0;
     background: color-mix(in srgb, var(--modal-overlay) 95%, transparent);
-  }
-  .settings-page .settings-main {
-    margin: 0;
-    border-width: 0;
-    border-radius: 0;
-    box-shadow: none;
   }
   .settings-compact-header {
     display: flex;

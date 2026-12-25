@@ -1,5 +1,6 @@
 import { useState, type ComponentProps, type ComponentType, type MouseEvent, type ReactNode } from "react";
 import { Button } from "./button";
+import { lozengeStyle } from "./status-lozenge";
 import { Text } from "./text";
 
 type FieldMenuProps<M> = {
@@ -41,15 +42,14 @@ export function FieldMenuButton<M extends { anchor?: HTMLElement | null; close?:
 }
 
 /**
- * A composer chip: Linear's fast-create property button (`AV` → `Lj` → `jv` secondary small, startup-root.CnUSfl4j.js),
- * 24px, its 14px icon, then the value in mini text, labelBase; with none set the field's name, labelMuted. Named
- * "<label>: <current>" either way. It paints the surrounding theme's controlSecondary, so the create dialog's chip row
- * (`data-elevation="dialog-raised"`) gives it Linear's colours.
+ * A composer chip: a small secondary button, 24px, its 14px icon, then the value in mini text; with none set the field's name, muted.
+ * The status chip is a lozenge instead. Named "<label>: <current>" either way.
  */
 export function PropertyPill<M extends { anchor?: HTMLElement | null; close?: () => void }>({
   label,
   current,
   icon,
+  lozenge,
   value,
   menu,
   menuProps,
@@ -58,17 +58,26 @@ export function PropertyPill<M extends { anchor?: HTMLElement | null; close?: ()
   /** The value as the accessible name gives it ("Default priority", "No labels"). */
   current: string;
   icon?: ReactNode;
+  /** The status the chip draws as its lozenge. */
+  lozenge?: Parameters<typeof lozengeStyle>[0];
   /** The chip's text: the value, or with none set (undefined) the field's name, muted. */
   value: string | undefined;
 } & FieldMenuProps<M>) {
   const { trigger, menu: open } = useFieldMenu({ menu, menuProps });
   return (
     <>
+      {lozenge ? (
+        <button type="button" className="ui-lozenge ui-lozenge-button" style={lozengeStyle(lozenge)} aria-label={`${label}: ${current}`} title={label} {...trigger}>
+          {icon}
+          <span className="truncate">{value}</span>
+        </button>
+      ) : (
       <Button variant="secondary" size="small" icon={icon} aria-label={`${label}: ${current}`} title={label} {...trigger}>
         <Text variant="mini" color={value === undefined ? "muted" : "base"} wrap="truncate">
           {value ?? label}
         </Text>
       </Button>
+      )}
       {open}
     </>
   );

@@ -19,4 +19,7 @@
     font-weight: 500;
     white-space: nowrap;
   }
+  .ui-lozenge-button:is(:hover, :active, [aria-expanded="true"]) {
+    background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
+  }
 }

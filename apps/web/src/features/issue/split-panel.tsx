@@ -50,7 +50,7 @@ export function SplitPanel({
   return (
     <aside
       ref={ref}
-      className={`${className} ${fillsPage ? "absolute inset-0 z-20 w-full" : "relative shrink-0 border-l border-line"}`}
+      className={`${className} ${fillsPage ? "absolute inset-0 z-20 w-full" : "relative shrink-0 border-l border-frame"}`}
       style={fillsPage ? undefined : { width: layout.width }}
       data-fills-page={fillsPage || undefined}
       {...props}

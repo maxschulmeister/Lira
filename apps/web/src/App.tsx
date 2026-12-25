@@ -154,7 +154,7 @@ function Booting() {
       title="Couldn't load your Jira data"
       actions={
         <Button
-          variant="primary"
+          variant="secondary"
           size="medium"
           disabled={retrying}
           icon={retrying ? <GridLoader variant="pong" size="small" /> : undefined}

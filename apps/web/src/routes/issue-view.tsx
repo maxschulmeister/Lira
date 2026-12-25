@@ -848,7 +848,7 @@ function Description({ issue }: { issue: Issue }) {
       {message && (
         <div
           role="alert"
-          className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-line-2 bg-card px-3 py-2 text-[13px]"
+          className="mb-2 flex flex-wrap items-center gap-2 rounded-md bg-neutral-tint px-3 py-2 text-[13px]"
         >
           <span className="mr-auto">{message}</span>
           <Button variant="secondary" size="small" onClick={() => resolve(false)}>

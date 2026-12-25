@@ -39,9 +39,9 @@
     align-items: center;
     justify-content: center;
   }
-  /* Linear's Hide / Show group: a round 24px borderless button (the button's own 0.6 while disabled). */
+  /* Linear's Hide / Show group: a 24px borderless button (the button's own 0.6 while disabled). */
   .ui-group-toggle {
     flex-shrink: 0;
-    border-radius: 50%;
+    border-radius: 6px;
   }
 }

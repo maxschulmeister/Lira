@@ -959,7 +959,7 @@ function RuleEditor({
           </div>
         ))}
       {Number(r.values[0]) < 0 && (isNumeric(r.field) || ["within", "next"].includes(r.op)) && (
-        <span role="alert" className="self-center text-[11px] text-red-500">
+        <span role="alert" className="self-center text-[11px] text-(--red-text)">
           Use 0 or more
         </span>
       )}

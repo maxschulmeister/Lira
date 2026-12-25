@@ -36,7 +36,7 @@ import { finishKeyboardAction, startKeyboardAction } from "../lib/keyboard-timin
 import { Badge, IconMenuButton } from "../components/badge";
 import { PropertyPicker, type IssueField } from "../features/issue/board-controls";
 import { hasPullRequests, LinkBadges, PullRequestBadge, SubIssueBadge } from "../features/issue/card-badges";
-import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, statusTint, TypeDot } from "../components/icons";
+import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, TypeDot } from "../components/icons";
 import { ME, get, set, subscribe, timed, useStore, statusOf, issueBoardId } from "../state/store";
 import { priorityLabel } from "@lira/shared/priority";
 import { rememberBoardScroll, restoreBoardScroll, type BoardScrollPositions } from "../lib/board-cache";
@@ -79,6 +79,7 @@ import { Avatar } from "../components/avatar";
 import { compactDate, shortDate } from "../lib/due-date";
 import { Button, IconButton } from "../components/button";
 import { CountBadge } from "../components/count-badge";
+import { GROUP_BAND, groupBand } from "../components/group-band";
 import { StatusLozenge } from "../components/status-lozenge";
 import { Text } from "../components/text";
 import { EntityIdentifier } from "../components/entity-identifier";
@@ -588,7 +589,7 @@ export const BoardView = memo(function BoardView({
     >
       <div className="relative flex min-w-0 min-h-0 flex-1 flex-col" data-layout={d.layout}>
         {(selectedSprint || (prefs.scope === "active" && activeSprints.length > 0)) && (
-          <div className="flex shrink-0 flex-col border-t border-line">
+          <div className="flex shrink-0 flex-col border-b border-frame">
             {(selectedSprint ? [selectedSprint] : activeSprints).map((sprint) => (
               <SprintBar key={sprint.id} board={board} sprint={sprint} issues={universe} clickable={!selectedSprint} />
             ))}
@@ -973,7 +974,7 @@ function GroupHeading({
   return (
     <ContextMenu label={`Group ${bucket.name}`} entries={entries}>
       <GroupDrop aria-label={bucket.name} onDropIssues={onDropIssues} data-list-group={bucket.name} data-list-group-id={bucket.id} className="group/header sticky top-0 z-[2] mb-0.5 bg-panel">
-        <div className={GROUP_BAND} style={groupBand(bucket)}>
+        <div className={GROUP_BAND} style={groupBand(bucket.status)}>
         <button
           aria-label={`${collapsed ? "Expand" : "Collapse"} ${bucket.name}`}
           aria-expanded={!collapsed}
@@ -1004,13 +1005,6 @@ function GroupHeading({
       </GroupDrop>
     </ContextMenu>
   );
-}
-
-/** A group's band: 36px, on its status's tint, or a neutral one for a group without a status. */
-const GROUP_BAND = "flex h-9 items-center gap-2.5 rounded-md bg-(--band-fill) px-2 text-[12px] font-medium text-(--band-text)";
-function groupBand({ status }: Pick<GroupMeta, "status">): CSSProperties {
-  const { fill, text } = status ? statusTint(status) : { fill: "var(--neutral-tint)", text: "var(--fg)" };
-  return { "--band-fill": fill, "--band-text": text } as CSSProperties;
 }
 
 const headerOf = (scroller: HTMLElement, group: string) => scroller.querySelector(`[data-list-group-id="${CSS.escape(group)}"]`);
@@ -1076,7 +1070,7 @@ function GroupsBelow({
   return (
     <nav aria-label="Groups further down" className="flex shrink-0 flex-col gap-1 border-t border-frame bg-panel px-2.5 pt-2 pb-2.5">
       {shown.map((group) => (
-        <div key={group.id} className={GROUP_BAND} style={groupBand(group)}>
+        <div key={group.id} className={GROUP_BAND} style={groupBand(group.status)}>
           <button
             type="button"
             aria-label={`Go to ${group.name}, ${group.issues.length} ${group.issues.length === 1 ? "issue" : "issues"}`}

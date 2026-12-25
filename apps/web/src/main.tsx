@@ -39,7 +39,7 @@ function AppError() {
       title="Something went wrong"
       actions={
         <>
-          <Button variant="primary" size="medium" onClick={() => location.reload()}>
+          <Button variant="secondary" size="medium" onClick={() => location.reload()}>
             Reload
           </Button>
           <Button variant="secondary" size="medium" onClick={() => void backup()}>

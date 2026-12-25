@@ -153,7 +153,7 @@ function SectionDiffBlock({ section }: { section: SectionDiff }) {
         <span className="font-medium text-fg-2">§ {section.section}</span>
         <span className="font-mono text-[10.5px] text-fg-3">{counts.join(" · ")}</span>
       </div>
-      <div className="divide-y divide-line overflow-hidden rounded-md border border-line bg-card/60">
+      <div className="divide-y divide-line overflow-hidden">
         {section.hunks.map((hunk, idx) => (
           <DiffHunkView key={idx} hunk={hunk} />
         ))}
@@ -172,7 +172,7 @@ function ConfluenceEditDiffCard({ ctx, item }: { ctx: ConfluenceContext; item: I
     return (
       <div
         data-inbox-diff-noop
-        className="rounded-lg border border-dashed border-line-2 bg-sel/35 px-3.5 py-2.5 text-[12px] text-fg-3"
+        className="text-[12px] text-fg-3"
       >
         <div className="flex items-center justify-between gap-2">
           <strong className="font-medium text-fg-2">No visible page changes</strong>
@@ -187,7 +187,7 @@ function ConfluenceEditDiffCard({ ctx, item }: { ctx: ConfluenceContext; item: I
 
   if (diff.changeKind === "formatting-only") {
     return (
-      <div className="rounded-lg border border-line bg-card/70 px-3.5 py-2.5 text-[12px] text-fg-2">
+      <div className="text-[12px] text-fg-2">
         <div className="flex items-center justify-between gap-2">
           <strong className="font-medium text-fg">Formatting or layout updated</strong>
           <StatePill badge={{ label: `v${diff.fromVersion} → v${diff.toVersion}`, tone: "muted" }} />
@@ -199,7 +199,7 @@ function ConfluenceEditDiffCard({ ctx, item }: { ctx: ConfluenceContext; item: I
 
   if (diff.changeKind === "attachments-only") {
     return (
-      <div className="rounded-lg border border-line bg-card/70 px-3.5 py-2.5 text-[12px] text-fg-2">
+      <div className="text-[12px] text-fg-2">
         <div className="flex items-center justify-between gap-2">
           <strong className="font-medium text-fg">Attachments updated</strong>
           <StatePill badge={{ label: `v${diff.fromVersion} → v${diff.toVersion}`, tone: "ok" }} />
@@ -220,7 +220,7 @@ function ConfluenceEditDiffCard({ ctx, item }: { ctx: ConfluenceContext; item: I
   return (
     <section
       data-inbox-confluence-diff
-      className="flex flex-col gap-2.5 rounded-lg border border-line bg-card/50 p-3.5"
+      className="flex flex-col gap-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
@@ -272,7 +272,7 @@ function ResolvedInlineRow({ thread }: { thread: ConfluenceInlineThread }) {
   const [open, setOpen] = useState(false);
   const outcome = thread.replies[thread.replies.length - 1]?.body ?? thread.body;
   return (
-    <div className="rounded-md border border-line bg-sel/25 px-3 py-2 text-[12px]">
+    <div className="text-[12px]">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -312,7 +312,7 @@ function ConfluenceInlineSection({ threads }: { threads: readonly ConfluenceInli
     const shown = showAllSweep ? openThreads : openThreads.slice(0, 5);
     const mentionsCount = openThreads.filter((t) => t.mentionsMe).length;
     return (
-      <section data-inbox-inline-sweep className="flex flex-col gap-2 rounded-lg border border-line bg-card/50 p-3.5">
+      <section data-inbox-inline-sweep className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-[12px] font-medium text-fg">
             {openThreads.length} open inline comments
@@ -371,7 +371,7 @@ function ConfluenceInlineSection({ threads }: { threads: readonly ConfluenceInli
         const middleCount = Math.max(0, t.replies.length - 2);
         const tailReplies = middleCount > 0 ? t.replies.slice(-2) : t.replies;
         return (
-          <div key={t.id} className="flex flex-col gap-2 rounded-lg border border-line bg-card/50 p-3.5 text-[12px]">
+          <div key={t.id} className="flex flex-col gap-2  text-[12px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] font-medium text-fg-3">Inline comment thread</span>
               <div className="flex items-center gap-1.5">
@@ -380,7 +380,7 @@ function ConfluenceInlineSection({ threads }: { threads: readonly ConfluenceInli
               </div>
             </div>
             {t.selection && (
-              <blockquote className="rounded-r-md border-l-2 border-amber-500/80 bg-amber-500/8 px-2.5 py-1.5 text-fg">
+              <blockquote className="rounded-md bg-selected px-2.5 py-1.5 text-fg">
                 "{t.selection}"
               </blockquote>
             )}
@@ -418,7 +418,7 @@ function ConfluenceAiRunsSection({ runs }: { runs: readonly ConfluenceAiRun[] })
   return (
     <section data-inbox-ai-runs className="flex flex-col gap-2">
       {runs.slice(0, 3).map((run) => (
-        <div key={run.id} className="rounded-lg border border-line bg-card/50 p-3 text-[12px]">
+        <div key={run.id} className="text-[12px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <strong className="font-medium text-fg">{run.agentName}</strong>
@@ -448,7 +448,7 @@ function ConfluenceAiRunsSection({ runs }: { runs: readonly ConfluenceAiRun[] })
           {run.jiraKeys.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {run.jiraKeys.map((k) => (
-                <span key={k} className="rounded border border-line-2 bg-sel/50 px-1.5 py-0.5 font-mono text-[10.5px] text-fg-2">
+                <span key={k} className="rounded-[4px] bg-neutral-tint px-1.5 py-0.5 font-mono text-[10.5px] text-fg-2">
                   {k}
                 </span>
               ))}
@@ -468,7 +468,7 @@ function ConfluenceFooterRepliesSection({ threads }: { threads: readonly Conflue
       {interesting.slice(0, 4).map((t) => (
         <div
           key={t.id}
-          className={`rounded-lg border border-line bg-card/50 p-3 text-[12px] ${t.mentionsMe ? "border-l-2 border-l-accent" : ""}`}
+          className={`text-[12px] ${t.mentionsMe ? "border-l-2 border-l-accent" : ""}`}
         >
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
             <span className="font-medium text-fg">{t.author}</span>
@@ -480,7 +480,7 @@ function ConfluenceFooterRepliesSection({ threads }: { threads: readonly Conflue
             </div>
           </div>
           {t.parentBody && (
-            <div className="mb-1.5 rounded border-l-2 border-line-3 bg-col/50 px-2.5 py-1 text-[11.5px] text-fg-3">
+            <div className="mb-1.5 rounded-md bg-neutral-tint px-2.5 py-1 text-[11.5px] text-fg-3">
               <strong className="font-medium text-fg-2">Replying to {t.parentAuthor ?? "earlier comment"}:</strong>{" "}
               "{t.parentBody.slice(0, 140)}{t.parentBody.length > 140 ? "…" : ""}"
             </div>
@@ -502,9 +502,9 @@ function ConfluenceOutlineSection({
   if (!ctx.outline && !ctx.shareNote && siblingPages.length <= 1) return null;
   const o = ctx.outline;
   return (
-    <section data-inbox-page-outline className="flex flex-col gap-2.5 rounded-lg border border-line bg-card/50 p-3.5 text-[12px]">
+    <section data-inbox-page-outline className="flex flex-col gap-2.5  text-[12px]">
       {ctx.shareNote && (
-        <div className="rounded border-l-2 border-accent bg-accent/10 px-2.5 py-1.5 text-fg">
+        <div className="rounded-md bg-selected px-2.5 py-1.5 text-fg">
           <strong className="font-medium">Share note:</strong> "{ctx.shareNote}"
         </div>
       )}
@@ -529,7 +529,7 @@ function ConfluenceOutlineSection({
           {o.headings.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {o.headings.map((h, i) => (
-                <span key={i} className="rounded border border-line bg-sel/50 px-2 py-0.5 text-[11px] text-fg-2">
+                <span key={i} className="rounded-[4px] bg-neutral-tint px-2 py-0.5 text-[11px] text-fg-2">
                   § {h}
                 </span>
               ))}
@@ -538,7 +538,7 @@ function ConfluenceOutlineSection({
           {(o.jiraKeys.length > 0 || o.needsInput.length > 0 || o.codeBlockCount > 0) && (
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-fg-3">
               {o.jiraKeys.map((k) => (
-                <span key={k} className="rounded border border-line-2 px-1.5 py-0.5 font-mono text-fg-2">
+                <span key={k} className="rounded-[4px] bg-neutral-tint px-1.5 py-0.5 font-mono text-fg-2">
                   {k}
                 </span>
               ))}
@@ -632,7 +632,7 @@ export function JiraRichCard({ ctx }: { ctx: JiraContext }) {
   return (
     <section
       data-inbox-jira-context
-      className="mt-3 flex flex-col gap-2 rounded-lg border border-line bg-card/55 p-3.5 text-[12px]"
+      className="mt-3 flex flex-col gap-2 text-[12px]"
     >
       {/* One line, always: more chips only clip, and the field-change toggle sits at its end, so neither moves the issue. */}
       <div className="flex items-center gap-2">
@@ -681,7 +681,7 @@ export function JiraRichCard({ ctx }: { ctx: JiraContext }) {
       )}
 
       {ctx.mention && (
-        <div className="rounded border-l-2 border-accent bg-accent/8 px-2.5 py-1.5">
+        <div className="rounded-md bg-selected px-2.5 py-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <strong className="font-medium text-fg">{ctx.mention.actor} mentioned you</strong>
             <span className="text-[11px] text-fg-3">
@@ -693,7 +693,7 @@ export function JiraRichCard({ ctx }: { ctx: JiraContext }) {
       )}
 
       {ctx.reply && (
-        <div className="rounded border-l-2 border-line bg-col/40 px-2.5 py-1.5">
+        <div className="rounded-md bg-neutral-tint px-2.5 py-1.5">
           <strong className="font-medium text-fg">
             {ctx.reply.actor} replied to {ctx.reply.toYou ? "your comment" : ctx.reply.author ? `${ctx.reply.author}'s comment` : "a comment"}
           </strong>
@@ -722,7 +722,7 @@ export function JiraRichCard({ ctx }: { ctx: JiraContext }) {
       )}
 
       {ctx.commentDiff && (
-        <div className="rounded border border-line bg-col/40 px-2.5 py-1.5">
+        <div className="rounded-md bg-neutral-tint px-2.5 py-1.5">
           <div className="mb-0.5 text-[11px] text-fg-3">{ctx.commentDiff.actor} edited comment:</div>
           <div className="text-fg-2">
             <WordDiff spans={ctx.commentDiff.words} />

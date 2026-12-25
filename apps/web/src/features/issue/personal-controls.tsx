@@ -410,7 +410,7 @@ export function CreateIssue() {
               label="Space"
               current={board.name}
               value={board.name}
-              icon={<Icon name="board" size={14} />}
+              icon={<SpaceIcon id={board.id} name={board.name} size={14} />}
               menu={ComposerBoardMenu}
               menuProps={{ boards, value: board.id, onChange: (to: number) => setDraft((d) => switchBoard(d, board.id, to, (key) => get().issues.get(key), boardProjects(to))) }}
             />
@@ -470,9 +470,8 @@ export function CreateIssue() {
           tabLeaves
         />
         </div>
-        {/* One row of chips, as Linear's: it scrolls sideways rather than wrapping. Its theme is the dialog's elevated once
-            more, as Linear's chips paint (BJ-222, control-tokens.css). */}
-        <div className="create-issue-properties ui-hide-scrollbars" data-create-properties data-elevation="dialog-raised">
+        {/* One row of chips: it scrolls sideways rather than wrapping. */}
+        <div className="create-issue-properties ui-hide-scrollbars" data-create-properties>
           {draft.related && (
             <PendingRelation related={draft.related} remove={() => setDraft(({ related: _related, ...rest }) => rest)} />
           )}
@@ -481,6 +480,7 @@ export function CreateIssue() {
             current={status?.name ?? ""}
             value={status?.name ?? ""}
             icon={status && <StatusIcon status={status} />}
+            lozenge={status}
             menu={StatusMenu}
             menuProps={{
               board,
@@ -1460,7 +1460,7 @@ export function AddBoard() {
           </div>
 
           {!looksLikeUrl && (
-            <div className="mt-2 overflow-hidden rounded-[6px] border border-line bg-panel/40">
+            <div className="mt-2">
               {loading ? (
                 <div role="status" aria-busy className="p-1">
                   <span className="sr-only">Loading Jira boards…</span>
@@ -1499,7 +1499,7 @@ export function AddBoard() {
                 <div
                   role="listbox"
                   aria-label="Jira boards"
-                  className="max-h-[280px] overflow-y-auto p-1"
+                  className="flex max-h-[280px] flex-col gap-1 overflow-y-auto"
                 >
                   {visibleBoards.map((board, index) => {
                     const active = index === clampedIndex;
@@ -1526,7 +1526,7 @@ export function AddBoard() {
                         data-active={active || undefined}
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => selectBoard(board)}
-                        className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left transition-colors hover:bg-hover-tint data-[active=true]:bg-selected ${busy ? "pointer-events-none opacity-60" : ""}`}
+                        className={`group flex h-12 w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left transition-colors hover:bg-hover-tint data-[active=true]:bg-selected ${busy ? "pointer-events-none opacity-60" : ""}`}
                       >
                         <SpaceIcon id={board.id} name={board.name} size={20} />
                         <span className="min-w-0 flex-1">
@@ -1561,7 +1561,7 @@ export function AddBoard() {
                                   e.stopPropagation();
                                   void handleRemoveBoard(board);
                                 }}
-                                className="rounded-[4px] px-1.5 py-0.5 text-[11px] text-fg-3 opacity-0 transition-all hover:bg-red-500/15 hover:text-red-500 group-hover:opacity-100 group-data-[active=true]:opacity-100 focus-visible:opacity-100"
+                                className="rounded-[4px] px-1.5 py-0.5 text-[11px] text-fg-3 opacity-0 transition-all hover:bg-red-500/15 hover:text-(--red-text) group-hover:opacity-100 group-data-[active=true]:opacity-100 focus-visible:opacity-100"
                               >
                                 Remove
                               </button>
@@ -1593,7 +1593,7 @@ export function AddBoard() {
 
           {/* Text has no semantic error color; keep the validation alert styling. */}
           {error ? (
-            <p role="alert" className="mt-2 text-[12px] text-red-500">
+            <p role="alert" className="mt-2 text-[12px] text-(--red-text)">
               {error}
             </p>
           ) : looksLikeUrl ? (

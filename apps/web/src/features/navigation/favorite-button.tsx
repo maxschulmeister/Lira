@@ -23,7 +23,7 @@ export function FavoriteButton({
       aria-checked={favorite}
       variant="muted"
       onClick={() => toggleFavorite(id)}
-      className={`${className} ${favorite ? "text-[#f2c94c]!" : ""}`}
+      className={`${className} ${favorite ? "text-(--label-yellow)!" : ""}`}
     >
       <Icon name={favorite ? "starred" : "star"} />
     </IconButton>

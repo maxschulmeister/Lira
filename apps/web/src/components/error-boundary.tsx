@@ -53,7 +53,7 @@ export function NetworkError({ error, className }: { error: unknown; className?:
       title="Network error"
       className={className}
       actions={
-        <Button variant="primary" size="medium" onClick={() => location.reload()}>
+        <Button variant="secondary" size="medium" onClick={() => location.reload()}>
           Reload
         </Button>
       }

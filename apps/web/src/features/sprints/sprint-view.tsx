@@ -4,6 +4,7 @@ import { sprintScope } from "@lira/shared/view-model";
 import {
   burnUp, daysLeft, percent, sprintCapacity, sprintRange, sprintStatus, sprintTotals, type BurnUp, type SprintTotals,
 } from "@lira/shared/sprint-model";
+import { GROUP_BAND, groupBand } from "../../components/group-band";
 import { Icon, ProgressRing } from "../../components/icons";
 import { LabelChip } from "../../components/label-chip";
 import { useStore } from "../../state/store";
@@ -32,7 +33,7 @@ function DaysLeft({ sprint, now }: { sprint: Sprint; now: number }) {
   if (days === undefined) return null;
   const n = Math.abs(days);
   return (
-    <span className={`whitespace-nowrap ${days < 0 ? "text-[var(--red-base)]" : ""}`}>
+    <span className={`whitespace-nowrap ${days < 0 ? "text-(--red-text)" : ""}`}>
       {n} {n === 1 ? "day" : "days"} {days < 0 ? "overdue" : "left"}
     </span>
   );
@@ -141,7 +142,7 @@ export function SprintDetails({ board, sprint, issues }: { board: Board; sprint:
   const totals = useMemo(() => sprintTotals(board, sprint, issues), [board, sprint, issues]);
   const graph = useMemo(() => burnUp(board, sprint, issues, now), [board, sprint, issues, now]);
   return (
-    <section aria-label={`${sprint.name} details`} className="mb-5 grid gap-3 border-b border-line pb-4" data-sprint-details={sprint.id}>
+    <section aria-label={`${sprint.name} details`} className="mb-6 grid gap-3" data-sprint-details={sprint.id}>
       <div className="flex flex-wrap gap-1.5">
         <LabelChip><LabelChip.Text>{sprintStatus(board, sprint)}</LabelChip.Text></LabelChip>
         <LabelChip><LabelChip.Text><SprintRange sprint={sprint} now={now} /></LabelChip.Text></LabelChip>
@@ -185,9 +186,9 @@ function SprintRow({ board, sprint, issues, capacity, now }: {
   const load = capacity ? totals.scope / capacity : undefined;
   return (
     <div role="listitem" data-sprint-row={sprint.id}
-      className="group relative grid gap-3 border-b border-line px-4 py-2.5 text-[13px] last:border-b-0 hover:bg-card-hover">
+      className="group relative grid gap-3 rounded-md px-2 py-1.5 text-[13px] after:absolute after:inset-x-2 after:bottom-0 after:h-px after:bg-row-line last:after:hidden hover:bg-hover-tint">
       <div className="flex min-w-0 items-center gap-3">
-        <button type="button" data-sprint-open className="flex min-w-0 items-center gap-2 rounded-sm text-fg outline-none after:absolute after:inset-0 focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-[var(--focus-ring,var(--st-done))]"
+        <button type="button" data-sprint-open className="flex min-w-0 items-center gap-2 rounded-sm text-fg outline-none after:absolute after:inset-0 focus-visible:after:outline focus-visible:after:rounded-md focus-visible:after:outline-1 focus-visible:after:-outline-offset-1 focus-visible:after:outline-accent"
           onClick={() => openSprint(board.id, sprint)}>
           <Icon name="cycle" />
           <span className="truncate font-medium">{sprint.name}</span>
@@ -224,9 +225,9 @@ export function SprintCatalog({ board, issues }: { board: Board; issues: Issue[]
   const now = useNow();
   const capacity = useMemo(() => sprintCapacity(board, issues), [board, issues]);
   return (
-    <div data-sprint-catalog className="ui-scroll-stable flex w-full flex-col content-start overflow-auto pb-4">
-      <div className="flex h-11 shrink-0 items-center justify-end px-4"><CreateSprint board={board} /></div>
-      {!board.sprints?.length && <p className="px-4 text-sm text-fg-3">No sprints yet.</p>}
+    <div data-sprint-catalog className="ui-scroll-stable flex w-full flex-col content-start gap-4 overflow-auto pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-4 pl-2.5">
+      <div className="-mb-4 flex h-11 shrink-0 items-center justify-end px-1.5"><CreateSprint board={board} /></div>
+      {!board.sprints?.length && <p className="pt-4 pl-2 text-[13px] text-fg-3">No sprints yet.</p>}
       {SECTIONS.map(([state, label]) => {
         const sprints = board.sprints?.filter((sprint) => sprint.state === state) ?? [];
         if (state === "closed") sprints.sort((a, b) => (b.completeDate ?? b.endDate ?? "").localeCompare(a.completeDate ?? a.endDate ?? ""));
@@ -248,8 +249,8 @@ export function SprintCatalog({ board, issues }: { board: Board; issues: Issue[]
 
 function SectionHeader({ children, count }: { children: ReactNode; count: number }) {
   return (
-    <h2 className="flex h-9 items-center gap-2 bg-col px-4 text-[13px] font-medium text-fg">
-      {children}<span className="text-fg-3 tabular-nums">{count}</span>
+    <h2 className={`${GROUP_BAND} mb-0.5`} style={groupBand()}>
+      {children}<span className="tabular-nums">{count}</span>
     </h2>
   );
 }

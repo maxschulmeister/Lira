@@ -175,7 +175,7 @@ function AddProfile({ close }: { close: () => void }) {
         <Dialog.Body className="flex flex-col gap-2">
           <label htmlFor="profile-name">Name</label>
           <TextInput id="profile-name" value={name} maxLength={80} onChange={(event) => setName(event.target.value)} />
-          {failure && <span role="alert" className="text-red-500">{failure}</span>}
+          {failure && <span role="alert" className="text-(--red-text)">{failure}</span>}
         </Dialog.Body>
         <Dialog.Footer>
           <Button type="button" variant="secondary" disabled={saving} onClick={close}>Cancel</Button>

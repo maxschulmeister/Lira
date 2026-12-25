@@ -34,7 +34,7 @@ export function SectionDisclosure({
  * borderless look but none of its pressed fill, so an expanded section never looks selected. Geometry measured on RAJ-53:
  * caret 7px and label 24px in. React Aria's `Button slot="trigger"` toggles the section and names its panel.
  */
-function SectionDisclosureTrigger({ label }: { label: string }) {
+function SectionDisclosureTrigger({ label, icon }: { label: string; icon?: ReactNode }) {
   const expanded = use(DisclosureStateContext)?.isExpanded ?? false;
   return (
     <Button
@@ -45,6 +45,7 @@ function SectionDisclosureTrigger({ label }: { label: string }) {
       <span className={`grid size-4 place-items-center ${expanded ? "rotate-90" : ""}`}>
         <Icon name="chevron" size={14} />
       </span>
+      {icon && <span className="mr-1 ml-0.5">{icon}</span>}
       <span>{label}</span>
     </Button>
   );

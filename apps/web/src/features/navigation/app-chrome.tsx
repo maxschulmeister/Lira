@@ -570,10 +570,10 @@ function DeleteDialog({ issueKey: key }: { issueKey: string }) {
 }
 
 const FOOTER_TONES = {
-  alert: "shrink text-red-500",
+  alert: "shrink text-(--red-text)",
   syncing: "shrink text-fg-3",
-  on: "text-emerald-500",
-  local: "text-amber-500",
+  on: "text-(--st-done)",
+  local: "text-(--st-review)",
 } as const;
 /** A footer status: a dot in its tone's colour, then its text, cut short when the footer is narrow. */
 function FooterStatus({
@@ -638,7 +638,7 @@ export function StatusBar() {
             retryInboxWrites();
             refetchProperties();
           }}
-          className="flex min-w-0 cursor-pointer items-center gap-1.5 text-red-500 hover:underline"
+          className="flex min-w-0 cursor-pointer items-center gap-1.5 text-(--red-text) hover:underline"
         >
           <span className="size-1.5 shrink-0 rounded-full bg-current" />
           <span>{pending > 0 ? `Offline ${pending}` : "Offline"}</span>
@@ -691,7 +691,7 @@ export function StatusBar() {
           aria-label="Jira save status"
           data-jira-pending={pending}
           title={writeError?.text}
-          className={`flex min-w-0 items-center gap-1 ${writeError && (!pending || writeError.retrying) ? "text-red-500" : "text-fg-3"}`}
+          className={`flex min-w-0 items-center gap-1 ${writeError && (!pending || writeError.retrying) ? "text-(--red-text)" : "text-fg-3"}`}
         >
           <span className="truncate">
             {pending && writeError?.retrying
@@ -760,7 +760,7 @@ export function StatusBar() {
           <Icon name="download" />
         </IconButton>
       </span>
-      {!isProd && <span className="ml-auto truncate font-mono text-emerald-500">{perf}</span>}
+      {!isProd && <span className="ml-auto truncate font-mono text-(--st-done)">{perf}</span>}
     </footer>
   );
 }
@@ -771,7 +771,7 @@ export function StorageNotice() {
   return (
     <div
       role={storage.status === "error" ? "alert" : "status"}
-      className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line px-4 py-2 text-[12px] text-fg-2"
+      className="flex shrink-0 flex-wrap items-center gap-3 border-t border-frame px-4 py-2 text-[12px] text-fg-2"
     >
       <span className="mr-auto">{storage.message}</span>
       {storage.status === "error" && (

@@ -125,7 +125,7 @@ function NewEpicButton({ namespace }: { namespace: string }) {
   return (
     <div className="ml-auto shrink-0">
       <Button
-        variant="muted"
+        variant="primary"
         size="medium"
         icon={<Icon name="plus" />}
         disabled={!target || !canEdit}

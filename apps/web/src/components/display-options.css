@@ -58,6 +58,9 @@
     margin: 0 4px 4px 0;
   }
   /* Nxr's focus ring sits inside the pill, as jv tab's does. */
+  .ui-vo-chip:not([aria-pressed="true"]) {
+    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin);
+  }
   .ui-vo-chip:focus-visible {
     outline-offset: -1px;
   }
