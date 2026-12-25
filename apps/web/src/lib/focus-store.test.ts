@@ -471,6 +471,14 @@ describe("focus-store", () => {
       kind: "inbox-root",
     });
 
+    // Checked inbox rows are let go first; behind the full page, the page goes back first.
+    expect(resolveEscapeAction(baseEscapeApp({ inbox: true, panel: true, selected: "TEST-1", view: "side" }), getFocus(), true, true)).toEqual({
+      kind: "inbox-checked",
+    });
+    expect(resolveEscapeAction(baseEscapeApp({ inbox: true, panel: true, selected: "TEST-1", view: "page" }), getFocus(), true, true)).toEqual({
+      kind: "inbox-back",
+    });
+
     // 7. Open panel/document/query -> ui-escape
     expect(resolveEscapeAction(baseEscapeApp({ panel: true, selected: "TEST-1" }), getFocus())).toEqual({
       kind: "ui-escape",

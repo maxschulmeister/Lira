@@ -122,6 +122,7 @@ export type EscapeAction =
   | { readonly kind: "sidebar" }
   | { readonly kind: "stay" }
   | { readonly kind: "inbox-back" }
+  | { readonly kind: "inbox-checked" }
   | { readonly kind: "inbox-root" }
   | { readonly kind: "ui-escape" }
   | { readonly kind: "clear-focus" }
@@ -695,6 +696,7 @@ export function resolveEscapeAction(
   app: FocusEscapeState,
   focus: Pick<FocusState, "layers" | "peek" | "active">,
   hasSelectedInboxRow = false,
+  hasCheckedInboxRows = false,
 ): EscapeAction {
   const top = focus.layers.at(-1);
   if (top) return { kind: "layer", layer: top };
@@ -703,6 +705,7 @@ export function resolveEscapeAction(
   if (app.sidebarOpen || app.sidebarPeek) return { kind: "sidebar" };
   if (app.direct && !app.document && !app.inbox) return { kind: "stay" };
   if (app.inbox && app.panel && app.selected && app.view === "page" && !app.document) return { kind: "inbox-back" };
+  if (app.inbox && !app.document && hasCheckedInboxRows) return { kind: "inbox-checked" };
   if (app.inbox && !app.document && (app.panel || hasSelectedInboxRow || focus.active?.surface === "inbox")) {
     return { kind: "inbox-root" };
   }

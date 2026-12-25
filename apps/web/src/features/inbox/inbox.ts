@@ -211,6 +211,7 @@ onStore(() => {
   const before = seen;
   seen = get();
   followPane(before, seen, inbox);
+  if (before.inbox && !seen.inbox) inbox.uncheck();
 });
 globalThis.addEventListener?.("storage", (event) => {
   const key = (event as StorageEvent).key;
@@ -237,6 +238,15 @@ export const {
   snoozeRow,
   unsnoozeRow,
   hasSelectedRow,
+  hasTargetRows,
+  targetRows,
+  checked,
+  uncheck,
+  checkAll,
+  checkRow,
+  checkTo,
+  extendChecked,
+  keepChecked,
   bulkApplies,
   selectedRow,
   leaveRow,
@@ -285,6 +295,7 @@ export const useView = () => useSyncExternalStore(subscribe, viewState);
 export const useShownView = () => useSyncExternalStore(subscribe, inbox.shownView);
 export const useFind = () => useSyncExternalStore(subscribe, inbox.findState);
 export const useSelected = () => useSyncExternalStore(subscribe, inbox.selected);
+export const useChecked = () => useSyncExternalStore(subscribe, checked);
 export function useFeed(category: Category) {
   const observer = feed(category);
   return useSyncExternalStore(

@@ -130,6 +130,10 @@ export function deleteQuestion(
     description: `This will delete all ${what} in ${inbox}.`,
   };
 }
+/** The rows checked for one action on all of them (Linear's multi-select). Shift picks a range from `anchor` to `head` on top of
+ *  `base`, the rows checked before it, so a range that shrinks lets go only of its own rows. */
+type Checked = { ids: ReadonlySet<string>; base: ReadonlySet<string>; anchor: string | null; head: string | null };
+const NOTHING_CHECKED: Checked = { ids: new Set(), base: new Set(), anchor: null, head: null };
 export function createInboxStore(ports: InboxPorts) {
   const { queryClient, get, set, ui, statusOf, read, save, send } = ports;
 
@@ -142,7 +146,7 @@ export function createInboxStore(ports: InboxPorts) {
     reminders: read<Record<string, InboxItem>>("reminders", {}),
     pending: read<Pending>("pending", {}),
   });
-  const initial = () => ({ ...stored(), selected: null as string | null, find: { open: false, term: "" } });
+  const initial = () => ({ ...stored(), selected: null as string | null, checked: NOTHING_CHECKED, find: { open: false, term: "" } });
   const localKey = () => ["inbox-local", ports.scope?.() ?? ""] as const;
   const queryOptions = () => ({
     queryKey: localKey(),
@@ -472,6 +476,55 @@ export function createInboxStore(ports: InboxPorts) {
   }
   const selectedRow = () => shownRows().find((r) => r.id === selected());
 
+  // --- checked rows: what U, E, ⌫, D, H and the row menu act on together, apart from the open row ---
+
+  const checked = () => snapshot().checked.ids;
+  /** The rows an action takes: the checked ones, else the open one. */
+  function targetRows() {
+    const ids = checked();
+    // The issue's full page has no list, so nothing checked shows there.
+    const rows = ids.size && !ports.fullPage() ? shownRows().filter((r) => ids.has(r.id)) : [];
+    const open = selectedRow();
+    return rows.length ? rows : open ? [open] : [];
+  }
+  function uncheck() {
+    if (snapshot().checked !== NOTHING_CHECKED) update({ checked: NOTHING_CHECKED });
+  }
+  function checkAll(order: readonly string[]) {
+    const ids = new Set(order);
+    update({ checked: { ids, base: ids, anchor: null, head: null } });
+  }
+  function checkRow(id: string) {
+    const ids = new Set(checked());
+    if (!ids.delete(id)) ids.add(id);
+    update({ checked: { ids, base: ids, anchor: id, head: id } });
+  }
+  /** Checks from the last row picked, else the open one, to `id`, in the order the list shows. */
+  function checkTo(id: string, order: readonly string[]) {
+    const { base, anchor } = snapshot().checked,
+      to = order.indexOf(id),
+      start = order.indexOf(anchor ?? selected() ?? id),
+      from = start < 0 ? to : start;
+    const ids = new Set([...base, ...order.slice(Math.min(from, to), Math.max(from, to) + 1)]);
+    update({ checked: { ids, base, anchor: order[from]!, head: id } });
+  }
+  /** Shift+↑ and Shift+↓: the range's end moves one row; returns the row it is on now. */
+  function extendChecked(direction: number, order: readonly string[]) {
+    const at = order.indexOf(snapshot().checked.head ?? selected() ?? ""),
+      id = order[at < 0 ? 0 : at + direction];
+    if (id) checkTo(id, order);
+    return id;
+  }
+  /** Lets go of rows the list no longer shows (deleted, filtered, read under unread-only), so no action takes an unseen row. */
+  function keepChecked(order: readonly string[]) {
+    const { ids, base, anchor, head } = snapshot().checked,
+      shown = new Set(order),
+      left = [...ids].filter((id) => shown.has(id));
+    if (left.length === ids.size) return;
+    if (!left.length) return uncheck();
+    update({ checked: { ids: new Set(left), base: new Set([...base].filter((id) => shown.has(id))), anchor, head } });
+  }
+
   /** Resolves when the browser is back online, `retryNow()` is called, or after `UNREACHABLE_WAIT`, whichever comes first. */
   const reconnectors = new Set<() => void>();
   const reconnected = () =>
@@ -782,16 +835,16 @@ export function createInboxStore(ports: InboxPorts) {
   /** Enter: the focused row opens in the pane, never the page; Linear's list gets no opener in split view (`ListCell` `Gt`) and goes
    *  to the row's `linkForItem`, its `inboxPath()`. */
   const openRow = () => selectRow(selectedRow());
-  /** Linear's U. */
-  function toggleRead(row = selectedRow()) {
+  /** Linear's U: reads the rows while any is unread, else marks them all unread. */
+  function toggleRead(items = targetRows()) {
     // An explicit U wins over the pending read of the row it acts on.
-    if (row) cancelRead(row.id);
-    if (row)
-      void markRead(
-        [row],
-        row.unread,
-        row.unread ? "mark as read" : "mark as unread",
-      );
+    for (const item of items) cancelRead(item.id);
+    const value = items.some((i) => i.unread);
+    void markRead(
+      items.filter((i) => i.unread === value),
+      value,
+      value ? "mark as read" : "mark as unread",
+    );
   }
   /** Linear's ⌥U: every row in the current view. With no tab or filter, Jira marks its whole feed, unloaded rows too, but
    *  never a deleted one, nor a snoozed one unless snoozed rows show (Linear's `markAllAsRead(i, e => t || !e.snoozedUntilAt)`
@@ -817,14 +870,15 @@ export function createInboxStore(ports: InboxPorts) {
     return markRead(rows, true, label, undefined, { except });
   }
   /** Applies `patch` to rows here and remembers its undo. When the rows leave the list (`advance`), the next one is selected as
-   *  Linear does; a `toast` offers Linear's undo. Returns what the undo restores, so more rows can join it. */
+   *  Linear does, and hiding several is not a visit to it; a `toast` offers Linear's undo. Returns what the undo restores, so more
+   *  rows can join it. */
   function hide(
     items: InboxItem[],
     patch: Local,
     label: string,
     {
       toast,
-      activate = selectRow,
+      activate = items.length > 1 ? showRow : selectRow,
       advance = true,
     }: { toast?: string; activate?: (item: InboxItem) => void; advance?: boolean },
   ) {
@@ -867,12 +921,15 @@ export function createInboxStore(ports: InboxPorts) {
     ports.clearSelection();
   }
   /** Linear's E and ⌫. Jira notifications cannot be deleted, so this hides the row in this browser until the issue has new activity. */
-  function deleteRow(item = selectedRow()) {
-    if (item)
-      hide([item], { deleted: true }, "delete notification", { toast: "Notification deleted" });
+  function deleteRow(items = targetRows()) {
+    hide(items, { deleted: true }, "delete notification", {
+      toast: items.length === 1 ? "Notification deleted" : "Notifications deleted",
+    });
   }
-  function doneRow(item = selectedRow()) {
-    if (item) hide([item], { deleted: true }, "mark notification done", { toast: "Notification marked done" });
+  function doneRow(items = targetRows()) {
+    hide(items, { deleted: true }, "mark notification done", {
+      toast: items.length === 1 ? "Notification marked done" : "Notifications marked done",
+    });
   }
   const closed = (item: InboxItem) =>
     ["Completed", "Canceled", "Duplicate"].includes(facets(item).statusType);
@@ -938,34 +995,33 @@ export function createInboxStore(ports: InboxPorts) {
       { deleted: true },
     );
   }
-  /** The snooze menu's row (the right-clicked one, else the selected one), the step it opens on, and whether a key opened it
+  /** The snooze menu's rows (the right-clicked ones, else the ones an action takes), the step it opens on, and whether a key opened it
    *  (Linear's `keyboardInvoked`, which names its search "Snooze notification until…"). */
-  let snoozing: { item?: InboxItem; step?: "custom"; invoked?: "keyboard" } = {};
+  let snoozing: { items?: InboxItem[]; step?: "custom"; invoked?: "keyboard" } = {};
   function openSnooze(options: typeof snoozing = {}) {
     snoozing = options;
     ui.send({ type: "overlay.open", overlay: "snooze" });
   }
-  const snoozeMenu = () => ({ ...snoozing, item: snoozing.item ?? selectedRow() });
+  const snoozeMenu = () => ({ ...snoozing, items: snoozing.items ?? targetRows() });
   /** Linear's snooze (`mEn`): the next row is selected only while snoozed rows are hidden (`BEn`); with Show snoozed on, the row
    *  stays selected and shows its "Snoozed for" line. Only the full-page view toasts "Notification snoozed", and it goes back to
    *  the inbox's root (`redirectToInboxRoot`, `HEn`). */
-  function snoozeRow(until: number, item = snoozing.item ?? selectedRow()) {
+  function snoozeRow(until: number, items = snoozing.items ?? targetRows()) {
     snoozing = {};
-    if (!item) return;
+    if (!items.length) return;
     const page = ports.fullPage();
-    hide([item], { snoozed: until }, "snooze notification", {
+    hide(items, { snoozed: until }, "snooze notification", {
       advance: !shownView().showSnoozed && !page,
       toast: page ? "Notification snoozed" : undefined,
     });
     if (page) leaveRow();
   }
   /** Linear's Unsnooze notification (`pEn`'s first sub-action on a snoozed row): the snooze goes, with Z to put it back. */
-  function unsnoozeRow(item = snoozing.item ?? selectedRow()) {
+  function unsnoozeRow(items: InboxItem[]) {
     snoozing = {};
-    const before = item && localState()[item.head];
-    if (!item || !before?.snoozed) return;
-    dropLocal([item.head], "snoozed");
-    remember("unsnooze notification", () => restoreLocal(new Map([[item.head, before]])));
+    const before = new Map(items.map((i) => [i.head, localState()[i.head]]));
+    dropLocal([...before.keys()], "snoozed");
+    remember("unsnooze notification", () => restoreLocal(before));
   }
   /** Rows whose snooze ran out come back unread, in Jira too, as Linear's do, and remember when (`unsnoozedAt`). */
   function wakeSnoozed(items: InboxItem[], now: number) {
@@ -994,6 +1050,7 @@ export function createInboxStore(ports: InboxPorts) {
     return () => cancel();
   }
   const hasSelectedRow = () => !!selectedRow();
+  const hasTargetRows = () => targetRows().length > 0;
   /** Whether a bulk action has anything to act on, as Linear's (startup-root.CnUSfl4j.js) lists it in ⌘K only then: Mark all
    *  as read (`gEn`) while anything in Jira's feed is unread, less deletes and snoozes (the badge's count); Delete all (`REn`)
    *  while any row shows; Delete all read (`IEn`) while a read row shows; Delete … for completed issues (`PEn`) while a row of a
@@ -1062,6 +1119,15 @@ export function createInboxStore(ports: InboxPorts) {
     facets,
     orderOf,
     selectedRow,
+    checked,
+    targetRows,
+    hasTargetRows,
+    uncheck,
+    checkAll,
+    checkRow,
+    checkTo,
+    extendChecked,
+    keepChecked,
     dropLocal,
     markRead,
     changeView,

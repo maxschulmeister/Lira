@@ -47,7 +47,7 @@ import { PAGE_TITLE, SidebarToggle } from "../features/navigation/breadcrumbs";
 import { useRouterState } from "@tanstack/react-router";
 import { toggleFavorite } from "../features/navigation/favorites";
 
-import { changeView, toggleFilter, clearFilters, selectRow, toggleRead, markAllRead, deleteRow, deleteAll, openSnooze, snoozeMenu, snoozeRow, unsnoozeRow, showTab, inbox, statusOf, ROW_PARAM, useKeptOutcome, useFeed, useSelected, useView, useShownView, useFind, openFind, setFind, closeFind, useLocal, useReminders, orderOf, facets, itemsOf, clearUnseen, useConfirmation } from "../features/inbox/inbox";
+import { changeView, toggleFilter, clearFilters, selectRow, toggleRead, markAllRead, deleteRow, deleteAll, openSnooze, snoozeMenu, snoozeRow, unsnoozeRow, targetRows, uncheck, checkRow, checkTo, keepChecked, showTab, inbox, statusOf, ROW_PARAM, useKeptOutcome, useFeed, useSelected, useChecked, useView, useShownView, useFind, openFind, setFind, closeFind, useLocal, useReminders, orderOf, facets, itemsOf, clearUnseen, useConfirmation } from "../features/inbox/inbox";
 import { InboxIssuePane, NARROW_INBOX_PANE } from "./issue-view";
 import { firstKey } from "../state/browser-outbox";
 import { Unreachable } from "../state/jira-media";
@@ -106,21 +106,27 @@ function Actor({ item }: { item: InboxItem }) {
 export function Row({
   item,
   selected,
+  checked,
   now,
   snoozedUntil,
   unsnoozedAt,
   menuOpen = false,
   siblingCount = 0,
   onMenu,
+  onCheck,
 }: {
   item: InboxItem;
   selected: boolean;
+  /** Picked for an action on every checked row; undefined while none is. Then only checked rows look selected, not the open one. */
+  checked?: boolean;
   now: number;
   /** Its context menu is open: Linear keeps the row's hover background meanwhile (checked live, 2026-11-16). */
   menuOpen?: boolean;
   /** Extra sibling pages bundled under this created-page row (e.g. 3 VP-3524 inventory pages). */
   siblingCount?: number;
   onMenu: (item: InboxItem, point: { x: number; y: number }) => void;
+  /** ⌘-click checks the row beside the others; shift-click checks everything up to it (`range`). */
+  onCheck: (item: InboxItem, range: boolean) => void;
 } & SnoozeMarks) {
   const issue = useStore((s) => s.issues.get(item.key));
   const status = issue && statusOf(issue.key);
@@ -147,12 +153,18 @@ export function Row({
       data-inbox-row={item.id}
       data-issue-key={item.key || undefined}
       data-unread={item.unread || undefined}
+      data-checked={checked || undefined}
       aria-current={selected || undefined}
       data-menu={menuOpen || undefined}
-      aria-label={rowLabel(item, status?.name, effectiveNamed)}
+      aria-label={`${checked ? "Selected. " : ""}${rowLabel(item, status?.name, effectiveNamed)}`}
+      onMouseDown={(e) => {
+        // Checking a row neither selects the page's text up to it nor moves focus off the open one.
+        if (e.metaKey || e.ctrlKey || e.shiftKey) e.preventDefault();
+      }}
       onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return onCheck(item, e.shiftKey);
+        uncheck();
         selectRow(item);
       }}
       onPointerEnter={(e) => issue && preloadOnHover({ board: issueBoardId(issue), selected: issue.key, panel: true, inbox: true }, { x: e.clientX, y: e.clientY })}
@@ -177,7 +189,7 @@ export function Row({
         e.preventDefault();
         onMenu(item, { x: e.clientX, y: e.clientY });
       }}
-      className={`group/row relative mx-2 flex gap-3 rounded-md px-2 ${snoozedUntil ? "h-[77px]" : "h-[55px]"} ${selected ? "bg-selected" : "hover:bg-(--row-hover) data-menu:bg-(--row-hover)"}`}
+      className={`group/row relative mx-2 flex gap-3 rounded-md px-2 ${snoozedUntil ? "h-[77px]" : "h-[55px]"} ${(checked ?? selected) ? "bg-selected" : "hover:bg-(--row-hover) data-menu:bg-(--row-hover)"}`}
     >
       <Actor item={item} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2.5">
@@ -279,7 +291,7 @@ export function Row({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          deleteRow(item);
+          deleteRow([item]);
         }}
         onKeyDown={(e) => e.stopPropagation()}
       >
@@ -293,31 +305,32 @@ const UNSNOOZE = "Unsnooze notification";
 /** Linear's snooze sub-actions (`pEn.subActions`): on a snoozed row, "Unsnooze notification" leads with its "Snoozed for 2d" and a
  *  divider; then the time rows every time menu shares. One component for the H menu and the row menu's Snooze…. */
 function SnoozeRows({
-  item,
+  items,
   query,
   close,
   onCustom,
 }: {
-  item: InboxItem | undefined;
+  items: InboxItem[];
   query: string;
   close: () => void;
   onCustom: () => void;
 }) {
-  const until = useLocal()[item?.head ?? ""]?.snoozed,
+  const own = useLocal(),
     now = useStore((s) => s.clock),
+    snoozed = items.filter((item) => (own[item.head]?.snoozed ?? 0) > now),
     // A search keeps Unsnooze only while it names it, as Linear's menu scores it (its typed times skip scoring).
     named = !query || UNSNOOZE.toLowerCase().includes(query.trim().toLowerCase());
   return (
     <>
-      {item && until && until > now && named && (
+      {snoozed.length > 0 && named && (
         <>
           <Menu.Item
             value={UNSNOOZE}
             icon={<Icon name="clock" />}
-            hint={snoozedFor(until, now)}
+            hint={items.length === 1 ? snoozedFor(own[items[0]!.head]!.snoozed!, now) : undefined}
             onSelect={() => {
               close();
-              unsnoozeRow(item);
+              unsnoozeRow(snoozed);
             }}
           >
             {UNSNOOZE}
@@ -329,7 +342,7 @@ function SnoozeRows({
         query={query}
         onPick={(at) => {
           close();
-          snoozeRow(Date.parse(at), item);
+          snoozeRow(Date.parse(at), items);
         }}
         onCustom={onCustom}
       />
@@ -343,22 +356,30 @@ const COPY: [CopyKind, string][] = [
   ["title", "copy-title"],
   ["title as link", "copy-link"],
 ];
-/** Linear's row menu: read state, delete, snooze, favorite and copy. Favorite needs the issue in the mirror. */
-function rowEntries(item: InboxItem, close: () => void): ActionEntry[] {
-  const mirrored = get().issues.has(item.key),
-    favorite = get().favorites.includes(item.key);
-  return [
+/** Linear's row menu: read state, delete, snooze, favorite and copy. Favorite needs the issue in the mirror. Several checked rows
+ *  share the first three, with both read states while they differ (Linear, 3 Sep 2026); U does the first one listed. */
+function rowEntries(items: InboxItem[], close: () => void): ActionEntry[] {
+  const unread = items.filter((i) => i.unread),
+    read = items.filter((i) => !i.unread);
+  const shared: ActionEntry[] = [
+    ...(unread.length
+      ? [{ name: "Mark as read", icon: "check" as const, shortcut: hotkeyOf("inbox-read"), run: () => toggleRead(unread) }]
+      : []),
+    ...(read.length
+      ? [
+          {
+            name: "Mark as unread",
+            icon: "check" as const,
+            shortcut: unread.length ? undefined : hotkeyOf("inbox-read"),
+            run: () => toggleRead(read),
+          },
+        ]
+      : []),
     {
-      name: item.unread ? "Mark as read" : "Mark as unread",
-      icon: "check",
-      shortcut: hotkeyOf("inbox-read"),
-      run: () => toggleRead(item),
-    },
-    {
-      name: "Delete notification",
+      name: items.length > 1 ? "Delete notifications" : "Delete notification",
       icon: "trash",
       shortcut: hotkeyOf("inbox-backspace"),
-      run: () => deleteRow(item),
+      run: () => deleteRow(items),
     },
     {
       // Linear's contextual name (`pEn.name`: "Snooze…"), its search placeholder, and its typed times.
@@ -369,16 +390,23 @@ function rowEntries(item: InboxItem, close: () => void): ActionEntry[] {
       hoistFrom: Infinity,
       rows: (query) => (
         <SnoozeRows
-          item={item}
+          items={items}
           query={query}
           close={close}
           onCustom={() => {
             close();
-            openSnooze({ item, step: "custom" });
+            openSnooze({ items, step: "custom" });
           }}
         />
       ),
     },
+  ];
+  if (items.length > 1) return shared;
+  const item = items[0]!,
+    mirrored = get().issues.has(item.key),
+    favorite = get().favorites.includes(item.key);
+  return [
+    ...shared,
     ...(mirrored
       ? [
           {
@@ -492,7 +520,7 @@ function filterEntries(base: InboxItem[], v: InboxView): ActionEntry[] {
 /** The H menu (and the pane's snooze button): Linear's snooze action on the row. A key names its search "Snooze notification
  *  until…" (`keyboardInvoked`); otherwise it reads Linear's "Try: 4 pm, 2 days, in 5 weeks…". */
 function SnoozeMenu({ close }: { close: () => void }) {
-  const [{ item, step, invoked }] = useState(snoozeMenu),
+  const [{ items, step, invoked }] = useState(snoozeMenu),
     [custom, setCustom] = useState(step === "custom"),
     [query, setQuery] = useState("");
   return (
@@ -511,7 +539,7 @@ function SnoozeMenu({ close }: { close: () => void }) {
           onBack={() => setCustom(false)}
           onPick={(at) => {
             close();
-            snoozeRow(Date.parse(at), item);
+            snoozeRow(Date.parse(at), items);
           }}
         />
       ) : (
@@ -523,7 +551,7 @@ function SnoozeMenu({ close }: { close: () => void }) {
             placeholder={invoked === "keyboard" ? "Snooze notification until…" : TIME_PLACEHOLDER}
           />
           <Menu.List>
-            <SnoozeRows item={item} query={query} close={close} onCustom={() => setCustom(true)} />
+            <SnoozeRows items={items} query={query} close={close} onCustom={() => setCustom(true)} />
           </Menu.List>
         </Menu>
       )}
@@ -830,6 +858,7 @@ export function InboxList() {
   } = feed;
   const { data: all } = useFeed("all");
   const selected = useSelected();
+  const checked = useChecked();
   const now = useStore((s) => s.clock);
   const own = useLocal();
   const items = itemsOf(data);
@@ -851,8 +880,9 @@ export function InboxList() {
   const suppressedCount = rows.filter(isSuppressedRow).length;
   const visibleRowIds = groups.flatMap((group) => group.rows.filter((item) => !isSuppressedRow(item)).map((item) => item.id));
   useFocusSurface("inbox", visibleRowIds, { active: true, shown: true });
+  useEffect(() => keepChecked(visibleRowIds), [visibleRowIds]);
   const [menu, setMenu] = useState<{
-    item: InboxItem;
+    items: InboxItem[];
     point: { x: number; y: number };
   } | null>(null);
   const list = useRef<HTMLDivElement>(null),
@@ -1033,11 +1063,13 @@ export function InboxList() {
                 key={item.id}
                 item={item}
                 selected={item.id === selected}
+                checked={checked.size ? checked.has(item.id) : undefined}
                 now={now}
                 {...snoozeMarks(item, own[item.head], now)}
-                menuOpen={menu?.item.id === item.id}
+                menuOpen={!!menu?.items.some((i) => i.id === item.id)}
                 siblingCount={siblingBundles.get(item.id)?.length ?? 0}
-                onMenu={(item, point) => setMenu({ item, point })}
+                onMenu={(item, point) => setMenu({ items: checked.has(item.id) ? targetRows() : [item], point })}
+                onCheck={(item, range) => (range ? checkTo(item.id, visibleRowIds) : checkRow(item.id))}
               />
             )),
           ];
@@ -1132,7 +1164,7 @@ export function InboxList() {
         <ActionMenu
           label="Notification options"
           point={menu.point}
-          entries={rowEntries(menu.item, () => setMenu(null))}
+          entries={rowEntries(menu.items, () => setMenu(null))}
           close={() => setMenu(null)}
         />
       )}
@@ -1163,14 +1195,14 @@ function InboxIssueActions() {
       <IconButton
         label="Snooze notification"
         shortcut={hotkeyOf("inbox-snooze")}
-        onClick={() => openSnooze()}
+        onClick={() => openSnooze({ items: [row] })}
       >
         <Icon name="clock" />
       </IconButton>
       <IconButton
         label="Delete notification"
         shortcut={hotkeyOf("inbox-backspace")}
-        onClick={() => deleteRow()}
+        onClick={() => deleteRow([row])}
       >
         <Icon name="trash" />
       </IconButton>
