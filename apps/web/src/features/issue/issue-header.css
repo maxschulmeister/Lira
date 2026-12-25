@@ -9,7 +9,7 @@
     align-items: center;
     min-width: 0;
     gap: 2px;
-    margin: 8px 0 24px;
+    margin: 8px 0 0;
   }
   .issue-parent-link {
     display: flex;
@@ -22,12 +22,12 @@
     margin-right: 2px;
     padding: 5px 4px;
     border: var(--thin-pixel) solid transparent;
-    border-radius: 8px;
+    border-radius: 6px;
     transition: background-color .15s, border-color .15s;
   }
   .issue-parent-link:is(:hover, :active) {
     border-color: var(--bg-border);
-    background: var(--col);
+    background: var(--hover-tint);
   }
 }
 
@@ -38,4 +38,12 @@
     font-feature-settings: "calt";
     text-wrap: pretty;
   }
+}
+
+/* Beside a board or the inbox the header lines up with the body's 24px sides; as a page it starts where every page's header does. */
+.issue-detail[data-mode="side"] .issue-detail-header {
+  padding-left: 24px;
+}
+.issue-detail[data-mode="side"] .issue-detail-header > nav {
+  padding-left: 0;
 }

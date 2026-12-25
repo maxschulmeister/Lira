@@ -429,6 +429,7 @@ export function SubIssues({ issue }: { issue: Issue }) {
           onClick={start}
           variant="borderless"
           size="small"
+          className="-ml-2"
         >
           + Add sub-issues
         </Button>

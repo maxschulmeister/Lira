@@ -1,5 +1,5 @@
 /** An issue's pull requests in its sidebar, as Linear's issue view lists them (IssueDetailsPaneSidebar.DzwJjN1z.js: the sidebar `q_`
- *  opens with the "Diffs" section `Cg`, its list `yg` and rows `pg`). Linear keeps them out of the resources under the description
+ *  opens with this section, `Cg`, its list `yg` and rows `pg`). Linear keeps them out of the resources under the description
  *  (that list filters `isPullRequest` out), so this is the issue view's only pull request list. */
 import { ContextMenu } from "../../components/action-menu";
 import { HoverCard } from "../../components/hover-card";
@@ -19,9 +19,9 @@ import {
 } from "@lira/shared/pull-requests";
 import { PullRequestCard, pullRequestActions } from "./card-badges";
 import { usePullRequests } from "../../state/pull-requests";
-import { IssueDetailsSection, ShowMoreToggle } from "./issue-details-section";
+import { IssueDetailsSection, PropertyField, ShowMoreToggle } from "./issue-details-section";
 
-/** Linear's "Diffs" section (`Cg`): nothing until the issue has a pull request. When the mirror already knows `prCount > 0`
+/** The issue's "Pull requests" section: nothing until the issue has a pull request. When the mirror already knows `prCount > 0`
  *  while `/pull-requests` is still loading, reserves the exact `ui-property-trigger` row heights so `Properties` below never shifts. */
 export function IssueDiffs({ issue }: { issue: Issue }) {
   const linked = linkedPullRequestEntries(issue);
@@ -33,9 +33,10 @@ export function IssueDiffs({ issue }: { issue: Issue }) {
     const rows = Math.min(expected, 3);
     const more = expected - rows;
     return (
-      <IssueDetailsSection name="Diffs">
+      <IssueDetailsSection name="Pull requests">
+        <PropertyField field="pull-requests" name="Pull requests">
         <div className="w-full" data-pull-requests-loading>
-          <div className="flex w-full flex-col gap-1">
+          <div className="issue-pull-request-rows flex w-full flex-col gap-1">
             {Array.from({ length: rows }, (_, i) => (
               <div key={i} className="issue-pull-request-row">
                 <span className="ui-property-trigger pointer-events-none" data-state="empty">
@@ -57,18 +58,21 @@ export function IssueDiffs({ issue }: { issue: Issue }) {
             </ShowMoreToggle>
           )}
         </div>
+        </PropertyField>
       </IssueDetailsSection>
     );
   }
   return (
-    <IssueDetailsSection name="Diffs">
-      <PullRequestList key={issue.key} prs={issuePullRequestOrder(prs)} collapseKey={`issue-diffs-${issue.key}`} />
+    <IssueDetailsSection name="Pull requests">
+      <PropertyField field="pull-requests" name="Pull requests">
+        <PullRequestList key={issue.key} prs={issuePullRequestOrder(prs)} collapseKey={`issue-diffs-${issue.key}`} />
+      </PropertyField>
     </IssueDetailsSection>
   );
 }
 
 const Rows = ({ prs }: { prs: PullRequest[] }) => (
-  <div className="flex w-full flex-col gap-1">
+  <div className="issue-pull-request-rows flex w-full flex-col gap-1">
     {prs.map((pr) => (
       <IssuePullRequestRow key={pr.url} pr={pr} />
     ))}

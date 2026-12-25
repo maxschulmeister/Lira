@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The user's decision (2026-12-11) on the Jira-only Issue type row: keep it, below the Labels and Epic rows (Linear has no issue
-// type at all, so its 4th properties row is the cycle). The rail's wide layout orders rows by document order and its narrow
-// (<820px) wrapped layout orders the same pills with CSS `order`, so both are asserted here. The surfaces are markup and CSS,
-// which no unit harness renders; like apps/desktop's menu test, this reads them as text.
+// Where the Jira-only Issue type sits. The rail (the user's decision, 2026-12-11) keeps it below the Labels and Epic rows; the narrow
+// (<820px) layout follows the design in docs/design/jira-theme instead, where Issue type and Epic share the first row. The rail orders
+// rows by document order and the narrow layout orders the same fields with CSS `order`, so both are asserted here. The surfaces are
+// markup and CSS, which no unit harness renders; like apps/desktop's menu test, this reads them as text.
 const view = readFileSync(join(import.meta.dir, "issue-view.tsx"), "utf8");
 const composer = readFileSync(join(import.meta.dir, "../features/issue/personal-controls.tsx"), "utf8");
 const css = readFileSync(join(import.meta.dir, "../index.css"), "utf8");
@@ -26,24 +26,15 @@ test("the detail rail keeps the Issue type row and draws it below the Labels and
   expect(row('name="Epic"')).toBeLessThan(type);
 });
 
-test("the narrow (800px) wrapped properties layout puts the Issue type pill below the Labels and Epic pills", () => {
+test("the narrow layout orders the fields: issue type and epic, labels, pull requests, then the optional ones", () => {
   const start = css.indexOf("@container issue-detail (width < 820px)");
   const narrow = css.slice(css.indexOf("{", start) + 1, css.indexOf("/* RAJ-65 composer", start));
-  const orderOf = (id: string) => {
-    for (const rule of narrow.matchAll(/([^{}]+)\{([^{}]*)\}/g))
-      if (rule[1]!.includes(`#${id}`)) {
-        const order = /order:\s*(\d+)/.exec(rule[2]!);
-        if (order) return Number(order[1]);
-      }
-    return undefined;
-  };
-  const type = orderOf("prop-type");
-  expect(type).toBeNumber();
-  for (const earlier of ["prop-assignee", "prop-due", "prop-milestone", "prop-labels", "prop-estimate", "prop-sprint"]) {
-    const order = orderOf(earlier);
-    expect([earlier, order]).toEqual([earlier, expect.any(Number)]);
-    expect(order).toBeLessThan(type!);
-  }
+  const fields = ["type", "epic", "labels", "pull-requests", "due", "milestone", "sprint", "estimate", "relation"];
+  const orders = fields.map((field) => {
+    const order = new RegExp(`\\[data-field="${field}"\\] \\{\\s*order:\\s*(\\d+)`).exec(narrow);
+    return [field, order && Number(order[1])];
+  });
+  expect(orders).toEqual(fields.map((field, i) => [field, i + 1]));
 });
 
 test("the composer's Issue type chip also sits after its Epic and Labels chips", () => {

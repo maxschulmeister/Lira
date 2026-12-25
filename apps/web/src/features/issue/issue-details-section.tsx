@@ -3,15 +3,27 @@ import { ExpandChevrons } from "../../components/icons";
 import { PropertyTrigger } from "../../components/property-trigger";
 import { Text } from "../../components/text";
 
-/** Linear's issue sidebar section (IssueDetailsSection.B1Ar3tsW.js `p`): a muted smallPlus heading, 8px in, over its rows 4px apart. */
+/** A section of the issue's rail: a muted 12px/500 heading, 8px in, over its rows 4px apart. In the narrow layout it dissolves into
+ *  its fields (index.css). */
 export function IssueDetailsSection({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col items-start gap-1 [&+section]:mt-[33px]">
-      <Text as="h3" variant="smallPlus" color="muted" className="mb-1.5 px-2">
+    <section className="flex flex-col items-start gap-1 [&+section]:mt-6">
+      <Text as="h3" variant="miniPlus" color="muted" className="mb-1.5 px-2">
         {name}
       </Text>
       {children}
     </section>
+  );
+}
+
+/** One field of a section: its values in a column. The rail names the section, the narrow layout each field in a label before its value;
+ *  one without a `name` (status, priority and assignee) goes without a label there. `field` places it in that layout. */
+export function PropertyField({ field, name, children }: { field: string; name?: string; children: ReactNode }) {
+  return (
+    <div className="property-field" data-field={field}>
+      {name && <span className="property-field-name">{name}</span>}
+      <div className="property-field-value">{children}</div>
+    </div>
   );
 }
 

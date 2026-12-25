@@ -1046,7 +1046,7 @@ body.loaded #loading {
   font-family: var(--font-monospace);
   box-decoration-break: clone;
   background-color: var(--editor-code-bg);
-  box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-thin) inset;
+  box-shadow: 0 0 0 var(--thin-pixel) var(--line-2) inset;
   border-radius: 0.2em;
   padding: 0 0.25em;
   font-size: 0.9375em;
@@ -2177,93 +2177,112 @@ li[data-done="true"] > .todo-content {
   /* IssueDetailsPaneSidebar `bh.contentBody`, and the issue view's container (`viewControlsGutter`): a stable gutter. */
   scrollbar-gutter: stable;
 }
+/* The copy buttons at the end of the title's first line. */
 .issue-copy-toolbar {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  z-index: 5;
   display: flex;
-  justify-content: flex-end;
+  flex-shrink: 0;
   gap: 6px;
 }
 .issue-copy-toolbar button {
   border: 1px solid var(--line-2);
   border-radius: 6px;
-  background: var(--panel);
 }
+/* The page: the content in the middle and the properties rail at the right end, on one background, split by one line. */
 .issue-detail-grid {
+  --rail: clamp(280px, 24cqw, 340px);
   display: grid;
-  padding-left: 10px;
-  grid-template-columns:
-    1fr minmax(0, 658px) minmax(0, clamp(280px, 26.087cqw + 66.087px, 400px))
-    1fr;
+  min-height: 100%;
+  grid-template-columns: 1fr minmax(0, 658px) 1fr var(--rail);
   /* The title row is the title's height: properties taller than the content (a short issue, or a description still
      loading) grow only the content row, so the title never stands taller and nothing under it moves as content arrives. */
   grid-template-rows: auto 1fr;
-  column-gap: clamp(16px, 8.696cqw - 55.304px, 56px);
   align-content: start;
-  /* 48px under the composer's 12px margin: Linear's 60px from the comment box to the page's end (`sx-efzj8c`
-     padding-bottom: 60px), as in the narrow layout's 48px below. */
-  padding-block: 59.5px 48px;
   font-size: 16px;
-} /* title at y 112.5 like Linear (RAJ-52, 1272x846) */
+}
 .issue-detail-title {
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
-  padding-left: 14px;
+  padding-top: 24px;
 }
+/* 48px under the composer's 12px margin. */
 .issue-detail-content {
   grid-column: 2;
   grid-row: 2;
   min-width: 0;
-  padding-left: 14px;
+  padding-bottom: 48px;
   font-size: 15px;
 }
 .issue-detail-properties {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1 / span 2;
   min-width: 0;
-  align-self: start;
-  position: sticky;
-  top: 59.5px;
-  padding: 15.3px 0 0 4px;
+  border-left: 1px solid var(--frame);
+  padding: 24px 16px 48px;
 }
+/* The rail stays in view while the content scrolls. */
 .issue-detail-properties [data-properties] {
-  max-width: 280px;
+  position: sticky;
+  top: 24px;
 }
-.property-short {
+.property-field {
+  width: 100%;
+}
+.property-field-name {
   display: none;
+}
+.property-field-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* The rail's lozenge and label chips start where its headings do, 8px in, and take a 28px row as the other values do. */
+.issue-detail-properties .ui-property-trigger[data-lozenge] {
+  height: 24px;
+  margin: 2px 0 2px 8px;
+  padding-right: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.ui-property-trigger[data-lozenge],
+.ui-property-trigger[data-lozenge]:is(:hover, :active, [aria-expanded="true"]) {
+  background-color: var(--lozenge-fill);
+  color: var(--lozenge-text);
+}
+.ui-property-trigger[data-lozenge]:is(:hover, :active, [aria-expanded="true"]) {
+  background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
+}
+.prop-label-chips {
+  padding: 2px 0 2px 8px;
 }
 .issue-detail-grid[data-properties-hidden] {
   grid-template-columns: 1fr minmax(0, 80ch) 1fr;
 }
+/* Beside a board or the inbox: one column with 24px sides (less the scrollbar's room). Title, then status, priority and assignee on
+   one line, then the other fields as rows with their name in front, a divider, and the content. */
 @container issue-detail (width < 820px) {
   .issue-detail-grid {
     display: flex;
     flex-direction: column;
-    padding: 56px 24px 48px 18px;
+    padding: 12px max(12px, calc(24px - var(--scrollbar-width))) 48px 24px;
   }
   .issue-detail-title,
   .issue-detail-content {
-    padding-left: 0;
+    padding-block: 0;
   }
   .issue-detail-properties {
-    margin-top: 12px;
-    padding: 0 6px;
-    position: static;
+    margin-top: 16px;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 16px;
   }
   .issue-detail-properties [data-properties] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-width: none;
-  }
-  /* Linear's narrow property pills are 24px with 8px after the label (live at 800: 24 high, padding 0 8px 0 6px; the wide
-     layout's are 28 with 10px). */
-  .issue-detail-properties .ui-property-trigger {
-    height: 24px;
-    padding-right: 8px;
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    font-size: 12px;
   }
   .issue-detail-properties section {
     display: contents;
@@ -2271,56 +2290,91 @@ li[data-done="true"] > .todo-content {
   .issue-detail-properties h3 {
     display: none;
   }
-  .issue-detail-properties section > button {
-    width: auto;
-    max-width: 100%;
-    margin-left: 0;
-    border: 1px solid var(--line-2);
-    border-radius: 6px;
-    padding-inline: 10px;
-    height: 28px;
+  .property-field {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 84px minmax(0, 1fr);
+    column-gap: 8px;
+    min-height: 32px;
+    padding-block: 4px;
+  }
+  .property-field-name {
+    display: block;
+    color: var(--fg-3);
+    line-height: 24px;
+  }
+  .property-field[data-field="summary"] {
+    display: block;
+    min-height: 0;
+    margin-bottom: 16px;
+    padding: 0;
+  }
+  .property-field[data-field="summary"] > .property-field-value {
+    flex-flow: row wrap;
+    gap: 4px 16px;
+  }
+  /* A value's text starts right after its label: the hover fill reaches past it on both sides. */
+  .issue-detail-properties .ui-property-trigger,
+  .issue-detail-properties .property-read-only {
+    max-width: calc(100% + 14px);
+    height: 24px;
+    margin: 0 -8px 0 -6px;
+    padding: 0 8px 0 6px;
     font-size: 12px;
   }
-  .issue-detail-properties .property-wide {
-    display: none;
+  .issue-detail-properties .ui-property-trigger[data-lozenge] {
+    margin: 0;
   }
-  .issue-detail-properties .property-short {
-    display: inline;
+  .prop-label-chips {
+    padding: 0;
   }
-  #prop-status {
-    order: 0;
-  }
-  #prop-priority {
+  .property-field[data-field="type"] {
     order: 1;
+    grid-column: auto;
   }
-  #prop-assignee {
+  .property-field[data-field="epic"] {
     order: 2;
+    grid-column: auto;
   }
-  #prop-due {
+  .property-field[data-field="labels"] {
     order: 3;
   }
-  #prop-project {
+  .property-field[data-field="pull-requests"] {
     order: 4;
+    padding-block: 6px;
   }
-  #prop-milestone {
+  .property-field[data-field="pull-requests"] > .property-field-name {
+    line-height: 15px;
+  }
+  .issue-pull-request-rows {
+    gap: 2px;
+  }
+  .issue-detail-properties .issue-pull-request-row .ui-property-trigger {
+    height: 20px;
+    padding-right: 6px;
+    font-size: 13px;
+  }
+  .property-field[data-field="due"] {
     order: 5;
   }
-  /* The label chips and their + are one row. */
-  .prop-label-chips,
-  #prop-labels {
+  .property-field[data-field="milestone"] {
     order: 6;
   }
-  #prop-estimate {
+  .property-field[data-field="sprint"] {
     order: 7;
   }
-  /* Linear puts the cycle last (live 800×800: status, priority, assignee, project, milestone, labels, cycle). */
-  #prop-sprint,
-  [id^="prop-sprint-"] {
+  .property-field[data-field="estimate"] {
     order: 8;
   }
-  /* Jira's issue type follows the Labels and Epic rows, as in the rail's wide layout (the user's decision, 2026-12-11). */
-  #prop-type {
+  .property-field[data-field="relation"] {
     order: 9;
+  }
+}
+/* Too narrow for two fields side by side: the epic takes its own row. */
+@container issue-detail (width < 440px) {
+  .property-field[data-field="type"],
+  .property-field[data-field="epic"] {
+    grid-column: 1 / -1;
   }
 }
 /* RAJ-65 composer: 83px with its 0.5px border + card shadow, 15px/24px text 16px in, 24px buttons 12px apart 14px from the bottom and 18px from the right. */
@@ -2375,10 +2429,6 @@ li[data-done="true"] > .todo-content {
   display: flex;
   flex-direction: column;
 }
-.issue-activity [data-thread],
-.issue-activity-composer {
-  margin-inline: -8px;
-}
 .issue-activity [data-thread] {
   margin-bottom: 18px;
 }
@@ -2389,9 +2439,11 @@ li[data-done="true"] > .todo-content {
   --activity-icon-size: 14px;
 }
 /* Linear's contiguous activity run (`sx-78zum5`): a hairline from 14px below its top to 20px above its bottom. */
+/* Its icons start at the content's edge; a row's highlight reaches past it on both sides. */
 .activity-run {
   position: relative;
-  padding: 0 10px 8px 0;
+  margin-inline: calc(-1 * var(--activity-icon-inset));
+  padding-bottom: 8px;
 }
 .activity-run-list {
   display: flex;
@@ -2420,7 +2472,7 @@ li[data-done="true"] > .todo-content {
   gap: 6px;
   min-height: 29px;
   padding: 6px 4px 6px var(--activity-icon-inset);
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 12px;
   line-height: 17px;
   font-weight: 450;
@@ -2428,11 +2480,11 @@ li[data-done="true"] > .todo-content {
 }
 .activity-event[data-unread-activity="true"],
 .activity-event-entry[data-unread-activity="true"] {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  border-radius: 8px;
+  background: var(--selected);
+  border-radius: 6px;
 }
 /* Consecutive entries a notification covers are one box, as Linear draws its single history entry (one 8px outer radius
-   per end, its 1px ring unbroken between them): shared corners squared, and no horizontal ring edge where two rows meet. */
+   per end): shared corners squared. */
 [data-unread-activity="true"]:has(+ [data-unread-activity="true"]) {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
@@ -2440,12 +2492,6 @@ li[data-done="true"] > .todo-content {
 [data-unread-activity="true"] + [data-unread-activity="true"] {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-}
-.anchor-highlight[data-highlight][data-unread-activity="true"]:has(+ .anchor-highlight[data-highlight][data-unread-activity="true"])::after {
-  border-bottom-width: 0;
-}
-.anchor-highlight[data-highlight][data-unread-activity="true"] + .anchor-highlight[data-highlight][data-unread-activity="true"]::after {
-  border-top-width: 0;
 }
 .activity-event[data-unread-activity="true"] .activity-event-icon,
 .activity-event-entry[data-unread-activity="true"] .activity-event-icon {
@@ -2538,9 +2584,8 @@ li[data-done="true"] > .todo-content {
 .comment-reply .comment-reactions {
   padding-left: 27px;
 }
-/* Linear's linked-comment ring (startup-root `NL`, variant "outline", inset → `IL.ringOverlay`): an ::after over the comment,
-   1px controlPrimary, radius inherited (the root comment 8px 8px 2px 2px, live RAJ-65). In: border-color over 0.3s ease-out
-   after 0.4s; out: 0.6s ease-in, or 0.15s after a press (`FL`). Timing lives in anchor-highlight.ts. */
+/* A linked comment or activity entry: the selection's tint over it (an ::after, so it needs no fill of its own). In over 0.3s after
+   0.4s; out over 0.6s, or 0.15s after a press. Timing lives in anchor-highlight.ts. */
 .comment-message {
   border-radius: 8px 8px 2px 2px;
 }
@@ -2550,16 +2595,10 @@ li[data-done="true"] > .todo-content {
 .anchor-highlight[data-highlight] {
   position: relative;
 }
-.activity-event.anchor-highlight[data-highlight]::after,
-.activity-event-entry.anchor-highlight[data-highlight]::after {
-  inset: 0 -18px 0 -8px;
-}
 .anchor-highlight[data-highlight]::after {
   content: "";
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
-  border: 1px solid transparent;
   border-radius: inherit;
   pointer-events: none;
   z-index: 999;
@@ -2582,18 +2621,18 @@ li[data-done="true"] > .todo-content {
 }
 @keyframes anchor-ring-in {
   from {
-    border-color: transparent;
+    background: transparent;
   }
   to {
-    border-color: var(--accent);
+    background: var(--selected);
   }
 }
 @keyframes anchor-ring-out {
   from {
-    border-color: var(--accent);
+    background: var(--selected);
   }
   to {
-    border-color: transparent;
+    background: transparent;
   }
 }
 .comment-head {

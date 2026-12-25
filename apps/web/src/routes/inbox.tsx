@@ -43,7 +43,7 @@ import { get, isWatching, useStore, issueBoardId } from "../state/store";
 import { preloadOnHover, ui } from "../features/navigation/app-navigation";
 import { openTab } from "../features/navigation/jira-trips";
 import { historyWarmer } from "../state/server-data";
-import { SidebarToggle } from "../features/navigation/breadcrumbs";
+import { PAGE_TITLE, SidebarToggle } from "../features/navigation/breadcrumbs";
 import { useRouterState } from "@tanstack/react-router";
 import { toggleFavorite } from "../features/navigation/favorites";
 
@@ -177,7 +177,7 @@ export function Row({
         e.preventDefault();
         onMenu(item, { x: e.clientX, y: e.clientY });
       }}
-      className={`group/row relative mx-2 flex gap-3 rounded-lg px-2 ${snoozedUntil ? "h-[77px]" : "h-[55px]"} ${selected ? "bg-selected" : "hover:bg-(--row-hover) data-menu:bg-(--row-hover)"}`}
+      className={`group/row relative mx-2 flex gap-3 rounded-md px-2 ${snoozedUntil ? "h-[77px]" : "h-[55px]"} ${selected ? "bg-selected" : "hover:bg-(--row-hover) data-menu:bg-(--row-hover)"}`}
     >
       <Actor item={item} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2.5">
@@ -185,7 +185,7 @@ export function Row({
           {/* Jira issue type dot on the left; Confluence pages keep titles flush and show Linear's document icon in topRight. */}
           {!isConfluence && (issue?.type || item.issueType) && (
             <span className="mr-1.5 grid shrink-0 place-items-center">
-              <TypeDot type={issue?.type || item.issueType} />
+              <TypeDot type={issue?.type || item.issueType} size={14} />
             </span>
           )}
           {item.key && (
@@ -275,7 +275,7 @@ export function Row({
         aria-label="Delete notification"
         title="Delete notification"
         data-inbox-row-delete
-        className="absolute top-1.5 right-3 hidden size-6 place-items-center rounded-full text-fg-3 transition-[color,background-color] duration-150 ease-[ease] hover:bg-(--control-tertiary-hover) hover:text-fg group-hover/row:grid"
+        className="absolute top-1.5 right-3 hidden size-6 place-items-center rounded-md text-fg-3 transition-[color,background-color] duration-150 ease-[ease] hover:bg-(--control-tertiary-hover) hover:text-fg group-hover/row:grid"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -936,13 +936,11 @@ export function InboxList() {
   return (
     <section
       aria-label="Inbox"
-      className="inbox-pane flex w-[400px] shrink-0 flex-col border-r-[0.5px] border-frame max-md:w-full"
+      className="inbox-pane flex w-[400px] shrink-0 flex-col border-r border-frame max-md:w-full"
     >
       <header className="relative flex h-11 shrink-0 items-center gap-1 border-b-[0.5px] border-frame px-2">
         <SidebarToggle />
-        <Text as="h2" variant="smallPlus" color="base" className="px-2.5">
-          Inbox
-        </Text>
+        <h2 className={`pl-2.5 ${PAGE_TITLE}`}>Inbox</h2>
         <IconButton
           id="inbox-actions"
           label="Notification actions"

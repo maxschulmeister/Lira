@@ -93,9 +93,10 @@ import { ContextMenu, type ActionEntry } from "../components/action-menu";
 import { copyIssue, copyIssueLink } from "../features/issue/issue-copy";
 import { PropertyTrigger } from "../components/property-trigger";
 import { LabelChip } from "../components/label-chip";
+import { lozengeStyle } from "../components/status-lozenge";
 import { Text } from "../components/text";
 import { EntityIdentifier } from "../components/entity-identifier";
-import { IssueDetailsSection } from "../features/issue/issue-details-section";
+import { IssueDetailsSection, PropertyField } from "../features/issue/issue-details-section";
 import { IssueDiffs } from "../features/issue/issue-pull-requests";
 // Loaded with the page, as Linear's preview (PBe) is: a lazy viewer suspends, and React's Suspense throttle holds it ~300ms (BJ-233).
 import { ImageViewer } from "../features/media/image-viewer";
@@ -191,9 +192,8 @@ export const InboxIssuePane = memo(function InboxIssuePane({
 });
 
 function IssueKey({ issue }: { issue: Issue }) {
-  // pl-1: the side panel's key keeps its 12px inset inside the shared header row's 8px.
   return (
-    <span className="flex shrink-0 items-center gap-1.5 pl-1">
+    <span className="flex shrink-0 items-center gap-1.5">
       <TypeDot type={issue.type} />
       <a
         className="text-fg-2 hover:text-fg"
@@ -213,7 +213,7 @@ function IssueKey({ issue }: { issue: Issue }) {
 function IssueHeader({ issue, trailing, children }: { issue: Issue; trailing?: ReactNode; children: ReactNode }) {
   const optionsOpen = useStore((s) => s.overlay === "options");
   return (
-    <PageHeader className="issue-detail-header gap-1.5 text-[12px] text-fg-3">
+    <PageHeader className="issue-detail-header h-11! gap-1.5 pr-[17px]! text-[12px] text-fg-3">
       {children}
       <FavoriteButton id={issue.key} noun="issue" className="shrink-0" />
       <IconButton
@@ -271,7 +271,7 @@ const CopyIssueToolbar = memo(function CopyIssueToolbar() {
     </Group>
   );
 });
-/** Every frame's body, one scroller: the copy toolbar, then title, properties and content in the detail grid. `propertiesHidden`:
+/** Every frame's body, one scroller: title with the copy buttons, properties and content in the detail grid. `propertiesHidden`:
  *  the frame's `]` toggle hid the properties sidebar (the page and side panel have one; the inbox's pane doesn't). */
 function IssueBody({ issue, propertiesHidden = false }: { issue: Issue; propertiesHidden?: boolean }) {
   const f = useStore((s) => s.full.get(issue.key))?.fields;
@@ -289,11 +289,15 @@ function IssueBody({ issue, propertiesHidden = false }: { issue: Issue; properti
   useCommentsSeen(issue.key, body);
   return (
     <div ref={body} className="issue-detail-body" data-scroll-restoration-id="issue-body">
-      {/* Linear's issue copy buttons (`pIn`) sit in a plain group; its one role=toolbar, with arrow keys, is the node toolbar. */}
-      <CopyIssueToolbar />
       <div className="issue-detail-grid" data-properties-hidden={propertiesHidden || undefined}>
         <div className="issue-detail-title">
-          <Title key={issue.key} issue={issue} />
+          <div className="flex items-start gap-4">
+            <div className="min-w-0 flex-1">
+              <Title key={issue.key} issue={issue} />
+            </div>
+            {/* A plain group: the page's one role=toolbar, with arrow keys, is the node toolbar. */}
+            <CopyIssueToolbar />
+          </div>
           <TitleParentLine issue={issue} />
         </div>
         {!propertiesHidden && (
@@ -502,7 +506,7 @@ type PropertyOverlay =
   "status" | "assign" | "priority" | "type" | "labels" | "project" | "milestone" | "sprint" | "estimate" | "due";
 /** A read-only property (Jira can't change it): the trigger's text and icon box without the button. */
 const READ_ONLY =
-  "ml-px flex h-7 max-w-full items-center gap-1.5 rounded-full pr-2.5 pl-1.5 text-fg-2 [&>:first-child]:grid [&>:first-child]:size-4 [&>:first-child]:place-items-center";
+  "property-read-only flex h-7 max-w-full items-center gap-1.5 rounded-md pr-2.5 pl-1.5 text-fg-2 [&>:first-child]:grid [&>:first-child]:size-4 [&>:first-child]:place-items-center";
 /** Linear's DetailButton: with `overlay` it opens that menu, stays highlighted while it is open (Opus review 4), and its
  *  tooltip names the action and its key; without, it is read-only text. `children` is the value or placeholder. */
 function PropertyPill({
@@ -512,10 +516,13 @@ function PropertyPill({
   title,
   state = "value",
   icon,
+  lozenge,
   children,
 }: {
   id: string;
   overlay?: PropertyOverlay;
+  /** The status this pill draws as its lozenge. */
+  lozenge?: Parameters<typeof lozengeStyle>[0];
   tip?: string;
   title?: string;
   state?: "empty" | "value";
@@ -537,20 +544,14 @@ function PropertyPill({
       aria-expanded={open}
       title={tip ? shortcutTitle(tip, hotkeyOf(overlay)) : undefined}
       onClick={() => ui.send({ type: "overlay.open", overlay })}
-      className="ml-px"
+      data-lozenge={!!lozenge || undefined}
+      style={lozenge && lozengeStyle(lozenge)}
     >
       <PropertyTrigger.Icon>{icon}</PropertyTrigger.Icon>
       <PropertyTrigger.Label>{children}</PropertyTrigger.Label>
     </PropertyTrigger>
   );
 }
-/** A label wide enough for the side panel, shortened in a narrow one. */
-const Placeholder = ({ wide, short }: { wide: string; short: string }) => (
-  <>
-    <span className="property-wide">{wide}</span>
-    <span className="property-short">{short}</span>
-  </>
-);
 /** Linear's project row, mapped to the issue's epic (shared/epics.ts): a standard issue picks it; an epic (its own project) and a
  *  sub-issue (its parent's) show it read-only, with why. The Jira project is never changed here. */
 function ProjectProperty({ issue }: { issue: Issue }) {
@@ -569,7 +570,7 @@ function ProjectProperty({ issue }: { issue: Issue }) {
       state={epic ? "value" : "empty"}
       icon={<Icon name="layers" />}
     >
-      {name ?? <Placeholder wide="Add to epic" short="Epic" />}
+      {name ?? "Add to epic"}
     </PropertyPill>
   );
 }
@@ -594,11 +595,14 @@ function Properties({ issue }: { issue: Issue }) {
     (options.versions[issue.project?.key ?? ""] ?? []).some((m) => !m.archived);
   return (
     <div data-properties className="text-[13px] font-medium">
-      {/* Linear's sidebar opens with its pull requests (`q_` → "Diffs", `Cg`), above Properties. */}
+      {/* The rail opens with the pull requests, above Properties. The narrow layout puts the fields in its own order and shows each
+          one's name instead of the section's (index.css). */}
       <IssueDiffs issue={issue} />
       <IssueDetailsSection name="Properties">
+        <PropertyField field="summary">
         <PropertyPill
           id="prop-status"
+          lozenge={status}
           overlay="status"
           tip="Change status"
           icon={status && <StatusIcon status={status} />}
@@ -612,7 +616,7 @@ function Properties({ issue }: { issue: Issue }) {
           state={issue.priority ? "value" : "empty"}
           icon={<PriorityIcon name={issue.priority} />}
         >
-          {issue.priority ? priorityLabel(issue.priority) : <Placeholder wide="Set priority" short="Priority" />}
+          {issue.priority ? priorityLabel(issue.priority) : "Set priority"}
         </PropertyPill>
         <PropertyPill
           id="prop-assignee"
@@ -623,7 +627,9 @@ function Properties({ issue }: { issue: Issue }) {
         >
           {issue.assignee?.name ?? "Assign"}
         </PropertyPill>
+        </PropertyField>
         {issue.due && (
+          <PropertyField field="due" name="Due date">
           <PropertyPill
             id="prop-due"
             overlay="due"
@@ -632,13 +638,16 @@ function Properties({ issue }: { issue: Issue }) {
           >
             {shortDate(issue.due, undefined, true)}
           </PropertyPill>
+          </PropertyField>
         )}
-        {/* Linear keeps the cycle and estimate among the properties; Jira's past sprints follow the current one, read-only. */}
+        {/* Jira's past sprints follow the current one, read-only. */}
+        {(sprintBoard || !!closedSprints?.length) && (
+        <PropertyField field="sprint" name="Sprint">
         {sprintBoard && (
           <PropertyPill id="prop-sprint" overlay={writable ? "sprint" : undefined} tip={openSprint ? "Move to sprint" : "Add to sprint"}
             title={writable ? undefined : "Sprint"} state={openSprint ? "value" : "empty"}
             icon={<Icon name={openSprint ? "cycle" : "cycle-none"} />}>
-            {openSprint?.name ?? <Placeholder wide="Add to sprint" short="Sprint" />}
+            {openSprint?.name ?? "Add to sprint"}
           </PropertyPill>
         )}
         {closedSprints?.map((sprint) => (
@@ -646,18 +655,23 @@ function Properties({ issue }: { issue: Issue }) {
             <span className="text-fg-3">{sprint.name}</span>
           </PropertyPill>
         ))}
+        </PropertyField>
+        )}
         {estimation && (
+          <PropertyField field="estimate" name="Estimate">
           <PropertyPill id="prop-estimate" overlay={writable ? "estimate" : undefined} tip={estimate === undefined ? "Set estimate" : "Change estimate"}
             title={writable ? undefined : estimation.name} state={estimate === undefined ? "empty" : "value"}
             icon={<Icon name={estimate === undefined ? "estimate-none" : "estimate"} />}>
-            {estimate === undefined ? <Placeholder wide="Set estimate" short="Estimate" /> : `${estimate} ${estimate === 1 ? estimation.name.toLowerCase().replace(/s$/, "") : estimation.name.toLowerCase()}`}
+            {estimate === undefined ? "Set estimate" : `${estimate} ${estimate === 1 ? estimation.name.toLowerCase().replace(/s$/, "") : estimation.name.toLowerCase()}`}
           </PropertyPill>
+          </PropertyField>
         )}
       </IssueDetailsSection>
-      {/* Linear (RAJ-52): one 25px chip per label, its dot and name, then a round + button; clicking either opens the label menu beside it. */}
+      {/* One chip per label, its dot and name, then a + button; clicking either opens the label menu beside it. */}
       <IssueDetailsSection name="Labels">
+        <PropertyField field="labels" name="Labels">
         {issue.labels.length ? (
-          <div className="prop-label-chips flex min-h-7 max-w-full flex-wrap gap-1.5 pt-0.5 pl-[1.5px]">
+          <div className="prop-label-chips flex max-w-full flex-wrap items-center gap-1.5">
             {issue.labels.map((label) => (
               <LabelChip
                 key={label}
@@ -687,13 +701,17 @@ function Properties({ issue }: { issue: Issue }) {
             state="empty"
             icon={<Icon name="label" />}
           >
-            <Placeholder wide="Add label" short="Labels" />
+            Add label
           </PropertyPill>
         )}
+        </PropertyField>
       </IssueDetailsSection>
       <IssueDetailsSection name="Epic">
-        <ProjectProperty issue={issue} />
+        <PropertyField field="epic" name="Epic">
+          <ProjectProperty issue={issue} />
+        </PropertyField>
         {hasMilestone ? (
+          <PropertyField field="milestone" name="Milestone">
           <PropertyPill
             id="prop-milestone"
             overlay={writable ? "milestone" : undefined}
@@ -702,13 +720,15 @@ function Properties({ issue }: { issue: Issue }) {
             state={milestone ? "value" : "empty"}
             icon={<Icon name="flag" />}
           >
-            {milestone ?? <Placeholder wide="Set milestone" short="Milestone" />}
+            {milestone ?? "Set milestone"}
           </PropertyPill>
+          </PropertyField>
         ) : null}
       </IssueDetailsSection>
       {/* Jira's issue type has no Linear counterpart (Linear's 4th properties row is the cycle). The user's decision (2026-12-11)
           keeps it, below the Labels and Epic rows, so the properties a Linear user reads all day come first. */}
       <IssueDetailsSection name="Issue type">
+        <PropertyField field="type" name="Issue type">
         <PropertyPill
           id="prop-type"
           overlay="type"
@@ -718,15 +738,18 @@ function Properties({ issue }: { issue: Issue }) {
         >
           {issue.type ?? "Issue type"}
         </PropertyPill>
+        </PropertyField>
       </IssueDetailsSection>
-      {/* Linear (RAJ-52): a section per relation kind after Project, each related issue a 28px pill (its status and title) with a round remove button on hover. */}
-      {/* Linear's sections in its order, then any other Jira link kind under Jira's own phrase ("Is caused by"). */}
+      {/* A section per relation kind, each related issue a pill (its status and title) with a remove button on hover: Linear's kinds in
+          its order, then any other Jira link kind under Jira's own phrase ("Is caused by"). */}
       {issue.relations?.length
         ? relationSections(issue.relations).map(({ kind, heading, rows }) => (
             <IssueDetailsSection key={kind} name={heading}>
-              {rows.map((r) => (
-                <RelationRow key={r.key} issueKey={issue.key} relation={r} />
-              ))}
+              <PropertyField field="relation" name={heading}>
+                {rows.map((r) => (
+                  <RelationRow key={r.key} issueKey={issue.key} relation={r} />
+                ))}
+              </PropertyField>
             </IssueDetailsSection>
           ))
         : null}
@@ -1136,7 +1159,7 @@ function Activity({ issue, f }: { issue: Issue; f: FullFields | undefined }) {
           close={() => setViewing(undefined)}
         />
       )}
-      <div className="mb-[13px] flex h-8 items-center gap-3 pr-[10px]">
+      <div className="mb-[13px] flex h-8 items-center gap-3">
         <Text as="h3" variant="regularPlus" className="mr-auto">
           Activity
         </Text>

@@ -8,7 +8,7 @@ test("an issue moved into the active sprint shows there, and completing the spri
   await card(page, "E2E-4", "Example task 4", "To Do").getByText("Example task 4", { exact: true }).click();
   await expect(issueTitle(page)).toHaveValue("Example task 4");
 
-  await page.getByRole("button", { name: "Sprint", exact: true }).click();
+  await page.getByRole("button", { name: "Add to sprint", exact: true }).click();
   await page.getByRole("dialog", { name: "Move to sprint" }).getByRole("menuitem", { name: /^Sprint 1/ }).click();
   await expect(saveStatus(page)).toHaveText("Saved to Jira", RESEND);
   expect(await jira.changes("E2E-4")).toContainEqual({ field: "Sprint", from: null, to: "Sprint 1" });
