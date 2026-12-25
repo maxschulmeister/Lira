@@ -24,6 +24,7 @@ import {
   rankBetween,
   resultsFeedback,
   draftForGroup,
+  keysUnder,
   listRows,
   matchesFilters,
   matchesRule,
@@ -39,6 +40,7 @@ import {
   selectIssues,
   statusDuration,
   updateFilter,
+  visibleOrder,
   type FilterGroup,
   type Rule,
 } from "./view-model";
@@ -244,6 +246,32 @@ describe("view selection", () => {
     expect(listRows([all[0]!], all, "all").map((r) => r.issue.key)).toEqual(["A-1", "A-2"]);
     const cycle = [issue("C-1", { parent: "C-2" }), issue("C-2", { parent: "C-1" })];
     expect(listRows(cycle, cycle, "matching")).toHaveLength(2);
+  });
+  test("a closed parent keeps its row, and its sub-issues at every depth leave the list and the J/K order", () => {
+    const tree = [issue("P-1"), issue("P-2", { parent: "P-1" }), issue("P-3", { parent: "P-2" }), issue("P-4"), issue("P-5", { parent: "P-4" })];
+    const rows = (closed: string[]) => listRows(tree, tree, "matching", closed).map((r) => [r.issue.key, r.children]);
+    expect(rows([])).toEqual([["P-1", "open"], ["P-2", "open"], ["P-3", undefined], ["P-4", "open"], ["P-5", undefined]]);
+    expect(rows(["P-1"])).toEqual([["P-1", "closed"], ["P-4", "open"], ["P-5", undefined]]);
+    // Opening it again brings back a nested parent as it was left; one without sub-issues in the list has nothing to close.
+    expect(rows(["P-2", "P-3"])).toEqual([["P-1", "open"], ["P-2", "closed"], ["P-4", "open"], ["P-5", undefined]]);
+    expect(listRows(tree, tree, "none", ["P-1"])).toHaveLength(5);
+
+    const p = { ...defaultPreferences(), closedParents: ["P-1"] };
+    p.display.layout = "list";
+    const state = { boards: [board], issues: new Map(tree.map((i) => [i.key, i])), board: 1, preferences: { 1: p }, effectiveViewPreferences: null, savedViews: [], activeViewId: null, mine: false, query: "" };
+    expect(visibleOrder(state, "me").flat().map((i) => i.key)).toEqual(["P-1", "P-4", "P-5"]);
+  });
+  test("closing a parent hands the selection up only from a row under it", () => {
+    const tree = [issue("P-1"), issue("P-2", { parent: "P-1" }), issue("P-3", { parent: "P-2" }), issue("P-4"), issue("P-5", { parent: "P-4" })];
+    const rows = listRows(tree, tree, "matching").map((r) => ({ key: r.issue.key, depth: r.depth }));
+    expect(keysUnder(rows, "P-1")).toEqual(["P-2", "P-3"]);
+    expect(keysUnder(rows, "P-2")).toEqual(["P-3"]);
+    expect(keysUnder(rows, "P-5")).toEqual([]);
+    expect(keysUnder(rows, "gone")).toEqual([]);
+  });
+  test("closed parents are remembered per board and read back as strings only", () => {
+    expect(parsePreferences({ closedParents: ["P-1", 7, "P-1", null] }).closedParents).toEqual(["P-1"]);
+    expect(parsePreferences({}).closedParents).toEqual([]);
   });
   test("issue-page navigation skips repeated cards in overlapping label groups", () => {
     const groups = buckets([all[0]!, all[1]!], "label", board, all).map((g) => g.issues);

@@ -140,6 +140,11 @@ export const toggleCollapsed = (board: number, groups: string[]) =>
       ? ids.filter((id) => !groups.includes(id))
       : [...new Set([...ids, ...groups])],
   );
+/** Closes a list parent's sub-issues, or opens them again. */
+export const toggleClosedParent = (board: number, key: string) => {
+  const { closedParents } = viewSettings(board);
+  write(board, { closedParents: closedParents.includes(key) ? closedParents.filter((k) => k !== key) : [...closedParents, key] });
+};
 /** Every group in `groups` takes the opposite of `ref`'s state (Linear's toggle-all, `collapseAllFrom`). */
 export const toggleAllCollapsed = (board: number, groups: string[], ref: string) =>
   grouped(board, "collapsed", (ids) => collapseAllFrom(ids, groups, ref));

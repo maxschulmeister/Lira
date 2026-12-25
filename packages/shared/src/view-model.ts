@@ -149,6 +149,8 @@ export type Preferences = {
   scope: Scope;
   hidden: GroupIds;
   collapsed: GroupIds;
+  /** The parents whose sub-issues a list keeps closed, by key: a local display preference, never written to Jira. */
+  closedParents: string[];
   /** The Group ordering panel's order per grouping: a local display preference, never written to Jira. */
   order: GroupIds;
 };
@@ -411,6 +413,7 @@ export const defaultPreferences = (): Preferences => ({
   scope: "all",
   hidden: {},
   collapsed: {},
+  closedParents: [],
   order: {},
 });
 
@@ -441,6 +444,8 @@ export function parsePreferences(value: unknown): Preferences {
   base.hidden = parseGroupIds((value as Preferences).hidden);
   base.collapsed = parseGroupIds((value as Preferences).collapsed);
   base.order = parseGroupIds((value as Preferences).order);
+  const closed: unknown = (value as Preferences).closedParents;
+  if (Array.isArray(closed)) base.closedParents = [...new Set(closed.filter((key): key is string => typeof key === "string"))];
   const d = (value as Preferences).display;
   if (d && typeof d === "object") {
     for (const key of [
@@ -1314,7 +1319,7 @@ export function layoutOrder(
 /** A list's rows per shown group and per section within it, nested sub-issues included: what it draws and J/K steps through. */
 export function listSections(layout: ReturnType<typeof groupLayout>, prefs: Preferences, universe: Issue[]) {
   const d = prefs.display;
-  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, d.subIssues ? d.nested : "none")));
+  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, d.subIssues ? d.nested : "none", prefs.closedParents)));
 }
 
 /** The store fields the active board's visible issues depend on. */
@@ -1439,12 +1444,16 @@ export function statusDuration(since: string, now = Date.now()): string {
         : `${Math.floor(minutes / 1440)}d`;
 }
 
-/** The rendered list order is also the keyboard order, including revealed nonmatching children. */
+/** `children` says whether an issue with nested rows shows them; one without any has none. */
+type ListRow = { issue: Issue; depth: number; children?: "open" | "closed" };
+/** The rendered list order is also the keyboard order, including revealed nonmatching children. The sub-issues under a `closed`
+ *  parent, at every depth, leave both. */
 export function listRows(
   items: Issue[],
   universe: Issue[],
   mode: Display["nested"],
-): { issue: Issue; depth: number }[] {
+  closed: readonly string[] = [],
+): ListRow[] {
   if (mode === "none") return items.map((issue) => ({ issue, depth: 0 }));
   // Nesting follows parent issues only: an epic's issues are its project's, so they never nest under it (parentOf).
   const lookup = lookupIn(universe);
@@ -1464,16 +1473,28 @@ export function listRows(
   }
   const keys = new Set(items.map((i) => i.key));
   const seen = new Set<string>();
-  const rows: { issue: Issue; depth: number }[] = [];
-  const visit = (issue: Issue, depth: number) => {
+  const rows: ListRow[] = [];
+  const shut = new Set(closed);
+  const visit = (issue: Issue, depth: number, hidden: boolean) => {
     if (seen.has(issue.key)) return;
     seen.add(issue.key);
-    rows.push({ issue, depth: Math.min(depth, 8) });
-    for (const child of children.get(issue.key) ?? []) visit(child, depth + 1);
+    const row: ListRow = { issue, depth: Math.min(depth, 8) };
+    if (!hidden) rows.push(row);
+    const under = (children.get(issue.key) ?? []).filter((child) => !seen.has(child.key));
+    if (under.length) row.children = shut.has(issue.key) ? "closed" : "open";
+    for (const child of under) visit(child, depth + 1, hidden || row.children === "closed");
   };
-  items.filter((i) => !parentIn(i) || !keys.has(parentIn(i)!)).forEach((i) => visit(i, 0));
-  items.forEach((i) => visit(i, 0)); // malformed parent cycles remain visible once
+  items.filter((i) => !parentIn(i) || !keys.has(parentIn(i)!)).forEach((i) => visit(i, 0, false));
+  items.forEach((i) => visit(i, 0, false)); // malformed parent cycles remain visible once
   return rows;
+}
+
+/** The keys of the rows nested under `key`'s, at every depth: what closing it takes out of the list. */
+export function keysUnder(rows: readonly { key: string; depth: number }[], key: string): string[] {
+  const at = rows.findIndex((row) => row.key === key);
+  if (at < 0) return [];
+  const end = rows.findIndex((row, i) => i > at && row.depth <= rows[at]!.depth);
+  return rows.slice(at + 1, end < 0 ? undefined : end).map((row) => row.key);
 }
 
 const personalBoards = new WeakMap<Board[], Map<Board, Board>>();

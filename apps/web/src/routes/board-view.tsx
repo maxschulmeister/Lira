@@ -7,7 +7,7 @@ import { useDragAutoScroll } from "../components/drag-auto-scroll";
 import { isMyIssues } from "../features/navigation/navigation";
 import { personIssues } from "@lira/shared/people";
 import { useEffectiveMine, useActiveView, useOverlayFilters } from "../features/views/saved-views";
-import { clearFilters, hideGroup, showGroup, toggleAllCollapsed, toggleCollapsed, useEffectiveSettings } from "../features/views/view-settings";
+import { clearFilters, hideGroup, showGroup, toggleAllCollapsed, toggleClosedParent, toggleCollapsed, useEffectiveSettings } from "../features/views/view-settings";
 import { collapseClick, collapseTip } from "../features/views/group-collapse";
 import { ViewDetails, ResultsFeedback } from "../features/views/views-navigation";
 import { resultFeedback, type ResultPage } from "../features/views/views-navigation-model";
@@ -29,6 +29,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   type SyntheticEvent,
 } from "react";
 import { finishKeyboardAction, startKeyboardAction } from "../lib/keyboard-timing";
@@ -43,7 +44,7 @@ import { actions, beginCreateInView, record } from "../state/issue-actions";
 import { historyWarmer, loadFull } from "../state/server-data";
 import { navigate, preloadOnHover, ui } from "../features/navigation/app-navigation";
 import { togglePeek } from "../features/views/view-peek-state";
-import { hasOpenLayer, useSurfaceActiveKey } from "../lib/focus-store";
+import { focusItem, getFocus, hasOpenLayer, useSurfaceActiveKey } from "../lib/focus-store";
 import { useFocusSurface } from "../components/focus-dom";
 import { openInNewTabOnMiddleClick } from "../features/navigation/middle-click";
 import { appURL } from "../features/issue/issue-urls";
@@ -61,6 +62,7 @@ import {
   boardIssues,
   filterCount,
   hiddenByDisplay,
+  keysUnder,
   layoutOrder,
   listSections,
   resultsFeedback,
@@ -89,9 +91,13 @@ import { issueKeyURL } from "../features/issue/issue-urls";
 const PREFETCH_DELAY = 90;
 const NO_ISSUES: ReadonlyMap<string, Issue> = new Map();
 const EMPTY_SELECTION: ReadonlySet<string> = new Set();
+const NO_GROUPS: ReadonlySet<string> = new Set();
+const NO_IDS: string[] = [];
 type GroupMeta = Pick<Bucket, "id" | "name" | "status">;
-/** A list row: its issue, how deep it nests, and whether it ends its section (no separator under it). */
-type KeyedListRow = { key: string; depth: number; last: boolean };
+/** A list row: its issue, how deep it nests, whether its nested rows show (undefined: it has none), and whether it ends its section
+ *  (no separator under it). `repeat`: an earlier row already shows the issue (a sub-issue under its parent and in its own group), so
+ *  the selection and focus stay on that one. */
+type KeyedListRow = { key: string; depth: number; nesting?: "open" | "closed"; last: boolean; repeat: boolean };
 type KeyedListSection = { meta: GroupMeta; keys: readonly string[]; rows: readonly KeyedListRow[] };
 const NO_LANE_META: GroupMeta = { id: "all", name: "All issues" };
 
@@ -107,7 +113,10 @@ function sameStrings(a: readonly string[], b: readonly string[]): boolean {
 function sameKeyedRows(a: readonly KeyedListRow[], b: readonly KeyedListRow[]): boolean {
   if (a === b) return true;
   if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i]!.key !== b[i]!.key || a[i]!.depth !== b[i]!.depth || a[i]!.last !== b[i]!.last) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i]!, y = b[i]!;
+    if (x.key !== y.key || x.depth !== y.depth || x.nesting !== y.nesting || x.last !== y.last || x.repeat !== y.repeat) return false;
+  }
   return true;
 }
 function sameKeyedSections(a: readonly KeyedListSection[], b: readonly KeyedListSection[]): boolean {
@@ -212,6 +221,8 @@ type BoardActions = {
   collapse: (id: string) => void;
   /** Every group takes the opposite of this one's state (Collapse all, ⌥-click). */
   collapseAll: (from: string) => void;
+  /** Closes a list parent's sub-issues, or opens them. */
+  toggleParent: (key: string) => void;
   create: (colId: string, laneId?: string) => void;
   drop: (colId: string, laneId: string | undefined, cellKeys: readonly string[], dropped: string[], before?: string) => void;
   /** Latest issues in a column/group, read lazily only when its context menu opens. */
@@ -307,7 +318,7 @@ export const BoardView = memo(function BoardView({
     prevMilestonesRef.current = next;
     return next;
   }, [d.columns, columns, universe, board, options]);
-  const collapsed = prefs.collapsed[d.columns] ?? [];
+  const collapsed = prefs.collapsed[d.columns] ?? NO_IDS;
   // One pass per data change: shown and hidden groups, a list's rows per group, a board's cards per lane and column.
   const groups = useMemo(() => groupVisibility(columns, prefs), [columns, prefs]);
   const layout = useMemo(
@@ -399,6 +410,13 @@ export const BoardView = memo(function BoardView({
     const nextListMeta = new Map<string, GroupMeta>();
     const nextListKeys = new Map<string, readonly string[]>();
     const nextListRows = new Map<string, readonly KeyedListRow[]>();
+    const listedKeys = new Set<string>();
+    const isRepeat = (group: string, key: string) => {
+      if (collapsed.includes(group)) return false;
+      const seen = listedKeys.has(key);
+      listedKeys.add(key);
+      return seen;
+    };
     const listGroups =
       d.layout === "list"
         ? show.map((c, ci) => {
@@ -416,7 +434,7 @@ export const BoardView = memo(function BoardView({
               const keys = oldKeys && sameStrings(oldKeys, rawKeys) ? oldKeys : rawKeys;
               nextListKeys.set(slot, keys);
 
-              const rawRows = (sectionRows[ri] ?? []).map((row, i, all) => ({ key: row.issue.key, depth: row.depth, last: i === all.length - 1 }));
+              const rawRows = (sectionRows[ri] ?? []).map((row, i, all) => ({ key: row.issue.key, depth: row.depth, nesting: row.children, last: i === all.length - 1, repeat: isRepeat(c.id, row.issue.key) }));
               const oldRows = prevListSectionRowsRef.current.get(slot);
               const rows = oldRows && sameKeyedRows(oldRows, rawRows) ? oldRows : rawRows;
               nextListRows.set(slot, rows);
@@ -435,7 +453,7 @@ export const BoardView = memo(function BoardView({
     prevListSectionRowsRef.current = nextListRows;
 
     return { colMetas, rowMetas, cellKeys, listGroups };
-  }, [show, layout, listed, d.layout, d.rows]);
+  }, [show, layout, listed, collapsed, d.layout, d.rows]);
   // The prefetch order follows the cards and rows just laid out, so which groups show is decided once.
   const flatVisibleKeys = useMemo(() => {
     if (d.layout !== "list" && d.rows === "none" && d.columns !== "label" && d.columns !== "milestone") {
@@ -472,8 +490,15 @@ export const BoardView = memo(function BoardView({
   // Publish the visible rendered keys to the single focus controller (handles stale pruning & post-close focus delivery).
   useFocusSurface("board", flatVisibleKeys, { active, shown });
 
-  const actionStateRef = useRef({ board, d, universe, scope: prefs.scope, personal, show, rows: layout.rows });
-  actionStateRef.current = { board, d, universe, scope: prefs.scope, personal, show, rows: layout.rows };
+  // The cards an earlier column or lane already shows (a label grouping repeats a card), per cell, as one string so an unchanged one
+  // re-renders no column.
+  const repeats = useMemo(() => {
+    const seen = new Set<string>();
+    return cellKeys.map((cells) => cells.map((keys) => keys.filter((key) => seen.size === seen.add(key).size).join(" ")));
+  }, [cellKeys]);
+
+  const actionStateRef = useRef({ board, d, universe, scope: prefs.scope, personal, show, rows: layout.rows, listGroups });
+  actionStateRef.current = { board, d, universe, scope: prefs.scope, personal, show, rows: layout.rows, listGroups };
   const groupActions = useMemo<BoardActions>(
     () => ({
       hide: (id) => hideGroup(actionStateRef.current.board.id, id),
@@ -484,6 +509,13 @@ export const BoardView = memo(function BoardView({
           actionStateRef.current.show.map((g) => g.id),
           from,
         ),
+      toggleParent: (key) => {
+        // A selected sub-issue hands the selection to the parent that closes over it, before its row goes.
+        const { active } = getFocus();
+        if (active?.surface === "board" && actionStateRef.current.listGroups.flat().some((sec) => keysUnder(sec.rows, key).includes(active.id)))
+          focusItem({ surface: "board", id: key }, "programmatic");
+        toggleClosedParent(actionStateRef.current.board.id, key);
+      },
       create: (colId, laneId) => {
         const cur = actionStateRef.current;
         beginCreateInView({
@@ -564,8 +596,10 @@ export const BoardView = memo(function BoardView({
         )}
         {!visible.length && !sprintBacklog && results}
         {d.layout === "list" ? (
-          <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className="ui-scroll-stable @container/list flex flex-1 flex-col gap-4 overflow-auto pt-3 pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-2 pl-2.5">
-            {/* 10px at the sides (less the scrollbar's room), 12px above the first group, 16px between groups. */}
+          <>
+          <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className="ui-scroll-stable @container/list flex flex-1 flex-col gap-4 overflow-auto scroll-pt-[38px] scroll-pb-2 pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-2 pl-2.5 *:first:mt-3">
+            {/* 10px at the sides (less the scrollbar's room), 12px above the first group (its margin: a sticky header would stop below
+                the scroller's own padding), 16px between groups. */}
             {show.map((c, ci) => {
               const sections = listGroups[ci]!;
               return (
@@ -588,6 +622,8 @@ export const BoardView = memo(function BoardView({
             {/* The list footer scrolls with the rows, right after the last one. */}
             {visible.length > 0 && results}
           </div>
+          {d.columns === "status" && <GroupsBelow scroller={boardScroller} groups={show} actions={groupActions} collapsed={collapsed} />}
+          </>
         ) : (
           <div className="flex min-h-0 flex-1">
             {/* overscroll-behavior none and 90px scroll-padding top and bottom (BJ-388): a sideways swipe that reaches the columns' end
@@ -648,6 +684,7 @@ export const BoardView = memo(function BoardView({
                               lane={rowMetas[ri]!}
                               label={d.rows !== "none" ? `${col.name}, ${row.name}` : col.name}
                               issueKeys={keys}
+                              repeated={repeats[ri]![ci]!}
                               selected={holdingKey(keys, selected)}
                               display={d}
                               milestone={milestones?.get(col.id)}
@@ -935,7 +972,7 @@ function GroupHeading({
     });
   return (
     <ContextMenu label={`Group ${bucket.name}`} entries={entries}>
-      <GroupDrop aria-label={bucket.name} onDropIssues={onDropIssues} data-list-group={bucket.name} className="group/header sticky top-0 z-[2] mb-0.5 bg-panel">
+      <GroupDrop aria-label={bucket.name} onDropIssues={onDropIssues} data-list-group={bucket.name} data-list-group-id={bucket.id} className="group/header sticky top-0 z-[2] mb-0.5 bg-panel">
         <div className={GROUP_BAND} style={groupBand(bucket)}>
         <button
           aria-label={`${collapsed ? "Expand" : "Collapse"} ${bucket.name}`}
@@ -974,6 +1011,92 @@ const GROUP_BAND = "flex h-9 items-center gap-2.5 rounded-md bg-(--band-fill) px
 function groupBand({ status }: Pick<GroupMeta, "status">): CSSProperties {
   const { fill, text } = status ? statusTint(status) : { fill: "var(--neutral-tint)", text: "var(--fg)" };
   return { "--band-fill": fill, "--band-text": text } as CSSProperties;
+}
+
+const headerOf = (scroller: HTMLElement, group: string) => scroller.querySelector(`[data-list-group-id="${CSS.escape(group)}"]`);
+
+/**
+ * The headers of the status groups still below the list, pinned under it (sticky can't: a header is held inside its own section). A
+ * click scrolls to the group and opens it; its + creates an issue there. It repeats headers the list has, so it is a nav of its own
+ * and no part of the j/k focus chain.
+ *
+ * A group is in it while its real header is cut off by the scroller's bottom edge. The strip shortens the scroller by a header each,
+ * so a header joins 40px further down than it leaves: neither move can undo itself, and no header is ever hidden behind the strip.
+ */
+function GroupsBelow({
+  scroller,
+  groups,
+  collapsed,
+  actions,
+}: {
+  scroller: RefObject<HTMLDivElement | null>;
+  groups: readonly Bucket[];
+  collapsed: readonly string[];
+  actions: BoardActions;
+}) {
+  const [below, setBelow] = useState<ReadonlySet<string>>(NO_GROUPS);
+  const ids = groups.map((g) => g.id).join("\0");
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // A hidden board has no size to measure: it keeps the strip it had.
+        if (!root.clientHeight) return;
+        setBelow((was) => {
+          const next = new Set(was);
+          for (const { target, boundingClientRect, rootBounds } of entries) {
+            const id = (target as HTMLElement).dataset.listGroupId!;
+            if (rootBounds && boundingClientRect.bottom > rootBounds.bottom) next.add(id);
+            else next.delete(id);
+          }
+          return next;
+        });
+      },
+      // Everything above the bottom edge counts as in view, so a jump past a header is seen as well as a scroll over it.
+      { root, rootMargin: "1000000px 0px 0px", threshold: [0, 1] },
+    );
+    for (const id of ids.split("\0")) {
+      const node = headerOf(root, id);
+      if (node) observer.observe(node);
+    }
+    return () => observer.disconnect();
+  }, [scroller, ids]);
+  const shown = groups.filter((g) => below.has(g.id));
+  if (!shown.length) return null;
+  const go = (id: string) => {
+    if (collapsed.includes(id)) actions.collapse(id);
+    // Once the opened rows have given the list the height to scroll by.
+    requestAnimationFrame(() => {
+      const root = scroller.current;
+      const section = root && headerOf(root, id)?.closest("section");
+      if (section) root.scrollTop += section.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    });
+  };
+  return (
+    <nav aria-label="Groups further down" className="flex shrink-0 flex-col gap-1 border-t border-frame bg-panel px-2.5 pt-2 pb-2.5">
+      {shown.map((group) => (
+        <div key={group.id} className={GROUP_BAND} style={groupBand(group)}>
+          <button
+            type="button"
+            aria-label={`Go to ${group.name}, ${group.issues.length} ${group.issues.length === 1 ? "issue" : "issues"}`}
+            onClick={() => go(group.id)}
+            className="flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-md text-left"
+          >
+            <Disclosure open={false} />
+            <span className="flex min-w-0 items-center gap-1.5">
+              {group.status && <StatusIcon status={group.status} />}
+              <span className="truncate">{group.name}</span>
+            </span>
+            <span>{group.issues.length}</span>
+          </button>
+          <IconButton label={`Create issue in ${group.name}`} variant="muted" size="small" onClick={() => actions.create(group.id)}>
+            <Icon name="plus" />
+          </IconButton>
+        </div>
+      ))}
+    </nav>
+  );
 }
 
 /** The disclosure triangle, pointing right when closed and down when open. */
@@ -1066,10 +1189,16 @@ const IssueList = memo(function IssueList({
       );
     },
   }), [sectionKeys, rows, col, lane, actions]);
-  const row = useCallback(({ key, depth, last }: KeyedListRow) => <IssueRow issueKey={key} display={display} depth={depth} last={last} />, [display]);
+  const repeats = useMemo(() => new Set(rows.flatMap((row) => (row.repeat ? row.key : []))), [rows]);
+  const row = useCallback(
+    ({ key, depth, nesting, last }: KeyedListRow) => (
+      <IssueRow issueKey={key} display={display} depth={depth} nesting={nesting} last={last} toggle={actions.toggleParent} />
+    ),
+    [display, actions],
+  );
   return (
     <VirtualGridList aria-label={label} items={rows} itemKey={keyedRowKey} itemText={listRowText} subscribeText={subscribe}
-      selected={selected} selectedKeys={columnSelection} estimate={36} drop={drop} onRowKeyDown={issueKeys} shown={shown}>
+      selected={selected} selectedKeys={columnSelection} estimate={36} repeats={repeats} drop={drop} onRowKeyDown={issueKeys} shown={shown}>
       {row}
     </VirtualGridList>
   );
@@ -1133,6 +1262,7 @@ const ColumnView = memo(function ColumnView({
   lane,
   label,
   issueKeys: keys,
+  repeated,
   selected,
   display,
   milestone,
@@ -1148,6 +1278,8 @@ const ColumnView = memo(function ColumnView({
   /** The cards' list name: the column, and the lane in swimlanes. */
   label: string;
   issueKeys: readonly string[];
+  /** The keys among them that an earlier column or lane already shows, space-separated: the selection and focus stay there. */
+  repeated: string;
   selected: string | null;
   display: Display;
   /** The column scrolls on its own (no swimlanes); Back restores it under this id. */
@@ -1171,6 +1303,7 @@ const ColumnView = memo(function ColumnView({
     () => <AddIssueSlot onClick={() => actions.create(bucket.id, swimlane ? lane.id : undefined)} />,
     [actions, bucket, lane, swimlane],
   );
+  const repeats = useMemo(() => new Set(repeated ? repeated.split(" ") : []), [repeated]);
   const card = useCallback((key: string) => <BoardCard issueKey={key} display={display} />, [display]);
   return (
     <section data-board-column={bucket.name} className="board-column flex w-[348px] shrink-0 flex-col">
@@ -1204,6 +1337,7 @@ const ColumnView = memo(function ColumnView({
             selected={selected}
             selectedKeys={columnSelection}
             estimate={124}
+            repeats={repeats}
             column={!!scroll}
             drop={drop}
             onRowKeyDown={issueKeys}
@@ -1532,12 +1666,13 @@ const IssueRow = memo(function IssueRow({
   issueKey: key,
   display: d,
   depth,
+  nesting,
   last,
-}: {
+  toggle,
+}: Omit<KeyedListRow, "key" | "repeat"> & {
   issueKey: string;
   display: Display;
-  depth: number;
-  last: boolean;
+  toggle: (key: string) => void;
 }) {
   const issue = useCardIssue(key);
   if (!issue) return null;
@@ -1551,7 +1686,21 @@ const IssueRow = memo(function IssueRow({
       >
         {nested && <span aria-hidden className="list-row-guide" style={{ width: depth * ROW_INDENT }} />}
         {!last && <span aria-hidden className="absolute right-2 bottom-0 h-px bg-row-line" style={{ left: 34 + depth * ROW_INDENT }} />}
-        <span className="size-4 shrink-0" />
+        {nesting ? (
+          <button
+            type="button"
+            aria-label={`${nesting === "open" ? "Collapse" : "Expand"} sub-issues of ${key}`}
+            aria-expanded={nesting === "open"}
+            // A press leaves focus, and so the selection, where it was: closing then knows whether the selected row goes with it.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => toggle(key)}
+            className="relative size-4 shrink-0 rounded-[4px] before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:bg-neutral-tint"
+          >
+            <Disclosure open={nesting === "open"} />
+          </button>
+        ) : (
+          <span className="size-4 shrink-0" />
+        )}
         {show("priority") && <IssuePriority issue={issue} />}
         {show("id") && (
           <EntityIdentifier className={`min-w-16 shrink-0 text-fg-3 ${nested ? "font-normal" : "font-medium"}`}>{issue.key}</EntityIdentifier>

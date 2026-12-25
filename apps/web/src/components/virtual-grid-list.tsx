@@ -438,6 +438,7 @@ function GridListWindow<T>({
   shown = true,
   column = false,
   focusSurface = "board",
+  repeats = NO_KEYS,
   children,
 }: {
   "aria-label": string;
@@ -468,6 +469,9 @@ function GridListWindow<T>({
   column?: boolean;
   /** Focus surface this list belongs to for deterministic focus registration. */
   focusSurface?: FocusSurface;
+  /** Keys an earlier list already shows (an issue under its parent and in its own group): their rows here are never the selected one
+   *  and never take the app's focus, so one issue has one place. Keep it stable. */
+  repeats?: ReadonlySet<string>;
   /** One row's content. The row is the list's: React Aria's, with its state on it (`data-selected`, `data-focus-visible`,
    *  `data-dragging`) for the look inside (`in-data-*`). Keep it stable (a `useCallback`): a new one re-renders every row. */
   children: (item: T) => ReactNode;
@@ -599,7 +603,7 @@ function GridListWindow<T>({
   });
   const count = keys.length;
   const end = mounted ? Math.min(mounted[1], count) : 0, start = mounted ? Math.min(mounted[0], end) : 0;
-  const at = selected === null || !isShown ? -1 : (indexesOf(keys).get(selected) ?? -1);
+  const at = selected === null || !isShown || repeats.has(selected) ? -1 : (indexesOf(keys).get(selected) ?? -1);
   // This list's own selection: another list's selected item never changes this one's React Aria state or window, and a
   // hidden list shows none.
   const own = at >= 0 ? selected : null;
@@ -701,11 +705,11 @@ function GridListWindow<T>({
           draggable={draggable}
           chosen={chosen.has(keys[i]!)}
           dragging={dragged.has(keys[i]!)}
-          focusSurface={focusSurface}
+          focusSurface={repeats.has(keys[i]!) ? undefined : focusSurface}
           content={children}
         />
       )),
-    [visibleIndices, items, keys, itemText, subscribeText, rowClassName, draggable, chosen, dragged, focusSurface, children],
+    [visibleIndices, items, keys, itemText, subscribeText, rowClassName, draggable, chosen, dragged, focusSurface, repeats, children],
   );
   return (
     <div
@@ -776,7 +780,8 @@ type RowProps<T> = {
   chosen: boolean;
   /** Carried by the drag under way, though React Aria only drags the picked row: hidden as that one is (`data-dragging`). */
   dragging: boolean;
-  focusSurface: FocusSurface;
+  /** Where the row takes the app's focus; undefined for one that repeats an earlier list's. */
+  focusSurface: FocusSurface | undefined;
   content: (item: T) => ReactNode;
 };
 
@@ -806,7 +811,7 @@ const RowElement = memo(function RowElement<T>({
   subscribeText?: (onStoreChange: () => void) => () => void;
   chosen: boolean;
   dragging: boolean;
-  focusSurface: FocusSurface;
+  focusSurface: FocusSurface | undefined;
 }) {
   const readText = () => text(item);
   const textValue = useSyncExternalStore(subscribeText ?? NOOP_SUBSCRIBE, readText, readText);
@@ -814,7 +819,7 @@ const RowElement = memo(function RowElement<T>({
   const live = use(LiveContext);
   const setRowRef = useCallback((node: HTMLDivElement | null) => {
     const ariaCleanup = assignRef(ariaRef, node);
-    const unregister = live ? registerFocusable({ surface: focusSurface, id }, node) : undefined;
+    const unregister = live && focusSurface ? registerFocusable({ surface: focusSurface, id }, node) : undefined;
     return () => {
       unregister?.();
       if (typeof ariaCleanup === "function") ariaCleanup();
@@ -839,7 +844,7 @@ const RowElement = memo(function RowElement<T>({
   subscribeText?: (onStoreChange: () => void) => () => void;
   chosen: boolean;
   dragging: boolean;
-  focusSurface: FocusSurface;
+  focusSurface: FocusSurface | undefined;
 }) => ReactNode;
 
 const Row = memo(function Row<T>({ id, item, text, subscribeText, className, draggable, chosen, dragging, focusSurface, content }: RowProps<T>) {

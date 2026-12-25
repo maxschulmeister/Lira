@@ -7,6 +7,7 @@ import {
   parsePreferences,
   type FilterGroup,
   type GroupIds,
+  type Preferences,
   type Rule,
   type Display,
 } from "./view-model";
@@ -35,7 +36,7 @@ export type ViewDraft = Omit<SavedView, "id" | "createdAt" | "updatedAt"> & {
   sourceId?: string;
 };
 /** Browser-local overrides of a saved definition. Filters keep their existing per-page overlay. */
-export type ViewWorkingPreferences = Partial<Pick<SavedView, "display" | "hidden" | "collapsed" | "order">>;
+export type ViewWorkingPreferences = Partial<Pick<Preferences, "display" | "hidden" | "collapsed" | "closedParents" | "order">>;
 export type ViewWorkingCopies = Record<string, ViewWorkingPreferences>;
 
 export function parseViewWorkingCopies(raw: unknown): ViewWorkingCopies {
@@ -44,7 +45,7 @@ export function parseViewWorkingCopies(raw: unknown): ViewWorkingCopies {
     if (!value || typeof value !== "object" || Array.isArray(value)) return [];
     const prefs = parsePreferences(value);
     return [[id, Object.fromEntries(
-      (["display", "hidden", "collapsed", "order"] as const)
+      (["display", "hidden", "collapsed", "closedParents", "order"] as const)
         .filter((key) => key in value).map((key) => [key, prefs[key]]),
     )]];
   }));
