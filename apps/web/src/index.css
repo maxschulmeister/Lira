@@ -66,9 +66,6 @@
 
 :root {
   color-scheme: light;
-  /* Notch logo kit (apps/web/src/assets/notch/README.md): ink and accent on a light UI */
-  --logo-ink: #141417;
-  --logo-accent: #5b60e0;
 
   /* Surfaces: the same palette step in both themes (sidebar 1, content 2, card 3), but light cards are white. */
   --app: #fcfcfd;
@@ -230,8 +227,6 @@
 
 :root:where([data-theme="dark"]) {
   color-scheme: dark;
-  --logo-ink: #ededf0;
-  --logo-accent: #8b8ff8;
 
   --app: #09090b;
   --panel: #111113;
@@ -425,7 +420,6 @@ body.loaded #loading {
   height: 64px;
 }
 #loading-logo {
-  fill: currentColor;
   transform: translateZ(0);
 }
 #loading-text {
@@ -3856,10 +3850,6 @@ pre.code-block .cb-ex-col button {
 .sidebar-workspace.ui-button:is(:hover, [aria-expanded="true"], [data-menu-open="true"]) {
   background: var(--sidebar-hover);
   color: var(--sidebar-base);
-}
-.sidebar-workspace.ui-button > svg:first-child {
-  width: 20px;
-  height: 20px;
 }
 .sidebar-workspace-caret {
   flex-shrink: 0;

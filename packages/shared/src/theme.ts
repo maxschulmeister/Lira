@@ -21,8 +21,8 @@ export const THEME_OPTIONS = [
 ] as const satisfies readonly { value: ThemePreference; name: string }[];
 
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
-  light: "#FFFFFF",
-  dark: "#0B0B0E",
+  light: "#fcfcfd",
+  dark: "#09090b",
 };
 
 /** Parses a stored theme preference; accepts plain or JSON-quoted values, defaulting unknown input to `system`. */

@@ -109,7 +109,7 @@ describe("interface theme override (#8)", () => {
   });
 
   test("applyTheme and installTheme update data-theme and follow matchMedia only when set to system", () => {
-    const meta = { content: "#FFFFFF" };
+    const meta = { content: "#fcfcfd" };
     const doc = {
       documentElement: { dataset: {} as Record<string, string> },
       head: { querySelectorAll: () => [meta] },
@@ -144,12 +144,12 @@ describe("interface theme override (#8)", () => {
     const cleanup = installTheme(win as unknown as Window, doc);
     try {
       expect(doc.documentElement.dataset.theme).toBe("light");
-      expect(meta.content).toBe("#FFFFFF");
+      expect(meta.content).toBe("#fcfcfd");
 
       systemDark = true;
       for (const fn of mediaListeners) fn();
       expect(doc.documentElement.dataset.theme).toBe("dark");
-      expect(meta.content).toBe("#0B0B0E");
+      expect(meta.content).toBe("#09090b");
 
       // Explicit light override persists across OS media changes via storage sync.
       store.set(THEME_KEY, "light");
@@ -164,7 +164,7 @@ describe("interface theme override (#8)", () => {
 
       expect(applyTheme("dark", doc, false)).toBe("dark");
       expect(doc.documentElement.dataset.theme).toBe("dark");
-      expect(meta.content).toBe("#0B0B0E");
+      expect(meta.content).toBe("#09090b");
     } finally {
       cleanup();
       Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previousStorage });

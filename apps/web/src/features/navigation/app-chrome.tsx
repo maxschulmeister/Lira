@@ -65,6 +65,7 @@ import { useCommand, focusNode } from "./commands";
 import { markAllRead, retryInboxWrites, useInboxBadge, usePendingInboxWrites } from "../inbox/inbox";
 import { SidebarSection } from "./sidebar-section";
 import { useStoredState } from "../../state/stored-state";
+import { LiraLogo } from "../../components/lira-logo";
 import { SpaceIcon } from "../../components/space-icon";
 import { GridLoader } from "../../components/loader";
 
@@ -279,7 +280,7 @@ export const Sidebar = memo(function Sidebar({ boards }: { boards: Board[] }) {
         {macTitleBar && !peek && <TitleBarRow />}
         <div className="sidebar-top">
           <ProfileSwitcher
-            mark={<NotchMark />}
+            mark={<LiraLogo size={20} />}
             caret={
               <svg aria-hidden viewBox="0 0 13 9" className="sidebar-workspace-caret">
                 <path
@@ -1085,15 +1086,3 @@ export const BoardHeader = memo(function BoardHeader() {
     </header>
   );
 });
-
-// --- board ---
-
-/** The app's logo: the Notch kit's small mark (svg/notch-small-on-*.svg, pixel-snapped for under 48px) in the theme's ink and accent. */
-function NotchMark() {
-  return (
-    <svg aria-hidden viewBox="0 0 16 16" className="size-[18px] shrink-0">
-      <path d="M8 1.519A0.5 0.5 0 0 0 7.462 1.021A7 7 0 1 0 14.979 8.538A0.5 0.5 0 0 0 14.481 8H8.5A0.5 0.5 0 0 1 8 7.5Z" fill="var(--logo-ink)" />
-      <rect x="10" y="1" width="5" height="5" rx="1.25" fill="var(--logo-accent)" />
-    </svg>
-  );
-}
