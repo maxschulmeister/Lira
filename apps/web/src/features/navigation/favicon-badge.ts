@@ -5,8 +5,10 @@
 
 const UNREAD_FAVICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
-  "<style>.i{fill:#141417}.d{fill:#EF4444}@media (prefers-color-scheme:dark){.i{fill:#EDEDF0}.d{fill:#FF5555}}</style>" +
-  '<path class="i" d="M8 1.519A0.5 0.5 0 0 0 7.462 1.021A7 7 0 1 0 14.979 8.538A0.5 0.5 0 0 0 14.481 8H8.5A0.5 0.5 0 0 1 8 7.5Z"/>' +
+  "<style>.i{fill:#141417}.a{fill:#5B60E0}.d{fill:#EF4444}@media (prefers-color-scheme:dark){.i{fill:#EDEDF0}.a{fill:#8B8FF8}.d{fill:#FF5555}}</style>" +
+  '<mask id="m"><path fill="#fff" d="M0 0h16v16H0z"/><circle cx="12.5" cy="3.5" r="4.3"/></mask>' +
+  '<path class="i" mask="url(#m)" d="M1.292 6A7 7 0 1 1 10 14.708V6.4A0.4 0.4 0 0 0 9.6 6Z"/>' +
+  '<path class="a" d="M1.072 7H9V14.928A7 7 0 0 1 8 15V8.4A0.4 0.4 0 0 0 7.6 8H1A7 7 0 0 1 1.072 7ZM1.072 9H7V14.928A7 7 0 0 1 6 14.708V10.4A0.4 0.4 0 0 0 5.6 10H1.292A7 7 0 0 1 1.072 9ZM1.675 11H5V14.325A7 7 0 0 1 1.675 11Z"/>' +
   '<circle class="d" cx="12.5" cy="3.5" r="3.3"/>' +
   "</svg>";
 

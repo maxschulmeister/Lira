@@ -64,7 +64,7 @@
 
 :root {
   color-scheme: light;
-  /* Notch logo kit (apps/web/src/assets/notch/README.md): ink and accent on a light UI */
+  /* Logo kit (apps/web/src/assets/logo/README.md): ink and accent on a light UI */
   --logo-ink: #141417;
   --logo-accent: #5b60e0;
   --fg: lch(9.794% 0 282); /* --color-text-primary */

@@ -11,6 +11,7 @@ import { Button } from "../../components/button";
 import { TextInput } from "../../components/field";
 import { Icon } from "../../components/icons";
 import { GridLoader } from "../../components/loader";
+import { LogoMark } from "../../components/logo-mark";
 import { SpaceIcon } from "../../components/space-icon";
 import { Select } from "../../components/select";
 import { Switch } from "../../components/switch";
@@ -26,15 +27,6 @@ type ConnectedState = {
 
 const BOARD_URL_RE = /^https?:/i;
 const BOARD_ID_RE = /^\d+$/;
-
-function SetupMark() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-7 shrink-0">
-      <path d="M8 1.519A0.5 0.5 0 0 0 7.462 1.021A7 7 0 1 0 14.979 8.538A0.5 0.5 0 0 0 14.481 8H8.5A0.5 0.5 0 0 1 8 7.5Z" fill="var(--logo-ink)" />
-      <rect x="10" y="1" width="5" height="5" rx="1.25" fill="var(--logo-accent)" />
-    </svg>
-  );
-}
 
 /** First-run browser onboarding: validates Jira credentials, lets the user pick their spaces & write mode, and hot-starts the mirror. */
 /** Setup finished in another window or tab (or an earlier request): the server answers setup calls with 409. */
@@ -216,7 +208,7 @@ export function SetupWizard({
       <div className="w-full max-w-[520px]">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <div className="flex items-center gap-2.5">
-            <SetupMark />
+            <LogoMark className="size-7 shrink-0" />
             <Text as="h1" variant="title2" color="title">
               Lira
             </Text>

@@ -1,4 +1,4 @@
-# Notch logo kit
+# Lira logo kit
 
 ## Drop into <head>
 ```html
@@ -14,17 +14,17 @@
 ## Which file where
 | Use | File |
 |---|---|
-| In-app logo, 48px and up, dark UI | svg/notch-mark-on-dark.svg |
-| In-app logo, 48px and up, light UI | svg/notch-mark-on-light.svg |
-| Under 48px (sidebar, nav, buttons) | svg/notch-small-on-dark.svg / notch-small-on-light.svg |
-| One-color (print, embossing, photos, accent fills) | svg/notch-mark-mono-white.svg / mono-black.svg |
-| App stores / launchers | svg/notch-app-icon.svg, png/icon-*.png |
+| In-app logo, 48px and up, dark UI | svg/mark-on-dark.svg |
+| In-app logo, 48px and up, light UI | svg/mark-on-light.svg |
+| Under 48px (sidebar, nav, buttons) | svg/small-on-dark.svg / small-on-light.svg |
+| One-color (print, embossing, photos, accent fills) | svg/mark-mono-white.svg / mono-black.svg |
+| App stores / launchers | svg/app-icon.svg, png/icon-*.png |
 | Social profile pictures | png/social-avatar-800.png |
 
-The small cut is pixel-snapped on a 16-unit grid with a wider gap, so the block stays separate at 16-24px. Do not scale the 100-unit master below 48px.
+The small cut is pixel-snapped on a 16-unit grid with one unit per stripe and gap, so the stripes stay sharp at 16px and 32px. Do not scale the master (the vectors of `apps/desktop/icons/app-icon.svg`) below 48px.
 
 ## Colors
 - Ink on light: #141417 · Ink on dark: #EDEDF0
 - Accent on dark UI: #8B8FF8 · Accent on light UI: #5B60E0 (both clear 3:1 against their backgrounds)
 - Icon tile: #17171C
-- Clear space: the block's width on every side.
+- Clear space: twice a stripe's width on every side.
