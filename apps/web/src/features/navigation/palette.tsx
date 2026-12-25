@@ -39,7 +39,7 @@ import {
   issueTitle,
   PrefixedTitle,
 } from "../../components/command-menu";
-import { facets as inboxFacets, selectedRow as selectedNotification } from "../inbox/inbox";
+import { facets as inboxFacets, targetRows as targetNotifications } from "../inbox/inbox";
 import { notificationTitle } from "@lira/shared/inbox-label";
 import type { InboxItem } from "@lira/shared/inbox-model";
 import { openIssueDialog, PropertyPicker, type IssueField } from "../issue/personal-controls";
@@ -1015,11 +1015,11 @@ export function targetedGroups<R>({
     },
   ];
 }
-/** ⌘K's title for the selected notification (Linear's `OD`): "Notification ⋅ Due: RAJ-47 …". */
-export const notificationChip = (row: InboxItem) => ({
-  prefix: "Notification",
-  title: notificationTitle(row, inboxFacets(row).statusType),
-});
+/** ⌘K's title for the notification it acts on (Linear's `OD`): "Notification ⋅ Due: RAJ-47 …", or how many are checked. */
+const notificationChip = (rows: InboxItem[]) =>
+  rows.length > 1
+    ? { prefix: "Notifications", title: `${rows.length} selected` }
+    : { prefix: "Notification", title: notificationTitle(rows[0]!, inboxFacets(rows[0]!).statusType) };
 /** A registry command's ⌘K wording: its name for the targeted issue, and the one it takes while ⌥ is held (Copy issue ID as link). */
 export const commandWording = (entry: Registered, issue: Issue | undefined, lookup: (key: string) => Issue | undefined) => ({
   name: paletteName(entry, issue, lookup),
@@ -1036,8 +1036,9 @@ function RootPalette({ initialPage }: { initialPage?: PalettePage }) {
   const applyingIds = new Set(applicable.split(" "));
   const applies = (entry: (typeof shortcuts)[number]) => applyingIds.has(entry.id);
   const [scope, setScopeKey] = useState(() => resolveIssueKey(get(), getFocus()));
-  // The notification selected in the inbox: Linear targets it first (its group `OD` is the title, priority 0), then its issue.
-  const [row, setRow] = useState(() => (get().inbox ? selectedNotification() : undefined));
+  // The notifications checked or open in the inbox: Linear targets them first (their group `OD` is the title, priority 0), then the issue.
+  const [rows, setRows] = useState(() => (get().inbox ? targetNotifications() : []));
+  const row = rows[0];
   // A page (an "Open …" page or the targeted issue's field command) opens over the root, which keeps its search and highlight.
   const [nav, setNav] = useState<Nav>(() => ({ q: "", page: initialPage ? { kind: "open", page: initialPage } : null }));
   const { q, page, returnTo } = nav;
@@ -1180,9 +1181,9 @@ function RootPalette({ initialPage }: { initialPage?: PalettePage }) {
             if (keyword) setNav((current) => openPage(current, { kind: "open", page: keyword }));
             else setQ(next);
           }}
-          title={row ? notificationChip(row) : scoped && issueTitle(scoped)}
+          title={row ? notificationChip(rows) : scoped && issueTitle(scoped)}
           defaultValue={returnTo}
-          onBackspace={() => (savingTo ? setSavingTo(false) : (setRow(undefined), setScopeKey(null)))}
+          onBackspace={() => (savingTo ? setSavingTo(false) : (setRows([]), setScopeKey(null)))}
         >
           <PastedIssueGroup pasted={pasted} />
           {groups.map((g) => (

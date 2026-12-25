@@ -51,14 +51,19 @@ import {
   resolveEscapeAction,
   resolveIssueKey,
 } from "../../lib/focus-store";
-import { clearFocusAndBlur, focusItemAndDeliver } from "../../components/focus-dom";
+import { clearFocusAndBlur, focusItemAndDeliver, scrollRegisteredNode } from "../../components/focus-dom";
 import {
   clearFilters as clearInboxFilters,
   deleteAll,
   deleteRow,
   doneRow,
   bulkApplies,
+  checkAll,
+  checked,
+  checkRow,
+  extendChecked,
   hasSelectedRow,
+  hasTargetRows,
   leaveRow,
   markAllRead,
   moveRow,
@@ -67,7 +72,9 @@ import {
   priorityInbox,
   selectedRow,
   showTab,
+  targetRows,
   toggleRead,
+  uncheck,
   undoInbox,
 } from "../inbox/inbox";
 import { copyText } from "../../lib/clipboard";
@@ -96,8 +103,8 @@ type Shortcut = {
   /** Faint text after the ⌘K row's name, read as the list renders (Linear's action `detail`). */
   detail?: () => string | undefined;
 };
-/** U's ⌘K name (`dEn`): "Mark as unread" on a read notification, else "Mark as read". */
-export const markReadName = (row: { unread: boolean } | undefined) => (row?.unread === false ? "Mark as unread" : "Mark as read");
+/** U's ⌘K name (`dEn`): "Mark as read" while a notification it takes is unread, else "Mark as unread". */
+const markReadName = (rows: { unread: boolean }[]) => (rows.some((row) => row.unread) ? "Mark as read" : "Mark as unread");
 /** What each bulk inbox command needs to act on (`bulkApplies`). */
 const INBOX_BULK: Partial<Record<string, Parameters<typeof bulkApplies>[0]>> = {
   "inbox-read-all": "unread",
@@ -384,7 +391,7 @@ export const shortcuts: Shortcut[] = [
     group: "General",
     hotkey: "Escape",
     run: () => {
-      const action = resolveEscapeAction(get(), getFocus(), hasSelectedRow());
+      const action = resolveEscapeAction(get(), getFocus(), hasSelectedRow(), checked().size > 0);
       switch (action.kind) {
         case "layer":
           action.layer.close();
@@ -400,6 +407,9 @@ export const shortcuts: Shortcut[] = [
           break;
         case "inbox-back":
           backToInbox();
+          break;
+        case "inbox-checked":
+          uncheck();
           break;
         case "inbox-root":
           leaveRow();
@@ -560,7 +570,7 @@ export const shortcuts: Shortcut[] = [
     [
       ["inbox-read", "Mark as read / unread", "U", () => toggleRead(), true],
       ["inbox-read-all", "Mark all notifications as read", "Alt+U", () => void markAllRead(), false],
-      ["inbox-snooze", "Snooze notification…", "H", () => hasSelectedRow() && openSnooze({ invoked: "keyboard" }), true],
+      ["inbox-snooze", "Snooze notification…", "H", () => openSnooze({ invoked: "keyboard" }), true],
       // `$Tn` binds ⌫; E runs it too, kept out of ⌘K (Inbox.Dwc57oAi.js `It`, `hideInCommandMenu`).
       ["inbox-delete", "Delete notification", "E", () => deleteRow(), true],
       ["inbox-backspace", "Delete notification", "Backspace", () => deleteRow(), true],
@@ -578,8 +588,8 @@ export const shortcuts: Shortcut[] = [
     notification,
     hideInCommandMenu: id === "inbox-delete",
     // Gone on the issue's page, as Linear's IssuePage mounts no notification controls.
-    when: (s) => inboxShown(s) && (notification ? hasSelectedRow() : bulkApplies(INBOX_BULK[id] ?? "all")),
-    label: id === "inbox-read" ? () => markReadName(selectedRow()) : undefined,
+    when: (s) => inboxShown(s) && (notification ? hasTargetRows() : bulkApplies(INBOX_BULK[id] ?? "all")),
+    label: id === "inbox-read" ? () => markReadName(targetRows()) : undefined,
   })),
   {
     id: "inbox-undo",
@@ -595,8 +605,43 @@ export const shortcuts: Shortcut[] = [
     group: "Inbox",
     hotkey: "D",
     run: () => doneRow(),
+    when: (state) => inboxShown(state) && hasTargetRows(),
+  },
+  // Linear's list selection: ⌘A, X, and ⇧↑/⇧↓. The list hides some rows it holds, so these go by the rows on screen.
+  {
+    id: "inbox-check-all",
+    name: "Select all notifications",
+    group: "Inbox",
+    hotkey: "Mod+A",
+    run: () => checkAll(getSurfaceOrder("inbox")),
+    when: inboxShown,
+  },
+  {
+    id: "inbox-check",
+    name: "Select notification",
+    group: "Inbox",
+    hotkey: "X",
+    hideInCommandMenu: true,
+    run: () => checkRow(selectedRow()!.id),
     when: (state) => inboxShown(state) && hasSelectedRow(),
   },
+  ...(
+    [
+      ["inbox-check-up", "Extend selection up", "Shift+ArrowUp", -1],
+      ["inbox-check-down", "Extend selection down", "Shift+ArrowDown", 1],
+    ] as const
+  ).map(([id, name, hotkey, direction]): Shortcut => ({
+    id,
+    name,
+    hotkey,
+    group: "Inbox",
+    hideInCommandMenu: true,
+    run: () => {
+      const head = extendChecked(direction, getSurfaceOrder("inbox"));
+      if (head) scrollRegisteredNode("inbox", head);
+    },
+    when: inboxShown,
+  })),
   {
     id: "inbox-open-target",
     name: "Open notification target",

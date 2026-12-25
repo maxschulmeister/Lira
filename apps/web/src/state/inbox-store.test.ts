@@ -305,7 +305,7 @@ test("mark all as read reads reminders here and Jira's rows in Jira, with no rem
     gone = reminder("TEST-8");
   store.addReminder(row);
   store.addReminder(gone);
-  store.deleteRow(gone);
+  store.deleteRow([gone]);
   await store.markAllRead();
   expect(sent).toEqual([{ action: "read-all" }]);
   expect(rows().map((r) => [r.id, r.unread])).toEqual([[row.id, false], ["group-1", false], ["group-4", false]]);
@@ -321,7 +321,7 @@ test("deleting a reminder row hides it until the undo, like any row", () => {
   const { store, rows, unread } = reminders(),
     row = reminder("TEST-7");
   store.addReminder(row);
-  store.deleteRow(row);
+  store.deleteRow([row]);
   expect(rows().map((r) => r.id)).toEqual(["group-1", "group-4"]);
   expect(unread()).toBe(1);
   store.undoInbox();
@@ -335,7 +335,7 @@ test("reminder rows, read or deleted, survive a reload", async () => {
     deleted = reminder("TEST-9");
   for (const row of [read, kept, deleted]) first.store.addReminder(row);
   await first.store.markRead([read], true);
-  first.store.deleteRow(deleted);
+  first.store.deleteRow([deleted]);
 
   const reloaded = reminders(first.storage);
   expect(reloaded.rows().filter((r) => r.kind === "reminder").map((r) => [r.id, r.unread])).toEqual([
@@ -351,7 +351,7 @@ test("a later reminder on the same issue takes the row's place, unread, without 
     old = reminder("TEST-7"),
     next = reminder("TEST-7", "2026-12-02T09:00:00.000Z");
   store.addReminder(old);
-  store.deleteRow(old);
+  store.deleteRow([old]);
   expect(store.addReminder(next)).toBe(true);
   expect(rows()[0]).toMatchObject({ id: old.id, head: next.head, unread: true });
   expect(store.localState()[old.head]).toBeUndefined();
@@ -433,4 +433,97 @@ test("a feed read the browser never answers ends the whole-feed wait with an err
   });
   const result = await store.loadAll("all");
   expect(result.isError).toBe(true);
+});
+
+/** Four rows, 1 and 2 unread, whose marks Jira takes; the feed answers with what Jira holds then. */
+function several() {
+  const unread = new Set(["group-1", "group-2"]),
+    sent: { action: string; groups?: string[] }[] = [];
+  const page = (): Feed => ({
+    unseen: 0,
+    items: [1, 2, 3, 4].map((n) => row(n, unread.has(`group-${n}`))),
+    more: false,
+    unread: [...unread].map((id) => ({ id, head: id.replace("group", "head") })),
+    writable: true,
+  });
+  const { store } = harness({
+    send: async (body) => {
+      const write = body as { action: string; groups?: string[] };
+      sent.push(write);
+      for (const id of write.groups ?? [])
+        if (write.action === "read") unread.delete(id);
+        else unread.add(id);
+      return {};
+    },
+    fetchPage: async () => page(),
+    feed: page(),
+  });
+  const order = ["group-1", "group-2", "group-3", "group-4"];
+  return { store, sent, order, ids: () => store.targetRows().map((r) => r.id) };
+}
+
+test("U marks every checked row read, then unread, and one undo takes a whole step back", async () => {
+  const { store, sent, order } = several();
+  store.checkAll(order);
+  store.toggleRead();
+  await Bun.sleep(5);
+  // Only the unread ones change, so the undo doesn't touch rows that were read already.
+  expect(sent).toEqual([{ action: "read", groups: ["group-1", "group-2"] }]);
+  store.toggleRead();
+  await Bun.sleep(5);
+  expect(sent[1]).toEqual({ action: "unread", groups: order });
+  store.undoInbox();
+  await Bun.sleep(5);
+  expect(sent[2]).toEqual({ action: "read", groups: order });
+});
+
+test("rows are checked one by one, and a range grows and shrinks from the last one picked without losing the others", () => {
+  const { store, order, ids } = several();
+  store.checkRow("group-1");
+  store.checkRow("group-3");
+  expect(ids()).toEqual(["group-1", "group-3"]);
+  store.checkTo("group-4", order);
+  expect(ids()).toEqual(["group-1", "group-3", "group-4"]);
+  store.extendChecked(-1, order);
+  expect(ids()).toEqual(["group-1", "group-3"]);
+  store.checkRow("group-1");
+  expect(ids()).toEqual(["group-3"]);
+});
+
+test("a range starts at the open row, and with nothing checked the actions take the open row", () => {
+  const { store, order, ids } = several();
+  store.restoreSelection("group-2");
+  expect(ids()).toEqual(["group-2"]);
+  store.extendChecked(1, order);
+  expect(ids()).toEqual(["group-2", "group-3"]);
+  store.uncheck();
+  expect(ids()).toEqual(["group-2"]);
+  // A row checked and let go again is no range's start once another row is opened.
+  store.checkRow("group-4");
+  store.checkRow("group-4");
+  store.uncheck();
+  store.checkTo("group-1", order);
+  expect(ids()).toEqual(["group-1", "group-2"]);
+});
+
+test("deleting the checked rows is one undo step, and a row the list no longer shows is not acted on", () => {
+  const { store, order, ids } = several();
+  store.checkAll(order);
+  store.keepChecked(["group-1", "group-2"]);
+  store.deleteRow();
+  expect(Object.keys(store.localState()).sort()).toEqual(["head-1", "head-2"]);
+  expect(ids()).toEqual([]);
+  store.undoInbox();
+  expect(store.localState()).toEqual({});
+});
+
+test("deleting checked rows moves on from the open one without reading the row it lands on", async () => {
+  const { store, sent } = several();
+  store.restoreSelection("group-1");
+  store.checkRow("group-1");
+  store.checkRow("group-3");
+  store.deleteRow();
+  expect(store.selected()).toBe("group-2");
+  await Bun.sleep(350);
+  expect(sent).toEqual([]);
 });
