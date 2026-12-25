@@ -35,7 +35,7 @@ import { finishKeyboardAction, startKeyboardAction } from "../lib/keyboard-timin
 import { Badge, IconMenuButton } from "../components/badge";
 import { PropertyPicker, type IssueField } from "../features/issue/board-controls";
 import { hasPullRequests, LinkBadges, PullRequestBadge, SubIssueBadge } from "../features/issue/card-badges";
-import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, TypeDot } from "../components/icons";
+import { DueIcon, Icon, LabelDot, PriorityIcon, StatusIcon, statusTint, TypeDot } from "../components/icons";
 import { ME, get, set, subscribe, timed, useStore, statusOf, issueBoardId } from "../state/store";
 import { priorityLabel } from "@lira/shared/priority";
 import { rememberBoardScroll, restoreBoardScroll, type BoardScrollPositions } from "../lib/board-cache";
@@ -74,7 +74,7 @@ import {
 import { BoardDetails, GroupMenu, groupMenuEntries } from "../features/issue/board-controls";
 import { ContextMenu } from "../components/action-menu";
 import { Avatar } from "../components/avatar";
-import { shortDate } from "../lib/due-date";
+import { compactDate, shortDate } from "../lib/due-date";
 import { Button, IconButton } from "../components/button";
 import { CountBadge } from "../components/count-badge";
 import { StatusLozenge } from "../components/status-lozenge";
@@ -90,7 +90,8 @@ const PREFETCH_DELAY = 90;
 const NO_ISSUES: ReadonlyMap<string, Issue> = new Map();
 const EMPTY_SELECTION: ReadonlySet<string> = new Set();
 type GroupMeta = Pick<Bucket, "id" | "name" | "status">;
-type KeyedListRow = { key: string; depth: number };
+/** A list row: its issue, how deep it nests, and whether it ends its section (no separator under it). */
+type KeyedListRow = { key: string; depth: number; last: boolean };
 type KeyedListSection = { meta: GroupMeta; keys: readonly string[]; rows: readonly KeyedListRow[] };
 const NO_LANE_META: GroupMeta = { id: "all", name: "All issues" };
 
@@ -106,7 +107,7 @@ function sameStrings(a: readonly string[], b: readonly string[]): boolean {
 function sameKeyedRows(a: readonly KeyedListRow[], b: readonly KeyedListRow[]): boolean {
   if (a === b) return true;
   if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i]!.key !== b[i]!.key || a[i]!.depth !== b[i]!.depth) return false;
+  for (let i = 0; i < a.length; i++) if (a[i]!.key !== b[i]!.key || a[i]!.depth !== b[i]!.depth || a[i]!.last !== b[i]!.last) return false;
   return true;
 }
 function sameKeyedSections(a: readonly KeyedListSection[], b: readonly KeyedListSection[]): boolean {
@@ -415,7 +416,7 @@ export const BoardView = memo(function BoardView({
               const keys = oldKeys && sameStrings(oldKeys, rawKeys) ? oldKeys : rawKeys;
               nextListKeys.set(slot, keys);
 
-              const rawRows = (sectionRows[ri] ?? []).map((row) => ({ key: row.issue.key, depth: row.depth }));
+              const rawRows = (sectionRows[ri] ?? []).map((row, i, all) => ({ key: row.issue.key, depth: row.depth, last: i === all.length - 1 }));
               const oldRows = prevListSectionRowsRef.current.get(slot);
               const rows = oldRows && sameKeyedRows(oldRows, rawRows) ? oldRows : rawRows;
               nextListRows.set(slot, rows);
@@ -563,10 +564,8 @@ export const BoardView = memo(function BoardView({
         )}
         {!visible.length && !sprintBacklog && results}
         {d.layout === "list" ? (
-          <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className="ui-scroll-stable flex-1 overflow-auto pb-2">
-            {/* Groups stack with no margin between them (BJ-241). Linear's list header (36px), group or sub-group, keeps 2px below
-                it (ListCell's header row `marginBottom: e.marginBottom ?? 2`), and each group and sub-group ends on a 2px padding,
-                collapsed or not. The scroller pads 0 above the first header and 8px below the last row (live). */}
+          <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className="ui-scroll-stable @container/list flex flex-1 flex-col gap-4 overflow-auto pt-3 pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-2 pl-2.5">
+            {/* 10px at the sides (less the scrollbar's room), 12px above the first group, 16px between groups. */}
             {show.map((c, ci) => {
               const sections = listGroups[ci]!;
               return (
@@ -579,7 +578,6 @@ export const BoardView = memo(function BoardView({
                   milestone={milestones?.get(c.id)}
                   sprintMeta={sprintBacklog && c.id !== "$none" ? <BacklogSprintMeta board={board} id={c.id} issues={c.issues} /> : undefined}
                   sprintActions={sprintBacklog && c.id !== "$none" ? <BacklogSprintActions board={board} id={c.id} /> : undefined}
-                  triangle={!!board.sprints}
                   collapsed={collapsed.includes(c.id)}
                   selected={sections.some((sec) => holding(sec.rows, keyedRowKey, selected)) ? selected : null}
                   shown={active ? shownVersion : false}
@@ -587,7 +585,7 @@ export const BoardView = memo(function BoardView({
                 />
               );
             })}
-            {/* Linear's list footer scrolls with the rows, right after the last one. */}
+            {/* The list footer scrolls with the rows, right after the last one. */}
             {visible.length > 0 && results}
           </div>
         ) : (
@@ -684,7 +682,7 @@ export const BoardView = memo(function BoardView({
         {d.layout === "list" && hidden.length > 0 && (
           <details
             open
-            className="shrink-0 border-t border-line px-4 py-2 text-[12px] text-fg-3"
+            className="shrink-0 border-t border-frame px-4 py-2 text-[12px] text-fg-3"
           >
             <summary className="cursor-default">
               Hidden groups
@@ -828,7 +826,6 @@ const ListGroup = memo(function ListGroup({
   milestone,
   sprintMeta,
   sprintActions,
-  triangle,
   collapsed,
   selected,
   shown,
@@ -841,7 +838,6 @@ const ListGroup = memo(function ListGroup({
   milestone?: MilestoneSummary;
   sprintMeta?: ReactNode;
   sprintActions?: ReactNode;
-  triangle?: boolean;
   collapsed: boolean;
   selected: string | null;
   /** The board shows: each list measures its window again as it does (a version number that bumps on false -> true). */
@@ -849,7 +845,7 @@ const ListGroup = memo(function ListGroup({
   actions: BoardActions;
 }) {
   return (
-    <section className="pb-0.5">
+    <section>
       <GroupHeading
         bucket={c}
         count={count}
@@ -861,7 +857,6 @@ const ListGroup = memo(function ListGroup({
         milestone={milestone}
         sprintMeta={sprintMeta}
         sprintActions={sprintActions}
-        triangle={triangle}
         collapsed={collapsed}
         toggle={() => actions.collapse(c.id)}
         toggleAll={() => actions.collapseAll(c.id)}
@@ -871,11 +866,10 @@ const ListGroup = memo(function ListGroup({
       />
       {!collapsed &&
         sections.map((sec) => (
-            <div key={sec.meta.id} className={d.rows !== "none" ? "pb-0.5" : undefined}>
-              {/* Linear's sub-group divider is listHeaderHeight tall too (IssueList `heightPerLevel` [36, 36, 44]) and,
-                  with `stickyHeaderLevels: 1`, scrolls with its rows: only the group header sticks. */}
+            <div key={sec.meta.id}>
+              {/* A sub-group's heading is as tall as a group's and scrolls with its rows: only the group header sticks. */}
               {d.rows !== "none" && (
-                <GroupDrop onDropIssues={keys => actions.drop(c.id, sec.meta.id, sec.keys, keys, sec.keys[0])} aria-label={sec.meta.name} data-list-subgroup={sec.meta.name} className="mb-0.5 flex h-9 items-center border-b border-line bg-col px-8 text-[12px] text-fg-3">
+                <GroupDrop onDropIssues={keys => actions.drop(c.id, sec.meta.id, sec.keys, keys, sec.keys[0])} aria-label={sec.meta.name} data-list-subgroup={sec.meta.name} className="flex h-9 items-center pl-[34px] text-[12px] font-medium text-fg-3">
                   {sec.meta.name} <span className="ml-2">{sec.keys.length}</span>
                 </GroupDrop>
               )}
@@ -896,10 +890,9 @@ const ListGroup = memo(function ListGroup({
   );
 });
 
-/** A list group's header; right-click opens Linear's list group menu (useListContextualActions `h`). Linear's list header has no ⋯.
- *  ⌥-click toggles every group from this one's state; the chevron's tooltip says so (CollapseListGroupButton `x`, `S`).
- *  It is `listHeaderHeight` (36px, startup-root `CM`) tall and sticks to the top of the list while its rows scroll under it
- *  (IssueList list `stickyHeaderLevels: +!!grouping`); the section bounds it, so the next group's header takes its place. */
+/** A list group's header; right-click opens the group menu. ⌥-click toggles every group from this one's state; the chevron's tooltip
+ *  says so. It is 36px tall and sticks to the top of the list while its rows scroll under it; the section bounds it, so the next
+ *  group's header takes its place. Its band is see-through, so it sits on an opaque layer of the panel's colour. */
 function GroupHeading({
   bucket,
   count,
@@ -913,7 +906,6 @@ function GroupHeading({
   milestone,
   sprintMeta,
   sprintActions,
-  triangle = false,
   bucketIssues,
 }: {
   bucket: GroupMeta;
@@ -923,8 +915,6 @@ function GroupHeading({
   sprintMeta?: ReactNode;
   /** A backlog sprint's hover actions, beside "+" and outside the collapse button. */
   sprintActions?: ReactNode;
-  /** Sprint boards draw Linear's disclosure triangle; other boards keep their arrow until the app-wide header changes. */
-  triangle?: boolean;
   onDropIssues: (keys: string[]) => void;
   collapsed: boolean;
   toggle: () => void;
@@ -945,23 +935,23 @@ function GroupHeading({
     });
   return (
     <ContextMenu label={`Group ${bucket.name}`} entries={entries}>
-      {/* Linear's group band: an inset 8px, 8px-radius 36px band on bgBase with no divider (live: x 252.5 in a row starting
-          at 244.5, radius 8, bg lch(9.232 0.85 272)), sticky over its rows. */}
-      <GroupDrop aria-label={bucket.name} onDropIssues={onDropIssues} data-list-group={bucket.name} className="group/header sticky top-0 z-[2] mb-0.5 isolate flex h-9 items-center gap-2 px-5 text-[12px] font-medium text-fg-2 before:absolute before:inset-x-2 before:inset-y-0 before:-z-10 before:rounded-lg before:bg-card before:content-['']">
+      <GroupDrop aria-label={bucket.name} onDropIssues={onDropIssues} data-list-group={bucket.name} className="group/header sticky top-0 z-[2] mb-0.5 bg-panel">
+        <div className={GROUP_BAND} style={groupBand(bucket)}>
         <button
           aria-label={`${collapsed ? "Expand" : "Collapse"} ${bucket.name}`}
           aria-expanded={!collapsed}
           onClick={(e) => collapseClick(e, toggle, toggleAll)}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left"
         >
-          {/* Linear's tooltip sits on the chevron only (CollapseListGroupButton `v`). */}
+          {/* The tooltip sits on the chevron only. */}
           <span title={collapseTip(collapsed)} className="flex">
-            {triangle ? <Disclosure open={!collapsed} /> : <Icon name={collapsed ? "chevron" : "down"} />}
+            <Disclosure open={!collapsed} />
           </span>
-          {bucket.status && <StatusIcon status={bucket.status} />}
-          {(display.columns === "milestone" || display.columns === "sprint") && <GroupIcon bucket={bucket} by={display.columns} />}
-          <span>{bucket.name}</span>
-          <span className="text-fg-3">{count}</span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            {bucket.status ? <StatusIcon status={bucket.status} /> : (display.columns === "milestone" || display.columns === "sprint") && <GroupIcon bucket={bucket} by={display.columns} />}
+            <span className="truncate">{bucket.name}</span>
+          </span>
+          <span>{count}</span>
           {milestone && <MilestoneSummaryText summary={milestone} />}
           {sprintMeta}
         </button>
@@ -973,12 +963,20 @@ function GroupHeading({
         <IconButton label={`New issue in ${bucket.name}`} variant="muted" size="small" onClick={create}>
           <Icon name="plus" />
         </IconButton>
+        </div>
       </GroupDrop>
     </ContextMenu>
   );
 }
 
-/** Linear's disclosure triangle, pointing right when closed and down when open. */
+/** A group's band: 36px, on its status's tint, or a neutral one for a group without a status. */
+const GROUP_BAND = "flex h-9 items-center gap-2.5 rounded-md bg-(--band-fill) px-2 text-[12px] font-medium text-(--band-text)";
+function groupBand({ status }: Pick<GroupMeta, "status">): CSSProperties {
+  const { fill, text } = status ? statusTint(status) : { fill: "var(--neutral-tint)", text: "var(--fg)" };
+  return { "--band-fill": fill, "--band-text": text } as CSSProperties;
+}
+
+/** The disclosure triangle, pointing right when closed and down when open. */
 function Disclosure({ open, size = 16 }: { open: boolean; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden
@@ -1068,10 +1066,10 @@ const IssueList = memo(function IssueList({
       );
     },
   }), [sectionKeys, rows, col, lane, actions]);
-  const row = useCallback(({ key, depth }: KeyedListRow) => <IssueRow issueKey={key} display={display} depth={depth} />, [display]);
+  const row = useCallback(({ key, depth, last }: KeyedListRow) => <IssueRow issueKey={key} display={display} depth={depth} last={last} />, [display]);
   return (
     <VirtualGridList aria-label={label} items={rows} itemKey={keyedRowKey} itemText={listRowText} subscribeText={subscribe}
-      selected={selected} selectedKeys={columnSelection} estimate={44} drop={drop} onRowKeyDown={issueKeys} shown={shown}>
+      selected={selected} selectedKeys={columnSelection} estimate={36} drop={drop} onRowKeyDown={issueKeys} shown={shown}>
       {row}
     </VirtualGridList>
   );
@@ -1458,32 +1456,35 @@ function IssueProperties({ issue, display: d }: { issue: Issue; display: Display
   );
 }
 
-/** Created and updated dates: plain badges with the full time as their tooltip. `updated` is the label before the updated date
- *  ("Updated " on cards, none on rows). */
-function IssueDates({ issue, display: d, updated }: { issue: Issue; display: Display; updated: string }) {
+/** Created and updated dates on a card: plain badges with the full time as their tooltip. */
+function IssueDates({ issue, display: d }: { issue: Issue; display: Display }) {
   return (
     <>
       {d.properties.includes("created") && issue.created && (
         <Badge variant="plain" title={`Created ${fullTime(issue.created)}`}>
           <Badge.Text>
             Created {shortDate(issue.created)}
-            {/* Linear's Creator display property names the issue's creator on the Created badge (live: "Created Feb 2025 by
-                sairajchouhan"), rather than adding a badge of its own. */}
+            {/* The Creator display property names the issue's creator on the Created badge, rather than adding a badge of its own. */}
             {d.properties.includes("creator") && issue.creator ? ` by ${issue.creator.name}` : ""}
           </Badge.Text>
         </Badge>
       )}
       {d.properties.includes("updated") && (
         <Badge variant="plain" title={`Updated ${fullTime(issue.updated)}`}>
-          <Badge.Text>
-            {updated}
-            {shortDate(issue.updated)}
-          </Badge.Text>
+          <Badge.Text>Updated {shortDate(issue.updated)}</Badge.Text>
         </Badge>
       )}
     </>
   );
 }
+
+/** A date at the end of a list row: 42px, right-aligned, so the columns before it line up in every row; its tooltip says which date
+ *  it is. */
+const RowDate = ({ label, at }: { label: string; at: string | undefined }) => (
+  <span title={at && `${label} ${fullTime(at)}`} className="w-[42px] shrink-0 text-right text-[12px] whitespace-nowrap text-fg-3">
+    {at && compactDate(at)}
+  </span>
+);
 
 /** The status icon before the title, opening the status menu. */
 function IssueStatus({ issue, className }: { issue: Issue; className?: string }) {
@@ -1523,55 +1524,70 @@ function IssueAssignee({ issue, size }: { issue: Issue; size: number }) {
   );
 }
 
-/** A list row, `listIssueRowHeight` (44px, startup-root `CM`) tall: priority, key, status, title, then properties, assignee and
- *  dates on one line, Linear's order; nested rows indent
- *  20px per level. Its keyboard ring is drawn inside the row (outline-offset −1px), so the next row cannot cover its bottom edge. */
+/** A list row, 36px tall: caret slot, priority, key, status, title, then the other badges, the labels, the assignee and the dates. What
+ *  comes after the title is as wide in every row, so labels start at the same x. A nested row moves 24px in per level, with a line down
+ *  from each parent's caret. The separator is drawn inside the row, from the priority icon to 8px before its end; so is the keyboard
+ *  ring (outline-offset −1px), which the next row would cover. */
 const IssueRow = memo(function IssueRow({
   issueKey: key,
   display: d,
   depth,
+  last,
 }: {
   issueKey: string;
   display: Display;
   depth: number;
+  last: boolean;
 }) {
   const issue = useCardIssue(key);
   if (!issue) return null;
   const show = (p: Property) => d.properties.includes(p);
+  const nested = depth > 0;
   return (
       <IssueTarget
         issue={issue}
-        // Linear's row band: a 44px row whose hover, menu and selection fill an 8px-inset 8px-radius band, with no divider
-        // of its own (live Linear, `::before` inset `0 8px`, radius 8, listItem `bgBaseHover`).
-        className="relative isolate flex h-11 cursor-default items-center gap-3 px-5 -outline-offset-1 before:absolute before:inset-x-2 before:inset-y-0 before:-z-10 before:rounded-lg before:content-[''] hover:before:bg-(--row-hover) data-menu:before:bg-(--row-hover) in-data-selected:before:bg-(--row-hover) in-data-dragging:before:bg-(--row-hover) data-menu:before:shadow-[inset_2px_0_0_var(--accent)] in-data-selected:before:shadow-[inset_2px_0_0_var(--accent)] in-data-focus-visible:outline-1 in-data-focus-visible:outline-accent in-data-focus-visible:outline-solid"
-        style={depth ? { paddingLeft: 20 + depth * 20 } : undefined}
+        className="relative flex h-9 cursor-default items-center gap-2.5 rounded-md px-2 text-[13px] -outline-offset-1 hover:bg-(--row-hover) data-menu:bg-(--row-hover) in-data-selected:bg-selected in-data-dragging:bg-(--row-hover) in-data-focus-visible:outline-1 in-data-focus-visible:outline-accent in-data-focus-visible:outline-solid"
+        style={nested ? { paddingLeft: 8 + depth * ROW_INDENT } : undefined}
       >
+        {nested && <span aria-hidden className="list-row-guide" style={{ width: depth * ROW_INDENT }} />}
+        {!last && <span aria-hidden className="absolute right-2 bottom-0 h-px bg-row-line" style={{ left: 34 + depth * ROW_INDENT }} />}
+        <span className="size-4 shrink-0" />
         {show("priority") && <IssuePriority issue={issue} />}
         {show("id") && (
-          <Text variant="small" color="muted" numeric="tabular" className="min-w-[50px] shrink-0 whitespace-nowrap">
-            {depth > 0 && "↳ "}
-            {issue.key}
-          </Text>
+          <EntityIdentifier className={`min-w-16 shrink-0 text-fg-3 ${nested ? "font-normal" : "font-medium"}`}>{issue.key}</EntityIdentifier>
         )}
-        {show("status") && <IssueStatus issue={issue} />}
-        {/* Linear's row: the sub-issue badge leads its badge container, right after the title (issueWidgetFieldPreferences `at`). */}
-        <span className="flex min-w-32 flex-1 items-center gap-3 overflow-hidden">
-          <span className="truncate font-medium">{issue.summary}</span>
+        {/* A nested row can be in another status than its group, so it always shows its own. */}
+        {show("status") && (nested || d.columns !== "status") && <IssueStatus issue={issue} />}
+        <span className="flex min-w-32 flex-1 items-center gap-2 overflow-hidden">
+          {/* A plain task needs no type icon, nor does a sub-task under its parent: the nesting says it. */}
+          {show("type") && issue.type && !(nested ? /^(task|sub-?task)$/i : /^task$/i).test(issue.type) && <IssueType issue={issue} />}
+          <span className={`truncate ${nested ? "font-normal text-fg-2" : "font-medium"}`}>{issue.summary}</span>
           <SubIssueBadge issue={issue} layout="list" />
         </span>
-        <span className="flex max-w-[45%] shrink-0 items-center gap-1 overflow-hidden">
-          {/* Linear's list row draws two label names with their colour dots; past two it keeps one and a "+N labels" badge
-              (`LabelsBadges`). Bulk-select is out of scope, so the row has no hover checkbox slot. */}
+        <span className="flex max-w-[40%] shrink-0 items-center gap-1 overflow-hidden empty:hidden @max-[720px]/list:hidden">
           <IssueProperties issue={issue} display={d} />
-          {show("labels") && <IssueLabels issue={issue} max={2} />}
+          {show("created") && show("creator") && issue.creator && (
+            <Badge title={`Created by ${issue.creator.name}`}>
+              <Badge.Icon>
+                <Avatar user={issue.creator} size={14} title={null} />
+              </Badge.Icon>
+              <Badge.Text>{issue.creator.name}</Badge.Text>
+            </Badge>
+          )}
         </span>
+        {show("labels") && (
+          <span data-row-labels className="flex w-[170px] shrink-0 items-center gap-1 overflow-hidden @max-[720px]/list:hidden">
+            <IssueLabels issue={issue} max={2} />
+          </span>
+        )}
         {show("assignee") && <IssueAssignee issue={issue} size={18} />}
-        <span className="flex shrink-0 items-center gap-1">
-          <IssueDates issue={issue} display={d} updated="" />
-        </span>
+        {show("created") && <RowDate label="Created" at={issue.created} />}
+        {show("updated") && <RowDate label="Updated" at={issue.updated} />}
       </IssueTarget>
   );
 });
+/** How far a nested row moves in per level: its caret slot and the gap after it, so a child's content starts under its parent's. */
+const ROW_INDENT = 24;
 
 /**
  * A board card: title, badges and footer, 10px apart. Hovered or with a property menu open it takes the hover fill; selected it keeps
@@ -1615,7 +1631,7 @@ function CardContent({ issue, display: d }: { issue: Issue; display: Display }) 
           {show("id") && <EntityIdentifier className="shrink-0 text-[12px] font-medium text-fg-2">{issue.key}</EntityIdentifier>}
           {dates && (
             <span className="flex min-w-0 items-center gap-2 overflow-hidden">
-              <IssueDates issue={issue} display={d} updated="Updated " />
+              <IssueDates issue={issue} display={d} />
             </span>
           )}
           {end && (

@@ -2,10 +2,10 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* An issue key: never wraps, in Inter's tabular figures with capital spacing and contextual alternates. */
+  /* An issue key: never wraps, in Inter's tabular figures with contextual alternates. */
   .ui-entity-id {
     display: inline-block;
     white-space: nowrap;
-    font-feature-settings: "tnum", "cpsp", "calt";
+    font-feature-settings: "tnum", "calt";
   }
 }

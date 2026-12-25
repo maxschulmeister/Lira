@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { dueLabel } from "./due-date";
+import { compactDate, dueLabel } from "./due-date";
 
 /** Linear's inbox row due label (`KZn` in startup-root), read against a fixed day. */
 describe("dueLabel", () => {
@@ -36,4 +36,10 @@ describe("dueLabel", () => {
     expect(dueLabel("", now)).toBeNull();
     expect(dueLabel("not a date", now)).toBeNull();
   });
+});
+
+test("a list row's date fits its column: the day this year, the month and year otherwise", () => {
+  const now = new Date(2026, 11, 25);
+  expect(compactDate("2026-11-08T12:00:00.000Z", now)).toBe("Nov 8");
+  expect(compactDate("2025-11-08T12:00:00.000Z", now)).toBe("Nov '25");
 });

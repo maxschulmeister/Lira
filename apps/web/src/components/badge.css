@@ -47,6 +47,13 @@
   :is([data-menu-open] > *, [data-menu-open] > * > *).ui-badge:is(button, a) > .ui-badge-text {
     color: var(--chip-fg-hover);
   }
+  /* A list row's labels have no fill until they are hovered or open, and share the column's width. */
+  [data-row-labels] .ui-badge {
+    flex-shrink: 1;
+  }
+  [data-row-labels] .ui-badge:not(:hover, :active, [aria-expanded="true"]) {
+    background-color: transparent;
+  }
   /* A number's room held while it loads (card-badges.tsx PullRequestNumberRoom): laid out, never seen. */
   .ui-badge-text[data-placeholder] {
     visibility: hidden;

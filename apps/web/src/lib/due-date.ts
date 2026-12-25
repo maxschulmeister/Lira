@@ -46,6 +46,14 @@ export function shortDate(value: string, now = new Date(), relative = false): st
   return (date.getFullYear() === now.getFullYear() ? SHORT : SHORT_YEAR).format(date);
 }
 
+/** A list row's date, short enough for its 42px column: "Nov 8" this year, "Nov '25" otherwise. */
+export function compactDate(value: string, now = new Date()): string {
+  const date = new Date(value);
+  return date.getFullYear() === now.getFullYear()
+    ? shortDate(value, now)
+    : `${SHORT_MONTH.format(date)} '${String(date.getFullYear() % 100).padStart(2, "0")}`;
+}
+
 /** English ordinal suffix of a day of the month: 1st, 2nd, 3rd, 4th, 11th–13th, 21st, 22nd, 23rd, 31st. */
 const ordinal = (day: number) =>
   `${day}${day % 100 >= 11 && day % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[day % 10] ?? "th"}`;

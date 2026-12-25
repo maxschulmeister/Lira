@@ -91,9 +91,21 @@
   :is([data-list-group], [data-list-subgroup])[data-drop-target]::after {
     content: "";
     position: absolute;
-    inset: 0 8px;
+    inset: 0;
     border: 1px solid var(--accent);
-    border-radius: 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+}
+
+/* The lines down a nested list row: 1px under each parent's caret, 24px apart, the row's full height so they run unbroken across the
+   children. The first is 15px in, the middle of the 16px caret slot after the row's 8px. */
+@layer components {
+  .list-row-guide {
+    position: absolute;
+    inset-block: 0;
+    left: 15px;
+    background: linear-gradient(to right, var(--line-3) 1px, transparent 1px) 0 0 / 24px 100%;
     pointer-events: none;
   }
 }
