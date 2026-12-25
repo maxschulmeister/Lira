@@ -1320,9 +1320,12 @@ export function layoutOrder(
 /** A list's rows per shown group and per section within it, nested sub-issues included: what it draws and J/K steps through. */
 export function listSections(layout: ReturnType<typeof groupLayout>, prefs: Preferences, universe: Issue[], board: Board) {
   const d = prefs.display;
-  // The universe is in mirror order: sub-issues taken from it take the list's order, as the groups' own issues have.
-  const compare = d.nested === "all" ? issueComparator(board, d) : undefined;
-  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, d.subIssues ? d.nested : "none", prefs.closedParents, compare)));
+  const mode = d.subIssues ? d.nested : "none";
+  // The universe is in mirror order: sub-issues taken from it take the list's order, as the groups' own issues have. Every section
+  // reads the same ones, so they are gathered once.
+  const children = mode === "all" ? childrenOf(universe, universe) : undefined;
+  if (children) for (const group of children.values()) group.sort(issueComparator(board, d));
+  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, mode, prefs.closedParents, children)));
 }
 
 /** The store fields the active board's visible issues depend on. */
@@ -1447,6 +1450,20 @@ export function statusDuration(since: string, now = Date.now()): string {
         : `${Math.floor(minutes / 1440)}d`;
 }
 
+/** The sub-issues among `issues` by their parent's key. An epic's issues are its project's, so they never nest under it (parentOf). */
+function childrenOf(issues: Issue[], universe: Issue[]): Map<string, Issue[]> {
+  const lookup = lookupIn(universe);
+  const children = new Map<string, Issue[]>();
+  for (const issue of issues) {
+    const parent = parentOf(issue, lookup);
+    if (!parent) continue;
+    const group = children.get(parent);
+    if (group) group.push(issue);
+    else children.set(parent, [issue]);
+  }
+  return children;
+}
+
 /** `children` says whether an issue with nested rows shows them; one without any has none. */
 type ListRow = { issue: Issue; depth: number; children?: "open" | "closed" };
 /** The rendered list order is also the keyboard order, including revealed nonmatching children. The sub-issues under a `closed`
@@ -1456,26 +1473,11 @@ export function listRows(
   universe: Issue[],
   mode: Display["nested"],
   closed: readonly string[] = [],
-  compare?: Compare,
+  given?: ReadonlyMap<string, Issue[]>,
 ): ListRow[] {
   if (mode === "none") return items.map((issue) => ({ issue, depth: 0 }));
-  // Nesting follows parent issues only: an epic's issues are its project's, so they never nest under it (parentOf).
   const lookup = lookupIn(universe);
-  const parents = new Map<Issue, string | undefined>();
-  const parentIn = (issue: Issue) => {
-    if (!parents.has(issue)) parents.set(issue, parentOf(issue, lookup));
-    return parents.get(issue);
-  };
-  const children = new Map<string, Issue[]>();
-  for (const issue of mode === "all" ? universe : items) {
-    const parent = parentIn(issue);
-    if (parent) {
-      const group = children.get(parent) ?? [];
-      group.push(issue);
-      children.set(parent, group);
-    }
-  }
-  if (compare) for (const group of children.values()) group.sort(compare);
+  const children = given ?? childrenOf(mode === "all" ? universe : items, universe);
   const keys = new Set(items.map((i) => i.key));
   const seen = new Set<string>();
   const rows: ListRow[] = [];
@@ -1489,7 +1491,10 @@ export function listRows(
     if (under.length) row.children = shut.has(issue.key) ? "closed" : "open";
     for (const child of under) visit(child, depth + 1, hidden || row.children === "closed");
   };
-  items.filter((i) => !parentIn(i) || !keys.has(parentIn(i)!)).forEach((i) => visit(i, 0, false));
+  for (const issue of items) {
+    const parent = parentOf(issue, lookup);
+    if (!parent || !keys.has(parent)) visit(issue, 0, false);
+  }
   items.forEach((i) => visit(i, 0, false)); // malformed parent cycles remain visible once
   return rows;
 }

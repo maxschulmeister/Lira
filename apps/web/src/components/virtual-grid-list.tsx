@@ -612,7 +612,7 @@ function GridListWindow<T>({
     [keys, offsets, start, end, own, dragged, footer],
   );
 
-  // The selection scrolls into view. One made while its item was outside the window scrolls to the item's estimated place;
+  // The selection scrolls into view, but never to a repeat of it: that would move a shared scroller off the selected one. One made while its item was outside the window scrolls to the item's estimated place;
   // once the window reaches it and it takes its measured place, it is scrolled to once more. Scrolling back later never
   // snaps to it.
   const selectedOutside = at >= 0 && (at < start || at >= end);
@@ -621,7 +621,7 @@ function GridListWindow<T>({
   useLayoutEffect(() => {
     const shouldScroll = getFocus().reason !== "dom-focus";
     settling.current = shouldScroll && selectedOutside ? selected : null;
-    if (selected && shouldScroll) row(selected)?.scrollIntoView({ block: "nearest" });
+    if (selected && shouldScroll && !repeats.has(selected)) row(selected)?.scrollIntoView({ block: "nearest" });
   }, [selected]); // oxlint-disable-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   useLayoutEffect(() => {
     if (!selected || settling.current !== selected || selectedOutside) return;

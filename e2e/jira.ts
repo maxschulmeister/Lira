@@ -22,6 +22,8 @@ export type Jira = {
   changes(key: string): Promise<Change[]>;
   /** A teammate renames the issue in Jira itself, not through the app. */
   renameInJira(key: string, summary: string): Promise<void>;
+  /** A teammate sets the issue's labels in Jira itself. */
+  labelInJira(key: string, labels: string[]): Promise<void>;
   /** Takes the site off the network until `online()` (the fake only). */
   offline(): Promise<void>;
   online(): Promise<void>;
@@ -85,6 +87,9 @@ export function readers(rest: Rest, keyFor: (n: number) => string) {
     },
     async renameInJira(key: string, summary: string) {
       await rest(issuePath(key), { method: "PUT", body: JSON.stringify({ fields: { summary } }) });
+    },
+    async labelInJira(key: string, labels: string[]) {
+      await rest(issuePath(key), { method: "PUT", body: JSON.stringify({ fields: { labels } }) });
     },
   };
 }

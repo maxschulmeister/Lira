@@ -1,7 +1,7 @@
 import { DropZone, isTextDropItem, type DropZoneProps } from "react-aria-components";
 import { fullTime } from "../features/issue/issue-dates";
 import { type Board, type Issue } from "@lira/shared/issue-model";
-import { epicLocked, epicName, epicOf, isEpic } from "@lira/shared/epics";
+import { epicLocked, epicName, epicOf, hierarchyLevel, isEpic } from "@lira/shared/epics";
 import { VirtualGridList, VirtualGridWarmContext, type ListDrop } from "../components/virtual-grid-list";
 import { useDragAutoScroll } from "../components/drag-auto-scroll";
 import { isMyIssues } from "../features/navigation/navigation";
@@ -209,9 +209,10 @@ function useShownInputs(shown: boolean, live: Inputs): Inputs {
   return held;
 }
 
-/** `selected` when `items` hold it, else null: a list without the selection renders nothing new as it moves elsewhere. */
-const holding = <T,>(items: readonly T[], key: (item: T) => string, selected: string | null) =>
-  selected !== null && items.some((item) => key(item) === selected) ? selected : null;
+/** `selected` when the list holds it, else null: a list without the selection renders nothing new as it moves elsewhere, nor does one
+ *  that only repeats it. */
+const holdingRow = (rows: readonly KeyedListRow[], selected: string | null) =>
+  selected !== null && rows.some((row) => row.key === selected && !row.repeat) ? selected : null;
 const holdingKey = (keys: readonly string[], selected: string | null) =>
   selected !== null && keys.includes(selected) ? selected : null;
 const keyedRowKey = (row: KeyedListRow) => row.key;
@@ -614,7 +615,7 @@ export const BoardView = memo(function BoardView({
                   sprintMeta={sprintBacklog && c.id !== "$none" ? <BacklogSprintMeta board={board} id={c.id} issues={c.issues} /> : undefined}
                   sprintActions={sprintBacklog && c.id !== "$none" ? <BacklogSprintActions board={board} id={c.id} /> : undefined}
                   collapsed={collapsed.includes(c.id)}
-                  selected={sections.some((sec) => holding(sec.rows, keyedRowKey, selected)) ? selected : null}
+                  selected={sections.some((sec) => holdingRow(sec.rows, selected)) ? selected : null}
                   shown={active ? shownVersion : false}
                   actions={groupActions}
                 />
@@ -623,7 +624,7 @@ export const BoardView = memo(function BoardView({
             {/* The list footer scrolls with the rows, right after the last one. */}
             {visible.length > 0 && results}
           </div>
-          {d.columns === "status" && <GroupsBelow scroller={boardScroller} groups={show} actions={groupActions} collapsed={collapsed} />}
+          {d.columns === "status" && <GroupsBelow scroller={boardScroller} groups={show} actions={groupActions} collapsed={collapsed} shown={shown} />}
           </>
         ) : (
           <div className="flex min-h-0 flex-1">
@@ -918,7 +919,7 @@ const ListGroup = memo(function ListGroup({
                 issueKeys={sec.keys}
                 rows={sec.rows}
                 display={d}
-                selected={holding(sec.rows, keyedRowKey, selected)}
+                selected={holdingRow(sec.rows, selected)}
                 shown={shown}
                 actions={actions}
               />
@@ -1017,26 +1018,27 @@ const headerOf = (scroller: HTMLElement, group: string) => scroller.querySelecto
  * A group is in it while its real header is cut off by the scroller's bottom edge. The strip shortens the scroller by a header each,
  * so a header joins 40px further down than it leaves: neither move can undo itself, and no header is ever hidden behind the strip.
  */
-function GroupsBelow({
+const GroupsBelow = memo(function GroupsBelow({
   scroller,
   groups,
   collapsed,
   actions,
+  shown,
 }: {
   scroller: RefObject<HTMLDivElement | null>;
   groups: readonly Bucket[];
   collapsed: readonly string[];
   actions: BoardActions;
+  shown: boolean;
 }) {
   const [below, setBelow] = useState<ReadonlySet<string>>(NO_GROUPS);
   const ids = groups.map((g) => g.id).join("\0");
   useEffect(() => {
     const root = scroller.current;
-    if (!root) return;
+    // A hidden board has no size to measure: it keeps the strip it had, and measures every header anew once it shows.
+    if (!root || !shown) return;
     const observer = new IntersectionObserver(
-      (entries) => {
-        // A hidden board has no size to measure: it keeps the strip it had.
-        if (!root.clientHeight) return;
+      (entries) =>
         setBelow((was) => {
           const next = new Set(was);
           for (const { target, boundingClientRect, rootBounds } of entries) {
@@ -1044,9 +1046,8 @@ function GroupsBelow({
             if (rootBounds && boundingClientRect.bottom > rootBounds.bottom) next.add(id);
             else next.delete(id);
           }
-          return next;
-        });
-      },
+          return next.symmetricDifference(was).size ? next : was;
+        }),
       // Everything above the bottom edge counts as in view, so a jump past a header is seen as well as a scroll over it.
       { root, rootMargin: "1000000px 0px 0px", threshold: [0, 1] },
     );
@@ -1055,9 +1056,9 @@ function GroupsBelow({
       if (node) observer.observe(node);
     }
     return () => observer.disconnect();
-  }, [scroller, ids]);
-  const shown = groups.filter((g) => below.has(g.id));
-  if (!shown.length) return null;
+  }, [scroller, ids, shown]);
+  const pinned = groups.filter((g) => below.has(g.id));
+  if (!pinned.length) return null;
   const go = (id: string) => {
     if (collapsed.includes(id)) actions.collapse(id);
     // Once the opened rows have given the list the height to scroll by.
@@ -1069,7 +1070,7 @@ function GroupsBelow({
   };
   return (
     <nav aria-label="Groups further down" className="flex shrink-0 flex-col gap-1 border-t border-frame bg-panel px-2.5 pt-2 pb-2.5">
-      {shown.map((group) => (
+      {pinned.map((group) => (
         <div key={group.id} className={GROUP_BAND} style={groupBand(group.status)}>
           <button
             type="button"
@@ -1084,14 +1085,14 @@ function GroupsBelow({
             </span>
             <span>{group.issues.length}</span>
           </button>
-          <IconButton label={`Create issue in ${group.name}`} variant="muted" size="small" onClick={() => actions.create(group.id)}>
+          <IconButton label={`New issue in ${group.name}`} variant="muted" size="small" onClick={() => actions.create(group.id)}>
             <Icon name="plus" />
           </IconButton>
         </div>
       ))}
     </nav>
   );
-}
+});
 
 /** The disclosure triangle, pointing right when closed and down when open. */
 function Disclosure({ open, size = 16 }: { open: boolean; size?: number }) {
@@ -1703,7 +1704,7 @@ const IssueRow = memo(function IssueRow({
         {show("status") && (nested || d.columns !== "status") && <IssueStatus issue={issue} />}
         <span className="flex min-w-32 flex-1 items-center gap-2 overflow-hidden @max-[480px]/list:min-w-0">
           {/* A plain task needs no type icon, nor does a sub-task under its parent: the nesting says it. */}
-          {show("type") && issue.type && !(nested ? /^(task|sub-?task)$/i : /^task$/i).test(issue.type) && <IssueType issue={issue} />}
+          {show("type") && issue.type && !/^task$/i.test(issue.type) && !(nested && hierarchyLevel(issue) === -1) && <IssueType issue={issue} />}
           <span className={`truncate ${nested ? "font-normal text-fg-2" : "font-medium"}`}>{issue.summary}</span>
           <SubIssueBadge issue={issue} layout="list" />
         </span>
