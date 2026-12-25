@@ -1,0 +1,246 @@
+/*
+ * Jira theme: target values, exported from the Figma file "Lira" (collections "Lira / Light" and "Lira / Dark").
+ *
+ * REFERENCE FILE. Do not import it. Move the values into the places that already define these variables:
+ *   - apps/web/src/index.css                       (:root and :root:where([data-theme="dark"]))
+ *   - apps/web/src/components/control-tokens.css   (same two blocks, plus the [data-elevation] blocks)
+ * A variable that exists there and is missing here was not designed: see "Not in Figma" in HANDOFF.md.
+ *
+ * [new]     = does not exist in the code yet
+ * [derived] = not a Figma value; calculated from one so that hover states and popups fit
+ */
+
+:root {
+  /* Surfaces: the same palette step in both themes. Sidebar = neutral 1, content = neutral 2, card = neutral 3.
+     Exception, on purpose: light cards are white, because step 3 (#eff0f3) made them look disabled. */
+  --app: #fcfcfd; /* sidebar, Setup page, code blocks */
+  --panel: #f8f9fb; /* content */
+  --card: #ffffff; /* board cards, comment composer */
+  --col: var(--app); /* [derived] */
+  --col-top: transparent; /* board columns have no fill any more */
+  --col-bottom: transparent;
+
+  /* Text */
+  --fg: #1e2023;
+  --fg-2: #3a3c3f;
+  --fg-3: #61646a;
+  --fg-4: #62676d; /* placeholders, line numbers: 4.5:1 or more */
+  --card-fg-2: #3a3c3f;
+  --card-fg-3: #61646a;
+
+  /* Brand */
+  --accent: #1868db;
+  --accent-text: #1c61c7; /* [new] blue text and links */
+  --editor-link: var(--accent-text);
+  --link: var(--accent-text);
+  --control-primary-label: #ffffff;
+  --control-primary-hover: #005ed1; /* [derived] brand step 10 */
+
+  /* States: ONE selection style everywhere. Always alpha, never a solid blue. */
+  --selected: rgb(0 102 242 / 0.078); /* [new] brand alpha step 3 */
+  --hover-tint: rgb(0 85 255 / 0.047); /* [new] */
+  --neutral-tint: rgb(0 16 64 / 0.071); /* [new] label chips, keycaps, initials */
+  --row-hover: var(--hover-tint);
+  --crumb-hover: var(--hover-tint);
+  --control-tertiary-hover: var(--hover-tint);
+  --sel: var(--neutral-tint);
+  --tab: transparent;
+  --tab-on: var(--neutral-tint);
+  --card-hover: #f3f7ff; /* [derived] --hover-tint over --card; must stay opaque */
+
+  /* Lines */
+  --line: rgb(30 32 35 / 0.1);
+  --line-2: rgb(30 32 35 / 0.14);
+  --line-3: rgb(30 32 35 / 0.18);
+  --frame: rgb(30 32 35 / 0.12); /* sidebar edge, board column lines, tab row */
+  --bg-border: rgb(30 32 35 / 0.12);
+  --card-line: rgb(30 32 35 / 0.12);
+  --row-line: rgb(30 32 35 / 0.08); /* [new] separator between list rows */
+  --chip-line: rgb(30 32 35 / 0.2); /* only the sub-issue progress badge keeps a border */
+  --border-alpha-thin: rgb(30 32 35 / 0.18); /* buttons, select */
+  --border-solid-thin: #7f838a; /* inputs, empty checkbox: 3:1 or more */
+
+  /* Shadows: cards and popups only */
+  --card-shadow: inset 0 0 0 1px var(--card-line), 0 1px 2px rgb(0 0 0 / 0.05);
+  --frame-shadow: 0 0 #0000; /* not "none": it is used inside comma lists */
+  --shadow-low: 0 0 #0000;
+  --shadow-high: 0 12px 32px -4px rgb(0 0 0 / 0.12);
+
+  /* Sidebar */
+  --sidebar-label: #4d5055;
+  --sidebar-title: #1e2023;
+  --sidebar-base: #1e2023;
+  --sidebar-active: var(--selected);
+  --sidebar-hover: var(--hover-tint);
+  --sidebar-pressed: var(--selected);
+  --sidebar-create: #ffffff;
+  --sidebar-create-hover: #f3f7ff; /* [derived] */
+  --sidebar-dot: #62676d;
+
+  /* Controls */
+  --btn: #ffffff;
+  --control-secondary-hover: #f3f7ff; /* [derived] */
+  --control-secondary-selected: var(--selected);
+
+  /* Menus */
+  --menu: #ffffff;
+  --menu-fg: #1e2023;
+  --menu-fg-3: #61646a;
+  --menu-placeholder: #62676d;
+  --menu-sel: var(--selected);
+  --menu-ring: rgb(30 32 35 / 0.12);
+  --modal-overlay: rgb(30 32 35 / 0.3);
+
+  /* Workflow status: icon, then band/lozenge fill, then text on that fill */
+  --st-backlog: #61646a; /* [derived] */
+  --st-todo: #61646a;
+  --st-progress: #0079be;
+  --st-review: #a76700;
+  --st-done: #427e1a;
+  --st-qa: #02749f; /* [derived] label teal */
+  --st-hold: #d0600a; /* [derived] label orange */
+  --st-todo-tint: rgb(30 32 35 / 0.08); /* [new] this line and the next seven */
+  --st-todo-text: #1e2023;
+  --st-progress-tint: rgb(0 121 190 / 0.12);
+  --st-progress-text: #033956;
+  --st-review-tint: rgb(255 199 0 / 0.24);
+  --st-review-text: #4e3520;
+  --st-done-tint: rgb(66 126 26 / 0.14);
+  --st-done-text: #273d1e;
+  --progress-track: #7f838a;
+
+  /* Label dots [new], in the order of LABEL_COLORS in components/icons.tsx. Priority icons use red, orange and blue. */
+  --label-red: #d13507;
+  --label-orange: #d0600a;
+  --label-yellow: #9a7b00;
+  --label-green: #008253;
+  --label-teal: #02749f;
+  --label-blue: #1868db;
+  --label-purple: #5f52be;
+  --label-pink: #e5456d;
+
+  /* Issue type tiles [new]: the glyph is always white */
+  --type-task: #1868db;
+  --type-epic: #5f52be;
+  --type-story: #008253;
+  --type-bug: #d13507;
+
+  /* Board tiles [new]: the initial is always white */
+  --tile-blue: #1868db;
+  --tile-purple: #5f52be;
+  --tile-teal: #02749f;
+
+  /* Pull requests */
+  --github-pr-open: #427e1a;
+  --github-pr-merged: #5f52be;
+}
+
+:root:where([data-theme="dark"]) {
+  --app: #09090b;
+  --panel: #111113;
+  --card: #1a1b1d;
+  --col: var(--app); /* [derived] */
+  --col-top: transparent;
+  --col-bottom: transparent;
+
+  --fg: #edeeef;
+  --fg-2: #d7dade;
+  --fg-3: #9b9ea4;
+  --fg-4: #8f9299;
+  --card-fg-2: #d7dade;
+  --card-fg-3: #9b9ea4;
+
+  --accent: #1868db;
+  --accent-text: #8fb4ff;
+  --editor-link: var(--accent-text);
+  --link: var(--accent-text);
+  --control-primary-label: #ffffff;
+  --control-primary-hover: #005ed1; /* [derived] */
+
+  --selected: rgb(18 109 252 / 0.231);
+  --hover-tint: rgb(30 99 251 / 0.141);
+  --neutral-tint: rgb(212 237 250 / 0.09);
+  --row-hover: var(--hover-tint);
+  --crumb-hover: var(--hover-tint);
+  --control-tertiary-hover: var(--hover-tint);
+  --sel: var(--neutral-tint);
+  --tab: transparent;
+  --tab-on: var(--neutral-tint);
+  --card-hover: #1b253c; /* [derived] --hover-tint over --card; must stay opaque */
+
+  --line: rgb(255 255 255 / 0.09);
+  --line-2: rgb(255 255 255 / 0.12);
+  --line-3: rgb(255 255 255 / 0.16);
+  --frame: rgb(255 255 255 / 0.1);
+  --bg-border: rgb(255 255 255 / 0.1);
+  --card-line: rgb(255 255 255 / 0.08);
+  --row-line: rgb(255 255 255 / 0.06);
+  --chip-line: rgb(255 255 255 / 0.18);
+  --border-alpha-thin: rgb(255 255 255 / 0.16);
+  --border-solid-thin: #71757b;
+
+  --card-shadow: inset 0 0 0 1px var(--card-line), 0 0.5px 1px 1px rgb(0 0 0 / 0.3);
+  --frame-shadow: 0 0 #0000;
+  --shadow-low: 0 0 #0000;
+  /* --shadow-high: keep the current dark value */
+
+  --sidebar-label: #9b9ea4;
+  --sidebar-title: #edeeef;
+  --sidebar-base: #edeeef;
+  --sidebar-active: var(--selected);
+  --sidebar-hover: var(--hover-tint);
+  --sidebar-pressed: var(--selected);
+  --sidebar-create: #1f1f21;
+  --sidebar-create-hover: #1f2940; /* [derived] */
+  --sidebar-dot: #8f9299;
+
+  --btn: #1f1f21;
+  --control-secondary-hover: #1f2940; /* [derived] */
+  --control-secondary-selected: var(--selected);
+
+  --menu: #1c1c1e;
+  --menu-fg: #edeeef;
+  --menu-fg-3: #9b9ea4;
+  --menu-placeholder: #8f9299;
+  --menu-sel: var(--selected);
+  --menu-ring: rgb(255 255 255 / 0.14);
+  --modal-overlay: rgb(0 0 0 / 0.55);
+
+  --st-backlog: #b0b4b9; /* [derived] */
+  --st-todo: #b0b4b9;
+  --st-progress: #4fc4fc;
+  --st-review: #ffce09;
+  --st-done: #87d564;
+  --st-qa: #78c9f2; /* [derived] */
+  --st-hold: #ffb234; /* [derived] */
+  --st-todo-tint: rgb(255 255 255 / 0.1);
+  --st-todo-text: #edeeef;
+  --st-progress-tint: rgb(79 196 252 / 0.16);
+  --st-progress-text: #b9e9ff;
+  --st-review-tint: rgb(255 206 9 / 0.15);
+  --st-review-text: #fbe9b3;
+  --st-done-tint: rgb(135 213 100 / 0.16);
+  --st-done-text: #cbf0b8;
+  --progress-track: #898e95;
+
+  --label-red: #ff936e;
+  --label-orange: #ffb234;
+  --label-yellow: #fae300;
+  --label-green: #2cd796;
+  --label-teal: #78c9f2;
+  --label-blue: #8fb4ff;
+  --label-purple: #b6a7ff;
+  --label-pink: #ff8e9c;
+
+  --type-task: #1868db;
+  --type-epic: #6758d2;
+  --type-story: #008253;
+  --type-bug: #d13507;
+
+  --tile-blue: #1868db;
+  --tile-purple: #5f52be;
+  --tile-teal: #02749f;
+
+  --github-pr-open: #87d564;
+  --github-pr-merged: #b6a7ff;
+}

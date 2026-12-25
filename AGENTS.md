@@ -1,18 +1,21 @@
 # What we are building
 
-We are building a fast, Linear-inspired local UI on a Jira Cloud backend: match Linear's speed, keyboard ergonomics, and polish unless the user asks for something different.
+We are building a fast local UI on a Jira Cloud backend: Linear's speed and keyboard ergonomics, with our own Jira-style look. The look is defined in `docs/design/jira-theme/HANDOFF.md`, not by Linear.
 
 - Supports Kanban and Scrum boards on Jira Cloud. Story points are available for sprint boards. Components and time logging are out of scope.
 - Goal: anyone who uses Jira Cloud can connect their own Jira account and use this app every day instead, with local-first speed.
 - Jira names on the UI: Space = Linear Team, Epic = Linear Project, fix version = Linear Milestone, Sprint = Linear Cycle.
 - Out of scope: bulk actions, shared views, triage, templates, recurring issues, real-time collaboration, and anything Jira can't store or run.
-- Notifications and activity must carry everything the production Jira web app shows, drawn cleanly in Linear's style.
+- Notifications and activity must carry everything the production Jira web app shows, drawn cleanly in the app's own style.
 
 # Reference UI & Verification (Mandatory)
 
-This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, focus, or keyboard behavior from code alone:
+This app behaves like Linear but does not look like it. Two references, never mixed:
 
-1. **Check live Linear first (mandatory before UI, keyboard, focus, or interaction edits):** Use Browse MCP against the user's personal Linear workspace (`raj-chrome`, `https://linear.app/sairajchouhan`) to observe exact interactive behavior, focus chain, Escape rules, and transitions, and check `.raj/linear-bundle/` (when present locally) for exact CSS tokens, timings, and wording.
+- **Look** (color, spacing, borders, radius, icons, what a card or row shows): `docs/design/jira-theme/HANDOFF.md` and the Figma file it links. Never restyle something to match Linear.
+- **Behaviour** (keyboard, focus chain, Escape rules, transitions): Linear. Never guess it from code alone.
+
+1. **Check live Linear before keyboard, focus or interaction edits** (not for visual edits): Use Browse MCP against the user's personal Linear workspace (`raj-chrome`, `https://linear.app/sairajchouhan`) to observe exact interactive behavior, focus chain, Escape rules, and transitions. If that workspace isn't available on this machine, keep the existing behaviour and say so.
 2. **Drive the dev server `:4800` visually before finishing (mandatory after UI, keyboard, focus, or interaction edits):** Rebuild and restart `:4800`, then open it via Browse MCP (it runs on the personal sandbox Jira, safe to write, per `verify-better-jira`), run through the changed flow end-to-end, and verify both visual output and DOM/focus invariants. Always close any tab you opened when done.
 3. **Check one step past every transition & assert negative invariants:** On `:4800`, never stop right at the state transition you changed (e.g. `Escape` restoring focus). Do the *next* user action (`j` → `Enter`) and check the uniqueness invariants: exactly one `[data-selected='true']` and one `[data-focus-visible='true']`, and `0px` layout shift.
 
@@ -23,7 +26,7 @@ This app is a Linear clone on Jira Cloud. Never guess Linear's layout, styling, 
 | No undefined `bg-bg` surface token (use `bg-app`/`bg-panel`/`bg-col`/`bg-card`) | `better-jira/no-undefined-bg-token` in `lint/better-jira-rules.mjs` (`bun run lint`, CI) |
 | Single focus chain on Board & List (`j`/`k`/arrows, `Enter`, `Escape` never leave two focus rings) | Focus model in `bun run verify:models --prove-bugs` (TLA+/TLC in CI), `focus-store.test.ts`, `e2e/board-keyboard.e2e.ts` (`bun run test:e2e`, CI), and the `:4800` check above |
 | Sync & inbox protocol invariants (outbox, uploads, read/unread marks, offline recovery) | `bun run verify:models --prove-bugs` (TLA+/TLC in CI) |
-| Check live Linear (`raj-chrome`) before UI/keyboard/focus edits & verify visually on `:4800` before finishing | Mandatory workflow rule above (`AGENTS.md`, injected every turn) |
+| Follow `docs/design/jira-theme/HANDOFF.md` for visuals, check live Linear before keyboard/focus edits & verify visually on `:4800` before finishing | Mandatory workflow rule above (`AGENTS.md`, injected every turn) |
 
 # Sites and servers
 
