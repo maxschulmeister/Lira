@@ -185,7 +185,7 @@ function EpicLink({
         <span className="truncate font-medium">{epic.summary}</span>
       </span>
       {(properties.includes("id") || (properties.includes("milestone") && milestone)) && (
-        <span className="relative z-[1] flex min-w-0 items-center gap-2 text-xs">
+        <span className={`relative z-[1] flex items-center gap-2 text-xs ${properties.includes("milestone") && milestone ? "min-w-0" : "shrink-0"}`}>
           {properties.includes("id") && (
             <EntityIdentifier className="shrink-0 text-fg-3">{epic.key}</EntityIdentifier>
           )}

@@ -195,7 +195,7 @@ function SprintRow({ board, sprint, issues, capacity, now }: {
         </button>
         <span className="ml-auto flex shrink-0 items-center gap-3 text-[12px] text-fg-3">
           <SprintRange sprint={sprint} now={now} />
-          <LabelChip><LabelChip.Text>{status}</LabelChip.Text></LabelChip>
+          <LabelChip className="max-sm:hidden"><LabelChip.Text>{status}</LabelChip.Text></LabelChip>
           {sprint.state === "future" && load !== undefined && (
             <span className="flex items-center gap-1.5" title="Scope against the mean completed work of the last three sprints" data-sprint-capacity>
               <ProgressRing value={Math.min(1, load)} />{Math.round(load * 100)}% of capacity

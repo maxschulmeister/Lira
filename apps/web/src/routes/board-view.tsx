@@ -1701,7 +1701,7 @@ const IssueRow = memo(function IssueRow({
         )}
         {/* A nested row can be in another status than its group, so it always shows its own. */}
         {show("status") && (nested || d.columns !== "status") && <IssueStatus issue={issue} />}
-        <span className="flex min-w-32 flex-1 items-center gap-2 overflow-hidden">
+        <span className="flex min-w-32 flex-1 items-center gap-2 overflow-hidden @max-[480px]/list:min-w-0">
           {/* A plain task needs no type icon, nor does a sub-task under its parent: the nesting says it. */}
           {show("type") && issue.type && !(nested ? /^(task|sub-?task)$/i : /^task$/i).test(issue.type) && <IssueType issue={issue} />}
           <span className={`truncate ${nested ? "font-normal text-fg-2" : "font-medium"}`}>{issue.summary}</span>
