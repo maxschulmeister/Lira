@@ -74,7 +74,7 @@ const SIDEBAR_KEY = profileKey("lira:sidebar:v1");
 
 // --- chrome ---
 
-/** A sidebar section's action (Linear's section `+`): a 24px round button the header shows on hover or focus. */
+/** A sidebar section's action (Linear's section `+`): a 24px button the header shows on hover or focus. */
 function SectionAction({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <IconButton label={label} variant="muted" size="small" onClick={onPress}>

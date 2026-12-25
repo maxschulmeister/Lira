@@ -5,10 +5,10 @@ import { SELECT_ON_RELEASE } from "./tabs";
 /**
  * Linear's SegmentedControl (`J4`, trigger/indicator `$Tr`, sizes `eEr`, startup-root.CnUSfl4j.js): Base UI Tabs with
  * `activationMode` "automatic" by default, so arrows select as they move and wrap, as React Aria's Tabs do. Segment sizes are
- * the Button table; the track and selected fill swap tertiary shades between light and dark.
+ * the Button table; the look is the view tabs'.
  */
 
-/** A pill of mutually exclusive choices; name it with `aria-label`. */
+/** A row of mutually exclusive choices; name it with `aria-label`. */
 function SegmentedControlRoot({
   value,
   onValueChange,

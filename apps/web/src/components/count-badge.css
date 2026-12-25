@@ -17,6 +17,7 @@
   }
   .ui-count-badge[data-background="filled"] {
     padding: 3px 6px;
+    color: var(--fg-2);
     background: var(--tab-on);
   }
 }

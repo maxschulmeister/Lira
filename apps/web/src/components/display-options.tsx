@@ -15,8 +15,8 @@ import { Text } from "./text";
 
 /**
  * Linear's `q` (ViewOptions.2m5-Tfth.js): the one popover every view-options panel opens in, so the board, inbox and
- * sub-issue panels share a surface. Its `component: Y` is the surface (POPOVER_SURFACE: radius 12, a thinPixel
- * bgBorderThin border, bgBase, shadowMedium) around `Exr` Container: 300 wide, 8px above the first section, whose top
+ * sub-issue panels share a surface. The surface is POPOVER_SURFACE, around
+ * `Exr` Container: 300 wide, 8px above the first section, whose top
  * border it drops. `placement` is Linear's: under the trigger's end edge, or its start edge in a list pane with a right
  * slot (the inbox list).
  */

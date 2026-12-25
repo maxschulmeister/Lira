@@ -11,16 +11,14 @@ import {
 } from "react-aria-components";
 
 /**
- * `header`: Linear's header view tabs, measured: 28px pills, 4px apart.
- * `summary`: ViewDetails' measured 32px triggers, sharing the full row with an 8px gap.
- * `options`: Linear's `sq` Tabs with `fullWidth` (triggers `I_n`, styles `cq`/`V_n`), the Display options List/Board
- * switch: a bgBase track (radius 5, 2px gap, -2px block margin) of 28px triggers with 2px margins that share the row.
+ * One look (tabs.css), three layouts. `header`: view tabs, 28px, 4px apart. `summary`: ViewDetails' 32px triggers, sharing the full row
+ * with an 8px gap. `options`: the Display options List/Board switch, 28px triggers that share the row.
  */
 export const TABS = {
   HEIGHT: 28,
   PADDING_INLINE: 10,
   GAP: 4,
-  FONT_SIZE: 12,
+  FONT_SIZE: 13,
   FONT_WEIGHT: 500,
   SUMMARY: { HEIGHT: 32, PADDING_INLINE: 12, GAP: 8 },
 } as const;

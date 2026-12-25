@@ -1,8 +1,8 @@
 import { Fragment, type ComponentProps } from "react";
 
 /**
- * Linear's `b4` Shortcut and its key caps (startup-entry.Dt5YDWdY.js, exported as `ai`). Cap geometry is `Bbe`, the
- * "or"/"then" label sizes are `Vbe`, the container is `D4`. keycap.css spells these out.
+ * Linear's `b4` Shortcut and its key caps (startup-entry.Dt5YDWdY.js, exported as `ai`). keycap.css draws the caps
+ * and the "or"/"then" labels.
  */
 export const SHORTCUT = {
   GAP: 3,

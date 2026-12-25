@@ -73,8 +73,6 @@
   --card: #ffffff;
   --col: var(--app);
   --page-panel: var(--panel); /* the page's, for Settings: a popup repoints --panel */
-  --col-top: transparent;
-  --col-bottom: transparent;
 
   /* Text */
   --fg: #1e2023;
@@ -109,9 +107,8 @@
   --row-line: rgb(30 32 35 / 0.08);
   --chip-line: rgb(30 32 35 / 0.2);
 
-  /* Shadows: cards and popups only. An empty one is `0 0 #0000`, since it is used inside comma lists. */
+  /* Shadows: cards and popups only. */
   --card-shadow: inset 0 0 0 1px var(--card-line), 0 1px 2px rgb(0 0 0 / 0.05);
-  --frame-shadow: 0 0 #0000;
   --shadow-high: 0 12px 32px -4px rgb(0 0 0 / 0.12);
 
   /* Sidebar */
@@ -181,7 +178,6 @@
   --app-scrollbar-bg-active: rgb(30 32 35 / 0.48);
   --editor-todo-checked-opacity: 0.75;
   --hover: var(--neutral-tint); /* the image-comment avatar and the upload pill */
-  --sidebar-line: var(--frame);
   --card-pressed: var(--neutral-tint); /* a comment's ⋯ while its menu is open */
   --customize-line: var(--line-2);
   --customize-select-hover: var(--hover-tint);
@@ -216,7 +212,6 @@
   --resolved-collapse-fg: var(--fg-3);
   --edit-save-line: var(--line-2);
   --key-line: var(--line-2);
-  --tab-on-shadow: 0 0 #0000;
   --hidden-line: var(--card-line);
   --hidden-shadow: 0 0 #0000;
   --composer-focus-line: var(--line-3);
@@ -480,7 +475,7 @@ body.loaded #loading {
   }
 }
 
-/* Linear's filter menu shell: 0.5px border, 12px radius, content-sized, 175px at least. Its search, rows and separators are the shared menu's. */
+/* The filter menu's shell: 0.5px border, 8px radius, content-sized, 175px at least. Its search, rows and separators are the shared menu's. */
 .filter-menu {
   width: max-content;
   min-width: 175px;
@@ -553,7 +548,7 @@ body.loaded #loading {
 .menu-list[data-lead="heading"] {
   padding-top: 0;
 }
-/* v6e/S6e: a full-width 32px row owns 14px/18px padding; its highlight is inset 6px with radius 8. labelBase, labelTitle when focused. */
+/* v6e/S6e: a full-width 32px row owns 14px/18px padding; its highlight is inset 6px with radius 6. */
 .menu-item {
   position: relative;
   isolation: isolate;
@@ -672,7 +667,7 @@ body.loaded #loading {
   color: var(--menu-fg-3);
   font-size: 12px;
 }
-/* B4e: a 14px box (1px border, radius 3) in a 16px slot, shown on the focused or checked row; accent when checked. */
+/* A 14px box (1px border, radius 4) in a 16px slot, shown on the focused or checked row; accent when checked. */
 .menu-checkbox {
   appearance: none;
   display: grid;
@@ -747,18 +742,15 @@ body.loaded #loading {
 
 /* Linear's editor, BJ-176. `.rich-doc` is Linear's `.editor` / `._sharedEditorRoot_1t2fc_1` (R): the editable
    `.rich-content` carries it, and so does adf.tsx's read-only doc, so both look the same. Values come from
-   style-kMXsq6uH.css and FS() in startup-root.CnUSfl4j.js; the theme colours were read with getComputedStyle on a
-   linear.app issue description (2026-11-12) and map onto our tokens: labelTitle --fg, labelBase --fg-2,
-   labelMuted --fg-3, labelFaint --fg-4, bgShade --col, bgSub --app, bgBorderSolid --line-3,
-   bgBorderThin --bg-border, bgBorderSolidThin --border-solid-thin, editorHairline --thin-pixel. */
+   style-kMXsq6uH.css and FS() in startup-root.CnUSfl4j.js; its colours are the
+   app's tokens. */
 :root {
   --editor-link: var(--accent-text);
-  --editor-code-bg: lch(20% 50 286.91 / 0.05); /* --editor-inline-code-background: [20, 50, controlPrimary hue, .05] */
+  --editor-code-bg: var(--neutral-tint);
   --editor-callout-bg-mix: 5%; /* --editor-callout-bg-mix */
   --editor-callout-border-mix: 28%; /* --editor-callout-border-mix */
 }
 :root:where([data-theme="dark"]) {
-  --editor-code-bg: rgb(255 255 255 / 0.075);
   --editor-callout-bg-mix: 2%;
   --editor-callout-border-mix: 20%;
 }
@@ -2681,7 +2673,7 @@ li[data-done="true"] > .todo-content {
 .ui-button.comment-attach-btn:hover {
   opacity: 1;
 }
-/* Linear's inline-edit Save button: filled pill surface with a crisp visible thin outline. */
+/* The inline-edit Save button: a filled button with a thin outline. */
 .rich-editor[data-variant="edit"] .rich-editor-actions .rich-editor-submit {
   border: 0.5px solid var(--edit-save-line);
   border-radius: 6px;
@@ -3019,7 +3011,7 @@ li[data-done="true"] > .todo-content {
   align-items: flex-end;
   padding: 0 14px;
 }
-/* The title chip, as live (2026-11-16, an issue's and a notification's alike): 22px tall, 2px 6px, radius 10px, 12px/18px,
+/* The title chip, an issue's and a notification's alike: 22px tall, 2px 6px, radius 4, 12px/18px,
    one line cut with an ellipsis, flush with the 34px title row's bottom. */
 .command-menu-chip {
   display: block;
@@ -3867,7 +3859,7 @@ pre.code-block .cb-ex-col button {
     transition-duration: 0s !important;
   }
 }
-/* Linear's sidebar top bar (startup-root): a 44px row 8px down, the workspace button at 12px, then Search and Create. */
+/* The sidebar's top bar: a 44px row 8px down, the workspace button at 12px, then Search and Create. */
 .sidebar-top {
   position: relative;
   z-index: 1;

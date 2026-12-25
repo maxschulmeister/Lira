@@ -44,7 +44,7 @@ export function ElevationScope({ level, children }: { level: number; children: R
   return <Elevation value={level}>{children}</Elevation>;
 }
 
-/** The shell every hand-built popup shares (Linear's menu surface). Spread `useElevation().props` beside it. */
+/** The shell every hand-built popup shares. Spread `useElevation().props` beside it. */
 export const MENU_POPUP =
   "view-popup rounded-lg border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)]";
 
@@ -52,21 +52,13 @@ export const MENU_POPUP =
 const ELEVATED_BOX =
   "view-popup border-[length:var(--thin-pixel)] border-solid border-[var(--border-thin)] bg-[var(--panel)] text-fg-2";
 
-/**
- * Linear's popover `Y` (ViewOptions.2m5-Tfth.js `Z.popover`): the elevated box with shadowMedium. The toolbar popovers
- * (Display options, Advanced filter) use it.
- */
+/** The toolbar popovers' box (Display options, Advanced filter). */
 export const POPOVER_SURFACE = `${ELEVATED_BOX} rounded-lg shadow-[var(--menu-shadow)]`;
 
-/** Linear's DialogPresenter box (`jY.content` with `Tu.bgBorder`): the elevated box with shadowHigh, a column with no padding
- *  of its own (each dialog's slots pad themselves; dialog.css). Dialog renders it. */
+/** A dialog's box: a column with no padding of its own (each dialog's slots pad themselves; dialog.css). Dialog renders it. */
 export const DIALOG_SURFACE = `${ELEVATED_BOX} rounded-xl flex flex-col shadow-[var(--shadow-high)]`;
 
-/**
- * Linear's keyboard-shortcuts panel (HelpCenter.RUjT1v_p.js `vn.animatingContainer`), inside the same elevated theme (`se`
- * is `w_`): radius 12, bgBase, a 1px solid bgBorderFaint border and shadowMedium, not the dialog's thinPixel bgBorderThin
- * and shadowHigh. A column that clips; the content scrolls. Dialog's `side` placement renders it.
- */
+/** The keyboard-shortcuts panel's box: a dialog that clips, whose content scrolls. Dialog's `side` placement renders it. */
 export const SIDE_PANEL_SURFACE =
   "view-popup side-panel flex flex-col overflow-clip rounded-xl border border-solid border-[var(--border-faint)] bg-[var(--panel)] text-fg-2 shadow-[var(--menu-shadow)]";
 

@@ -1231,7 +1231,7 @@ export function rowDom(
   };
 }
 
-/** Linear's Item: a full-width 32px row owning 14/18 padding; its highlight is inset 6px with radius 8 (fT.itemContainer). */
+/** A full-width 32px row owning 14/18 padding; its highlight is inset 6px with radius 6. */
 function MenuItem({
   value,
   keywords,

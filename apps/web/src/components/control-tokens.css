@@ -12,7 +12,6 @@
   --control-primary-label: #ffffff;
   --control-primary-hover: #005ed1;
   --control-secondary-hover: #f3f7ff;
-  --control-secondary-selected: var(--selected);
   --control-tertiary-hover: var(--hover-tint);
 
   /* Buttons and selects draw a hairline in alpha; inputs and empty checkboxes a solid 3:1 border. */
@@ -21,11 +20,9 @@
   --border-solid-thin: #7f838a;
   --border-solid-highlight: var(--fg-3); /* an input's border under the pointer, a ghost button's dashes */
   --border-solid-hover: var(--fg-3);
-  --elevated-border-thin: var(--line-2);
   --border-faint: var(--line);
   --border-faint-thin: var(--line);
   --border-thin: var(--line-2);
-  --bg-focus: var(--selected);
   --node-toolbar-item-hover: var(--hover-tint);
 
   --modal-overlay: rgb(30 32 35 / 0.3);
@@ -37,7 +34,6 @@
   --red-base-hover: lch(53% 73 29);
   --red-text: lch(50% 80 29);
   --red-tint: color-mix(in lch, var(--red-base) 20%, var(--panel));
-  --orange-base: lch(66% 80 48);
   --green-base: lch(68% 64.37 141.95);
   --green-tint: color-mix(in lch, var(--green-base) 20%, var(--panel));
 }

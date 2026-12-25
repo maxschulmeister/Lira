@@ -2,7 +2,7 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* Nv.base + GEe: every Linear button. Size "normal" is the default (jv: size=`normal`). */
+  /* Every button. Size "normal" is the default. */
   .ui-button {
     position: relative;
     display: inline-flex;
@@ -96,7 +96,7 @@
     width: 44px;
   }
 
-  /* UEe variants (hover = active colour) and WEe active states. "Active" is :active, an open menu, or a pressed toggle. */
+  /* The variants. "Active" is :active, an open menu, or a pressed toggle; it looks as hovered does unless said otherwise. */
   .ui-button[data-variant="primary"] {
     background: var(--accent);
     color: var(--control-primary-label);
@@ -122,7 +122,6 @@
     color: var(--fg);
   }
 
-  /* Nv.ghostBorder(highlightVariant(bgBorderSolid)) on UEe.ghost's 1px dashed border. */
   .ui-button[data-variant="ghost"] {
     border: 1px dashed var(--border-solid-highlight);
     background: transparent;
@@ -226,7 +225,6 @@
     width: 24px;
     height: 24px;
   }
-  /* Preserve the live Linear comment action muted gray & selected colour. */
   .ui-button[data-appearance="comment-action"] {
     color: var(--card-fg-3);
   }

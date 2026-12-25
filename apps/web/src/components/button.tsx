@@ -2,11 +2,7 @@ import { type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Icon } from "./icons";
 import { shortcutTitle, type Keys } from "./keycap";
 
-/**
- * Linear's `jv` Button, `Jx` IconButton (startup-root.CnUSfl4j.js). Heights, min-widths and
- * fonts are `GEe`, text padding `ZEe`, leading-icon padding `QEe`, icon-only widths `qEe`, colours `UEe`/`WEe`.
- * button.css spells these out.
- */
+/** The app's button and icon button. button.css spells these sizes out and draws the variants. */
 export const BUTTON = {
   SIZES: {
     small: { HEIGHT: 24, MIN_WIDTH: 24, FONT_SIZE: 12, PADDING: 8, ICON_PADDING_LEFT: 6, ICON_PADDING_RIGHT: 8, ICON: 14 },

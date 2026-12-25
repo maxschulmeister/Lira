@@ -62,7 +62,7 @@
     flex-direction: column;
     animation: ui-skeleton-in 300ms ease-out 250ms both;
   }
-  /* `Kjn` (qjn.mask): 18px bar, 9px apart, 2px left of the text edge, 12px radius, labelFaint at 20%, pulsing every 2.6s. */
+  /* `Kjn` (qjn.mask): 18px bar, 9px apart, 2px left of the text edge, 4px radius, labelFaint at 20%, pulsing every 2.6s. */
   .ui-skeleton-line {
     display: flex;
     flex: none;

@@ -178,7 +178,7 @@ function EpicLink({
     <AppLink
       ref={(node) => registerFocusable({ surface: "epics", id: epic.key }, node)}
       to={{ board: issueBoardId(epic), epics: true, selected: epic.key, panel: true, view: "page", trail: null }}
-      className={`flex min-w-0 gap-1.5 rounded-sm outline-none after:absolute after:inset-0 ${card ? "flex-col items-start" : "items-center gap-3"}`}
+      className={`flex min-w-0 gap-1.5 rounded-sm outline-none after:absolute after:inset-0 focus-visible:after:outline-1 focus-visible:after:-outline-offset-1 focus-visible:after:outline-accent ${card ? "after:rounded-lg" : "after:rounded-md"} ${card ? "flex-col items-start" : "items-center gap-3"}`}
     >
       <span className="flex min-w-0 items-center gap-2">
         <TypeDot type={epic.type ?? "Epic"} />

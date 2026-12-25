@@ -25,7 +25,7 @@
     max-width: 100%;
     min-width: 0;
   }
-  /* FilterBlock: FilterButtonContainer (min-height 24, radius 8, clip) around FilterButton (0.5px border, 24px). */
+  /* A filter: 24px, a hairline border around its sections, radius 6. */
   .ui-filter-block {
     display: flex;
     align-items: stretch;
@@ -40,7 +40,7 @@
     line-height: 18px;
     font-weight: 400;
   }
-  /* FilterBlockStyles section: 0 6px, gap 4, labelBase on bgBase, 0.5px divider; outer corners 7.5px. */
+  /* Its sections: 0 6px, gap 4, split by a hairline; the outer corners fit inside the border. */
   .ui-filter-segment {
     display: flex;
     align-items: center;
