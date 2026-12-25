@@ -324,7 +324,7 @@ function ConfluenceInlineSection({ threads }: { threads: readonly ConfluenceInli
           {shown.map((t) => (
             <div
               key={t.id}
-              className={`grid grid-cols-1 gap-1.5 rounded-md border border-line bg-panel/60 px-2.5 py-2 text-[12px] sm:grid-cols-[1.15fr_1fr_auto] sm:items-start ${t.mentionsMe ? "border-l-2 border-l-accent" : ""}`}
+              className={`grid grid-cols-1 gap-1.5 rounded-md px-2.5 py-2 text-[12px] sm:grid-cols-[1.15fr_1fr_auto] sm:items-start ${t.mentionsMe ? "bg-selected" : ""}`}
             >
               <div className="text-fg-3">
                 <span className="text-[10.5px] uppercase text-fg-4">Anchor: </span>
@@ -468,7 +468,7 @@ function ConfluenceFooterRepliesSection({ threads }: { threads: readonly Conflue
       {interesting.slice(0, 4).map((t) => (
         <div
           key={t.id}
-          className={`text-[12px] ${t.mentionsMe ? "border-l-2 border-l-accent" : ""}`}
+          className={`text-[12px] ${t.mentionsMe ? "rounded-md bg-selected px-2.5 py-1.5" : ""}`}
         >
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
             <span className="font-medium text-fg">{t.author}</span>
