@@ -125,7 +125,7 @@ export function Row({
   /** Extra sibling pages bundled under this created-page row (e.g. 3 VP-3524 inventory pages). */
   siblingCount?: number;
   onMenu: (item: InboxItem, point: { x: number; y: number }) => void;
-  /** ⌘-click checks the row beside the others; shift-click checks everything up to it (`range`). */
+  /** ⇧⌘-click checks the row beside the others; shift-click checks everything up to it (`range`). */
   onCheck: (item: InboxItem, range: boolean) => void;
 } & SnoozeMarks) {
   const issue = useStore((s) => s.issues.get(item.key));
@@ -159,11 +159,14 @@ export function Row({
       aria-label={`${checked ? "Selected. " : ""}${rowLabel(item, status?.name, effectiveNamed)}`}
       onMouseDown={(e) => {
         // Checking a row neither selects the page's text up to it nor moves focus off the open one.
-        if (e.metaKey || e.ctrlKey || e.shiftKey) e.preventDefault();
+        if (e.shiftKey) e.preventDefault();
       }}
       onClick={(e) => {
+        const mod = e.metaKey || e.ctrlKey;
+        // ⌘-click is the link's own: a new tab (Linear's `ListCell`, live).
+        if (mod && !e.shiftKey) return;
         e.preventDefault();
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return onCheck(item, e.shiftKey);
+        if (e.shiftKey) return onCheck(item, !mod);
         uncheck();
         selectRow(item);
       }}

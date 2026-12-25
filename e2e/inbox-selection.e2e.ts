@@ -57,10 +57,10 @@ test("⌘A checks every notification, U marks them read then unread, and Escape 
   await expect(inbox.row(1)).toHaveAttribute("aria-current", "true");
 });
 
-test("separate rows are checked with ⌘-click, shift-click and X, and the menu acts on all of them", async ({ page, context }) => {
+test("separate rows are checked with ⇧⌘-click, shift-click and X, and the menu acts on all of them", async ({ page, context }) => {
   const inbox = await inboxOf(page);
-  await inbox.row(1).click({ modifiers: ["ControlOrMeta"] });
-  await inbox.row(3).click({ modifiers: ["ControlOrMeta"] });
+  await inbox.row(1).click({ modifiers: ["ControlOrMeta", "Shift"] });
+  await inbox.row(3).click({ modifiers: ["ControlOrMeta", "Shift"] });
   await inbox.checked(1, 3);
   await inbox.row(5).click({ modifiers: ["Shift"] });
   await inbox.checked(1, 3, 4, 5);
@@ -95,11 +95,30 @@ test("a click, then a shift-click, checks every notification between them", asyn
   await expect(inbox.row(2)).toHaveAttribute("aria-current", "true");
 });
 
+test("⌘-click opens a notification in Jira in a new tab and checks nothing", async ({ page, context }) => {
+  const inbox = await inboxOf(page);
+  await context.route("https://example.invalid/**", (route) => route.fulfill({ body: "Jira" }));
+  const opened = context.waitForEvent("page");
+  await inbox.row(2).click({ modifiers: ["ControlOrMeta"] });
+  await expect(await opened).toHaveURL("https://example.invalid/browse/NOTE-2");
+  await inbox.checked();
+  await expect(page).toHaveURL(/\/inbox$/);
+});
+
+test("the first ⇧⌘-click takes the open notification along", async ({ page }) => {
+  const inbox = await inboxOf(page);
+  await inbox.row(2).click();
+  await inbox.row(4).click({ modifiers: ["ControlOrMeta", "Shift"] });
+  await inbox.checked(2, 4);
+  await inbox.row(2).click({ modifiers: ["ControlOrMeta", "Shift"] });
+  await inbox.checked(4);
+});
+
 test("the open notification's own buttons leave the checked rows alone, and delete takes the checked ones", async ({ page }) => {
   const inbox = await inboxOf(page);
   await inbox.row(5).click();
-  await inbox.row(1).click({ modifiers: ["ControlOrMeta"] });
-  await inbox.row(2).click({ modifiers: ["ControlOrMeta"] });
+  await inbox.row(1).click({ modifiers: ["ControlOrMeta", "Shift"] });
+  await inbox.row(2).click({ modifiers: ["ControlOrMeta", "Shift"] });
   await page.locator("[data-inbox-notification-pane]").waitFor();
   await page.getByRole("button", { name: "Delete notification" }).last().click();
   await expect(page.locator("[data-inbox-row]")).toHaveCount(4);
