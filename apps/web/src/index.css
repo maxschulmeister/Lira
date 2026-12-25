@@ -358,30 +358,18 @@
   }
 }
 
-/* The boot shell (index.html #loading), Linear's splash from its index.html: a fixed layer in the sidebar colour holding
-   the framed main panel and a 32px grey logo that fades in (fadeIn .4s ease-out 1s both) at the panel's centre, with
-   "Loading…" fading in under it after about 8.8s (its body.loadingText class at 8s, then a .8s transition delayed .8s).
-   The panel takes the real <main>'s box (App.tsx Shell: 244px sidebar, my-2 mr-2 above the 28px status bar, rounded-xl,
-   0.5px --frame border, --panel, --frame-shadow), so the app replaces it without a jump. boot-shell.ts adds body.loaded
-   and removes it, fading it out over .1s if the logo has appeared. Colours of the logo are Linear's --content-color. */
+/* The boot shell (index.html #loading): a fixed layer in the sidebar colour holding the main panel and a 32px logo that fades in
+   (.4s after 1s) at the panel's centre, with "Loading…" fading in under it after about 8.8s. The panel takes the real <main>'s box
+   (App.tsx Shell: everything right of the 244px sidebar, split from it by one --frame line), so the app replaces it without a
+   jump. boot-shell.ts adds body.loaded and removes it, fading it out over .1s if the logo has appeared. */
 :root {
   --boot-sidebar: 244px;
-  --boot-logo: #b0b5c0;
 }
-:root:where([data-theme="dark"]) {
-  --boot-logo: #6b6f76;
-}
-/* A hidden sidebar (the head script) leaves Linear's 8px mainPageMargin left of the panel, as the app's <main> (BJ-276);
-   below 768px (the sidebar's max-md:hidden) the panel is at the left edge. */
+/* The panel starts at the left edge with a hidden sidebar (the head script) and below 880px, as the app's <main> does. */
 html.sidebar-hidden {
-  --boot-sidebar: 0.5rem !important;
+  --boot-sidebar: 0px !important;
 }
-@media (min-width: 768px) and (max-width: 879.98px) {
-  :root {
-    --boot-sidebar: 0.5rem !important;
-  }
-}
-@media (max-width: 767px) {
+@media (max-width: 879.98px) {
   :root {
     --boot-sidebar: 0px !important;
   }
@@ -402,7 +390,7 @@ html.sidebar-hidden {
   overflow: hidden;
   pointer-events: none;
   background-color: var(--app);
-  color: var(--boot-logo);
+  color: var(--fg-3);
   font-family: var(--font-regular);
   font-weight: 500;
   -webkit-font-smoothing: antialiased;
@@ -413,11 +401,9 @@ body.loaded #loading {
 }
 #loading-panel {
   flex-grow: 1;
-  margin: 0.5rem 0.5rem calc(0.5rem + 1.75rem) var(--boot-sidebar);
-  border: 0.5px solid var(--frame);
-  border-radius: var(--radius-xl);
+  margin-left: var(--boot-sidebar);
   background-color: var(--panel);
-  box-shadow: var(--frame-shadow);
+  box-shadow: -1px 0 0 var(--frame);
 }
 #loading-content {
   position: absolute;
@@ -3746,10 +3732,10 @@ pre.code-block .cb-ex-col button {
     padding-right: 12px;
   }
 }
-/* Linear's sidebar shell (startup-root): the docked panel takes `--sidebar-width`, a collapsed one leaves the 8px page margin and
-   slides out to x = -(width + 16), and a floating one comes back over the page from below the header (z 96, right corners 12px,
-   a hairline ring and the menu shadow). Width and slide share Linear's collapse spring (stiffness 420, damping 38); a resize
-   or reduced motion moves at once. Below 768px the sidebar is the Menu overlay instead. */
+/* The sidebar shell: the docked panel takes `--sidebar-width` and splits from the page by one --frame line; a collapsed one takes no
+   width and slides out to x = -(width + 16), and a floating one comes back over the page from below the header (z 96, a hairline
+   ring and the popup shadow). Width and slide share one spring (stiffness 420, damping 38); a resize or reduced motion moves at
+   once. Below 768px the sidebar is the Menu overlay instead. */
 @media (min-width: 768px) {
   .sidebar-slot {
     position: relative;
@@ -3758,7 +3744,7 @@ pre.code-block .cb-ex-col button {
     transition: width var(--sidebar-spring-duration) var(--sidebar-spring);
   }
   .sidebar-slot[data-collapsed] {
-    width: 8px;
+    width: 0;
   }
   .sidebar-panel {
     position: absolute;
@@ -3766,6 +3752,7 @@ pre.code-block .cb-ex-col button {
     bottom: 0;
     left: 0;
     width: var(--sidebar-width);
+    box-shadow: inset -1px 0 0 var(--frame);
     will-change: transform;
     transition:
       transform var(--sidebar-spring-duration) var(--sidebar-spring),
@@ -3780,13 +3767,13 @@ pre.code-block .cb-ex-col button {
   }
   .sidebar-slot:is([data-floating], [data-leaving]) > .sidebar-panel {
     position: fixed;
-    top: 41.5px;
+    top: 40px;
     z-index: 96;
-    border-radius: 0 12px 12px 0;
-    background: var(--panel);
+    border-radius: 0 8px 8px 0;
+    background: var(--app);
     box-shadow:
       0 0 0 var(--thin-pixel) var(--bg-border),
-      var(--shadow-high); /* Linear's floating sidebar: shadowHigh */
+      var(--shadow-high);
   }
   .sidebar-slot[data-floating] > .sidebar-panel {
     transform: none;
@@ -3801,7 +3788,7 @@ pre.code-block .cb-ex-col button {
   }
   .sidebar-edge {
     position: fixed;
-    top: 44px;
+    top: 48px;
     bottom: 0;
     left: 0;
     z-index: 95;
@@ -3825,19 +3812,6 @@ pre.code-block .cb-ex-col button {
   .sidebar-edge,
   .sidebar-resize {
     display: none;
-  }
-}
-/* Linear's compact desktop width (768–880px): the frame goes, and the collapsed sidebar takes no layout width, so the page's
-   list and header span the window (live: main x0 w800, its rows x0 w800 with the band inset 8 by its own ::before). */
-@media (min-width: 768px) and (max-width: 880px) {
-  main[data-frame] {
-    margin: 0;
-    border-width: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .sidebar-slot[data-collapsed] {
-    width: 0;
   }
 }
 /* Linear's inbox keeps its 400px list beside the pane on a wide window; at 880px and below the list fills the window and the
@@ -3871,11 +3845,11 @@ pre.code-block .cb-ex-col button {
 .sidebar-workspace.ui-button {
   height: 28px;
   min-width: 0;
-  gap: 6px;
+  gap: 8px;
   padding: 0 9px 0 5px;
   border-radius: 6px;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 600;
   letter-spacing: -0.1px;
   color: var(--sidebar-base);
 }
@@ -3906,19 +3880,20 @@ pre.code-block .cb-ex-col button {
   transition-duration: 0.15s;
 }
 .sidebar-top-button:hover {
-  background: var(--sidebar-create);
+  background: var(--sidebar-hover);
   color: var(--sidebar-title);
 }
 .sidebar-top-button[aria-pressed="true"] {
   background: var(--sidebar-pressed);
   color: var(--sidebar-title);
 }
-/* Linear's Search glyph rests in labelMuted; Create's is labelTitle. */
+/* Search rests muted with no fill; Create is a filled button with a hairline border. */
 .sidebar-top-button:not([data-create]) {
   color: var(--sidebar-label);
 }
 .sidebar-top-button[data-create] {
   margin-left: 4px;
+  border: 1px solid var(--border-alpha-thin);
   background: var(--sidebar-create);
   color: var(--sidebar-title);
 }

@@ -181,14 +181,13 @@ function Shell({ children }: { children: ReactNode }) {
   useServerUpdates();
   const boards = useStore((s) => s.boards);
   const covered = useStore(boardsCovered);
-  const sidebarHidden = useStore((s) => s.sidebarHidden);
   useEffect(() => installFocusObserver(() => get()), []);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
       <a
         href="#skip-nav"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-[11px] focus:left-[11px] focus:z-50 focus:rounded-lg focus:bg-panel focus:p-4 focus:text-[13px] focus:text-fg focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-[11px] focus:left-[11px] focus:z-50 focus:rounded-md focus:bg-panel focus:p-4 focus:text-[13px] focus:text-fg focus:shadow-lg"
         onClick={(event) => {
           event.preventDefault();
           document.getElementById("skip-nav")?.focus({ preventScroll: true });
@@ -204,10 +203,8 @@ function Shell({ children }: { children: ReactNode }) {
         <main
           tabIndex={-1}
           id="skip-nav"
-          data-frame
-          // Linear's mainPageMargin (8px, startup-root) on every free side; a collapsed sidebar's slot keeps the left one (BJ-276).
-          // Below 880px Linear drops the frame and the collapsed slot's 8px (index.css).
-          className={`relative my-2 mr-2 ${sidebarHidden ? "max-md:ml-2" : ""} flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border-[0.5px] border-frame bg-panel shadow-(--frame-shadow)`}
+          // The boot shell's #loading-panel (index.css) copies this box.
+          className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-panel"
         >
           {!covered && <BoardHeader />}
           <div className="flex min-h-0 flex-1">

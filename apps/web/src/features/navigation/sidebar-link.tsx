@@ -21,14 +21,13 @@ const useSidebarActive = (row: SidebarRow) => {
 };
 
 /**
- * Every sidebar row's box: Linear's SidebarLink (`_$.linkBase` + `_$.containerBg`) and sidebar button (`qsr.button`, Search
- * and New issue) light up with the sidebar theme's sidebarLinkBg (`--sidebar-hover`) under the pointer and while their
- * context menu is open (`[data-menu-open]`). The keyboard ring is the global :focus-visible one, so a mouse click leaves
- * no ring (Linear's linkBase only styles :focus-visible), drawn inside the row (offset -1px). At rest the label and icon are
- * labelMuted; hover, menu-open and the active row turn them labelTitle at once, with no transition (Linear's `_$`).
+ * Every sidebar row's box: 28px, radius 6, 10px in. It takes the hover tint under the pointer and while its context menu is open
+ * (`[data-menu-open]`), and the selection while active. The keyboard ring is the global :focus-visible one, so a mouse click leaves
+ * no ring, drawn inside the row (offset -1px). At rest the label and icon are muted; hover, menu-open and the active row brighten
+ * them at once, with no transition.
  */
 export const sidebarRowClass = (active: boolean, className = "") =>
-  `flex h-7 shrink-0 items-center gap-1.5 rounded-lg pr-[9px] pl-2 text-left leading-[normal] transition-none focus-visible:outline-offset-[-1px] ${active ? "bg-(--sidebar-active) text-(--sidebar-title)" : "text-(--sidebar-label) hover:bg-(--sidebar-hover) hover:text-(--sidebar-title) in-data-menu-open:bg-(--sidebar-hover) in-data-menu-open:text-(--sidebar-title)"} ${className}`;
+  `flex h-7 shrink-0 items-center gap-1.5 rounded-md pr-[9px] pl-2.5 text-left leading-[normal] transition-none focus-visible:outline-offset-[-1px] ${active ? "bg-(--sidebar-active) text-(--sidebar-title)" : "text-(--sidebar-label) hover:bg-(--sidebar-hover) hover:text-(--sidebar-title) in-data-menu-open:bg-(--sidebar-hover) in-data-menu-open:text-(--sidebar-title)"} ${className}`;
 
 /**
  * The one rule for a sidebar row's shortcut: never drawn in the row, at rest or on hover; a row that has one shows it in Linear's row

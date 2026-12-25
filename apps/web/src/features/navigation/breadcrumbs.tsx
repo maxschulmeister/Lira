@@ -29,12 +29,14 @@ import { boardCopyURL } from "./sidebar-menus";
 import { issueCrumbs, pageIssue, spaceOf, type AncestorCrumb as AncestorCrumbModel, type IssueCrumbs } from "./issue-trail";
 import { SpaceIcon } from "../../components/space-icon";
 
-// Linear's breadcrumb (linear.app/…/view/…, 2026-11-11 computed styles): 24px links padded 0 5px 0 4px with matching
-// negative margins, 16px icon + 6px, 13px/500 text at line-height normal, "›" with 8px sides lifted 2px; hover bg
-// --crumb-hover and primary text, only colour animates (0.15s).
+// 24px links padded 0 5px 0 4px with matching negative margins, 16px icon + 6px, 13px/500 text at line-height normal, "›" with
+// 8px sides lifted 2px; only colour animates (0.15s).
 const CRUMB_LAST =
-  "-ml-1 flex h-6 min-w-0 items-center rounded-lg pr-[5px] pl-1 transition-[color] duration-150 ease-[ease] hover:bg-(--crumb-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-accent";
-const CRUMB = `-mr-[5px] ${CRUMB_LAST}`; // the current (last) crumb keeps its right padding, like Linear's current item
+  "-ml-1 flex h-6 min-w-0 items-center rounded-md pr-[5px] pl-1 transition-[color] duration-150 ease-[ease] hover:bg-(--crumb-hover) hover:text-fg focus-visible:outline-2 focus-visible:outline-accent";
+const CRUMB = `-mr-[5px] ${CRUMB_LAST}`; // the current (last) crumb keeps its right padding
+/** The page's own name: a list page's last crumb (a board, a view, a person), and the Epics and Inbox headings. */
+export const PAGE_TITLE = "text-[15px] leading-[23px] font-semibold text-fg";
+const CURRENT_TITLE = "in-data-current:text-[15px] in-data-current:leading-[23px] in-data-current:font-semibold in-data-current:text-fg";
 const CRUMB_ICON = "mr-1.5 grid w-4 shrink-0 place-items-center";
 /** An issue crumb's icon: the issue's own type, the TypeDot its rows show (the user's choice: every issue crumb, the epic and parents
  *  too, wears its type). Icon-only crumbs drop the gap before the text. */
@@ -70,10 +72,9 @@ export function SidebarToggle() {
   );
 }
 
-// Linear's header row (linear.md: 44px, 0.5px frame border, 8px sides); the crumbs sit 10px further in. Both live here, once, so
-// the board, a view, an issue page and a document put the breadcrumb at the same spot (the user's report: the issue page's sat 6px
-// left of the board's).
-export const PAGE_HEADER = "flex h-11 shrink-0 items-center border-b-[0.5px] border-frame px-2";
+// The header row: 48px, no bottom line, content from 18px (8px, then 10px before the crumbs) to 16px before the end. Both live here,
+// once, so the board, a view, an issue page and a document put the breadcrumb at the same spot.
+export const PAGE_HEADER = "flex h-12 shrink-0 items-center pr-4 pl-2";
 export const CRUMB_BAR = "flex min-w-0 items-center pl-2.5 text-[13px] leading-[normal] font-medium text-fg-2";
 /** The header row of every page that leads with the breadcrumb (board, view, issue, document) and of the issue side panel. */
 export function PageHeader({ className = "", ref, children }: { className?: string; ref?: Ref<HTMLDivElement>; children: ReactNode }) {
@@ -148,7 +149,7 @@ function SpaceCrumb({ board }: { board: Board }) {
           <span aria-hidden="true" className={CRUMB_ICON}>
             <SpaceIcon id={board.id} name={board.name} />
           </span>
-          <span className="truncate">{board.name}</span>
+          <span className={`truncate ${CURRENT_TITLE}`}>{board.name}</span>
         </CrumbLink>
       </ContextMenu>
     </Crumb>
@@ -160,7 +161,7 @@ function PersonalCrumb({ board, label }: { board: Board; label: string }) {
   return (
     <Crumb id="personal" className="shrink-0 max-sm:[&:not([data-current])]:hidden">
       <CrumbLink to={allIssues(board)} aria-label={label} isDisabled={false} onPress={clearBoardTools} className={CRUMB}>
-        {label}
+        <span className={CURRENT_TITLE}>{label}</span>
       </CrumbLink>
     </Crumb>
   );
@@ -172,7 +173,7 @@ function ViewCrumb({ view }: { view: SavedView }) {
       <ViewContextMenu view={view}>
         <span aria-current="page" className="flex h-6 min-w-0 items-center">
           <span className={CRUMB_ICON}><SavedViewIcon view={view} /></span>
-          <h2 className="truncate font-medium">{view.name}</h2>
+          <h2 className={`truncate ${PAGE_TITLE}`}>{view.name}</h2>
         </span>
       </ViewContextMenu>
     </Crumb>

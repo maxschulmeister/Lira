@@ -3,13 +3,12 @@ import { Button } from "../components/button";
 import { EmptyState } from "../components/empty-state";
 import { FindField } from "../components/find-field";
 import { Icon } from "../components/icons";
-import { Text } from "../components/text";
 import { EpicCollection } from "../features/epics/epic-collection";
 import { EpicDisplayButton, EpicFilters } from "../features/epics/epic-controls";
 import { DEFAULT_EPIC_DISPLAY, epicDisplayKey, parseEpicDisplay } from "../features/epics/epic-display";
 import { epicRows, groupEpicRows, visibleEpicRows, type EpicFilter } from "../features/epics/epic-rows";
 import { shelveLocalDraft } from "../features/issue/composer-local-draft";
-import { PageHeader, SidebarToggle } from "../features/navigation/breadcrumbs";
+import { PAGE_TITLE, PageHeader, SidebarToggle } from "../features/navigation/breadcrumbs";
 import { focusNode, useCommand } from "../features/navigation/commands";
 import { useSurfaceActiveKey } from "../lib/focus-store";
 import { useFocusSurface } from "../components/focus-dom";
@@ -61,10 +60,10 @@ export function EpicsScreen() {
       <header className="shrink-0">
         <PageHeader className="gap-1">
           <SidebarToggle />
-          <Text as="h2" variant="smallPlus" color="base" className="px-2.5">Epics</Text>
+          <h2 className={`px-2.5 ${PAGE_TITLE}`}>Epics</h2>
           <NewEpicButton namespace={namespace} />
         </PageHeader>
-        <div className="flex min-h-10 items-center gap-2 border-b border-line px-4 py-1.5">
+        <div className="flex min-h-11 items-center gap-1 border-b border-frame pr-4 pl-2">
           <Button variant="tab" size="medium" aria-pressed={true} data-active="" className="shrink-0">
             All epics
           </Button>

@@ -9,10 +9,10 @@
     flex-direction: column;
     min-height: 0;
   }
-  /* `renderContentHeader`: Linear's empty page header, the 44px every page header takes (PAGE_HEADER). */
+  /* An empty page header, as tall as every page's (PAGE_HEADER). */
   .ui-not-found-header {
     flex: none;
-    height: 44px;
+    height: 48px;
   }
   /* `abi.container` (sx-5yr21d height 100%), grow 1, centred, 20px between image and text. */
   .ui-not-found-body {

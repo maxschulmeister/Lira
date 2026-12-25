@@ -263,8 +263,7 @@ export const Sidebar = memo(function Sidebar({ boards }: { boards: Board[] }) {
         aria-label="Main navigation"
         inert={collapsed && !peek && !open}
         // Below 768px the sidebar opens over the page from the Menu button or [, and closes after a pick.
-        // A collapsed sidebar floats over the page below the header, so the header's toggle stays reachable (Linear's floating
-        // panel `top`: r1 + mainPageMargin - 10 = 44 - hairline + 8 - 10).
+        // A collapsed sidebar floats over the page below the header, so the header's toggle stays reachable (.sidebar-panel).
         onClick={(e) => open && (e.target as Element).closest("button, a") && close()}
         // Linear wraps the sidebar's content in a contextual menu of the More rows and Customize sidebar (`Ffr`: `yPn()`); a row's
         // own menu stops the event first, and the Help trigger sits outside that content. A row's `in-data-menu-open` hover
@@ -275,7 +274,7 @@ export const Sidebar = memo(function Sidebar({ boards }: { boards: Board[] }) {
           setBackgroundMenu({ x: e.clientX, y: e.clientY });
         }}
         data-sidebar-peek={peek || undefined}
-        className={`sidebar-panel flex flex-col font-medium max-md:w-[244px] ${open ? "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:bg-panel max-md:shadow-lg" : "max-md:hidden"}`}
+        className={`sidebar-panel flex flex-col font-medium max-md:w-[244px] ${open ? "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:bg-app max-md:shadow-lg" : "max-md:hidden"}`}
       >
         {macTitleBar && !peek && <TitleBarRow />}
         <div className="sidebar-top">
@@ -628,7 +627,7 @@ export function StatusBar() {
   const hasNotice = !online || !!syncProblem || !!firstSync || !!writeError || storage.status === "error";
   const hidden = isProd && !hasNotice;
   return (
-    <footer className={hidden ? "sr-only" : "flex h-7 shrink-0 items-center gap-4 px-4 pb-2 text-[11px] whitespace-nowrap"}>
+    <footer className={hidden ? "sr-only" : "flex h-7 shrink-0 items-center gap-4 border-t border-frame px-4 text-[11px] whitespace-nowrap"}>
       {!online && (
         <button
           type="button"
@@ -871,13 +870,13 @@ function SprintSidebar({ board, lit }: { board: Board; lit: SprintRow | undefine
         {link("sprints", "sprints", "Sprints", "sprints", "min-w-0 flex-1", <Icon name="cycle" />)}
         {children.length > 0 && (
           <IconButton label={`${open ? "Collapse" : "Expand"} sprints`} variant="muted" size="small" aria-expanded={open}
-            className="-ml-7 mr-1" onClick={() => setOpen(!open)}>
+            className="-ml-7 mr-1 not-hover:bg-transparent!" onClick={() => setOpen(!open)}>
             <span className={`flex transition-transform ${open ? "rotate-90" : ""}`}><Icon name="chevron" /></span>
           </IconButton>
         )}
       </div>
       {open && children.length > 0 && (
-        <div className="relative ml-[15px] flex flex-col border-l border-line pl-1.5">
+        <div className="ml-[22px] flex flex-col">
           {children.map(([row, scope, label, shortcut]) => link(row, scope, label, shortcut, ""))}
         </div>
       )}
@@ -892,7 +891,7 @@ const SideItem = ({ children, ...props }: Omit<ComponentProps<"button">, "classN
   </button>
 );
 
-/** Linear's top-bar Search (`Q$n`): a round ghost button, pressed while search is open. Ours opens the search overlay, as / does. */
+/** The top bar's Search: a ghost button, pressed while search is open. Ours opens the search overlay, as / does. */
 function SearchButton() {
   const searching = useStore((s) => s.overlay === "search");
   return (
@@ -910,7 +909,7 @@ function SearchButton() {
 }
 
 /**
- * Linear's top-bar Create new issue (`K$n`): a round filled button. While C would bring a kept draft back it carries Linear's
+ * The top bar's Create new issue: a filled button. While C would bring a kept draft back it carries Linear's
  * draft dot and says "Resume editing" (`hasLocalDraft`; BJ-273).
  */
 export function NewIssueButton() {
@@ -955,14 +954,10 @@ function HelpButton() {
   );
 }
 
-// Linear's pill button: 28px, 0.5px ring drawn as a shadow, 12px/500.
-const PILL =
-  "flex h-7 shrink-0 items-center gap-1.5 rounded-full border-[0.5px] border-transparent px-2.5 text-[12px] font-medium";
-/** A team tab: the scope tabs (Active, Backlog, All issues) and saved tab views are the same pill.
+/** A view tab: the scope tabs (Active, Backlog, All issues) and saved tab views look the same.
  *  Not Tabs: these are Linear's header tab links (HeaderTabLinks), navigation pressed by aria-pressed, every one in the
  *  tab order and none selected while a view is open; Tabs is a roving tablist with exactly one selected tab. */
 function ViewTab({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
-  // Linear's header tab is `jv` variant tab, size medium, `active` on the current one (UEe.tab / WEe.tab): the shared Button.
   return (
     <Button variant="tab" size="medium" aria-pressed={on} data-active={on || undefined} onClick={onClick}>
       {children}
@@ -994,7 +989,6 @@ export const BoardHeader = memo(function BoardHeader() {
       <PageHeader className="relative justify-between">
         <div className="flex min-w-0 items-center pr-1 text-[13px] font-medium text-fg-2">
           <BoardBreadcrumbs board={board!} />
-          {/* Linear: star, then ⋯ — 28px round buttons, 14px glyphs, 4px apart; hover fills --crumb-hover and whitens the glyph. */}
           <FavoriteButton id={favoriteId} className="ml-2 shrink-0" />
           {activeView?.kind === "custom" && (
             <ViewMenu view={activeView}>
@@ -1013,12 +1007,11 @@ export const BoardHeader = memo(function BoardHeader() {
             <Icon name="search" />
           </IconButton>
           {planning && prefs.scope === "backlog" && <CreateSprint board={board} />}
-          <Button variant="muted" size="medium" icon={<Icon name="plus" />} onClick={() => beginCreateInView()}>
+          <Button variant="primary" size="medium" icon={<Icon name="plus" />} onClick={() => beginCreateInView()}>
             New issue
           </Button>
         </div>
-        {/* Linear's ContentViewHeaderInlineSearch: in the header's top row, absolute, 6px down, 8px in from the right (r2r's
-            minPaddingRight), 160px at most and over the buttons (z-index 10); it fades in and out (FindField.Presence). */}
+        {/* Linear's ContentViewHeaderInlineSearch: in the header's top row, absolute, at the row's right end, 160px at most and over the buttons (z-index 10); it fades in and out (FindField.Presence). */}
         <FindField.Presence open={finding}>
           <FindField
             id="find-in-view"
@@ -1030,7 +1023,7 @@ export const BoardHeader = memo(function BoardHeader() {
               set({ findInView: false });
               ui.send({ type: "query.set", query: "" });
             }}
-            className="absolute top-1.5 right-2 z-10 w-[160px]"
+            className="absolute top-2.5 right-4 z-10 w-[160px]"
           >
             <FindField.Clear />
           </FindField>
@@ -1038,7 +1031,7 @@ export const BoardHeader = memo(function BoardHeader() {
       </PageHeader>
       {/* Linear: custom views (and their editor) show only the breadcrumb, no team tabs. The editor floats this row's
           controls into its card, so a custom draft collapses the row. */}
-      <div className={`flex flex-wrap items-center gap-1 px-2 ${custom && draft ? "" : "min-h-[43.5px] py-1"}`}>
+      <div className={`flex flex-wrap items-center gap-1 border-frame pr-4 pl-2 ${custom && draft ? "" : "min-h-11 border-b pt-2 pb-[7px]"}`}>
         {/* Linear's My issues (and a user's issues) has Assigned / Created / Subscribed / Activity instead of team scopes. */}
         {personal && PERSON_TABS.map(([tab, name]) => (
           <ViewTab key={tab} on={personTab === tab} onClick={() => navigate({ personTab: tab, selected: null, panel: false })}>
@@ -1056,7 +1049,7 @@ export const BoardHeader = memo(function BoardHeader() {
         ))}
         {!custom && !personal && savedViews.filter(v => v.board === board!.id && v.kind === "tab").map(view => <ViewContextMenu key={view.id} view={view}><ViewTab on={activeView?.id === view.id || draft?.id === view.id} onClick={() => openSavedView(view)}>{view.name}</ViewTab></ViewContextMenu>)}
         {/* Linear swaps Add new view for the draft tab while a new tab view is being made. */}
-        {draft && !draft.id && draft.kind === "tab" ? <span aria-current="page" className={`${PILL} bg-tab-on text-fg-3 shadow-(--tab-on-shadow)`}><SavedViewIcon view={draft} />{draft.name.trim() || "New view"}<Icon name="pencil" size={12} /></span>
+        {draft && !draft.id && draft.kind === "tab" ? <span aria-current="page" className="flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-selected px-2.5 text-[13px] font-medium text-fg"><SavedViewIcon view={draft} />{draft.name.trim() || "New view"}<Icon name="pencil" size={12} /></span>
           : !custom && !draft && !personal && (
             <Button variant="muted" size="medium" icon={<Icon name="plus" />} onClick={() => openViewEditor(createViewDraft("tab"))}>
               Add new view
@@ -1068,7 +1061,7 @@ export const BoardHeader = memo(function BoardHeader() {
               role="status"
               aria-label="Syncing board issues"
               title="Loading remaining issues in the background — active issues are ready to use"
-              className="mr-1 inline-flex h-7 items-center gap-1.5 rounded-[5px] border border-line bg-panel/60 px-2 text-[11px] font-medium text-fg-3 tabular-nums"
+              className="mr-1 inline-flex h-7 items-center gap-1.5 px-2 text-[11px] font-medium text-fg-3 tabular-nums"
             >
               <GridLoader variant="hourglass" size="small" />
               <span>
