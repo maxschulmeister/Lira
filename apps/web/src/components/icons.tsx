@@ -1,3 +1,4 @@
+import type { Status } from "@lira/shared/issue-model";
 import { priorityRank } from "@lira/shared/priority";
 import type { PullRequest } from "@lira/shared/pull-requests";
 import type { ReactNode } from "react";
@@ -5,7 +6,8 @@ import { dueQualifier } from "../lib/due-date";
 /** A workflow state's icon: a ring that fills as the state moves on, then a tick or a cross. `tone` names its `--st-*` colour. */
 type Tone = "backlog" | "todo" | "progress" | "review" | "done" | "qa" | "hold" | "canceled";
 type Look = { tone: Tone; progress?: number; dashed?: true; done?: "check" | "x" };
-type Status = { name: string; category: string };
+/** What a status's icon and tint are drawn from. */
+export type StatusLook = Pick<Status, "name" | "category">;
 const LOOKS: [RegExp, Look][] = [
   [/backlog/i, { tone: "backlog", dashed: true }],
   [/archived|cancel|won't/i, { tone: "canceled", done: "x" }],
@@ -21,13 +23,13 @@ const BY_CATEGORY: Record<string, Look> = {
   done: { tone: "done", done: "check" },
 };
 /** Jira's statuses are free text, so a status is matched by its name, then by its category. */
-const lookOf = (status: Status): Look =>
+const lookOf = (status: StatusLook): Look =>
   LOOKS.find(([re]) => re.test(status.name))?.[1] ?? BY_CATEGORY[status.category] ?? BY_CATEGORY.new!;
 
 const DESIGNED_TINTS: ReadonlySet<Tone> = new Set(["todo", "progress", "review", "done"]);
 /** The fill and the text on it that a status's lozenge and list group header wear, matched as its icon is. The states without a
  *  designed tint mix one from their icon's colour. */
-export function statusTint(status: Status): { fill: string; text: string } {
+export function statusTint(status: StatusLook): { fill: string; text: string } {
   const { tone } = lookOf(status);
   return DESIGNED_TINTS.has(tone)
     ? { fill: `var(--st-${tone}-tint)`, text: `var(--st-${tone}-text)` }
@@ -37,7 +39,7 @@ const PIE = 12.189379495928398;
 const CHECK =
   "M10.951 4.24896C11.283 4.58091 11.283 5.11909 10.951 5.45104L5.95104 10.451C5.61909 10.783 5.0809 10.783 4.74896 10.451L2.74896 8.45104C2.41701 8.11909 2.41701 7.5809 2.74896 7.24896C3.0809 6.91701 3.61909 6.91701 3.95104 7.24896L5.35 8.64792L9.74896 4.24896C10.0809 3.91701 10.6191 3.91701 10.951 4.24896Z";
 
-export function StatusIcon({ status }: { status: Status }) {
+export function StatusIcon({ status }: { status: StatusLook }) {
   const l = lookOf(status);
   const c = `var(--st-${l.tone})`;
   return (

@@ -16,11 +16,9 @@ import { Button, IconButton } from "./button";
 import { Icon } from "./icons";
 import {
   DIALOG_SURFACE,
-  ElevationScope,
   MENU_FOCUS,
   MenuSurfaceContext,
   SIDE_PANEL_SURFACE,
-  useElevation,
   useInitialFocus,
 } from "./menu-surface";
 import { useFocusLayer } from "./focus-dom";
@@ -83,11 +81,10 @@ function DialogRoot({
   children: ReactNode;
 }) {
   const box = useRef<HTMLElement>(null);
-  const elevation = useElevation("dialog");
   const third = placement === "third";
   const boxProps = {
     "aria-label": label,
-    ...elevation.props,
+    "data-elevation": "",
     "data-surface": "dialog",
     className: `${placement === "side" ? SIDE_PANEL_SURFACE : placement === "settings" ? DIALOG_SURFACE : `${DIALOG_SURFACE} overflow-y-auto`} ui-modal-box`,
     style: placement === "side" ? undefined : { width: `min(${width}px, 100%)` },
@@ -96,7 +93,7 @@ function DialogRoot({
   if (useServerRender())
     return (
       <div role="dialog" {...boxProps}>
-        <DialogScope label={label} close={close} level={elevation.level}>
+        <DialogScope label={label} close={close}>
           {children}
         </DialogScope>
       </div>
@@ -116,7 +113,7 @@ function DialogRoot({
       <Modal data-backdrop className="ui-modal">
         {third && <div data-backdrop className="ui-modal-spacer-above" />}
         <AriaDialog ref={box} {...boxProps}>
-          <DialogContent box={box} label={label} close={close} level={elevation.level}>
+          <DialogContent box={box} label={label} close={close}>
             {children}
           </DialogContent>
         </AriaDialog>
@@ -135,13 +132,11 @@ function DialogContent({
   box,
   label,
   close,
-  level,
   children,
 }: {
   box: RefObject<HTMLElement | null>;
   label: string;
   close: () => void;
-  level: number;
   children: ReactNode;
 }) {
   useFocusLayer({ ref: box, kind: "dialog", close });
@@ -160,7 +155,7 @@ function DialogContent({
   }, [box]);
   return (
     <div className="contents" onKeyDown={(event) => dialogKey(event, close)}>
-      <DialogScope label={label} close={close} level={level}>
+      <DialogScope label={label} close={close}>
         {children}
       </DialogScope>
     </div>
@@ -181,16 +176,14 @@ export function dialogKey(
   }
 }
 
-/** What the dialog's content reads: its close (as a menu surface's, for menus inside) and its elevation. A render error in the
+/** What the dialog's content reads: its close (as a menu surface's, for menus inside). A render error in the
  *  content stays in the box (DialogError) and the page under it keeps working (ship bar blocker 3). */
-function DialogScope({ label, close, level, children }: { label: string; close: () => void; level: number; children: ReactNode }) {
+function DialogScope({ label, close, children }: { label: string; close: () => void; children: ReactNode }) {
   const context = useMemo(() => ({ close }), [close]);
   return (
     <MenuSurfaceContext value={context}>
       <DialogContext value={context}>
-        <ElevationScope level={level}>
-          <ErrorBoundary fallback={<DialogError label={label} />}>{children}</ErrorBoundary>
-        </ElevationScope>
+        <ErrorBoundary fallback={<DialogError label={label} />}>{children}</ErrorBoundary>
       </DialogContext>
     </MenuSurfaceContext>
   );

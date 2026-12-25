@@ -1,6 +1,5 @@
 import {
   createContext,
-  use,
   useEffectEvent,
   useLayoutEffect,
   useRef,
@@ -22,29 +21,8 @@ export { isFocusReturn };
 /** What a popup offers the menus inside it: closing it (every level at once), as a menu's Enter or a submenu's Escape does. */
 export const MenuSurfaceContext = createContext<{ close: () => void; dismiss?: () => void } | null>(null);
 
-/**
- * The elevation level of the surface around us (0 on the page). control-tokens.css gives every `[data-elevation]` the popup
- * surface's tokens. Context, not CSS nesting, because nested surfaces are often portalled out of their parent's DOM.
- */
-const Elevation = createContext(0);
-
-/**
- * The one elevation mechanism every popup surface goes through: spread `props` on the surface element and, when it
- * renders surfaces of its own, wrap them in `<ElevationScope level={level}>`. Every level paints the same surface; the
- * value only says what kind it is: a menu or popover, a Select's list one above what is around it (`raised`), or a dialog.
- */
-export function useElevation(variant: "surface" | "raised" | "dialog" = "surface") {
-  const outer = use(Elevation);
-  const level = variant === "raised" ? outer + 1 : Math.max(outer, 1);
-  return { level, props: { "data-elevation": variant === "dialog" ? "dialog" : level } };
-}
-
-/** Hands a surface's level to the surfaces opened from inside it. */
-export function ElevationScope({ level, children }: { level: number; children: ReactNode }) {
-  return <Elevation value={level}>{children}</Elevation>;
-}
-
-/** The shell every hand-built popup shares. Spread `useElevation().props` beside it. */
+/** The shell every hand-built popup shares. Put `data-elevation` beside it, so what is inside reads the popup surface's
+ *  tokens (control-tokens.css). */
 export const MENU_POPUP =
   "view-popup rounded-lg border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)]";
 
@@ -338,7 +316,6 @@ export function Popover({
     },
     placement,
   );
-  const elevation = useElevation();
   return (
     <MenuSurfaceContext value={{ close: release }}>
       <AriaPopover
@@ -350,7 +327,7 @@ export function Popover({
         ref={popup}
         data-popover
         {...placedProps(style, 40)}
-        {...elevation.props}
+        data-elevation
         // The box focus starts on (POPOVER_FOCUS) shows no ring: Tab moves to the first control, which does.
         className="max-w-[calc(100vw-24px)] overflow-y-auto outline-none [&_[role=dialog]]:outline-none"
       >
@@ -363,7 +340,7 @@ export function Popover({
           }}
         >
           <OverlayBoundary label={label} close={close}>
-            <ElevationScope level={elevation.level}>{children}</ElevationScope>
+            {children}
           </OverlayBoundary>
         </div>
       </AriaPopover>
@@ -448,7 +425,6 @@ export function MenuSurface({
   layerKind?: FocusLayer["kind"];
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const elevation = useElevation("surface");
   // The trigger the menu was opened beside is where a close hands focus back (a picker returns to its property row), even
   // when keyboard focus sat somewhere else, as a click on the page's text leaves it on <main>.
   const returnTrigger = useRef<HTMLElement | null>(anchor ?? (anchorId ? document.getElementById(anchorId) : null));
@@ -579,7 +555,7 @@ export function MenuSurface({
         shouldCloseOnInteractOutside={outsideOf}
         ref={ref}
         aria-label={label}
-        {...elevation.props}
+        data-elevation
         data-surface="menu"
         {...placedProps(style ?? initialCommandStyle, 50)}
         className={`${MENU_POPUP} overflow-y-auto ${fit ? "w-max min-w-[175px] scroll-py-6 max-w-[min(500px,calc(100vw-24px))]" : command ? "command-surface flex flex-col overflow-hidden" : "p-3"}`}
@@ -596,7 +572,7 @@ export function MenuSurface({
           <MenuSurfaceContext value={{ close: release, dismiss: close }}>
             {/* A render error closes this surface only, with a toast (OverlayBoundary); the page under it keeps working. */}
             <OverlayBoundary label={label} close={close}>
-              <ElevationScope level={elevation.level}>{children}</ElevationScope>
+              {children}
             </OverlayBoundary>
           </MenuSurfaceContext>
         </div>

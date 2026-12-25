@@ -1,5 +1,6 @@
 import { useState, type ComponentProps, type ComponentType, type MouseEvent, type ReactNode } from "react";
 import { Button } from "./button";
+import type { StatusLook } from "./icons";
 import { lozengeStyle } from "./status-lozenge";
 import { Text } from "./text";
 
@@ -59,7 +60,7 @@ export function PropertyPill<M extends { anchor?: HTMLElement | null; close?: ()
   current: string;
   icon?: ReactNode;
   /** The status the chip draws as its lozenge. */
-  lozenge?: Parameters<typeof lozengeStyle>[0];
+  lozenge?: StatusLook;
   /** The chip's text: the value, or with none set (undefined) the field's name, muted. */
   value: string | undefined;
 } & FieldMenuProps<M>) {

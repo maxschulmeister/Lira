@@ -1,11 +1,11 @@
 import type { ComponentProps } from "react";
 
-type Look = { variant?: "bordered" | "borderless" };
+type Look = { variant?: "borderless" };
 
 /** A label as a chip: a dot in the label's colour, then its name. Render `as="button"` when clicking it opens the labels picker. */
 function LabelChipRoot({
   as = "span",
-  variant = "bordered",
+  variant,
   className = "",
   ...props
 }: Look & { as?: "span" | "button" } & ComponentProps<"button">) {

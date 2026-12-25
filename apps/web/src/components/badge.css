@@ -60,6 +60,7 @@
   }
   /* The Created / Updated dates: borderless, no hover, disabled, transparent with no padding. */
   .ui-badge[data-variant="plain"] {
+    flex-shrink: 1;
     padding: 0;
     background-color: transparent;
   }
@@ -86,9 +87,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     transition: inherit;
-  }
-  .ui-badge[data-variant="plain"] {
-    flex-shrink: 1;
   }
   .ui-badge[data-variant="plain"] > .ui-badge-text {
     margin: 0;

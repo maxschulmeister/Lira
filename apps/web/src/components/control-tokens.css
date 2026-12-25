@@ -28,7 +28,6 @@
   --modal-overlay: rgb(30 32 35 / 0.3);
   --progress-track: #7f838a;
   --link: var(--accent-text);
-  --shadow-low: 0 0 #0000;
 
   --red-base: lch(58% 73 29);
   --red-base-hover: lch(53% 73 29);
@@ -54,8 +53,8 @@
 }
 
 /*
- * The popup surface. menu-surface.tsx's useElevation stamps every menu, popover and dialog with `data-elevation`, and each
- * control inside paints this surface's tokens, not the page's. Every level is the same surface; text, lines and states are
+ * The popup surface. Every menu, popover and dialog has `data-elevation`, and each control inside paints this
+ * surface's tokens, not the page's. Text, lines and states are
  * shared with the page (lines and states are alpha). `--panel` is repointed so that anything opaque inside a popup (a sticky
  * header, the cut-out in a status icon) matches it, and the tints that mix with it are mixed again.
  */

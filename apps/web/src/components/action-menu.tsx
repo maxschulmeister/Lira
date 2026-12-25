@@ -4,7 +4,7 @@ import { useAltKey } from "../lib/modifier-keys";
 import { Icon, type IconName } from "./icons";
 import type { Keys } from "./keycap";
 import { Menu, holdsMenuOpen } from "./menu";
-import { MenuSurface, MenuSurfaceContext, MENU_POPUP, useElevation } from "./menu-surface";
+import { MenuSurface, MenuSurfaceContext, MENU_POPUP } from "./menu-surface";
 import { NoMatchesFooter, splitByMatches } from "./no-matches";
 
 /** One action row (Linear's action). `divider` starts a new group, drawn as a separator above the entry while the menu is unfiltered. */
@@ -186,7 +186,6 @@ function Level({
   search?: "hidden";
   highlight?: "first";
 }) {
-  const elevation = useElevation();
   const [reveal, setReveal] = useState(false);
   const [query, setQuery] = useState("");
   // Linear lists a menu's actions as it opens. A row that appears while it is open (an edit adding "Restore mirrored Jira version")
@@ -215,7 +214,7 @@ function Level({
       start={highlight ? "first" : "opener"}
       // Opened by a key, a submenu starts on its current value (Linear's focusedIndex); a multi-select one on its first row.
       defaultValue={nested ? own.find((e) => e.selected)?.name : undefined}
-      {...(nested ? elevation.props : {})}
+      data-elevation={nested || undefined}
       className={nested ? `${MENU_POPUP} w-max min-w-[175px] max-w-[min(500px,calc(100vw-24px))]` : ""}
     >
       <Menu.Input

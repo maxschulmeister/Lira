@@ -50,7 +50,7 @@ import { useIssueHistoryState } from "../state/issue-history-query";
 import { ActivityGate, useActivityReveal } from "../features/issue/activity-loading";
 import { normalizeDocument } from "@lira/shared/document";
 import { imageCommentIds } from "../features/media/media-edits";
-import { DueIcon, Icon, PriorityIcon, StatusIcon, TypeDot, hue } from "../components/icons";
+import { DueIcon, Icon, PriorityIcon, StatusIcon, TypeDot, hue, type StatusLook } from "../components/icons";
 import { ME, get, useStore, isWatching, sprintBoardFor, statusOf } from "../state/store";
 import { issueURL, jiraIssueURL } from "../features/issue/issue-urls";
 import { LINEAR_RELATIONS, relationSections } from "@lira/shared/relations";
@@ -522,7 +522,7 @@ function PropertyPill({
   id: string;
   overlay?: PropertyOverlay;
   /** The status this pill draws as its lozenge. */
-  lozenge?: Parameters<typeof lozengeStyle>[0];
+  lozenge?: StatusLook;
   tip?: string;
   title?: string;
   state?: "empty" | "value";

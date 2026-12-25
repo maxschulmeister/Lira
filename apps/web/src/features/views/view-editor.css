@@ -110,17 +110,6 @@ header:has(.view-editor):has(.ui-filter-bar) > div:nth-child(2) > button:last-ch
   padding: 0 4px;
   border-bottom: 0.5px solid var(--line-2);
 }
-.view-icon-tabs button {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
-  color: var(--fg-3);
-  font-weight: 500;
-}
-.view-icon-tabs [aria-pressed="true"] {
-  background: var(--selected);
-  color: var(--fg);
-}
 .view-color-row {
   display: flex;
   align-items: center;

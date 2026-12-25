@@ -6,7 +6,7 @@ import { followLink } from "./editor-links";
 import { linkedIssueKey } from "../navigation/app-navigation";
 import { TextInput } from "../../components/field";
 import { Icon } from "../../components/icons";
-import { MENU_POPUP, useElevation, usePlacement } from "../../components/menu-surface";
+import { MENU_POPUP, usePlacement } from "../../components/menu-surface";
 import { Text } from "../../components/text";
 
 /**
@@ -32,7 +32,6 @@ export function LinkPopover({
   const popup = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null),
     done = useRef(false);
-  const elevation = useElevation();
   useEffect(() => {
     if (focus) input.current?.focus();
   }, [focus]);
@@ -74,7 +73,7 @@ export function LinkPopover({
       ref={popup}
       role="group"
       aria-label="Link"
-      {...elevation.props}
+      data-elevation
       className={`${MENU_POPUP} fixed z-50 flex w-[320px] flex-wrap items-center gap-1 p-1`}
       style={style}
       // The buttons act on the selection without taking focus from the field or the editor.

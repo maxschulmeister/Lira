@@ -4,7 +4,7 @@ import { sprintScope } from "@lira/shared/view-model";
 import {
   burnUp, daysLeft, percent, sprintCapacity, sprintRange, sprintStatus, sprintTotals, type BurnUp, type SprintTotals,
 } from "@lira/shared/sprint-model";
-import { GROUP_BAND, groupBand } from "../../components/group-band";
+import { GROUP_BAND, groupBand, LIST_GUTTER, ROW_SEPARATOR } from "../../components/group-band";
 import { Icon, ProgressRing } from "../../components/icons";
 import { LabelChip } from "../../components/label-chip";
 import { useStore } from "../../state/store";
@@ -186,7 +186,7 @@ function SprintRow({ board, sprint, issues, capacity, now }: {
   const load = capacity ? totals.scope / capacity : undefined;
   return (
     <div role="listitem" data-sprint-row={sprint.id}
-      className="group relative grid gap-3 rounded-md px-2 py-1.5 text-[13px] after:absolute after:inset-x-2 after:bottom-0 after:h-px after:bg-row-line last:after:hidden hover:bg-hover-tint">
+      className={`group relative grid gap-3 rounded-md px-2 py-1.5 text-[13px] ${ROW_SEPARATOR} hover:bg-hover-tint`}>
       <div className="flex min-w-0 items-center gap-3">
         <button type="button" data-sprint-open className="flex min-w-0 items-center gap-2 rounded-sm text-fg outline-none after:absolute after:inset-0 focus-visible:after:outline focus-visible:after:rounded-md focus-visible:after:outline-1 focus-visible:after:-outline-offset-1 focus-visible:after:outline-accent"
           onClick={() => openSprint(board.id, sprint)}>
@@ -225,7 +225,7 @@ export function SprintCatalog({ board, issues }: { board: Board; issues: Issue[]
   const now = useNow();
   const capacity = useMemo(() => sprintCapacity(board, issues), [board, issues]);
   return (
-    <div data-sprint-catalog className="ui-scroll-stable flex w-full flex-col content-start gap-4 overflow-auto pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-4 pl-2.5">
+    <div data-sprint-catalog className={`${LIST_GUTTER} flex w-full flex-col content-start gap-4 overflow-auto pb-4`}>
       <div className="-mb-4 flex h-11 shrink-0 items-center justify-end px-1.5"><CreateSprint board={board} /></div>
       {!board.sprints?.length && <p className="pt-4 pl-2 text-[13px] text-fg-3">No sprints yet.</p>}
       {SECTIONS.map(([state, label]) => {

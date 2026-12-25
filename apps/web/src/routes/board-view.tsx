@@ -79,7 +79,7 @@ import { Avatar } from "../components/avatar";
 import { compactDate, shortDate } from "../lib/due-date";
 import { Button, IconButton } from "../components/button";
 import { CountBadge } from "../components/count-badge";
-import { GROUP_BAND, groupBand } from "../components/group-band";
+import { GROUP_BAND, groupBand, LIST_GUTTER } from "../components/group-band";
 import { StatusLozenge } from "../components/status-lozenge";
 import { Text } from "../components/text";
 import { EntityIdentifier } from "../components/entity-identifier";
@@ -599,7 +599,7 @@ export const BoardView = memo(function BoardView({
         {!visible.length && !sprintBacklog && results}
         {d.layout === "list" ? (
           <>
-          <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className="ui-scroll-stable @container/list flex flex-1 flex-col gap-4 overflow-auto scroll-pt-[38px] scroll-pb-2 pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-2 pl-2.5 *:first:mt-3">
+          <div ref={boardScroller} data-scroll-restoration-id={`board-${board.id}`} className={`${LIST_GUTTER} @container/list flex flex-1 flex-col gap-4 overflow-auto scroll-pt-[38px] scroll-pb-2 pb-2 *:first:mt-3`}>
             {/* 10px at the sides (less the scrollbar's room), 12px above the first group (its margin: a sticky header would stop below
                 the scroller's own padding), 16px between groups. */}
             {show.map((c, ci) => {
@@ -986,11 +986,7 @@ function GroupHeading({
           <span title={collapseTip(collapsed)} className="flex">
             <Disclosure open={!collapsed} />
           </span>
-          <span className="flex min-w-0 items-center gap-1.5">
-            {bucket.status ? <StatusIcon status={bucket.status} /> : (display.columns === "milestone" || display.columns === "sprint") && <GroupIcon bucket={bucket} by={display.columns} />}
-            <span className="truncate">{bucket.name}</span>
-          </span>
-          <span>{count}</span>
+          <GroupTitle name={bucket.name} count={count} icon={bucket.status ? <StatusIcon status={bucket.status} /> : (display.columns === "milestone" || display.columns === "sprint") && <GroupIcon bucket={bucket} by={display.columns} />} />
           {milestone && <MilestoneSummaryText summary={milestone} />}
           {sprintMeta}
         </button>
@@ -1005,6 +1001,19 @@ function GroupHeading({
         </div>
       </GroupDrop>
     </ContextMenu>
+  );
+}
+
+/** A list group's icon, name and count, in its header and in the strip below the list. */
+function GroupTitle({ icon, name, count }: { icon: ReactNode; name: string; count: number }) {
+  return (
+    <>
+      <span className="flex min-w-0 items-center gap-1.5">
+        {icon}
+        <span className="truncate">{name}</span>
+      </span>
+      <span>{count}</span>
+    </>
   );
 }
 
@@ -1079,11 +1088,7 @@ const GroupsBelow = memo(function GroupsBelow({
             className="flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-md text-left"
           >
             <Disclosure open={false} />
-            <span className="flex min-w-0 items-center gap-1.5">
-              {group.status && <StatusIcon status={group.status} />}
-              <span className="truncate">{group.name}</span>
-            </span>
-            <span>{group.issues.length}</span>
+            <GroupTitle name={group.name} count={group.issues.length} icon={group.status && <StatusIcon status={group.status} />} />
           </button>
           <IconButton label={`New issue in ${group.name}`} variant="muted" size="small" onClick={() => actions.create(group.id)}>
             <Icon name="plus" />

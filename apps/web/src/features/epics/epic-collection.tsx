@@ -3,7 +3,7 @@ import { registerFocusable } from "../../components/focus-dom";
 import { Avatar } from "../../components/avatar";
 import { IconMenuButton } from "../../components/badge";
 import { EntityIdentifier } from "../../components/entity-identifier";
-import { GROUP_BAND, groupBand } from "../../components/group-band";
+import { GROUP_BAND, groupBand, LIST_GUTTER, ROW_SEPARATOR } from "../../components/group-band";
 import { DueIcon, Icon, PriorityIcon, ProgressRing, StatusIcon, TypeDot } from "../../components/icons";
 import { StatusLozenge } from "../../components/status-lozenge";
 import { SectionDisclosure } from "../../components/section-disclosure";
@@ -75,22 +75,25 @@ export function EpicCollection({
   if (board) {
     return (
       <div className="flex min-h-0 flex-1 overflow-auto pl-1.5" aria-label="Epics board" role="region">
-        {groups.map((group) => (
-          <section key={group.value} className="board-column flex w-[348px] shrink-0 flex-col" aria-label={group.label} data-epic-column={group.label}>
-            <h3 className="board-column-heading flex h-[46px] shrink-0 items-center gap-2 px-3 text-[13px] font-medium text-fg">
-              {statusOf(group) ? <StatusLozenge status={statusOf(group)!} name={group.label} /> : <span className="truncate">{group.label}</span>}
-              <span className="text-fg-3">{group.rows.length}</span>
-            </h3>
-            <div role="list" aria-label={group.label} className="flex min-h-0 flex-col gap-2 overflow-y-auto px-3 pt-1 pb-3">
-              {group.rows.map(item)}
-            </div>
-          </section>
-        ))}
+        {groups.map((group) => {
+          const status = statusOf(group);
+          return (
+            <section key={group.value} className="board-column flex w-[348px] shrink-0 flex-col" aria-label={group.label} data-epic-column={group.label}>
+              <h3 className="board-column-heading flex h-[46px] shrink-0 items-center gap-2 px-3 text-[13px] font-medium text-fg">
+                {status ? <StatusLozenge status={status} name={group.label} /> : <span className="truncate">{group.label}</span>}
+                <span className="text-fg-3">{group.rows.length}</span>
+              </h3>
+              <div role="list" aria-label={group.label} className="flex min-h-0 flex-col gap-2 overflow-y-auto px-3 pt-1 pb-3">
+                {group.rows.map(item)}
+              </div>
+            </section>
+          );
+        })}
       </div>
     );
   }
   return (
-    <div className="ui-scroll-stable flex-1 overflow-auto pr-[max(0px,calc(10px-var(--scrollbar-width)))] pb-2 pl-2.5">
+    <div className={`${LIST_GUTTER} flex-1 overflow-auto pb-2`}>
       <div
         role="group"
         aria-label="Epic columns"
@@ -116,17 +119,20 @@ export function EpicCollection({
         })}
       </div>
       <div role="list" aria-label="Epics" className="flex flex-col pt-0.5" style={{ minWidth }}>
-        {display.grouping === "none" ? groups.flatMap((group) => group.rows.map(item)) : groups.map((group) => (
-          <div role="group" key={group.value} data-epic-group={group.label} className="mt-2.5 [&+&]:mt-4">
-            <SectionDisclosure expanded={!collapsed.has(group.value)} onExpandedChange={() => toggleGroup(group.value)}>
-              <div className={`${GROUP_BAND} mb-0.5 gap-1 px-1 [&_button]:text-inherit`} style={groupBand(statusOf(group))}>
-                <SectionDisclosure.Trigger label={group.label} icon={statusOf(group) && <StatusIcon status={statusOf(group)!} />} />
-                <span>{group.rows.length}</span>
-              </div>
-              <SectionDisclosure.Panel>{group.rows.map(item)}</SectionDisclosure.Panel>
-            </SectionDisclosure>
-          </div>
-        ))}
+        {display.grouping === "none" ? groups.flatMap((group) => group.rows.map(item)) : groups.map((group) => {
+          const status = statusOf(group);
+          return (
+            <div role="group" key={group.value} data-epic-group={group.label} className="mt-2.5 [&+&]:mt-4">
+              <SectionDisclosure expanded={!collapsed.has(group.value)} onExpandedChange={() => toggleGroup(group.value)}>
+                <div className={`${GROUP_BAND} mb-0.5 gap-1 px-1 [&_button]:text-inherit`} style={groupBand(status)}>
+                  <SectionDisclosure.Trigger label={group.label} icon={status && <StatusIcon status={status} />} />
+                  <span>{group.rows.length}</span>
+                </div>
+                <SectionDisclosure.Panel>{group.rows.map(item)}</SectionDisclosure.Panel>
+              </SectionDisclosure>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -155,7 +161,7 @@ const EpicItem = memo(function EpicItem({
       onContextMenu={(event) => openOptions(event, key)}
       className={card
         ? "group relative flex shrink-0 flex-col gap-2.5 rounded-lg bg-card p-3 text-[13px] text-fg shadow-(--card-shadow) hover:bg-card-hover data-selected:bg-card data-selected:bg-[linear-gradient(var(--selected),var(--selected))]"
-        : `group relative ${LIST_GRID} min-h-9 rounded-md text-[13px] text-fg after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-px after:bg-row-line last:after:hidden hover:bg-hover-tint data-selected:bg-selected`}
+        : `group relative ${LIST_GRID} min-h-9 rounded-md text-[13px] text-fg ${ROW_SEPARATOR} hover:bg-hover-tint data-selected:bg-selected`}
       style={card ? undefined : { gridTemplateColumns }}
     >
       <EpicLink row={row} properties={properties} card={card} />

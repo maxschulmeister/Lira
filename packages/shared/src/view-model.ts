@@ -1324,7 +1324,10 @@ export function listSections(layout: ReturnType<typeof groupLayout>, prefs: Pref
   // The universe is in mirror order: sub-issues taken from it take the list's order, as the groups' own issues have. Every section
   // reads the same ones, so they are gathered once.
   const children = mode === "all" ? childrenOf(universe, universe) : undefined;
-  if (children) for (const group of children.values()) group.sort(issueComparator(board, d));
+  if (children) {
+    const compare = issueComparator(board, d);
+    for (const group of children.values()) group.sort(compare);
+  }
   return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, mode, prefs.closedParents, children)));
 }
 

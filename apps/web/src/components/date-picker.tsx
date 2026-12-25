@@ -5,7 +5,7 @@ import { Button } from "./button";
 import { loadable } from "../lib/loadable";
 import { lazyLoadable } from "../lib/lazy-loadable";
 import { Icon } from "./icons";
-import { MENU_POPUP, useElevation } from "./menu-surface";
+import { MENU_POPUP } from "./menu-surface";
 import { Text } from "./text";
 import { SELECT } from "./select";
 
@@ -52,7 +52,6 @@ export function DatePicker({
   firstDayOfWeek?: WeekStart;
 }) {
   const [open, setOpen] = useState(false);
-  const elevation = useElevation("raised");
   const name = value ? `${label}: ${pickerDate(value)}` : `${label}: ${placeholder}`;
   const pick = (next: string) => {
     onChange(next);
@@ -72,7 +71,7 @@ export function DatePicker({
         placement="bottom start"
         offset={SELECT.OFFSET}
         containerPadding={SELECT.EDGE}
-        {...elevation.props}
+        data-elevation
         data-surface="date-picker"
         className={`${MENU_POPUP} z-50 outline-none`}
       >

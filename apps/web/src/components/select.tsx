@@ -1,7 +1,7 @@
 import { Children, isValidElement, useId, type ReactNode } from "react";
 import { Button, ListBox, ListBoxItem, Popover, Select as AriaSelect } from "react-aria-components";
 import { Icon } from "./icons";
-import { MENU_POPUP, useElevation } from "./menu-surface";
+import { MENU_POPUP } from "./menu-surface";
 
 /**
  * Linear's Select `Xke` (exported as `my`/`hAe`, startup-root.CnUSfl4j.js), on Base UI's Select: a trigger showing the
@@ -92,7 +92,6 @@ function SelectRoot({
   children: ReactNode;
 }) {
   const nameId = useId();
-  const elevation = useElevation("raised");
   const chosen = optionsByValue(children).get(value);
   const name = `${label}: ${chosen?.children ?? placeholder ?? value}`;
   return (
@@ -123,12 +122,12 @@ function SelectRoot({
           <path d="M1.915.557a.667.667 0 0 0-.943.943l2.862 2.862a.942.942 0 0 0 1.333 0L8.028 1.5a.667.667 0 0 0-.943-.943L4.5 3.14 1.915.557Z" />
         </svg>
       </Button>
-      {/* `eAe`: one elevation above the surface it opened from, ringed (select.css). */}
+      {/* `eAe`, ringed (select.css). */}
       <Popover
         placement={align === "end" ? "bottom end" : "bottom start"}
         offset={SELECT.OFFSET}
         containerPadding={SELECT.EDGE}
-        {...elevation.props}
+        data-elevation
         data-surface="select"
         className={`${MENU_POPUP} z-50 flex w-max min-w-[175px] max-w-[min(500px,calc(100vw-24px))] flex-col overflow-hidden outline-none`}
       >

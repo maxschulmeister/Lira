@@ -53,15 +53,11 @@
   --color-card-hover: var(--card-hover);
   --color-card-fg-3: var(--card-fg-3);
   --color-chip-line: var(--chip-line);
-  --color-hidden-line: var(--hidden-line);
-  --color-tab: var(--tab);
-  --color-tab-on: var(--tab-on);
   --color-btn: var(--btn);
   --color-selected: var(--selected);
   --color-row-line: var(--row-line);
   --color-neutral-tint: var(--neutral-tint);
   --color-hover-tint: var(--hover-tint);
-  --color-accent-text: var(--accent-text);
 }
 
 :root {
@@ -79,8 +75,8 @@
   --fg-2: #3a3c3f;
   --fg-3: #61646a;
   --fg-4: #62676d;
-  --card-fg-2: #3a3c3f;
-  --card-fg-3: #61646a;
+  --card-fg-2: var(--fg-2);
+  --card-fg-3: var(--fg-3);
 
   /* Brand */
   --accent: #1868db;
@@ -102,7 +98,7 @@
   --line-2: rgb(30 32 35 / 0.14);
   --line-3: rgb(30 32 35 / 0.18);
   --frame: rgb(30 32 35 / 0.12);
-  --bg-border: rgb(30 32 35 / 0.12);
+  --bg-border: var(--frame);
   --card-line: rgb(30 32 35 / 0.12);
   --row-line: rgb(30 32 35 / 0.08);
   --chip-line: rgb(30 32 35 / 0.2);
@@ -113,8 +109,8 @@
 
   /* Sidebar */
   --sidebar-label: #4d5055;
-  --sidebar-title: #1e2023;
-  --sidebar-base: #1e2023;
+  --sidebar-title: var(--fg);
+  --sidebar-base: var(--fg);
   --sidebar-active: var(--selected);
   --sidebar-hover: var(--hover-tint);
   --sidebar-pressed: var(--selected);
@@ -125,9 +121,9 @@
   /* Controls and menus */
   --btn: #ffffff;
   --menu: #ffffff;
-  --menu-fg: #1e2023;
-  --menu-fg-3: #61646a;
-  --menu-placeholder: #62676d;
+  --menu-fg: var(--fg);
+  --menu-fg-3: var(--fg-3);
+  --menu-placeholder: var(--fg-4);
   --menu-sel: var(--selected);
   --menu-ring: rgb(30 32 35 / 0.12);
 
@@ -213,7 +209,6 @@
   --edit-save-line: var(--line-2);
   --key-line: var(--line-2);
   --hidden-line: var(--card-line);
-  --hidden-shadow: 0 0 #0000;
   --composer-focus-line: var(--line-3);
   --comment-fg: var(--fg-2);
   --reply-ph: var(--fg-4);
@@ -232,8 +227,6 @@
   --fg-2: #d7dade;
   --fg-3: #9b9ea4;
   --fg-4: #8f9299;
-  --card-fg-2: #d7dade;
-  --card-fg-3: #9b9ea4;
 
   --accent-text: #8fb4ff;
 
@@ -246,7 +239,6 @@
   --line-2: rgb(255 255 255 / 0.12);
   --line-3: rgb(255 255 255 / 0.16);
   --frame: rgb(255 255 255 / 0.1);
-  --bg-border: rgb(255 255 255 / 0.1);
   --card-line: rgb(255 255 255 / 0.08);
   --row-line: rgb(255 255 255 / 0.06);
   --chip-line: rgb(255 255 255 / 0.18);
@@ -254,17 +246,12 @@
   --card-shadow: inset 0 0 0 1px var(--card-line), 0 0.5px 1px 1px rgb(0 0 0 / 0.3);
 
   --sidebar-label: #9b9ea4;
-  --sidebar-title: #edeeef;
-  --sidebar-base: #edeeef;
   --sidebar-create: #1f1f21;
   --sidebar-create-hover: #1f2940;
   --sidebar-dot: #8f9299;
 
   --btn: #1f1f21;
   --menu: #1c1c1e;
-  --menu-fg: #edeeef;
-  --menu-fg-3: #9b9ea4;
-  --menu-placeholder: #8f9299;
   --menu-ring: rgb(255 255 255 / 0.14);
 
   --st-backlog: #b0b4b9;
@@ -2092,7 +2079,6 @@ li[data-done="true"] > .todo-content {
   border: var(--thin-pixel) solid var(--border-faint-thin);
   border-radius: 6px;
   background: var(--panel);
-  box-shadow: var(--shadow-low);
   user-select: none;
 }
 .file-media-row {
@@ -2373,7 +2359,6 @@ li[data-done="true"] > .todo-content {
 /* RAJ-65 composer: 83px with its 0.5px border + card shadow, 15px/24px text 16px in, 24px buttons 12px apart 14px from the bottom and 18px from the right. */
 .rich-editor[data-variant="comment"] {
   border: 0.5px solid var(--hidden-line);
-  box-shadow: var(--hidden-shadow);
 }
 .rich-editor[data-variant="comment"]:focus-within {
   border-color: var(--composer-focus-line);
@@ -2560,7 +2545,6 @@ li[data-done="true"] > .todo-content {
    The resting reply row is 46px under a 0.5px line: your avatar, "Leave a reply…", and 24px attach and send buttons 12px apart, 18px from the right. */
 .comment-thread {
   border: 0.5px solid var(--hidden-line);
-  box-shadow: var(--hidden-shadow);
 }
 .comment-message {
   padding: 16px 16px 17px;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Autocomplete, Header, Input, ListBox, ListBoxItem, ListBoxSection, SearchField } from "react-aria-components";
+import { Button } from "../../components/button";
 import { Icon, type IconName } from "../../components/icons";
 import { MenuSurface } from "../../components/menu-surface";
 import { NO_AUTOFILL } from "../../components/field";
@@ -109,9 +110,9 @@ export function ViewIconPicker({
       <div className="view-icon-picker">
         <div className="view-icon-tabs">
           {(["Icons", "Emojis"] as const).map((t) => (
-            <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>
+            <Button key={t} variant="tab" size="medium" aria-pressed={tab === t} onClick={() => setTab(t)}>
               {t}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="view-color-row">
