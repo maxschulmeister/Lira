@@ -1297,8 +1297,9 @@ export function layoutOrder(
   layout: ReturnType<typeof groupLayout>,
   prefs: Preferences,
   universe: Issue[],
+  board: Board,
   /** A list's rows per shown group and section (listSections), when the caller already built them. */
-  listed = listSections(layout, prefs, universe),
+  listed = listSections(layout, prefs, universe, board),
 ): Issue[][] {
   const d = prefs.display,
     collapsed = prefs.collapsed[d.columns] ?? [];
@@ -1317,9 +1318,11 @@ export function layoutOrder(
 }
 
 /** A list's rows per shown group and per section within it, nested sub-issues included: what it draws and J/K steps through. */
-export function listSections(layout: ReturnType<typeof groupLayout>, prefs: Preferences, universe: Issue[]) {
+export function listSections(layout: ReturnType<typeof groupLayout>, prefs: Preferences, universe: Issue[], board: Board) {
   const d = prefs.display;
-  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, d.subIssues ? d.nested : "none", prefs.closedParents)));
+  // The universe is in mirror order: sub-issues taken from it take the list's order, as the groups' own issues have.
+  const compare = d.nested === "all" ? issueComparator(board, d) : undefined;
+  return layout.sections.map((sections) => sections.map((r) => listRows(r.issues, universe, d.subIssues ? d.nested : "none", prefs.closedParents, compare)));
 }
 
 /** The store fields the active board's visible issues depend on. */
@@ -1369,7 +1372,7 @@ export function boardView(state: OrderState, me: string): BoardView | undefined 
     hidden = prefs.hidden[prefs.display.columns] ?? [],
     columns = boardColumns(visible, board, prefs, universe),
     shown = columns.filter((c) => !hidden.includes(c.id)),
-    order = layoutOrder(shown, groupLayout(shown, visible, board, prefs.display, universe), prefs, universe);
+    order = layoutOrder(shown, groupLayout(shown, visible, board, prefs.display, universe), prefs, universe, board);
   const view = { board, prefs, columns, order };
   // A view of older issues can never match again; dropping it keeps an old issues Map from staying alive.
   for (let n = recentViews.length - 1; n >= 0; n--) if (recentViews[n]!.inputs[0] !== state.issues) recentViews.splice(n, 1);
@@ -1453,6 +1456,7 @@ export function listRows(
   universe: Issue[],
   mode: Display["nested"],
   closed: readonly string[] = [],
+  compare?: Compare,
 ): ListRow[] {
   if (mode === "none") return items.map((issue) => ({ issue, depth: 0 }));
   // Nesting follows parent issues only: an epic's issues are its project's, so they never nest under it (parentOf).
@@ -1471,6 +1475,7 @@ export function listRows(
       children.set(parent, group);
     }
   }
+  if (compare) for (const group of children.values()) group.sort(compare);
   const keys = new Set(items.map((i) => i.key));
   const seen = new Set<string>();
   const rows: ListRow[] = [];

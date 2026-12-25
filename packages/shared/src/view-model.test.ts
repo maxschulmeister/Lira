@@ -261,6 +261,14 @@ describe("view selection", () => {
     const state = { boards: [board], issues: new Map(tree.map((i) => [i.key, i])), board: 1, preferences: { 1: p }, effectiveViewPreferences: null, savedViews: [], activeViewId: null, mine: false, query: "" };
     expect(visibleOrder(state, "me").flat().map((i) => i.key)).toEqual(["P-1", "P-4", "P-5"]);
   });
+  test("sub-issues shown from every group follow the list's ordering, so one that was dragged shows where it was dropped", () => {
+    const tree = [issue("P-1", { rank: "a" }), issue("P-2", { parent: "P-1", rank: "c", status: "done" }), issue("P-3", { parent: "P-1", rank: "b", status: "doing" })];
+    const p = defaultPreferences();
+    p.display.layout = "list";
+    p.display.nested = "all";
+    const state = { boards: [board], issues: new Map(tree.map((i) => [i.key, i])), board: 1, preferences: { 1: p }, effectiveViewPreferences: null, savedViews: [], activeViewId: null, mine: false, query: "" };
+    expect(visibleOrder(state, "me").flat().map((i) => i.key)).toEqual(["P-1", "P-3", "P-2"]);
+  });
   test("closing a parent hands the selection up only from a row under it", () => {
     const tree = [issue("P-1"), issue("P-2", { parent: "P-1" }), issue("P-3", { parent: "P-2" }), issue("P-4"), issue("P-5", { parent: "P-4" })];
     const rows = listRows(tree, tree, "matching").map((r) => ({ key: r.issue.key, depth: r.depth }));

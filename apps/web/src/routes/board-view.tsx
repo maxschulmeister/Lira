@@ -327,7 +327,7 @@ export const BoardView = memo(function BoardView({
     [groups, visible, board, d, universe],
   );
   // A list's rows, nested sub-issues included, built once for what it draws and for the prefetch order.
-  const listed = useMemo(() => listSections(layout, prefs, universe), [layout, prefs, universe]);
+  const listed = useMemo(() => listSections(layout, prefs, universe, board), [layout, prefs, universe, board]);
   // Stabilize column/lane metadata, cell key lists, and list sections by key identity so an in-place card update
   // (e.g. SSE delta changing summary/priority/PR status without changing count or order) re-renders ONLY that card,
   // never its column, heading, or sibling cards.
@@ -460,8 +460,8 @@ export const BoardView = memo(function BoardView({
     if (d.layout !== "list" && d.rows === "none" && d.columns !== "label" && d.columns !== "milestone") {
       return cellKeys[0]?.flat() ?? [];
     }
-    return layoutOrder(layout.show, layout, prefs, universe, listed).flat().map(issueKey);
-  }, [d.layout, d.rows, d.columns, cellKeys, layout, prefs, universe, listed]);
+    return layoutOrder(layout.show, layout, prefs, universe, board, listed).flat().map(issueKey);
+  }, [d.layout, d.rows, d.columns, cellKeys, layout, prefs, universe, board, listed]);
   useLayoutEffect(() => {
     if (!shown) return;
     finishKeyboardAction("status-move");
