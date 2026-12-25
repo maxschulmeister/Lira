@@ -171,6 +171,11 @@
   --tile-blue: #1868db;
   --tile-purple: #5f52be;
   --tile-teal: #02749f;
+  --type-subtask: #02749f; /* this line and the next four: derived, the closest label hue to each type's old colour */
+  --type-spike: #d0600a;
+  --type-design: #e5456d;
+  --type-initiative: #9a7b00;
+  --type-other: #61646a;
 
   /* Not in the design: derived from the tokens above, so most hold in both themes. */
   --app-scrollbar-bg: rgb(30 32 35 / 0.28);
@@ -501,7 +506,7 @@ body.loaded #loading {
   max-width: min(420px, calc(100vw - 24px));
   overflow: hidden auto;
   border: 0.5px solid var(--filter-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--menu);
   box-shadow: var(--menu-shadow);
 }
@@ -586,7 +591,7 @@ body.loaded #loading {
   position: absolute;
   inset: 0 6px;
   z-index: -1;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 /* The highlighted row is React Aria's virtual focus (an action menu opened by pointer starts with none: Linear's focusedIndex -1). */
 .menu-item[data-focused]::before,
@@ -696,7 +701,7 @@ body.loaded #loading {
   flex-shrink: 0;
   place-content: center;
   border: 1px solid var(--menu-check);
-  border-radius: 3px;
+  border-radius: 4px;
   opacity: 0;
 }
 .menu-item[data-focused] > .menu-checkbox,
@@ -1440,7 +1445,7 @@ ul[data-task-list] > li:hover > .todo-checkbox-container > .todo-drag-handle {
   height: 14px;
   box-sizing: border-box;
   border: 1px solid var(--fg-4);
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
   user-select: none;
   transition:
@@ -1627,7 +1632,7 @@ li[data-done="true"] > .todo-content {
   max-width: min(320px, calc(100vw - 16px));
   padding: 4.5px 6px;
   border: 1px solid var(--menu-line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--menu);
   box-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
   color: var(--fg-2);
@@ -2203,7 +2208,7 @@ li[data-done="true"] > .todo-content {
 }
 .issue-copy-toolbar button {
   border: 1px solid var(--line-2);
-  border-radius: 50%;
+  border-radius: 6px;
   background: var(--panel);
 }
 .issue-detail-grid {
@@ -2291,7 +2296,7 @@ li[data-done="true"] > .todo-content {
     max-width: 100%;
     margin-left: 0;
     border: 1px solid var(--line-2);
-    border-radius: 20px;
+    border-radius: 6px;
     padding-inline: 10px;
     height: 28px;
     font-size: 12px;
@@ -2518,7 +2523,7 @@ li[data-done="true"] > .todo-content {
   align-items: center;
   gap: 8px;
   padding: 0 10px 0 8px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 .resource-row:hover,
 .resource-row[data-open] {
@@ -2659,7 +2664,7 @@ li[data-done="true"] > .todo-content {
 /* Linear's inline-edit Save button: filled pill surface with a crisp visible thin outline. */
 .rich-editor[data-variant="edit"] .rich-editor-actions .rich-editor-submit {
   border: 0.5px solid var(--edit-save-line);
-  border-radius: 9999px;
+  border-radius: 6px;
   background: var(--send);
   color: var(--fg);
   box-shadow: none;
@@ -2668,7 +2673,7 @@ li[data-done="true"] > .todo-content {
   background: var(--card-hover);
 }
 .rich-editor[data-variant="edit"] .rich-editor-actions button[data-variant="link"] {
-  border-radius: 9999px;
+  border-radius: 6px;
   color: var(--fg-2);
 }
 /* Linear's expanded resolved thread "Collapse" header bar: 45px, subtly elevated surface with muted gray text/chevron. */
@@ -2795,7 +2800,7 @@ li[data-done="true"] > .todo-content {
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line-2);
-  border-radius: 9999px;
+  border-radius: 4px;
   background: var(--panel);
   padding: 0 8px;
   font-size: 13px;
@@ -2813,7 +2818,7 @@ li[data-done="true"] > .todo-content {
   margin-left: 1px;
   align-items: center;
   gap: 6px;
-  border-radius: 9999px;
+  border-radius: 6px;
   padding: 0 10px 0 6px;
   color: var(--fg-2);
 }
@@ -2882,7 +2887,7 @@ li[data-done="true"] > .todo-content {
   height: 28px;
   align-items: center;
   border: 0.5px solid var(--reaction-line);
-  border-radius: 9999px;
+  border-radius: 6px;
   background: var(--reaction);
   padding: 0 8px;
   font-size: 12px;
@@ -3002,7 +3007,7 @@ li[data-done="true"] > .todo-content {
   height: 22px;
   max-width: 100%;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--menu-sel);
   padding: 2px 6px;
   font-size: 12px;
@@ -3086,7 +3091,7 @@ li[data-done="true"] > .todo-content {
   height: 24px;
   flex-shrink: 0;
   align-items: center;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--menu-sel);
   padding: 0 8px;
   font-size: 12px;
@@ -3670,7 +3675,7 @@ pre.code-block .cb-ex-col button {
   .menu-list.ui-hide-scrollbars:not(.command-menu *)::before {
     top: -1px;
     margin-bottom: -24px;
-    border-radius: 14px 14px 0 0;
+    border-radius: 8px 8px 0 0;
     background-image: linear-gradient(to bottom, var(--menu), transparent);
     animation-name: scroll-affordance-in;
     animation-range: 0 24px;
@@ -3678,7 +3683,7 @@ pre.code-block .cb-ex-col button {
   .menu-list.ui-hide-scrollbars:not(.command-menu *)::after {
     bottom: -1px;
     margin-top: -24px;
-    border-radius: 0 0 14px 14px;
+    border-radius: 0 0 8px 8px;
     background-image: linear-gradient(to top, var(--menu), transparent);
     animation-name: scroll-affordance-out;
     animation-range: calc(100% - 24px) 100%;
@@ -3868,7 +3873,7 @@ pre.code-block .cb-ex-col button {
   min-width: 0;
   gap: 6px;
   padding: 0 9px 0 5px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 550;
   letter-spacing: -0.1px;
@@ -3895,7 +3900,7 @@ pre.code-block .cb-ex-col button {
   width: 28px;
   height: 28px;
   border: var(--thin-pixel) solid transparent;
-  border-radius: 9999px;
+  border-radius: 6px;
   color: var(--sidebar-base);
   transition-property: border, background-color, color, opacity;
   transition-duration: 0.15s;
@@ -4094,7 +4099,7 @@ body:has(.sidebar-panel .ui-sortable[data-dragging]) {
   align-items: center;
   height: 28px;
   padding: 0 2px 0 5px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 .sidebar-section-header:is(:hover, :has([data-menu-open="true"])) {
   background: var(--sidebar-hover);

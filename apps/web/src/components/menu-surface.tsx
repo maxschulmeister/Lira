@@ -46,21 +46,21 @@ export function ElevationScope({ level, children }: { level: number; children: R
 
 /** The shell every hand-built popup shares (Linear's menu surface). Spread `useElevation().props` beside it. */
 export const MENU_POPUP =
-  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)]";
+  "view-popup rounded-lg border-[length:var(--thin-pixel)] border-solid border-[var(--menu-ring)] bg-[var(--menu)] text-fg-2 shadow-[var(--menu-shadow)]";
 
-/** An elevated box: radius 12, a thinPixel bgBorderThin border and bgBase, read inside its own theme scope. */
+/** The popup surface with its hairline border; each kind adds its radius (menus and popovers 8, dialogs 12) and shadow. */
 const ELEVATED_BOX =
-  "view-popup rounded-xl border-[length:var(--thin-pixel)] border-solid border-[var(--border-thin)] bg-[var(--panel)] text-fg-2";
+  "view-popup border-[length:var(--thin-pixel)] border-solid border-[var(--border-thin)] bg-[var(--panel)] text-fg-2";
 
 /**
  * Linear's popover `Y` (ViewOptions.2m5-Tfth.js `Z.popover`): the elevated box with shadowMedium. The toolbar popovers
  * (Display options, Advanced filter) use it.
  */
-export const POPOVER_SURFACE = `${ELEVATED_BOX} shadow-[var(--menu-shadow)]`;
+export const POPOVER_SURFACE = `${ELEVATED_BOX} rounded-lg shadow-[var(--menu-shadow)]`;
 
 /** Linear's DialogPresenter box (`jY.content` with `Tu.bgBorder`): the elevated box with shadowHigh, a column with no padding
  *  of its own (each dialog's slots pad themselves; dialog.css). Dialog renders it. */
-export const DIALOG_SURFACE = `${ELEVATED_BOX} flex flex-col shadow-[var(--shadow-high)]`;
+export const DIALOG_SURFACE = `${ELEVATED_BOX} rounded-xl flex flex-col shadow-[var(--shadow-high)]`;
 
 /**
  * Linear's keyboard-shortcuts panel (HelpCenter.RUjT1v_p.js `vn.animatingContainer`), inside the same elevated theme (`se`

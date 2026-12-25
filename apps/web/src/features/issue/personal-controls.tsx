@@ -1528,7 +1528,7 @@ export function AddBoard() {
                         onClick={() => selectBoard(board)}
                         className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-left transition-colors hover:bg-hover-tint data-[active=true]:bg-selected ${busy ? "pointer-events-none opacity-60" : ""}`}
                       >
-                        <SpaceIcon name={board.name} size={20} />
+                        <SpaceIcon id={board.id} name={board.name} size={20} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-medium text-fg">
                             {board.name}

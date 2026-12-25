@@ -2,9 +2,8 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* Zke trigger: _y.base + lAe sizes. A controlSecondary field (hover controlSecondaryHover), radius 8, labelBase text
-     (labelMuted while showing the placeholder), its ring an ::after of bgBorderAlphaThin + shadowLow, bgBorderSolidAlphaThin
-     on hover. Default size: 30px, 13px text, padding 10 / 28, 1px block margin. */
+  /* A select looks like a secondary button: the button fill, a hairline (an ::after, so opening it moves nothing), radius 6.
+     Default size: 30px, 13px text, padding 10 / 28, 1px block margin. */
   .ui-select {
     position: relative;
     box-sizing: border-box;
@@ -16,7 +15,7 @@
     padding: 0 28px 0 10px;
     overflow: visible;
     border: var(--thin-pixel) solid transparent;
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--btn);
     background-clip: padding-box;
     box-shadow: none;
@@ -31,7 +30,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin), var(--frame-shadow);
+    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin);
     pointer-events: none;
     user-select: none;
     transition: box-shadow 0.15s;
@@ -41,7 +40,7 @@
     transition-duration: 0s;
   }
   .ui-select:is(:hover, :active):not(:disabled)::after {
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-alpha-thin), var(--frame-shadow);
+    box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-alpha-thin);
     transition-duration: 0s;
   }
   .ui-select[aria-expanded="true"] {
@@ -96,17 +95,14 @@
 }
 
 /* Unlayered, as the shared menu rows in index.css are, so these win over them. */
-/* gy's popup: a thinPixel bgBorderSolidThin ring over shadowMedium instead of the menu border, one elevation above
-   the surface it opened from (menu-surface.tsx). */
+/* The popup draws its hairline as a ring instead of the menu border. */
 [data-surface="select"] {
   border-color: transparent;
-  box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-thin), var(--menu-shadow);
+  box-shadow: 0 0 0 var(--thin-pixel) var(--menu-ring), var(--menu-shadow);
 }
-/* gy's listbox and items ($ke, dAe + fAe by the trigger's size): 400 labelBase, 0 35 0 12 padding; the highlight (the
-   focused row) is controlSecondaryHover inset 0 4px (radius 8); the chosen row's 16px check sits 8px from the right in
-   labelMuted. Rows are 32px at 13px by default, 44 large, 30 medium, 24 small and compact at 12px (live: a medium select's
-   rows in Linear's recurrence form are 30px; Display options' compact ones 24px). The row's name, icon and check reuse the
-   menu's label column (index.css). */
+/* The list: the focused row wears the menus' highlight, inset 4px; the chosen row's 16px check sits 8px from the right. Rows are
+   32px at 13px by default, 44 large, 30 medium, 24 small and compact at 12px. The row's name, icon and check reuse the menu's
+   label column (index.css). */
 .ui-select-list {
   --row: 32px;
   overflow-y: auto;
@@ -144,10 +140,10 @@
   position: absolute;
   inset: 0 4px;
   z-index: -1;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 .ui-select-option[data-focused]::before {
-  background: var(--control-secondary-hover);
+  background: var(--menu-sel);
 }
 .ui-select-option[data-focused] {
   color: var(--fg);

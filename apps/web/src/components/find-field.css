@@ -16,14 +16,11 @@
     animation: ui-find-out 0.15s ease-out forwards;
     pointer-events: none;
   }
-  /* Adi's search input at its default appearance (`R7.input` + `jdi.default`): 28px, 32px in for the glyph, 25px kept
-     for the trailing button, a medium weight and a labelMuted placeholder, over the surface it floats on
-     (inputBackground is the theme's bgBase). */
+  /* The search input: 28px, 32px in for the glyph, 25px kept for the trailing button, a medium weight and a muted placeholder. */
   .ui-find .ui-input {
     height: 28px;
     padding-right: 25px;
     padding-left: 32px;
-    background: var(--panel);
     font-weight: 500;
     transition: border-color 0.15s;
   }

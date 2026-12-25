@@ -806,7 +806,7 @@ function SpaceRow({ board, index }: { board: Board; index: number }) {
           inactive={!!sprintRow}
           {...spaceTip(board.name, index)}
         >
-          <SpaceIcon name={board.name} />
+          <SpaceIcon id={board.id} name={board.name} />
           <span className="truncate">{board.name}</span>
         </SidebarLink>
       </ContextMenu>

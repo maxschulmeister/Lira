@@ -2,29 +2,28 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* startup-root: QB/eV + c1t.rounded + l1t.rounded + f1t.rounded.
-     Parent header overrides height through If/Lf.subIssuesWidgetBadges. */
+  /* The issue page's sub-issue progress, drawn as the outlined card badge; the parent header's is 2px taller. */
   .sub-issue-progress-button {
     display: flex;
     align-items: center;
     flex-shrink: 0;
     min-width: auto;
     height: 24px;
-    padding: 0 8px;
-    border: var(--thin-pixel) solid var(--line-3);
-    border-radius: 48px;
-    background: var(--panel);
+    padding: 0 6px 0 4px;
+    border: 1px solid var(--chip-line);
+    border-radius: 4px;
+    background: transparent;
     color: var(--fg-3);
     font-size: 12px;
-    font-weight: 450;
+    font-weight: 400;
     line-height: normal;
     overflow: hidden;
     transition: border-color .15s, background-color .15s;
   }
   .sub-issue-progress-button[data-variant="header"] { height: 26px; }
   .sub-issue-progress-button:is(:hover, :active, [aria-expanded="true"]) {
-    border-color: var(--border-solid-thin);
-    background: var(--col);
+    border-color: var(--chip-line-hover);
+    background: var(--hover-tint);
   }
   .sub-issue-progress-icon {
     display: flex;
@@ -34,5 +33,5 @@
     width: 14px;
     height: 14px;
   }
-  .sub-issue-progress-count { margin: 0 1px 0 6px; white-space: nowrap; }
+  .sub-issue-progress-count { margin: 0 1px 0 4px; white-space: nowrap; }
 }

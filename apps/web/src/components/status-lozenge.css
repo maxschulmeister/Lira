@@ -1,0 +1,20 @@
+/* Tailwind's layer order, stated before this file's own layer: Bun's dev server may load this stylesheet first. */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .ui-lozenge {
+    display: inline-flex;
+    min-width: 0;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px 0 6px;
+    border-radius: 4px;
+    background: var(--lozenge-fill);
+    color: var(--lozenge-text);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}

@@ -21,7 +21,7 @@
     margin: 0 8px 8px;
     padding: 10px;
     border: 0.5px solid var(--filter-card-border);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--filter-card-bg);
     font-size: 12px;
   }
@@ -43,7 +43,7 @@
     max-width: 100%;
     height: 24px;
     border: 0.5px solid var(--chip-border);
-    border-radius: 8px;
+    border-radius: 6px;
     overflow: hidden;
     font-size: 12px;
     line-height: 18px;
@@ -64,7 +64,7 @@
     --icon-replacement-color: var(--fg-3);
   }
   .ui-filter-segment:first-child {
-    border-radius: 7.5px 0 0 7.5px;
+    border-radius: 5.5px 0 0 5.5px;
   }
   .ui-filter-segment:last-child {
     border-radius: 0 7.5px 7.5px 0;

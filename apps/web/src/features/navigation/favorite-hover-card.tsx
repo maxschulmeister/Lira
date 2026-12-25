@@ -62,7 +62,7 @@ export const favoriteCardAnchor = (kind: FavoriteCardKind) => (kind === "team" ?
 export function FavoriteIcon({ view, issue, board, document }: FavoriteThing) {
   if (view) return <SavedViewIcon view={view} />;
   if (document) return <DocumentGlyph resource={document.resource} />;
-  if (board) return <SpaceIcon name={board.name} size={14} />;
+  if (board) return <SpaceIcon id={board.id} name={board.name} size={14} />;
   if (!issue) return null;
   return (
     <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center" data-favorite-icon="type">
@@ -143,7 +143,7 @@ function ProjectCard({ epic: candidate }: { epic: Issue }) {
           </CardProperty>
         ) : null}
         {space ? (
-          <CardProperty icon={<SpaceIcon name={space.name} />} title="Space">
+          <CardProperty icon={<SpaceIcon id={space.id} name={space.name} />} title="Space">
             {space.name}
           </CardProperty>
         ) : null}
@@ -234,7 +234,7 @@ function TeamCard({ board }: { board: Board }) {
   return (
     <div className="flex w-[296px] flex-col gap-2.5" data-team-hover={board.id}>
       <div className="flex min-w-0 items-center gap-1.5 pt-1 pr-1.5 pl-1">
-        <SpaceIcon name={board.name} size={18} />
+        <SpaceIcon id={board.id} name={board.name} size={18} />
         <AppLink to={{ board: board.id, selected: null, panel: false }} className="max-w-[220px] truncate text-[13px] text-fg hover:underline">
           {board.name}
         </AppLink>

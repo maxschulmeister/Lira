@@ -39,7 +39,7 @@
       bottom: 16px;
     }
   }
-  /* The toast card as the "View created" toast measures it (view-editor.css): menu surface, radius 10, 13px/18px. */
+  /* The toast card: the popup surface, radius 8, 13px/18px. */
   .ui-toast {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -48,7 +48,7 @@
     row-gap: 4px;
     padding: 13px 16px 13px 14px;
     border: var(--thin-pixel) solid var(--menu-line);
-    border-radius: 10px;
+    border-radius: 8px;
     background: var(--menu);
     box-shadow: var(--menu-shadow);
     color: var(--fg);
@@ -72,8 +72,8 @@
   }
   .ui-toast-check {
     border-radius: 50%;
-    background: #4cb782;
-    color: #fff;
+    background: var(--st-done);
+    color: var(--menu);
   }
   .ui-toast:has(> .ui-toast-title > .ui-toast-icon)
     > :is(.ui-toast-description, .ui-toast-subject, .ui-toast-actions) {

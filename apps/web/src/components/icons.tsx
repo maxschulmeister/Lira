@@ -1,33 +1,45 @@
 import { priorityRank } from "@lira/shared/priority";
 import type { PullRequest } from "@lira/shared/pull-requests";
+import type { ReactNode } from "react";
 import { dueQualifier } from "../lib/due-date";
-/** Linear's workflow-state icon, copied from its DOM (linear.app board, 2026-11-06).
- *  Ring r=6; progress pie r=2 stroke 4, dash 12.19 shifted by (1 - progress); done fills r=3 and cuts a check. */
-type Look = { color: string; progress?: number; dashed?: true; done?: "check" | "x" };
+/** A workflow state's icon: a ring that fills as the state moves on, then a tick or a cross. `tone` names its `--st-*` colour. */
+type Tone = "backlog" | "todo" | "progress" | "review" | "done" | "qa" | "hold" | "canceled";
+type Look = { tone: Tone; progress?: number; dashed?: true; done?: "check" | "x" };
+type Status = { name: string; category: string };
 const LOOKS: [RegExp, Look][] = [
-  [/backlog/i, { color: "var(--st-backlog)", dashed: true }],
-  [/archived|cancel|won't/i, { color: "var(--st-canceled)", done: "x" }],
-  [/ready to deploy/i, { color: "var(--st-review)", done: "check" }],
-  [/progress|sre/i, { color: "var(--st-progress)", progress: 0.5 }],
-  [/review/i, { color: "var(--st-review)", progress: 0.75 }],
-  [/qa/i, { color: "var(--st-qa)", progress: 0.75 }],
-  [/hold|awaiting/i, { color: "var(--st-hold)", progress: 0.25 }],
+  [/backlog/i, { tone: "backlog", dashed: true }],
+  [/archived|cancel|won't/i, { tone: "canceled", done: "x" }],
+  [/ready to deploy/i, { tone: "review", done: "check" }],
+  [/progress|sre/i, { tone: "progress", progress: 0.5 }],
+  [/review/i, { tone: "review", progress: 0.75 }],
+  [/qa/i, { tone: "qa", progress: 0.75 }],
+  [/hold|awaiting/i, { tone: "hold", progress: 0.25 }],
 ];
 const BY_CATEGORY: Record<string, Look> = {
-  new: { color: "var(--st-todo)" },
-  indeterminate: { color: "var(--st-progress)", progress: 0.5 },
-  done: { color: "var(--st-done)", done: "check" },
+  new: { tone: "todo" },
+  indeterminate: { tone: "progress", progress: 0.5 },
+  done: { tone: "done", done: "check" },
 };
+/** Jira's statuses are free text, so a status is matched by its name, then by its category. */
+const lookOf = (status: Status): Look =>
+  LOOKS.find(([re]) => re.test(status.name))?.[1] ?? BY_CATEGORY[status.category] ?? BY_CATEGORY.new!;
+
+const DESIGNED_TINTS: ReadonlySet<Tone> = new Set(["todo", "progress", "review", "done"]);
+/** The fill and the text on it that a status's lozenge and list group header wear, matched as its icon is. The states without a
+ *  designed tint mix one from their icon's colour. */
+export function statusTint(status: Status): { fill: string; text: string } {
+  const { tone } = lookOf(status);
+  return DESIGNED_TINTS.has(tone)
+    ? { fill: `var(--st-${tone}-tint)`, text: `var(--st-${tone}-text)` }
+    : { fill: `color-mix(in srgb, var(--st-${tone}) 16%, transparent)`, text: "var(--fg)" };
+}
 const PIE = 12.189379495928398;
 const CHECK =
   "M10.951 4.24896C11.283 4.58091 11.283 5.11909 10.951 5.45104L5.95104 10.451C5.61909 10.783 5.0809 10.783 4.74896 10.451L2.74896 8.45104C2.41701 8.11909 2.41701 7.5809 2.74896 7.24896C3.0809 6.91701 3.61909 6.91701 3.95104 7.24896L5.35 8.64792L9.74896 4.24896C10.0809 3.91701 10.6191 3.91701 10.951 4.24896Z";
 
-export function StatusIcon({ status }: { status: { name: string; category: string } }) {
-  const l =
-    LOOKS.find(([re]) => re.test(status.name))?.[1] ??
-    BY_CATEGORY[status.category] ??
-    BY_CATEGORY.new!;
-  const c = l.color;
+export function StatusIcon({ status }: { status: Status }) {
+  const l = lookOf(status);
+  const c = `var(--st-${l.tone})`;
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="shrink-0">
       <circle
@@ -77,80 +89,64 @@ export function StatusIcon({ status }: { status: { name: string; category: strin
   );
 }
 
-/** Linear's priority icons (16px, copied from its DOM); Jira's priority names collapse into its 5 levels. */
+const PRIORITY_LOOKS = [
+  { color: "var(--label-red)", d: "M2.5 7L7 3L11.5 7M2.5 11.5L7 7.5L11.5 11.5" },
+  { color: "var(--label-red)", d: "M2.5 9L7 5L11.5 9" },
+  { color: "var(--label-orange)", d: "M2.5 5H11.5M2.5 9H11.5" },
+  { color: "var(--label-blue)", d: "M2.5 5L7 9L11.5 5" },
+];
+/** Jira's priority chevrons: two up for urgent, one up for high, a level pair for medium, one down for low, three dashes for none.
+ *  Jira's priority names collapse into these five levels. */
 export function PriorityIcon({ name }: { name?: string }) {
   const rank = priorityRank(name);
-  if (rank === 0)
+  // Trivial sorts below Low but draws as it.
+  const look = PRIORITY_LOOKS[rank === 4 && /trivial/i.test(name ?? "") ? 3 : rank];
+  if (!look)
     return (
-      <svg width="14" height="14" viewBox="0 0 16 16" className="shrink-0">
-        <rect x="1" y="1" width="14" height="14" rx="3" fill="#f2994a" />
-        <path
-          d="M8 4.5v4.5M8 11.2v.3"
-          stroke="var(--panel)"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="shrink-0">
+        {[1.5, 6.5, 11.5].map((x) => (
+          <rect key={x} x={x} y="7.25" width="3" height="1.5" rx="0.5" opacity="0.9" />
+        ))}
       </svg>
     );
-  // Jira's Trivial draws the same bar as Low even though it sorts below Low.
-  const level = rank === 4 && /trivial/i.test(name ?? "") ? 1 : 4 - rank;
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="shrink-0">
-      {level === 0
-        ? [1.5, 6.5, 11.5].map((x) => (
-            <rect key={x} x={x} y="7.25" width="3" height="1.5" rx="0.5" opacity="0.9" />
-          ))
-        : [
-            [1.5, 8, 6],
-            [6.5, 5, 9],
-            [11.5, 2, 12],
-          ].map(([x, y, h], i) => (
-            <rect
-              key={x}
-              x={x}
-              y={y}
-              width="3"
-              height={h}
-              rx="1"
-              fillOpacity={i < level ? 1 : 0.4}
-            />
-          ))}
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={look.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <path d={look.d} />
     </svg>
   );
 }
 
-const TYPE_COLOR: Record<string, string> = {
-  Bug: "#eb5757",
-  Story: "#4cb782",
-  Task: "#4ea7fc",
-  Epic: "#bb87fc",
-  "Sub-task": "#26b5ce",
-  Subtask: "#26b5ce",
-  Spike: "#f2994a",
-  Design: "#e88fcf",
-  Initiative: "#f2c94c",
+const TASK_GLYPH = <path d="M5 5.25H11M5 8H11M5 10.75H8.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />;
+/** Each issue type's tile colour, which white reaches 3:1 on in both themes. A type without a glyph of its own draws Task's. */
+const TYPE_LOOKS: Record<string, { color: string; glyph?: ReactNode }> = {
+  Task: { color: "var(--type-task)" },
+  Epic: { color: "var(--type-epic)", glyph: <path d="M9.2 2.8L4.4 8.9H7.5L6.8 13.2L11.6 7.1H8.5Z" fill="#fff" /> },
+  Story: { color: "var(--type-story)", glyph: <path d="M5 4H11V12.4L8 9.9L5 12.4Z" fill="#fff" /> },
+  Bug: { color: "var(--type-bug)", glyph: <circle cx="8" cy="8" r="3.2" fill="#fff" /> },
+  "Sub-task": { color: "var(--type-subtask)" },
+  Subtask: { color: "var(--type-subtask)" },
+  Spike: { color: "var(--type-spike)" },
+  Design: { color: "var(--type-design)" },
+  Initiative: { color: "var(--type-initiative)" },
 };
-export const TypeDot = ({ type }: { type?: string }) => (
-  <span
-    title={type}
-    className="size-2 shrink-0 rounded-[2px]"
-    style={{ background: TYPE_COLOR[type ?? ""] ?? "var(--fg-4)" }}
-  />
-);
+/** An issue type's tile. On a card it is the only place that names the type, so it always has its `title`. */
+export const TypeDot = ({ type, size = 16 }: { type?: string; size?: number }) => {
+  const look = TYPE_LOOKS[type ?? ""];
+  return (
+    <span title={type} className="flex shrink-0">
+      <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect width="16" height="16" rx="3" fill={look?.color ?? "var(--type-other)"} />
+        {look?.glyph ?? TASK_GLYPH}
+      </svg>
+    </span>
+  );
+};
 
-const LABEL_COLORS = [
-  "#eb5757",
-  "#f2994a",
-  "#f2c94c",
-  "#4cb782",
-  "#26b5ce",
-  "#4ea7fc",
-  "#bb87fc",
-  "#e88fcf",
-];
+const LABEL_COLORS = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"].map((name) => `var(--label-${name})`);
+/** A label's colour, one of the `--label-*` tokens by a hash of its name, so a label keeps its hue everywhere. */
 export const hue = (s: string) =>
   LABEL_COLORS[[...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % LABEL_COLORS.length]!;
-/** A label's colour as Linear's 9px dot, in a badge's 14px icon box. */
+/** A label's colour as a 9px dot, in a badge's 14px icon box. */
 export const LabelDot = ({ name }: { name: string }) => (
   <span aria-hidden className="size-[9px] shrink-0 rounded-full" style={{ background: hue(name) }} />
 );
@@ -354,12 +350,12 @@ export const Icon = ({ name, size = 14 }: { name: IconName; size?: number }) =>
     </svg>
   );
 
-/** Linear's due date icon (`sA` + `Ilt`): orangeBase when due within a week, redBase on the day and after it (with the
- *  overdue glyph), the plain calendar otherwise. */
+/** The due date icon: orange when due within a week, red on the day and after it (with the overdue glyph), the plain calendar
+ *  otherwise. */
 export function DueIcon({ due, resolved, now }: { due: string | null | undefined; resolved?: string | null; now?: Date }) {
   // oxlint-disable-next-line react/purity -- today is read at render, like the relative due label beside it.
   const qualifier = dueQualifier(due, now ?? new Date(), resolved);
-  const color = { dueSoon: "var(--orange-base)", dueToday: "var(--red-base)", overdue: "var(--red-base)" }[
+  const color = { dueSoon: "var(--label-orange)", dueToday: "var(--label-red)", overdue: "var(--label-red)" }[
     qualifier as string
   ];
   return (
@@ -369,7 +365,7 @@ export function DueIcon({ due, resolved, now }: { due: string | null | undefined
   );
 }
 
-/** Linear's relation glyphs (RAJ-52 Activity): related in the dim text colour, blocked and blocking in lch(80% 80 29). */
+/** Linear's relation glyphs (RAJ-52 Activity): related in the dim text colour, blocked and blocking in red. */
 const RELATION_PATHS = {
   related:
     "m8.88 7 1.641.523c.974.31 2.022.302 2.991-.023l.833-.28a.5.5 0 0 1 .66.475v3.946a.5.5 0 0 1-.34.474l-1.138.385a4.77 4.77 0 0 1-2.964.03l-1.059-.333v2.053a.75.75 0 0 1-1.493.102l-.007-.102v-6.5a.75.75 0 0 1 .876-.74V7ZM4.75 1h6a3.75 3.75 0 0 1 3.745 3.55l.005.2v.496a.75.75 0 0 1-1.493.101L13 5.246V4.75a2.25 2.25 0 0 0-2.096-2.245L10.75 2.5h-6a2.25 2.25 0 0 0-2.245 2.096L2.5 4.75v6.22a2.25 2.25 0 0 0 2.096 2.245l.154.005h1.306a.75.75 0 0 1 .102 1.494l-.102.006H4.75a3.75 3.75 0 0 1-3.745-3.55L1 10.97V4.75a3.75 3.75 0 0 1 3.55-3.745L4.75 1h6-6Z",
@@ -389,7 +385,7 @@ export function RelationIcon({ kind }: { kind: string }) {
       aria-hidden="true"
       fillRule="evenodd"
       clipRule="evenodd"
-      fill={kind === "blocked" || kind === "blocking" ? "lch(80% 80 29)" : "currentColor"}
+      fill={kind === "blocked" || kind === "blocking" ? "var(--label-red)" : "currentColor"}
     >
       <path d={d} />
     </svg>

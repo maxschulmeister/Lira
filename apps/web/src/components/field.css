@@ -2,21 +2,20 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* ry / oy / Fke: Linear's text input, 32px with 6px 12px padding and an 8px radius. */
+  /* The text input: 32px, a solid 3:1 border and radius 6. Focus draws over the border, so nothing moves. */
   .ui-input {
     box-sizing: border-box;
     width: 100%;
     height: 32px;
-    padding: 6px 12px;
-    border: var(--thin-pixel) solid var(--border-solid-thin);
-    border-radius: 8px;
-    /* inputBackground is the current theme's bgBase, which is the surface the input sits on (page or menu), so transparent. */
-    background: transparent;
+    padding: 6px 11px;
+    border: 1px solid var(--border-solid-thin);
+    border-radius: 6px;
+    background: var(--btn);
     color: var(--fg);
     font: inherit;
     font-size: 13px;
     font-feature-settings: "calt" 0;
-    outline-offset: -1px;
+    outline-offset: -2px;
     appearance: none;
     transition: border 0.15s;
   }
@@ -26,13 +25,12 @@
   .ui-input:disabled {
     color: var(--fg-3);
   }
-  /* oy.inputBorderHover + borderHoverColor(highlightVariant(bgBorderSolid)) */
   .ui-input:is(:hover, :active):not(:disabled) {
     border-color: var(--border-solid-highlight);
     transition-duration: 0s;
   }
   .ui-input:focus-visible {
-    outline: 1px solid var(--accent);
+    outline: 2px solid var(--accent);
   }
   .ui-input[data-size="small"] {
     height: 26px;
@@ -45,7 +43,6 @@
   .ui-input:is([data-size="large"], [data-size="xlarge"]) {
     height: 44px;
     padding: 12px;
-    border-radius: 10px;
   }
   .ui-input[data-size="xlarge"] {
     height: 48px;
@@ -70,9 +67,6 @@
   }
   .ui-autosize > .ui-input:is([data-size="small"], [data-size="medium"]) {
     line-height: 1.4;
-  }
-  .ui-autosize > .ui-input:is([data-size="large"], [data-size="xlarge"]) {
-    border-radius: 6px;
   }
   /* Title appearance: Linear's 24px/32px heading, shared by issue and document titles. */
   .ui-autosize[data-appearance="heading"] > .ui-input {

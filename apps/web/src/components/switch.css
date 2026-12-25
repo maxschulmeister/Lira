@@ -2,10 +2,8 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* _w.toggleBase + A0e.normal: a 30x20 pill (radius 72), the knob an ::after pinned by left/right so hovering widens
-     it toward the free side (k0e.hover: the far inset 13 → 11). Track: mix(bgBase, labelBase, .4) at rest, .5 hovered,
-     controlPrimary / controlPrimaryHover when checked; knob controlPrimaryLabel. `Em.mixCss` mixes in linear sRGB
-     (xyz), which is what live Linear paints (dark 48.247 / 56.807, light 82.484); an lch mix lands lighter. */
+  /* A 30x20 pill, the knob an ::after pinned by left/right so hovering widens it toward the free side (the far inset
+     13 → 11). Off, the track has the same 3:1 contrast as an empty checkbox's border. */
   /* The root (.ui-switch) is React Aria's <label>, laid out by its caller as a row; the pill is .ui-switch-indicator. */
   .ui-switch-indicator {
     --knob: 14px;
@@ -13,8 +11,8 @@
     --near: 3px;
     --far: 13px;
     --far-hover: 11px;
-    --track: color-mix(in srgb-linear, var(--fg-2) 40%, var(--panel));
-    --track-hover: color-mix(in srgb-linear, var(--fg-2) 50%, var(--panel));
+    --track: var(--border-solid-thin);
+    --track-hover: var(--fg-3);
     --left: var(--near);
     --right: var(--far);
     /* The knob's leading edge moves first, the trailing one 50ms later: it stretches, then settles. */
@@ -87,13 +85,5 @@
     --far-hover: 9px;
     width: 22px;
     height: 14px;
-  }
-}
-
-@layer components {
-  /* gw: the track mixes .2 / .3 of labelBase in dark. */
-  :where([data-theme="dark"]) .ui-switch-indicator {
-    --track: color-mix(in srgb-linear, var(--fg-2) 20%, var(--panel));
-    --track-hover: color-mix(in srgb-linear, var(--fg-2) 30%, var(--panel));
   }
 }

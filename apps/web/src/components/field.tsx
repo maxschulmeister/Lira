@@ -18,8 +18,7 @@ import {
 export const FIELD = {
   HEIGHT: { small: 26, medium: 28, normal: 32, large: 44, xlarge: 48 },
   PADDING: [6, 12],
-  BORDER_RADIUS: 8,
-  LARGE_BORDER_RADIUS: 10,
+  BORDER_RADIUS: 6,
   FONT_SIZE: 13,
   AUTOSIZE_LINES: { MIN: 3, MAX: 30 },
 } as const;

@@ -2,23 +2,19 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* ISn / iJ (LabelsBadges.DpwfhH1r.js): the bordered label pill in an issue's sidebar. */
+  /* An issue's label in its fields and properties: a 24px neutral chip, as a card's labels but in 12px/500. */
   .ui-label-chip {
     position: relative;
     display: inline-flex;
     align-items: center;
     max-width: 100%;
-    height: 25px;
-    padding: 0 8px;
-    border: 1px solid var(--line-2);
-    border-radius: 30px;
-    background: var(--panel);
+    height: 24px;
+    padding: 0 8px 0 6px;
+    border-radius: 4px;
+    background: var(--neutral-tint);
   }
-  .ui-label-chip:is(button):is(:hover, :active) {
-    background: var(--tab-on);
-  }
-  .ui-label-chip:is([aria-expanded="true"], [data-menu-open="true"]) {
-    background: var(--crumb-hover);
+  .ui-label-chip:is(button):is(:hover, :active, [aria-expanded="true"], [data-menu-open="true"]) {
+    background: var(--chip-hover);
   }
   .ui-label-chip:disabled {
     opacity: 0.6;
@@ -40,7 +36,7 @@
     margin-left: 6px;
     overflow: hidden;
     color: var(--fg-2);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -48,11 +44,10 @@
   .ui-label-chip:is(button):hover .ui-label-chip-text {
     color: var(--fg);
   }
-  /* Borderless: the text drops to Text "mini" in labelMuted. */
+  /* Borderless: no box, and the text a step quieter. */
   .ui-label-chip[data-variant="borderless"] {
     height: auto;
     padding: 0;
-    border: 0;
     background: transparent;
   }
   .ui-label-chip[data-variant="borderless"] .ui-label-chip-text {

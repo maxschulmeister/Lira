@@ -2,9 +2,8 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* Linear's badge `QB` (startup-root.CnUSfl4j.js, styles `eV`, `c1t`, `l1t`/`u1t`, `s1t`, `f1t`):
-     the one pill for every property on a board card or list row. 24px, radius 48, thinPixel bgBorderSolid border on bgBase,
-     8px sides with text and 4.5px around a lone icon, 112px wide at most (224px from a 1400px window). */
+  /* The one chip for every property on a board card or list row: 24px, radius 4, a neutral fill and no border; only sub-issue
+     progress is `outlined`. 112px wide at most (224px from a 1400px window). */
   .ui-badge {
     position: relative;
     z-index: 0;
@@ -15,26 +14,29 @@
     min-width: auto;
     max-width: 112px;
     height: 24px;
-    padding: 0 4.5px;
+    padding: 0 5px;
     overflow: hidden;
-    border: var(--thin-pixel) solid var(--chip-line);
-    border-radius: 48px;
-    background-color: var(--card);
+    border: 0 solid var(--chip-line);
+    border-radius: 4px;
+    background-color: var(--neutral-tint);
     color: var(--card-fg-3);
     transition-property: border-color, color, background-color;
     transition-duration: 0.15s;
   }
   .ui-badge:has(> .ui-badge-text) {
-    padding: 0 8px;
+    padding: 0 6px 0 4px;
+  }
+  .ui-badge[data-variant="outlined"] {
+    border-width: 1px;
+    background-color: transparent;
   }
   @media (min-width: 1400px) {
     .ui-badge {
       max-width: 224px;
     }
   }
-  /* containerHoverBackground + containerBordered: bgShade and bgBorderSolidThin while hovered, pressed or its menu is open (a
-     ContextMenu's `[data-menu-open]`, through a HoverCard's wrapper too: QB's `[data-menu-open=true]>*`); the text
-     takes --badge-highlight-color (labelTitle). In instantly, out over .15s. */
+  /* Lit while hovered, pressed or its menu is open (a ContextMenu's `[data-menu-open]`, through a HoverCard's wrapper too).
+     In instantly, out over .15s. */
   .ui-badge:is(button, a):is(:hover, :active, [aria-expanded="true"]),
   :is([data-menu-open] > *, [data-menu-open] > * > *).ui-badge:is(button, a) {
     border-color: var(--chip-line-hover);
@@ -52,10 +54,9 @@
   /* The Created / Updated dates: borderless, no hover, disabled, transparent with no padding. */
   .ui-badge[data-variant="plain"] {
     padding: 0;
-    border-color: transparent;
     background-color: transparent;
   }
-  /* eV.iconContainer: 14px, its child at most 14px. */
+  /* 14px, its child at most 14px. */
   .ui-badge-icon {
     display: flex;
     flex-shrink: 0;
@@ -68,20 +69,19 @@
     max-width: 14px !important;
     max-height: 14px !important;
   }
-  /* f1t.rounded on Text "mini": 12px/450, margins 0 1px 0 6px, or 0 3px 0 1px with no icon; truncated. */
   .ui-badge-text {
     min-width: 0;
-    margin: 0 1px 0 6px;
+    margin: 0 1px 0 4px;
     overflow: hidden;
     color: var(--card-fg-3);
     font-size: 12px;
-    font-weight: 450;
+    font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
     transition: inherit;
   }
   .ui-badge-text:only-child {
-    margin: 0 3px 0 1px;
+    margin: 0 1px 0 3px;
   }
 
   /* brighteningActionTrigger (`vQ`): a status icon or avatar that opens its menu. No box; the icon brightens (dark 1.32, light .7)

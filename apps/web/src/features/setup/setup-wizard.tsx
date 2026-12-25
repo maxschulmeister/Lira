@@ -464,7 +464,7 @@ export function SetupWizard({
                               >
                                 {checked && <Icon name="check" size={11} />}
                               </span>
-                              <SpaceIcon name={board.name} size={20} />
+                              <SpaceIcon id={board.id} name={board.name} size={20} />
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-[13px] font-medium text-fg">
                                   {board.name}

@@ -2,7 +2,6 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* DetailButton `k.detailButton` (DetailButton.B6DQogHG.js) on Nv.base + buttonReset. */
   .ui-property-trigger {
     position: relative;
     display: inline-flex;
@@ -15,7 +14,7 @@
     max-width: 100%;
     padding: 0 10px 0 6px;
     border: 0;
-    border-radius: 9999px;
+    border-radius: 6px;
     background: transparent;
     box-shadow: none;
     color: var(--fg-2);
@@ -29,11 +28,8 @@
     position: absolute;
     inset: -4px -4px -4px -8px;
   }
-  .ui-property-trigger:is(:hover, [aria-expanded="true"], [data-menu-open="true"]) {
+  .ui-property-trigger:is(:hover, :active, [aria-expanded="true"], [data-menu-open="true"]) {
     background: var(--crumb-hover);
-  }
-  .ui-property-trigger:is(:active, :focus-visible) {
-    background: var(--tab-on);
   }
   .ui-property-trigger[data-state="empty"] {
     color: var(--fg-3);

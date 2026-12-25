@@ -25,6 +25,7 @@ import "./components/property-trigger.css";
 import "./components/resize-handle.css";
 import "./components/segmented-control.css";
 import "./components/sortable.css";
+import "./components/status-lozenge.css";
 import "./components/sub-issue-progress-button.css";
 import "./components/switch.css";
 import "./components/tabs.css";

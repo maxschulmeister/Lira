@@ -6,14 +6,15 @@ type MenuButtonProps<M> = Menu<M> & Omit<ComponentProps<"button">, "onClick">;
 type Anchored = { anchor?: HTMLElement | null; close?: () => void };
 
 /**
- * Linear's badge `QB` (startup-root.CnUSfl4j.js): the one pill every property on a board card or list row draws, a 14px icon
- * then truncated text. `plain` is the Created / Updated date: no border, no box, no hover. Compose `Badge.Icon` and `Badge.Text`.
+ * The one chip every property on a board card or list row draws, a 14px icon then truncated text. `outlined` is sub-issue
+ * progress: a border instead of the fill. `plain` is the Created / Updated date: no box, no hover. Compose `Badge.Icon` and
+ * `Badge.Text`.
  */
 function BadgeRoot({
-  variant = "bordered",
+  variant,
   className = "",
   ...props
-}: { variant?: "bordered" | "plain" } & ComponentProps<"span">) {
+}: { variant?: "outlined" | "plain" } & ComponentProps<"span">) {
   return <span data-variant={variant} className={`ui-badge ${className}`} {...props} />;
 }
 
@@ -28,8 +29,8 @@ function BadgeLink({ className = "", ...props }: ComponentProps<"a">) {
 }
 
 /** A badge that runs its own action on click (opens the issue at its comments, a pull request or a menu of them). */
-function BadgeButton({ className = "", ...props }: ComponentProps<"button">) {
-  return <button type="button" className={`ui-badge ${className}`} {...props} />;
+function BadgeButton({ variant, className = "", ...props }: { variant?: "outlined" } & ComponentProps<"button">) {
+  return <button type="button" data-variant={variant} className={`ui-badge ${className}`} {...props} />;
 }
 
 export const Badge = Object.assign(BadgeRoot, {

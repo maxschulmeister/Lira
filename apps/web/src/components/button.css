@@ -15,7 +15,7 @@
     min-width: 32px;
     padding: 0 12px;
     border: var(--thin-pixel) solid transparent;
-    border-radius: 9999px;
+    border-radius: 6px;
     font-size: 13px;
     font-weight: 500;
     line-height: normal;
@@ -100,7 +100,6 @@
   .ui-button[data-variant="primary"] {
     background: var(--accent);
     color: var(--control-primary-label);
-    box-shadow: var(--frame-shadow);
   }
   .ui-button[data-variant="primary"]:focus-visible {
     outline-offset: 2px;
@@ -112,11 +111,11 @@
   .ui-button[data-variant="secondary"] {
     background: var(--btn);
     color: var(--fg-2);
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin), var(--frame-shadow);
+    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin);
   }
   .ui-button[data-variant="secondary"]:hover {
     background: var(--control-secondary-hover);
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-alpha-thin), var(--frame-shadow);
+    box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-alpha-thin);
   }
   .ui-button[data-variant="secondary"]:is(:active, [aria-expanded="true"], [aria-pressed="true"], [data-menu-open="true"]) {
     background: var(--control-secondary-hover);
@@ -138,7 +137,6 @@
     background: transparent;
     color: var(--fg-2);
   }
-  /* WEe.borderless reads a runtime theme var (--sx-ljw4h1) the bundle leaves empty; live Linear measured --sel (RAJ-52). */
   .ui-button[data-variant="borderless"]:is(:active, [aria-expanded="true"], [aria-pressed="true"], [data-menu-open="true"]) {
     background: var(--sel);
     color: var(--fg);
@@ -162,34 +160,20 @@
     color: var(--fg);
   }
 
-  /* UEe.tab: controlTertiary on the secondary ring, labelMuted turning labelBase on hover. WEe.tab (active):
-     controlTertiarySelected and labelTitle, the ring without shadowLow. */
+  /* A view tab: no border or shadow. The current one, a pressed one and one with its menu open wear the selection. */
   .ui-button[data-variant="tab"] {
+    padding: 0 10px;
     background: var(--tab);
     color: var(--fg-3);
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin), var(--frame-shadow);
+    font-size: 13px;
   }
   .ui-button[data-variant="tab"]:hover {
     background: var(--control-tertiary-hover);
     color: var(--fg-2);
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-solid-alpha-thin), var(--frame-shadow);
   }
-  .ui-button[data-variant="tab"]:is(:active, [aria-expanded="true"], [aria-pressed="true"], [data-menu-open="true"]) {
-    background: var(--tab-on);
+  .ui-button[data-variant="tab"]:is(:active, [aria-expanded="true"], [aria-pressed="true"], [data-menu-open="true"], [data-active="true"]) {
+    background: var(--selected);
     color: var(--fg);
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin);
-  }
-  /* A pressed tab is Linear's SmallToggleButton (Nxr): D4.smallToggleButtonActive paints controlSecondarySelected at
-     rest, hover and :active. */
-  .ui-button[data-variant="tab"][aria-pressed="true"] {
-    background: var(--control-secondary-selected);
-  }
-  /* Mv `active` on a tab (WEe.tab, the header's current view tab): controlTertiarySelected and labelTitle at rest and
-     under the pointer, ringed with bgBorderAlphaThin alone. */
-  .ui-button[data-variant="tab"][data-active="true"] {
-    background: var(--tab-on);
-    color: var(--fg);
-    box-shadow: 0 0 0 var(--thin-pixel) var(--border-alpha-thin);
   }
 
   .ui-button[data-variant="dangerous"] {
@@ -208,8 +192,9 @@
     background: var(--red-tint);
   }
 
-  /* SendButton: Linear's filled comment send circle (subtle when empty/resting, accent indigo with white arrow when ready). */
+  /* The comment send button, the one round button: neutral while empty, accent with a white arrow once ready. */
   .ui-button[data-variant="send"] {
+    border-radius: 9999px;
     background: var(--send);
     color: var(--card-fg-3);
   }
@@ -218,11 +203,10 @@
   }
   .ui-button[data-variant="send"][data-ready="true"]:not(:disabled) {
     background: var(--accent);
-    color: lch(100% 5 288.421);
-    box-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
+    color: var(--control-primary-label);
   }
   .ui-button[data-variant="send"][data-ready="true"]:not(:disabled):hover {
-    background: var(--accent-hover, var(--accent));
+    background: var(--control-primary-hover);
   }
   /* Linear's tooltip trigger (`_tooltipTriggerContent`, a flex Q box): a disabled button inside lets the hover reach
      the wrapper, which carries the disabled reason. */
@@ -233,11 +217,10 @@
   .ui-tooltip-trigger > button:disabled {
     pointer-events: none;
   }
-  /* Linear DetailLabelControl.labelIconButton: 25px square, circular. */
+  /* The add button after an issue's labels, as tall as they are. */
   .ui-button[data-shape="icon"][data-appearance="label"] {
-    width: 25px;
-    height: 25px;
-    border-radius: 100%;
+    width: 24px;
+    height: 24px;
   }
   /* Preserve the live Linear comment action muted gray & selected colour. */
   .ui-button[data-appearance="comment-action"] {

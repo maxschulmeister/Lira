@@ -9,7 +9,7 @@
  * here. The `.menu*` classes in index.css spell these values out and are the only menu row styles.
  */
 export const MENU = {
-  BORDER_RADIUS: 12,
+  BORDER_RADIUS: 8,
   INPUT_HEIGHT: 36,
   VIEWPORT_PADDING: 16,
   ITEM_HEIGHT: 32,

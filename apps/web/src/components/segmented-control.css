@@ -2,14 +2,12 @@
 @layer properties, theme, base, components, utilities;
 
 @layer components {
-  /* J4 list: a pill track, controlTertiarySelected in light and controlTertiary in dark. */
+  /* Looks like view tabs: no track, the selected segment in the selection. */
   .ui-segmented {
     position: relative;
     isolation: isolate;
     display: flex;
     align-items: center;
-    border-radius: 9999px;
-    background: var(--tab-on);
   }
   .ui-segmented[data-width="full"] {
     width: 100%;
@@ -25,7 +23,7 @@
     height: 32px;
     min-width: 32px;
     padding: 0 12px;
-    border-radius: 9999px;
+    border-radius: 6px;
     color: var(--fg-3);
     font-size: 13px;
     font-weight: 500;
@@ -34,12 +32,9 @@
   .ui-segment:not([data-selected]):is([data-hovered], [data-pressed]):not([data-disabled]) {
     color: var(--fg-2);
   }
-  /* The selected segment wears $Tr.indicator: the opposite tertiary fill plus J4.List's ring, `0 0 0 thinPixel
-     elevated.bgBorderThin, elevated.shadowLow` (the elevated shadowLow equals the base one at these contrasts). */
   .ui-segment[data-selected] {
-    background: var(--tab);
-    box-shadow: 0 0 0 var(--thin-pixel) var(--elevated-border-thin), var(--frame-shadow);
-    color: var(--fg-2);
+    background: var(--selected);
+    color: var(--fg);
   }
   .ui-segment[data-disabled] {
     pointer-events: none;
@@ -60,14 +55,5 @@
   .ui-segmented[data-size="large"] .ui-segment {
     height: 44px;
     padding: 0 18px;
-  }
-}
-
-@layer components {
-  :where([data-theme="dark"]) .ui-segmented {
-    background: var(--tab);
-  }
-  :where([data-theme="dark"]) .ui-segment[data-selected] {
-    background: var(--tab-on);
   }
 }

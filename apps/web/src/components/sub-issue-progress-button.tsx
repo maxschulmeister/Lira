@@ -3,9 +3,8 @@ import { Badge } from "./badge";
 import { ProgressRing } from "./icons";
 
 /**
- * Linear at → ZB/QB: the sub-issue progress pill, a progress ring then "done/total". `header` and `row` are the issue page's parent
- * line and sub-issue rows; `badge` is a board card's or list row's badge (IssueList `wd`, issueWidgetFieldPreferences `at`), drawn
- * as every other card badge (`Badge`), its ring at 14px (`Dd.roundProgressIcon`).
+ * Sub-issue progress: a 14px progress ring then "done/total", outlined instead of filled. `header` and `row` are the issue page's
+ * parent line and sub-issue rows; `badge` is a board card's or list row's badge.
  */
 export function SubIssueProgressButton({
   completed,
@@ -21,7 +20,7 @@ export function SubIssueProgressButton({
   const ring = <ProgressRing value={total ? completed / total : 0} />;
   if (variant === "badge")
     return (
-      <Badge.Button data-sub-issue-progress="" className={className} {...props}>
+      <Badge.Button variant="outlined" data-sub-issue-progress="" className={className} {...props}>
         <Badge.Icon>{ring}</Badge.Icon>
         <Badge.Text>
           {completed}/{total}

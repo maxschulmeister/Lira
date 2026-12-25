@@ -2,9 +2,8 @@
 
 @layer components {
   /*
-   * Linear's node toolbar `Px` with `Fx.container` + `Fx.actionToolbarOpaque` (startup-root.CnUSfl4j.js): a pill
-   * (radius 9999, padding 2, no gap, none with a single item) with no fill, border, shadow or blur at rest, filled
-   * controlTertiarySelected under the pointer. In a row (`Fx.rowToolbar`) it sits in the flow, at the row's end.
+   * A row of small icon buttons over a block or in a row: padding 2, no gap, none with a single item, no fill at rest and the
+   * neutral tint under the pointer.
    */
   .ui-node-toolbar {
     position: relative;
@@ -13,7 +12,7 @@
     align-items: center;
     gap: 0;
     padding: 2px;
-    border-radius: 9999px;
+    border-radius: 6px;
     background: transparent;
   }
   .ui-node-toolbar:has(> :only-child) {
@@ -58,15 +57,14 @@
     }
   }
 
-  /* `Nx` (`Fx.item`, `_nodeToolbarItem` 14px svg): a 26px circle, padding 6, transparent; labelMuted icon turning
-     labelBase under the pointer. Hover fill: bgShadeHover in dark, bgBorderSolidAlpha in light (`Fx.itemLight`). */
+  /* Its item: 26px, padding 6, a muted icon that brightens under the pointer. */
   .ui-button.ui-button[data-appearance="node-toolbar"] {
     width: 26px;
     min-width: 26px;
     height: 26px;
     padding: 6px;
     border: none;
-    border-radius: 9999px;
+    border-radius: 4px;
     background: transparent;
     color: var(--fg-3);
     transition-property: background-color, color;
