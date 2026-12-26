@@ -175,6 +175,8 @@ function ToolbarDropdown({
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={disabled}
+        // Its wrapper takes the press a disabled button would swallow, so the toolbar can keep the text focused.
+        disabledReason={disabled ? "Not available here" : undefined}
         onClick={() => onOpenChange(!open)}
         // Linear's toolbar dropdowns are 46 wide: a 16px glyph, its 12px chevron 2px after, 10px before and 6px after (its
         // borderless items carry no border; ours would add a hairline to that sum).
@@ -754,8 +756,9 @@ export function RichEditor(props: EditorEngineProps) {
       label={`${subject === "comment" ? "Comment" : "Description"} formatting`}
       style={floating}
       className={`z-10 items-center gap-1 rounded-lg border-[0.5px] border-line-2 bg-[var(--menu)] p-1 shadow-[var(--menu-shadow)] ${selecting ? "ui-hide-scrollbars fixed flex flex-nowrap overflow-x-auto" : "absolute right-0 bottom-full mb-1 hidden max-w-full flex-nowrap overflow-x-auto group-focus-within/editor:flex"}`}
+      // A press anywhere on the bar leaves focus and the selection in the text; an open menu's presses (a portal) are its own.
       onMouseDown={(e) => {
-        if ((e.target as HTMLElement).closest("button")) e.preventDefault();
+        if (e.currentTarget.contains(e.target as Node)) e.preventDefault();
       }}
     >
       {/* Linear's order (LB): text style, list, marks, link, then an overflow (Show more) and the selection actions. */}
